@@ -406,3 +406,27 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - 2026-12-04T19:04:32.6901006Z Engagement drafts real MySQL: 32 checks passed (task drafts, unverified evidence, ad review, scope, replay, no execution)
 - 2026-12-04T19:04:32.8552734Z Video drafts real MySQL: 30 checks passed (version metadata, product scope, review, rollback, concurrent replay, no publication)
 接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+## 第十八批最终验收 CI-18
+已验证代码 Commit `8833db2dac33794e78bb27b95f95eebe8b8dab86`，[Run 47404327850](https://github.com/2111854296/value-ecommerce/actions/runs/47404327850) completed/success，5/5 Job。backend-api 145290727472：272项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿、32项任务广告草稿、30项视频草稿真实检查通过；browser-integration 145290727547：68项真实Chromium通过；database-migration 145290726924：41表74外键；merchant-build 145290727807、admin-build 145290727681 成功。短视频两端只读管理验收通过。
+
+## 第十九批 DB-14/17A 人工风险审核及状态审计基础
+被测 Commit `95ef96791186f95b2aa81570fb71e4de479ce9e4`，[Foundation CI 47406943323](https://github.com/2111854296/value-ecommerce/actions/runs/47406943323)：in_progress/pending。
+- database-migration Job 145299912691: completed/success
+- browser-integration Job 145299913069: in_progress/pending
+- admin-build Job 145299913123: completed/success
+- backend-api Job 145299913182: completed/success
+- merchant-build Job 145299913302: completed/success
+新增012迁移与内部 RiskReviewService：risk_review_cases、risk_case_events，目标43表78外键。订单关联人工审核案件、证据哈希引用、暂定分类、pending→in_review→closed行政状态、版本校验、事件幂等与原状态记录；平台管理员角色及启用主体锁定校验，商家复合外键，旧事件重放返回当前状态，并发状态冲突拦截，案件更新与审计插入同事务。审计流水服务仅追加，尚非防篡改存储。关闭案件仅行政归档，绝非业务放行、核实支付或交易批准。无真实OTC交易、券转移、支付、结算、奖励或对外写入路由；可信调用方必须认证并授权。状态、原因分类为暂定技术设计，证据哈希不代表核实。正式风控标准、留存、业务审批权限、独立审计与合规待确认。未连接生产数据库；测试保护订单、库存、账户、券及角色数据不变。此为订单关联风险审核基础，不是完整OTC模块。
+实际日志：
+- 2026-12-04T19:19:10.0433525Z Risk review migration: 43 tables, 78 foreign keys
+- 2026-12-04T19:19:18.0660317Z Auth HTTP: 272 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T19:19:18.2501419Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T19:19:18.4201809Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+- 2026-12-04T19:19:18.5973716Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
+- 2026-12-04T19:19:18.7179171Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
+- 2026-12-04T19:19:18.8669148Z Review drafts real MySQL: 30 checks passed (rank versions, review drafts, tenant references, replay, no execution)
+- 2026-12-04T19:19:19.0408127Z Engagement drafts real MySQL: 32 checks passed (task drafts, unverified evidence, ad review, scope, replay, no execution)
+- 2026-12-04T19:19:19.2315778Z Video drafts real MySQL: 30 checks passed (version metadata, product scope, review, rollback, concurrent replay, no publication)
+- 2026-12-04T19:19:19.3742442Z Risk review real MySQL: 26 checks passed (manual triage, authorization, scope, audit, replay, concurrency, rollback, no settlement)
+接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
