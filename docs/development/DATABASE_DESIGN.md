@@ -119,3 +119,23 @@ API-02A：密码哈希登录、随机 bearer token 哈希存储、服务端平�
 - 2026-12-04T17:04:14.5642134Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
 - 2026-12-04T17:04:11.1395939Z Contribution ledger migration: 23 tables, 36 foreign keys
 接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续DB-08A；禁止重复提交。 APP最后，未部署生产。
+
+## 第十批最终验收 CI-10
+已验证代码 Commit `a4b628aabe299cee6c592681f169815f051095de`，[Run 47382840000](https://github.com/2111854296/value-ecommerce/actions/runs/47382840000) completed/success，5/5 Job。backend-api 145215232897：81项HTTP、18项订单草稿、30项库存、26项贡献值账务真实MySQL检查通过；browser-integration 145215233620：25项真实Chromium通过；database-migration 145215233561：23表36外键迁移通过；merchant-build 145215233406、admin-build 145215233530 成功。贡献值账户与流水基础子任务验收通过。
+
+## 第十一批 DB-08A 代金券账户与生命周期草稿基础
+被测 Commit `c7b4d973366a47ce2e5f4542093ac9ea8d770629`，[Foundation CI 47385616606](https://github.com/2111854296/value-ecommerce/actions/runs/47385616606)：in_progress/pending。
+- admin-build Job 145225039932: completed/success
+- backend-api Job 145225040163: completed/success
+- database-migration Job 145225040298: completed/success
+- browser-integration Job 145225040300: in_progress/pending
+- merchant-build Job 145225040397: completed/success
+新增008迁移，voucher_accounts、voucher_dispatch_batches、voucher_lifecycle_intents（目标26表42外键）。账户区分用户/商家，内部草稿服务记录派发批次与生命周期意图（派发、释放、确权、核销、销毁），校验合法主体、启用状态、幂等键及批次计划数量；批次计数与草稿写入同事务，双会话争抢有限计划容量测试及独立汇总核对。不变更真实余额，不实现实际发行、释放、兑现、转让、核销、销毁或上链，不开放HTTP写入和生产调度。整数单位、批次容量、生命周期草稿状态为技术暂定设计，不代表实际额度或业务政策；草稿不是正式券流水。调用方身份授权、正式规则/分配公式、执行及审计防篡改需另行确认，不在公开仓库复述私有方案。
+实际日志：
+- 2026-12-04T17:19:23.0432026Z Auth HTTP: 81 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T17:19:23.1862553Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T17:19:23.3271799Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+- 2026-12-04T17:19:23.4808558Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
+- 2026-12-04T17:19:23.5454010Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
+- 2026-12-04T17:19:15.2724685Z Voucher foundation migration: 26 tables, 42 foreign keys
+接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
