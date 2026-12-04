@@ -32,4 +32,8 @@ erDiagram
 Job 145142614323：真实 MySQL 5.7.44、六表及六外键、合法数据插入、无效外键/唯一键负向测试通过。后续完整设计、迁移回滚、并发、权限测试仍待开展；未连接生产库。
 
 ## V0.2 — 区域、团队及商品库存草案
-新增 002_catalog_grid.sql：regions（三级区域父子关系）、service_providers、provider_regions、teams、team_members、product_categories、products、product_skus、inventory。共新增 9 表，累计 15 表。团队与商品、SKU、库存采用复合归属外键，防止错误跨主体关联。价格 DECIMAL(14,2)，库存非负整数；层级、环路、人员关系及授权须另由服务端检查。测试计划：合法关联、六种跨范围关联拒绝、库存事务回滚；仍待 CI，不代表授权测试。未实现业务计算或接入真实数据。
+新增 002_catalog_grid.sql：regions（三级区域父子关系）、service_providers、provider_regions、teams、team_members、product_categories、products、product_skus、inventory。共新增 9 表，累计 15 表。团队与商品、SKU、库存采用复合归属外键，防止错误跨主体关联。价格 DECIMAL(14,2)，库存非负整数；层级、环路、人员关系及授权须另由服务端检查。测试计划：合法关联、六种跨范围关联拒绝、库存事务回滚；修复 CI 样本 ID 后真实 MySQL 5.7.44 验证通过，不代表 API 授权测试。未实现业务计算或接入真实数据。
+
+## V0.2 测试结果
+已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
+Job 145148300217：15 表、21 外键、六种跨范围关联拒绝、库存事务回滚和基线约束通过。后续订单设计及完整业务表继续；没有生产连接，区域/团队层级和权限服务仍需实现。

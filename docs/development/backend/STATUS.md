@@ -36,7 +36,19 @@ Foundation CI 首轮已通过，见下列证据。不得当作已验收业务。
 Job `145142614323`：真实 MySQL 5.7.44 六表迁移及六外键检查通过，正常插入成功，非法外键和重复唯一键拒绝，API JSON 语法通过。尚未完成业务表、ThinkPHP 8.1 工程、实际 HTTP 接口、权限/事务测试，未连接生产数据库。
 
 ## 第二批提交
-DB-04A/05A：新增 9 张基础表及跨归属关系/库存回滚测试；API-01A：ThinkPHP 8.1.4 + PHP 8.3 工程及健康路由。CI 待运行。未连接生产数据库，未部署，尚无真实登录权限/业务接口。依赖锁文件待固化。
+DB-04A/05A：新增 9 张基础表及跨归属关系/库存回滚测试；API-01A：ThinkPHP 8.1.4 + PHP 8.3 工程及健康路由。最新 CI 已成功，见下列验收结果。未连接生产数据库，未部署，尚无真实登录权限/业务接口。依赖锁文件待固化。
 
 ## CI-02 首轮失败与修复（待重测）
 Commit `73974da8a368b875f951d72733f3c28947bf4c7b`，[Run 47363272705](https://github.com/2111854296/value-ecommerce/actions/runs/47363272705) completed/failure。admin-build 145146199132、merchant-build 145146199735 成功；database-migration 145146199795 在新增合法样本插入失败：前序预期拒绝的 INSERT 消耗 AUTO_INCREMENT，样本不能假定连续 ID。backend-api 145146199697 的 Composer 8.1.4 安装、平台检查、审计（未发现已知漏洞）及 PHP lint 通过，但 HTTP 失败，默认异常模板因 error_message 缺失对 null 调用 htmlentities，掩盖原始启动错误。经核对框架源码，Db 初始化需要 cache store；补文件缓存、日志及无连接数据库配置，固定项目根目录与测试 router，安全错误消息和 JSON 请求；修复样本显式 ID，不减少外键、回滚、HTTP 200/404 验收。下一次 CI 需确认根因修复，未通过前不标完成。
+
+## 第二批验收结果（CI-02）
+已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
+
+| Job | ID | 实际验证 |
+|---|---|---|
+| admin-build | 145148300037 | 17 个一级菜单结构测试 1/1，Vite 编译成功 |
+| merchant-build | 145148299550 | 14 个一级菜单结构测试 1/1，Vite 编译成功 |
+| database-migration | 145148300217 | MySQL 5.7.44，001+002 共 15 表、21 外键，六类跨归属关系被拒绝，库存事务回滚，基础唯一键及外键测试、API JSON 解析通过 |
+| backend-api | 145148300008 | PHP 8.3、ThinkPHP 8.1.4 安装与平台检查、Composer audit（当时未发现已知漏洞）、PHP lint、真实健康路由 HTTP 200 JSON、3 个未实现路由 HTTP 404 JSON |
+
+上一轮 Run 47363272705 失败已修复：显式 CI 样本 ID，不再假定 AUTO_INCREMENT 无间隙；补 ThinkPHP 文件缓存、日志、无连接数据库配置及安全错误消息，使用测试专用 router。未放宽验收。最新 CI 证明基础框架与迁移约束，不证明完整业务、登录、实际 API 数据读取或生产上线。数据库仅在隔离容器测试，未连接生产数据库。未提交 Composer/npm lockfile；依赖锁定、前端真实浏览器验收、业务表、权限和 API 联调仍待开展。下一步优先认证与租户权限、管理端真实用户/商家查询、数据库订单基础设计；客户保密业务规则在私密渠道核对。APP 最后开发。

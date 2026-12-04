@@ -25,10 +25,17 @@ ThinkPHP 8.1.x + MySQL 5.7，前后端分离 HTTP JSON API。下一阶段检测 
 - [ ] 初始化 ThinkPHP 8.1 API 健康检查及认证权限；确认真实 MySQL 环境及 PHP/Composer 依赖。
 
 ## 第二批待验与下一步
-- [ ] DB-04A/05A：累计 15 表迁移、6 类跨主体约束、库存回滚测试，真实 CI 核验后勾选。
-- [ ] API-01A：Composer 依赖审计、PHP lint、健康检查及未实现路由 404 HTTP 验证。
+- [x] DB-04A/05A：累计 15 表迁移、6 类跨主体约束、库存回滚测试通过。
+- [x] API-01A：Composer 依赖审计、PHP lint、健康检查及未实现路由 404 HTTP 验证通过。
 - [ ] API-02：凭据安全存储、认证、服务端租户权限、只读接口与真实数据测试。
 - [ ] DB-06–18：继续订单、账务及内容等设计，敏感规则在私密渠道确认。
 
 ## CI-02 首轮失败与修复（待重测）
 Commit `73974da8a368b875f951d72733f3c28947bf4c7b`，[Run 47363272705](https://github.com/2111854296/value-ecommerce/actions/runs/47363272705) completed/failure。admin-build 145146199132、merchant-build 145146199735 成功；database-migration 145146199795 在新增合法样本插入失败：前序预期拒绝的 INSERT 消耗 AUTO_INCREMENT，样本不能假定连续 ID。backend-api 145146199697 的 Composer 8.1.4 安装、平台检查、审计（未发现已知漏洞）及 PHP lint 通过，但 HTTP 失败，默认异常模板因 error_message 缺失对 null 调用 htmlentities，掩盖原始启动错误。经核对框架源码，Db 初始化需要 cache store；补文件缓存、日志及无连接数据库配置，固定项目根目录与测试 router，安全错误消息和 JSON 请求；修复样本显式 ID，不减少外键、回滚、HTTP 200/404 验收。下一次 CI 需确认根因修复，未通过前不标完成。
+
+## 最新验收与下一阶段
+已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
+- [x] CI-02：四个 Job 全部成功，详情见 STATUS.md。
+- [ ] API-02：认证、角色及租户范围隔离，真实数据库读取、越权测试；禁止客户端自报权限。
+- [ ] DB-06A：订单、订单明细、状态及幂等基础设计，待确认支付规则，不接触真实资金。
+- [ ] 固化 Composer lockfile；实际依赖审计及复现构建。

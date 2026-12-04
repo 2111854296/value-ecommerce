@@ -19,3 +19,15 @@ CI 仅验证构建、菜单结构、基础迁移及 JSON 语法，不证明浏�
 
 ## CI-02
 Foundation CI 新增 backend-api job（PHP 8.3、Composer、ThinkPHP 8.1.4、依赖审计、lint 与 HTTP smoke test）；数据库 job 增加 002 迁移与跨归属关联和库存回滚测试。未通过不得宣称完成。现有首页部署不变。
+
+## 第二批验收结果（CI-02）
+已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
+
+| Job | ID | 实际验证 |
+|---|---|---|
+| admin-build | 145148300037 | 17 个一级菜单结构测试 1/1，Vite 编译成功 |
+| merchant-build | 145148299550 | 14 个一级菜单结构测试 1/1，Vite 编译成功 |
+| database-migration | 145148300217 | MySQL 5.7.44，001+002 共 15 表、21 外键，六类跨归属关系被拒绝，库存事务回滚，基础唯一键及外键测试、API JSON 解析通过 |
+| backend-api | 145148300008 | PHP 8.3、ThinkPHP 8.1.4 安装与平台检查、Composer audit（当时未发现已知漏洞）、PHP lint、真实健康路由 HTTP 200 JSON、3 个未实现路由 HTTP 404 JSON |
+
+上一轮 Run 47363272705 失败已修复：显式 CI 样本 ID，不再假定 AUTO_INCREMENT 无间隙；补 ThinkPHP 文件缓存、日志、无连接数据库配置及安全错误消息，使用测试专用 router。未放宽验收。最新 CI 证明基础框架与迁移约束，不证明完整业务、登录、实际 API 数据读取或生产上线。数据库仅在隔离容器测试，未连接生产数据库。未提交 Composer/npm lockfile；依赖锁定、前端真实浏览器验收、业务表、权限和 API 联调仍待开展。下一步优先认证与租户权限、管理端真实用户/商家查询、数据库订单基础设计；客户保密业务规则在私密渠道核对。APP 最后开发。

@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
-平台后台、商家工作台构建及菜单结构测试通过，MySQL 5.7.44 首批六表迁移及约束测试通过。尚未实现真实业务 API/权限，未部署后台。下一步：数据库完整设计、ThinkPHP 基础工程、后台浏览器验收和依赖锁定。详细任务见进度表与各端档案。
+已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
+数据库累计 15 表、21 外键、六类跨范围关联拒绝、库存回滚通过；ThinkPHP 8.1.4 健康接口真实 HTTP 200、未实现接口 404，平台后台与商家构建通过。下一步：认证、服务端租户权限、用户/商家查询 API、订单基础表、依赖锁定及后台浏览器测试。仍未部署业务系统。
 
 ## 代码分区
 
@@ -30,7 +30,4 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二批：区域团队与商品库存基础迁移、ThinkPHP API 健康检查，Foundation CI 扩展为四个 Job，提交后实时检查 SHA、Run、Job 与日志，完成后更新各研发档案。下一步认证权限、数据库其余模块、后台浏览器/API 联调；APP 最后。不要把待验代码当成已完成。
-
-## CI-02 首轮失败与修复（待重测）
-Commit `73974da8a368b875f951d72733f3c28947bf4c7b`，[Run 47363272705](https://github.com/2111854296/value-ecommerce/actions/runs/47363272705) completed/failure。admin-build 145146199132、merchant-build 145146199735 成功；database-migration 145146199795 在新增合法样本插入失败：前序预期拒绝的 INSERT 消耗 AUTO_INCREMENT，样本不能假定连续 ID。backend-api 145146199697 的 Composer 8.1.4 安装、平台检查、审计（未发现已知漏洞）及 PHP lint 通过，但 HTTP 失败，默认异常模板因 error_message 缺失对 null 调用 htmlentities，掩盖原始启动错误。经核对框架源码，Db 初始化需要 cache store；补文件缓存、日志及无连接数据库配置，固定项目根目录与测试 router，安全错误消息和 JSON 请求；修复样本显式 ID，不减少外键、回滚、HTTP 200/404 验收。下一次 CI 需确认根因修复，未通过前不标完成。
+第二批已验收，先读进度表和各端 STATUS/NEXT_TASKS。下一阶段 API-02 认证、角色及租户权限、真实数据访问和测试；DB-06 订单基础表设计；平台和商家后台接入已验证接口并进行浏览器验收。APP 最后。历史失败及修复见 backend/STATUS.md 和 DEVELOPMENT_SCHEDULE.md。

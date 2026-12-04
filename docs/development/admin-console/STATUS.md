@@ -18,3 +18,7 @@ Foundation CI 首轮已通过，见下列证据。不得当作已验收业务。
 ## 首轮 CI 结果
 已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
 Job `145142615095`：17 个一级菜单、1 项结构测试通过，Vite 构建成功（JS 907.18 kB，gzip 286.13 kB）。尚未完成依赖 lockfile、真实浏览器视觉/交互、角色权限及 API 联调；有分包和 actions Node 20 弃用警告。未部署。
+
+## 第二批回归测试
+已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
+Job 145148300037：菜单结构测试与构建通过。尚未浏览器视觉验收、登录、真实数据或权限联调；未部署。
