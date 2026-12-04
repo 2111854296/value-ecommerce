@@ -57,7 +57,8 @@ final class VideoDraftService
             $row=self::q($db,'SELECT * FROM video_versions WHERE merchant_id=? AND video_id=? AND version_key=? FOR UPDATE',[$merchant,$video,$key])->fetch(PDO::FETCH_ASSOC);
             if($row){
                 $r=self::result($row,['actor_user_id'=>$actor,'title'=>$title,'content_hash'=>$hash],'draft');
-                $links=array_map('intval',self::q($db,'SELECT product_id FROM video_version_products WHERE merchant_id=? AND version_id=? ORDER BY product_id',[$merchant,$row['id']])->fetchAll(PDO::FETCH_COLUMN));
+                // Locking read: an earlier actor lookup can establish a stale REPEATABLE READ snapshot.
+                $links=array_map('intval',self::q($db,'SELECT product_id FROM video_version_products WHERE merchant_id=? AND version_id=? ORDER BY product_id FOR UPDATE',[$merchant,$row['id']])->fetchAll(PDO::FETCH_COLUMN));
                 if($links!==$products)throw new DomainException('IDEMPOTENCY_CONFLICT');
                 return $r;
             }
