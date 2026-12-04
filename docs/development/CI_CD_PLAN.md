@@ -399,3 +399,10 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - 2026-12-04T19:34:40.7868895Z Video drafts real MySQL: 30 checks passed (version metadata, product scope, review, rollback, concurrent replay, no publication)
 - 2026-12-04T19:34:40.9808465Z Risk review real MySQL: 26 checks passed (manual triage, authorization, scope, audit, replay, concurrency, rollback, no settlement)
 接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+## 第二十批最终验收 CI-20
+已验证代码 Commit `5c11b42e14501b5ead5b3a8a72f0b942214a2ae0`，[Run 47409611550](https://github.com/2111854296/value-ecommerce/actions/runs/47409611550) completed/success，5/5 Job。backend-api 145309283730：305项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿、32项任务广告草稿、30项视频草稿、26项风险审核真实检查通过；browser-integration 145309283967：71项真实Chromium通过；database-migration 145309283516：43表78外键；admin-build 145309283004、merchant-build 145309283489 成功。2026-12-04T19:36:21.7136876Z Real Chromium login/list/logout/tenant checks passed: 71。平台风险案件及操作审计只读管理验收通过。历史 pending 记录为当时观察，不代表最终状态。
+
+## 第二十一批 DB-15A 供应链数据库基础（待 CI）
+新增013迁移：supply_suppliers、supply_sku_mappings、supply_sync_drafts，目标46表85外键。供应商按商家归属，外部SKU键按商家与供应商区分，内部SKU使用租户复合外键；同步草稿仅保存请求键、输入指纹和操作人，不保存第三方凭据、真实响应或客户数据，不表示实际同步成功。CI 专项检查跨商家引用、未知操作人、唯一业务键、同一外部键跨供应商隔离、事务回滚及现有库存/订单不变。ASCII区分大小写键及草稿状态为暂定技术设计；唯一约束不是完整幂等服务，调用方认证、授权、有效状态、重放冲突校验、追加审计、真实同步适配器仍待 DB-15B。无HTTP写入、采购、支付、库存变动、网络请求、定时任务及生产迁移。CI 未验前不得标完成。
+接续：以开发分支最新非文档提交查询 push Foundation CI，确认 Run ID、5个 Job及实际日志；失败修复重测，成功后记录证据并继续 DB-15B 服务层。APP最后。

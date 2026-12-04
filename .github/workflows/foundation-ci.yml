@@ -207,6 +207,10 @@ jobs:
           db -e "INSERT INTO risk_case_events(merchant_id,case_id,actor_user_id,event_key,revision,from_state,to_state,reason_code) VALUES (1,1,1,'ci-event',1,'pending','in_review','manual_triage')"
           reject "INSERT INTO risk_case_events(merchant_id,case_id,actor_user_id,event_key,revision,from_state,to_state,reason_code) VALUES (1,1,1,'other',1,'pending','in_review','manual_triage')" 1062
           echo 'Risk review migration: 43 tables, 78 foreign keys'
+      - name: Supply chain draft migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: bash services/backend/tests/supply_chain_migration.sh
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
   backend-api:
