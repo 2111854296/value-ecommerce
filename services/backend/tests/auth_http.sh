@@ -21,3 +21,5 @@ echo 'Persisted revocation and account lock verified'
 php ../tests/order_draft.php
 
 php ../tests/order_stock.php
+
+php ../tests/contribution_ledger.php
