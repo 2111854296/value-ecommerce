@@ -83,3 +83,20 @@ API-02A：密码哈希登录、随机 bearer token 哈希存储、服务端平�
 - 2026-12-04T16:18:51.2480100Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
 - 2026-12-04T16:18:51.4283357Z Order stock real MySQL: 20 checks passed (state, reservation, rollback, replay, concurrent sessions)
 接续必须先核验本轮最终CI及日志，失败修复重测，成功继续；禁止重复触发。 APP最后，未部署生产。
+
+## 第八批最终验收 CI-08
+已验证代码 Commit `40318ebae41dfd042cd1a43cd3f0a626c3f265f8`，[Run 47377335449](https://github.com/2111854296/value-ecommerce/actions/runs/47377335449) completed/success，5/5 Job。backend-api 145195811317：57项HTTP、18项订单草稿及20项库存真实MySQL检查通过；browser-integration 145195811073：24项真实Chromium通过；database-migration 145195810890：21表32外键迁移通过；merchant-build 145195810512、admin-build 145195810978 成功。订单详情和库存只读联调验收通过。
+
+## 第九批 API 分页及 DB-06B3b2a 显式过期释放基础
+被测 Commit `884f016fe1b597d45488ecd8cc69ebad2c32b9d0`，[Foundation CI 47380078962](https://github.com/2111854296/value-ecommerce/actions/runs/47380078962)：in_progress/pending。
+- backend-api Job 145205495085: completed/success
+- database-migration Job 145205495687: completed/success
+- merchant-build Job 145205495729: completed/success
+- browser-integration Job 145205495768: in_progress/pending
+- admin-build Job 145205496165: completed/success
+八类只读列表新增 page/page_size/total，按同一租户查询计算总数，固定排序；服务端最大100条/页、10000页，兼容原默认100条；两端真实分页控件与浏览器翻页测试。订单详情子表仍限制100条。新增006迁移，订单可空 reservation_expires_at 及范围索引，历史订单期限为NULL，不自动过期；内部预占服务接受明确UTC截止时间，expire动作核验到期、事务释放、幂等、日志，状态expired。暂定技术设计，无默认预占时长，无生产定时器、对外写入API或实际支付。操作者需可信调用方授权，买家授权、正式状态/期限、后台调度和跨状态竞态测试仍待确认；商家禁用后的清理策略需另定。未增加表，仍21表32外键。
+实际日志：
+- 2026-12-04T16:49:08.0045404Z Auth HTTP: 81 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T16:49:08.3700448Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T16:49:08.5805989Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+接续先核验本轮最终CI及日志，失败修复重测，全部成功才继续；禁止重复触发。 APP最后，未部署生产。
