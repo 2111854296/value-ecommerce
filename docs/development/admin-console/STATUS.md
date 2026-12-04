@@ -29,3 +29,6 @@ Job 145151988422 前端菜单结构与构建通过；后端认证与只读API基
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
+
+## CI-04 首轮故障修复（重测待验）
+Commit b41059d12a0a8d6457a586d9d2d6da6bd66c1a18，Run [47366017164](https://github.com/2111854296/value-ecommerce/actions/runs/47366017164)。admin-build 145155888039、merchant-build 145155888383、database-migration 145155888057、backend-api 145155888256 全部成功（29项HTTP、20表30外键回归）。browser-integration 145155887583 失败，日志：Playwright does not support chromium on ubuntu26.04-x64。仅将浏览器 Job 固定 Ubuntu 24.04，保留真实 Chromium/MySQL/ThinkPHP 测试，重测后再标记完成。
