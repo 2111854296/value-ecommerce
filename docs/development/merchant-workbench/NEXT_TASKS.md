@@ -67,3 +67,23 @@ Job 145148299550 成功；继续 lockfile、浏览器验收、分包及实际认
 
 ## 第五批最终验收 CI-05
 已验证代码 Commit `26fe45b4e0b9c5e98faaf20c851fbb01951bc96e`，[Run 47371852133](https://github.com/2111854296/value-ecommerce/actions/runs/47371852133) completed/success，5/5 Job。backend-api 145176529752：41项真实HTTP检查通过；browser-integration 145176530107：18项真实Chromium检查通过，覆盖管理员、两家商家、店员登录、订单列表与归属隔离、菜单授权、退出及会话检查。merchant-build 145176530301、database-migration 145176530378、admin-build 145176530616 均成功。第五批细粒度只读权限和订单查询子任务验收通过。店员暂不开放订单权限是保守初始设定，待业务确认。订单创建、状态写入、库存事务、支付、完整动态RBAC及生产部署仍未完成。下一批优先订单草稿创建、服务端金额计算、幂等与事务测试；不得自行假定支付或奖励规则。APP最后开发。
+
+## 第七批最终验收 CI-07
+已验证代码 Commit `ef911a1bdc1f5aceb4ddf287c70f6b275039391b`，[Run 47374377488](https://github.com/2111854296/value-ecommerce/actions/runs/47374377488) completed/success，5/5 Job。backend-api 145185463087：41项HTTP认证、18项订单草稿、20项库存服务真实MySQL检查通过；browser-integration 145185462591：18项真实Chromium通过；database-migration 145185463170：21表32外键迁移成功；merchant-build 145185462972、admin-build 145185463234 成功。内部预占及释放子任务验收通过，不代表支付、发货或生产部署。
+
+## 第八批 DB-06B3b1 订单详情及库存只读联调
+被测 Commit `40318ebae41dfd042cd1a43cd3f0a626c3f265f8`，[Foundation CI 47377335449](https://github.com/2111854296/value-ecommerce/actions/runs/47377335449)：in_progress/pending。
+- merchant-build Job 145195810512: completed/success
+- database-migration Job 145195810890: completed/success
+- admin-build Job 145195810978: completed/success
+- browser-integration Job 145195811073: in_progress/pending
+- backend-api Job 145195811317: completed/success
+新增两端订单详情、历史价格快照、状态日志及库存预占明细抽屉；新增分类库存真实API与页面，显示物理数量、预占、可用量。订单详情沿用订单读取权限，商家必须由会话确定归属，跨商家返回404；库存权限仅平台管理员及商家负责人，店员暂不开放待确认。详情子表最多100条并显示截断提示，库存列表沿用100条上限，分页仍待开发。仅只读，不公开写入API，不接真实支付。未新增表。操作人个人信息不返回浏览器。
+实际日志：
+- 2026-12-04T16:34:25.0114886Z Auth HTTP: 57 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T16:34:25.2141206Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T16:34:25.3844546Z Order stock real MySQL: 20 checks passed (state, reservation, rollback, replay, concurrent sessions)
+接续先核验本轮最终CI及日志，失败修复重测，全部成功才继续；禁止重复触发。 APP最后，未部署生产。
+
+- [ ] DB-06B3b1：订单详情、状态日志、库存只读API及页面联调。
+- [ ] DB-06B3b2：确认买家授权、库存过期与完整状态规则，再开放写入；完整分页、依赖锁定及安全验收仍待开发。
