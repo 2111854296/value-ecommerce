@@ -67,6 +67,11 @@ try{
  await list(admin,'服务商与职级','晋升审核草稿','providers','providers-3','CI Read Rank 2');
  await list(admin,'网格化管理','区域管理','grid','grid-1','CI Region B');
  await list(admin,'网格化管理','团队管理','grid','grid-2','CI Team Child');
+ await list(admin,'任务中心','任务配置草稿','tasks','tasks-1','CI Task Read');
+ await list(admin,'任务中心','待验证任务记录','tasks','tasks-2','CI Task Read');
+ await list(admin,'广告投放','广告位草稿','ads','ads-1','CI Placement Read');
+ await list(admin,'广告投放','广告待审核','ads','ads-2','CI Ad A');
+ await list(admin,'广告投放','待验证观看记录','ads','ads-3','CI Ad B');
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;
@@ -87,6 +92,10 @@ try{
  await list(page,'让利打赏','让利配置草稿','reward','reward-1','ci-concession-'+own.toLowerCase(),'ci-concession-'+other.toLowerCase());
  await list(page,'让利打赏','打赏意图草稿','reward','reward-2','CI-ORDER-'+own,'CI-ORDER-'+other);
  assert.equal(await page.getByRole('cell',{name:'草稿（未执行）',exact:true}).count(),1);
+ await list(page,'广告投放','广告内容草稿','ads','ads-1','CI Ad '+own,'CI Ad '+other);
+ assert.equal(await page.getByRole('cell',{name:own==='A'?'待审核':'未申请审核',exact:true}).count(),1);
+ await list(page,'广告投放','待验证观看记录','ads','ads-2','CI Ad '+own,'CI Ad '+other);
+ assert.equal(await page.getByRole('cell',{name:'待验证',exact:true}).count(),1);
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  await page.reload();
  await page.getByRole('button',{name:'登录',exact:true}).waitFor();
@@ -105,6 +114,8 @@ try{
  assert.equal(await staff.getByTestId('nav-vouchers-2').count(),0);
  assert.equal(await staff.getByTestId('nav-reward-1').count(),0);
  assert.equal(await staff.getByTestId('nav-reward-2').count(),0);
+ assert.equal(await staff.getByTestId('nav-ads-1').count(),0);
+ assert.equal(await staff.getByTestId('nav-ads-2').count(),0);
  await list(staff,'店铺管理','门店管理','shop','shop-2','Store A','Store B');
  checks++;
  await staff.close();

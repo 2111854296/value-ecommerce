@@ -34,7 +34,7 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
-assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-stores','merchant-tip-intents','merchant-voucher-accounts','merchant-voucher-intents']}
+assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-stores','merchant-tip-intents','merchant-voucher-accounts','merchant-voucher-intents']}
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
@@ -132,6 +132,34 @@ for route in merchant_review_routes:
         if route=='tip-intents': assert row['order_public_id']=='CI-ORDER-'+suffix.upper()
     assert request('merchant/'+route+'?page=2&page_size=1',200,token=a)['items']==[]
     request('merchant/'+route+'?merchant_id=102',422,token=a)
+admin_engagement_routes=[('tasks',1),('task-submissions',1),('ad-placements',1),('ad-reviews',1),('ad-view-reports',2)]
+for route,total in admin_engagement_routes:
+    request('admin/'+route,401)
+    request('admin/'+route,403,token=a)
+    first=request('admin/'+route+'?page=1&page_size=1',200,token=admin)
+    second=request('admin/'+route+'?page=2&page_size=1',200,token=admin)
+    assert first['total']==second['total']==total and len(first['items'])==1
+    assert len(second['items'])==(1 if total>1 else 0)
+    if total>1: assert first['items'][0]['id']!=second['items'][0]['id']
+    assert 'actor_user_id' not in first['items'][0] and 'evidence_hash' not in first['items'][0]
+    request('admin/'+route+'?page=0',422,token=admin)
+assert request('admin/tasks',200,token=admin)['items'][0]['state']=='draft'
+assert request('admin/task-submissions',200,token=admin)['items'][0]['state']=='unverified'
+assert request('admin/ad-reviews',200,token=admin)['items'][0]['state']=='pending_review'
+merchant_engagement_routes=['ad-content','ad-view-reports']
+for route in merchant_engagement_routes:
+    request('merchant/'+route,401)
+    request('merchant/'+route,403,token=admin)
+    for token,suffix in [(a,'a'),(b,'b')]:
+        rows=request('merchant/'+route,200,token=token)
+        assert rows['total']==1 and len(rows['items'])==1
+        row=rows['items'][0]
+        assert row['merchant_public_id']=='ci-shop-'+suffix and row['title']=='CI Ad '+suffix.upper()
+        assert all(k not in row for k in ['actor_user_id','event_key','evidence_hash','user_id','user_public_id','content_hash'])
+        if route=='ad-content': assert row['state']=='draft' and row['review_state']==('pending_review' if suffix=='a' else 'not_requested')
+        else: assert row['state']=='unverified'
+    assert request('merchant/'+route+'?page=2&page_size=1',200,token=a)['items']==[]
+    request('merchant/'+route+'?merchant_id=102',422,token=a)
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')
@@ -142,8 +170,8 @@ assert [x['name'] for x in request('merchant/stores',200,token=staff)['items']]=
 request('merchant/orders',403,token=staff)
 request('merchant/orders/detail?public_id=CI-ORDER-A',403,token=staff)
 request('merchant/inventory',403,token=staff)
-for route in finance_routes+merchant_review_routes: request('merchant/'+route,403,token=staff)
-for route,_ in admin_review_routes: request('admin/'+route,403,token=staff)
+for route in finance_routes+merchant_review_routes+merchant_engagement_routes: request('merchant/'+route,403,token=staff)
+for route,_ in admin_review_routes+admin_engagement_routes: request('admin/'+route,403,token=staff)
 request('admin/voucher-batches',403,token=staff)
 assert request('merchant/orders/detail?public_id=CI-ORDER-B',200,token=b)['items'][0]['sku_name_snapshot']=='Snapshot B'
 request('merchant/orders/detail?public_id=CI-ORDER-A',404,token=b)

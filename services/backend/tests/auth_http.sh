@@ -9,6 +9,7 @@ docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIF
 php services/backend/tests/seed_auth.php
 php services/backend/tests/seed_finance_reads.php
 php services/backend/tests/seed_review_reads.php
+php services/backend/tests/seed_engagement_reads.php
 cd services/backend/src
 work=$(mktemp -d)
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
@@ -46,4 +47,13 @@ DELETE FROM rank_config_versions WHERE version_key='ci-read-rank';
 SQL
 php ../tests/review_drafts.php
 
+# Clear synthetic read fixtures before isolated service tests.
+docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+DELETE FROM ad_view_reports WHERE event_key IN ('ci-read-view-a','ci-read-view-b');
+DELETE FROM ad_review_requests WHERE request_key='ci-read-ad-review-a';
+DELETE FROM ad_content_drafts WHERE version_key IN ('ci-read-ad-a','ci-read-ad-b');
+DELETE FROM ad_placements WHERE placement_key='ci-read-placement';
+DELETE FROM task_submissions WHERE event_key='ci-read-submission';
+DELETE FROM task_definitions WHERE task_key='ci-read-task';
+SQL
 php ../tests/engagement_drafts.php

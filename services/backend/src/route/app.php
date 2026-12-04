@@ -34,6 +34,13 @@ Route::get('api/v1/admin/rank-definitions', function (\think\Request $request) {
 Route::get('api/v1/admin/rank-reviews', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-rank-reviews'); });
 Route::get('api/v1/merchant/concession-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-concession-drafts'); });
 Route::get('api/v1/merchant/tip-intents', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-tip-intents'); });
+Route::get('api/v1/admin/tasks', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-tasks'); });
+Route::get('api/v1/admin/task-submissions', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-task-submissions'); });
+Route::get('api/v1/admin/ad-placements', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-ad-placements'); });
+Route::get('api/v1/admin/ad-reviews', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-ad-reviews'); });
+Route::get('api/v1/admin/ad-view-reports', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-ad-view-reports'); });
+Route::get('api/v1/merchant/ad-content', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-ad-content'); });
+Route::get('api/v1/merchant/ad-view-reports', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-ad-view-reports'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

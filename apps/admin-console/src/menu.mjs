@@ -150,11 +150,11 @@ export const menus = [
     "children": [
       {
         "key": "tasks-1",
-        "label": "任务配置"
+        "label": "任务配置草稿"
       },
       {
         "key": "tasks-2",
-        "label": "完成记录"
+        "label": "待验证任务记录"
       }
     ]
   },
@@ -164,15 +164,15 @@ export const menus = [
     "children": [
       {
         "key": "ads-1",
-        "label": "广告位"
+        "label": "广告位草稿"
       },
       {
         "key": "ads-2",
-        "label": "广告审核"
+        "label": "广告待审核"
       },
       {
         "key": "ads-3",
-        "label": "统计"
+        "label": "待验证观看记录"
       }
     ]
   },

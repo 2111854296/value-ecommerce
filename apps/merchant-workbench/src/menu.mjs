@@ -122,11 +122,11 @@ export const menus = [
     "children": [
       {
         "key": "ads-1",
-        "label": "广告列表"
+        "label": "广告内容草稿"
       },
       {
         "key": "ads-2",
-        "label": "投放统计"
+        "label": "待验证观看记录"
       }
     ]
   },

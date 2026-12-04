@@ -12,6 +12,6 @@ export async function api(path,{token,body,signal}={}){
   return data.data;
 }
 export const portal="merchant";
-export const livePages={"shop-2":["merchant/stores","门店管理"],"products-1":["merchant/products","商品列表"],"orders-1":["merchant/orders","订单列表"],"products-2":["merchant/inventory","库存查询"],"contribution-1":["merchant/contribution-accounts","账户记录"],"contribution-2":["merchant/contribution-entries","流水明细"],"vouchers-1":["merchant/voucher-accounts","代金券账户"],"vouchers-2":["merchant/voucher-intents","生命周期草稿"],"reward-1":["merchant/concession-drafts","让利配置草稿"],"reward-2":["merchant/tip-intents","打赏意图草稿"]};
+export const livePages={"shop-2":["merchant/stores","门店管理"],"products-1":["merchant/products","商品列表"],"orders-1":["merchant/orders","订单列表"],"products-2":["merchant/inventory","库存查询"],"contribution-1":["merchant/contribution-accounts","账户记录"],"contribution-2":["merchant/contribution-entries","流水明细"],"vouchers-1":["merchant/voucher-accounts","代金券账户"],"vouchers-2":["merchant/voucher-intents","生命周期草稿"],"reward-1":["merchant/concession-drafts","让利配置草稿"],"reward-2":["merchant/tip-intents","打赏意图草稿"],"ads-1":["merchant/ad-content","广告内容草稿"],"ads-2":["merchant/ad-view-reports","待验证观看记录"]};
 
 export const pagePermission=key=>livePages[key]?.[0].replace('/','-');

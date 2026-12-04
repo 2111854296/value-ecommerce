@@ -8,6 +8,7 @@ docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIF
 VALUE_CI_BROWSER_PAGING=1 php services/backend/tests/seed_auth.php
 php services/backend/tests/seed_finance_reads.php
 php services/backend/tests/seed_review_reads.php
+php services/backend/tests/seed_engagement_reads.php
 work=$(mktemp -d)
 pids=()
 cleanup(){ for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; rm -rf "$work"; }
