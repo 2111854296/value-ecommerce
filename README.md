@@ -30,7 +30,14 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十一批 DB-15A 供应链数据库基础待 CI。按最新开发分支代码 Commit 查询 push Foundation CI，核验日志；失败修复重测，成功继续 DB-15B；不重复运行。
+第二十一批 DB-15A 供应链数据库基础。实际被测 Commit `4d57f95a0a3cfbe6a742ce17409fdf053502c75b`，[Foundation CI Run 47446469279](https://github.com/2111854296/value-ecommerce/actions/runs/47446469279)。以下为交接时观察状态，接续须重新实时查询：
+- browser-integration Job 145437089438: in_progress/pending
+- backend-api Job 145437089628: completed/success
+- database-migration Job 145437089698: completed/success
+- admin-build Job 145437089740: completed/success
+- merchant-build Job 145437089913: completed/success
+- 已核验数据库日志：2026-12-04T23:24:56.8766096Z Supply chain draft migration: 46 tables, 85 foreign keys; ten invalid insert rejections, scoped keys, rollback and unchanged order/catalog/inventory passed。
+下一窗口先检查本轮实际 CI 最终结果及日志，不要把仅文档提交作为被测代码，不重复运行；失败修复重测，全部成功才记录验收并继续 DB-15B 内部供应链服务层（认证授权、有效状态、幂等冲突、事务与追加审计）；不接真实采购、支付、第三方凭据、生产环境。消费者 APP 最后。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
