@@ -75,3 +75,5 @@ DELETE e FROM risk_case_events e JOIN risk_review_cases c ON c.merchant_id=e.mer
 DELETE FROM risk_review_cases WHERE case_key IN ('ci-risk-read-a','ci-risk-read-b');
 SQL
 php ../tests/risk_review.php
+
+php ../tests/supply_drafts.php

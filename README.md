@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第二十批最终验收 CI-20
-已验证代码 Commit `5c11b42e14501b5ead5b3a8a72f0b942214a2ae0`，[Run 47409611550](https://github.com/2111854296/value-ecommerce/actions/runs/47409611550) completed/success，5/5 Job。backend-api 145309283730：305项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿、32项任务广告草稿、30项视频草稿、26项风险审核真实检查通过；browser-integration 145309283967：71项真实Chromium通过；database-migration 145309283516：43表78外键；admin-build 145309283004、merchant-build 145309283489 成功。2026-12-04T19:36:21.7136876Z Real Chromium login/list/logout/tenant checks passed: 71。平台风险案件及操作审计只读管理验收通过。历史 pending 记录为当时观察，不代表最终状态。
+## 第二十一批最终验收 CI-21
+已验证 Commit `4d57f95a0a3cfbe6a742ce17409fdf053502c75b`，[Run 47446469279](https://github.com/2111854296/value-ecommerce/actions/runs/47446469279) completed/success，5/5 Job。database-migration 145437089698：46表85外键、10类拒绝、作用域、回滚和订单商品库存不变；backend-api 145437089628：305项HTTP、18项订单、30项库存、26项贡献值、30项券计划、30项职级、32项任务广告、30项视频、26项风险审核回归通过；browser-integration 145437089438：71项真实Chromium通过；admin-build 145437089740、merchant-build 145437089913 成功。2026-12-04T23:26:22.7383200Z Real Chromium login/list/logout/tenant checks passed: 71。DB-15A验收通过。
 
 ## 代码分区
 
@@ -30,14 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十一批 DB-15A 供应链数据库基础。实际被测 Commit `4d57f95a0a3cfbe6a742ce17409fdf053502c75b`，[Foundation CI Run 47446469279](https://github.com/2111854296/value-ecommerce/actions/runs/47446469279)。以下为交接时观察状态，接续须重新实时查询：
-- browser-integration Job 145437089438: in_progress/pending
-- backend-api Job 145437089628: completed/success
-- database-migration Job 145437089698: completed/success
-- admin-build Job 145437089740: completed/success
-- merchant-build Job 145437089913: completed/success
-- 已核验数据库日志：2026-12-04T23:24:56.8766096Z Supply chain draft migration: 46 tables, 85 foreign keys; ten invalid insert rejections, scoped keys, rollback and unchanged order/catalog/inventory passed。
-下一窗口先检查本轮实际 CI 最终结果及日志，不要把仅文档提交作为被测代码，不重复运行；失败修复重测，全部成功才记录验收并继续 DB-15B 内部供应链服务层（认证授权、有效状态、幂等冲突、事务与追加审计）；不接真实采购、支付、第三方凭据、生产环境。消费者 APP 最后。
+第二十二批 DB-15B 内部供应链服务待CI。先以最新代码提交查询 push Foundation CI，核对Run、Job及真实日志；失败修复重测，成功继续供应链只读管理；不重复运行。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -391,3 +384,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 ## 第二十一批 DB-15A 供应链数据库基础（待 CI）
 新增013迁移：supply_suppliers、supply_sku_mappings、supply_sync_drafts，目标46表85外键。供应商按商家归属，外部SKU键按商家与供应商区分，内部SKU使用租户复合外键；同步草稿仅保存请求键、输入指纹和操作人，不保存第三方凭据、真实响应或客户数据，不表示实际同步成功。CI 专项检查跨商家引用、未知操作人、唯一业务键、同一外部键跨供应商隔离、事务回滚及现有库存/订单不变。ASCII区分大小写键及草稿状态为暂定技术设计；唯一约束不是完整幂等服务，调用方认证、授权、有效状态、重放冲突校验、追加审计、真实同步适配器仍待 DB-15B。无HTTP写入、采购、支付、库存变动、网络请求、定时任务及生产迁移。CI 未验前不得标完成。
 接续：以开发分支最新非文档提交查询 push Foundation CI，确认 Run ID、5个 Job及实际日志；失败修复重测，成功后记录证据并继续 DB-15B 服务层。APP最后。
+
+## 第二十二批 DB-15B 内部供应链服务（待CI）
+新增014迁移 supply_audit_events（目标47表87外键）、SupplyDraftService：仅当前启用商家的启用 merchant-owner（可信调用方先认证）创建供应商草稿、不可变SKU映射、同步请求草稿和停用供应商。锁定商家及权限后事务内写入，作用域、有效状态、指纹冲突、并发重放、追加审计与失败回滚专项测试。ASCII键字符集和长度、仅owner、停用后不再写入、不可变映射均为暂定最小权限及技术规则，不是正式采购授权；同步输入哈希仅标识调用方草稿，不验证外部数据。审计仅服务追加，非防篡改存储；未开放HTTP写入、真实同步/采购/支付、库存变更、自动调度或生产部署。CI须核验后才标完成。下一步：通过后推进供应链只读API、平台及商家联调，APP最后。
