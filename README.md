@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第十四批最终验收 CI-14
-已验证代码 Commit `fa0bb3ece4b7a19ccec32a8a73414f1be122c7cf`，[Run 47393675247](https://github.com/2111854296/value-ecommerce/actions/runs/47393675247) completed/success，5/5 Job。backend-api 145253394447：173项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿真实检查通过；browser-integration 145253394459：47项真实Chromium通过；database-migration 145253394115：31表52外键；merchant-build 145253393956、admin-build 145253394484 成功。服务商网格、职级及商家审核草稿只读管理验收通过。
+## 第十五批最终验收 CI-15
+已验证代码 Commit `457fa5f53e1bb51bf4758a749698219d8eba81a2`，[Run 47396336973](https://github.com/2111854296/value-ecommerce/actions/runs/47396336973) completed/success，5/5 Job。backend-api 145262737522：173项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿、32项任务广告草稿真实检查通过；browser-integration 145262737194：47项真实Chromium通过；database-migration 145262737303：37表65外键；merchant-build 145262737184、admin-build 145262737108 成功。任务及广告审核基础验收通过。
 
 ## 代码分区
 
@@ -30,7 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第十五批 CI Run 47396336973，Commit 457fa5f53e1bb51bf4758a749698219d8eba81a2。核验真实CI，失败修复重测，成功继续DB-11B/12B任务及广告管理联调；不重复运行。
+第十六批 CI Run 47398966354，Commit e8ca6faa49066d8893187ed7bafaded27c461845。核验真实CI，失败修复重测，成功继续DB-13短视频内容、审核与商品关联基础；不重复运行。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -269,4 +269,19 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - 2026-12-04T18:19:25.5504071Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
 - 2026-12-04T18:19:25.6560260Z Review drafts real MySQL: 30 checks passed (rank versions, review drafts, tenant references, replay, no execution)
 - 2026-12-04T18:19:25.7275513Z Engagement drafts real MySQL: 32 checks passed (task drafts, unverified evidence, ad review, scope, replay, no execution)
+接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+## 第十五批最终验收 CI-15
+已验证代码 Commit `457fa5f53e1bb51bf4758a749698219d8eba81a2`，[Run 47396336973](https://github.com/2111854296/value-ecommerce/actions/runs/47396336973) completed/success，5/5 Job。backend-api 145262737522：173项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿、32项任务广告草稿真实检查通过；browser-integration 145262737194：47项真实Chromium通过；database-migration 145262737303：37表65外键；merchant-build 145262737184、admin-build 145262737108 成功。任务及广告审核基础验收通过。
+
+## 第十六批 DB-11B/12B 任务及广告只读管理联调
+被测 Commit `e8ca6faa49066d8893187ed7bafaded27c461845`，[Foundation CI 47398966354](https://github.com/2111854296/value-ecommerce/actions/runs/47398966354)：in_progress/pending。
+- admin-build Job 145271912488: completed/success
+- browser-integration Job 145271912842: in_progress/pending
+- backend-api Job 145271912892: in_progress/pending
+- merchant-build Job 145271912925: completed/success
+- database-migration Job 145271913123: completed/success
+新增7个只读API及管理列表：平台任务配置草稿、待验证任务记录、广告位草稿、待审核申请、待验证观看记录；商家广告内容草稿及待验证观看记录。分页与计数同授权范围，商家仅可查看会话所属商家内容，普通店员默认拒绝；不返回商家观看用户身份、证据哈希、内部事件键或操作人。显示未申请审核/待审核/待验证，不将证据记录作为有效完成、曝光、投放、计费或奖励。平台任务证据只返回任务和用户公开编号，个人数据权限及留存策略仍需确认。测试合成夹具与专项事务隔离。未新增表，仍37表65外键；未接生产数据库。正式广告审核、任务完成验证、反作弊、写入权限、用户同意及奖励业务规则待确认。
+实际日志：
+- 2026-12-04T18:33:51.3900815Z Engagement draft migration: 37 tables, 65 foreign keys
 接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。

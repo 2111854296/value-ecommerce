@@ -154,3 +154,21 @@ Job 145148300037 成功；继续 lockfile、浏览器验收、分包及实际认
 
 - [ ] DB-09B/10B：平台服务商网格与职级审核草稿、商家让利打赏只读管理及浏览器验收。
 - [ ] DB-11/12：任务中心和广告内容基础；未确认的奖励、实际资金操作及自动调度不开放。完整权限、生产安全和服务商详情及写入仍待推进。
+
+## 第十五批最终验收 CI-15
+已验证代码 Commit `457fa5f53e1bb51bf4758a749698219d8eba81a2`，[Run 47396336973](https://github.com/2111854296/value-ecommerce/actions/runs/47396336973) completed/success，5/5 Job。backend-api 145262737522：173项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿、32项任务广告草稿真实检查通过；browser-integration 145262737194：47项真实Chromium通过；database-migration 145262737303：37表65外键；merchant-build 145262737184、admin-build 145262737108 成功。任务及广告审核基础验收通过。
+
+## 第十六批 DB-11B/12B 任务及广告只读管理联调
+被测 Commit `e8ca6faa49066d8893187ed7bafaded27c461845`，[Foundation CI 47398966354](https://github.com/2111854296/value-ecommerce/actions/runs/47398966354)：in_progress/pending。
+- admin-build Job 145271912488: completed/success
+- browser-integration Job 145271912842: in_progress/pending
+- backend-api Job 145271912892: in_progress/pending
+- merchant-build Job 145271912925: completed/success
+- database-migration Job 145271913123: completed/success
+新增7个只读API及管理列表：平台任务配置草稿、待验证任务记录、广告位草稿、待审核申请、待验证观看记录；商家广告内容草稿及待验证观看记录。分页与计数同授权范围，商家仅可查看会话所属商家内容，普通店员默认拒绝；不返回商家观看用户身份、证据哈希、内部事件键或操作人。显示未申请审核/待审核/待验证，不将证据记录作为有效完成、曝光、投放、计费或奖励。平台任务证据只返回任务和用户公开编号，个人数据权限及留存策略仍需确认。测试合成夹具与专项事务隔离。未新增表，仍37表65外键；未接生产数据库。正式广告审核、任务完成验证、反作弊、写入权限、用户同意及奖励业务规则待确认。
+实际日志：
+- 2026-12-04T18:33:51.3900815Z Engagement draft migration: 37 tables, 65 foreign keys
+接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+- [ ] DB-11B/12B：平台任务与广告、商家广告只读列表、权限隔离、分页、真实浏览器验收。
+- [ ] DB-13：短视频内容草稿、审核与商品关联基础，正式内容审核与分佣规则另行确认。继续正式业务授权、账务安全与依赖锁定。
