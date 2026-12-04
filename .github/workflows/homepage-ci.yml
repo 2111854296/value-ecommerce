@@ -66,3 +66,16 @@ jobs:
               else:
                   print("Port 80 bindable at time of check")
           PY
+      - name: Read-only deployment readiness checks
+        shell: bash
+        run: |
+          set +e
+          if command -v nginx >/dev/null 2>&1 || test -x /usr/sbin/nginx; then echo 'nginx installed: yes'; else echo 'nginx installed: not detected'; fi
+          printf 'nginx service: '; systemctl is-active nginx 2>/dev/null || true
+          if command -v ss >/dev/null; then if ss -H -ltn 'sport = :80' | grep -q .; then echo 'TCP 80 listening: yes'; else echo 'TCP 80 listening: not detected'; fi; else echo 'ss unavailable'; fi
+          if command -v sudo >/dev/null; then
+            if timeout 5 sudo -n -l >/dev/null 2>&1; then echo 'noninteractive sudo listing: available'; else echo 'noninteractive sudo listing: unavailable'; fi
+            if timeout 5 sudo -n -l /usr/sbin/nginx -t >/dev/null 2>&1; then echo 'sudo nginx test policy: permitted'; else echo 'sudo nginx test policy: not confirmed'; fi
+            if timeout 5 sudo -n -l /usr/bin/systemctl reload nginx >/dev/null 2>&1; then echo 'sudo nginx reload policy: permitted'; else echo 'sudo nginx reload policy: not confirmed'; fi
+          else echo 'sudo unavailable'; fi
+          if curl --silent --show-error --max-time 5 --output /dev/null --write-out 'Local HTTP status: %{http_code}\n' -H 'Host: b.aikissgo.com' http://127.0.0.1/; then :; else echo 'Local HTTP unavailable'; fi
