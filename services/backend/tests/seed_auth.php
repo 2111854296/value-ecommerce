@@ -24,3 +24,9 @@ $pdo->exec("INSERT INTO order_items(merchant_id,order_id,sku_id,sku_name_snapsho
 $pdo->exec("INSERT INTO order_status_events(merchant_id,order_id,actor_user_id,event_key,from_status,to_status) VALUES (101,101,102,'fixture-created',NULL,'draft'),(101,101,102,'fixture-reserved','draft','reserved'),(102,102,103,'fixture-created',NULL,'draft')");
 $pdo->exec("UPDATE orders SET status='reserved' WHERE id=101");
 $pdo->exec("INSERT INTO order_stock_reservations(merchant_id,order_id,store_id,sku_id,quantity) VALUES (101,101,101,201,2)");
+
+// Browser-specific fixtures are added by the browser runner only.
+if (getenv('VALUE_CI_BROWSER_PAGING')==='1') {
+    $stmt=$pdo->prepare('INSERT INTO users(public_id) VALUES (?)');
+    for($i=1;$i<=8;$i++)$stmt->execute(['ci-paging-'.$i]);
+}

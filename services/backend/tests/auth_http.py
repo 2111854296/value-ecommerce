@@ -63,6 +63,14 @@ assert len(inv)==1 and inv[0]['sku_code']=='SKU-A-DETAIL' and int(inv[0]['availa
 assert {x['sku_code'] for x in request('admin/inventory',200,token=admin)['items']}=={'SKU-A-DETAIL','SKU-B-DETAIL'}
 request('admin/inventory',403,token=a)
 request('merchant/inventory?merchant_id=102',422,token=a)
+for route,token,total in [('admin/users',admin,5),('admin/merchants',admin,2),('admin/orders',admin,2),('admin/inventory',admin,2),('merchant/stores',a,1),('merchant/products',a,1),('merchant/orders',a,1),('merchant/inventory',a,1)]:
+    first=request(route+'?page=1&page_size=1',200,token=token)
+    assert first['total']==total and first['page']==1 and first['page_size']==1 and len(first['items'])==1
+    second=request(route+'?page=2&page_size=1',200,token=token)
+    assert second['total']==total and second['page']==2 and len(second['items'])==(1 if total>1 else 0)
+    if total>1: assert first['items']!=second['items']
+for query in ['page=0','page=-1','page=10001','page=1.2','page_size=101','page_size=0','page[]=1','page_size=1%20OR%201=1']:
+    request('merchant/orders?'+query,422,token=a)
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')

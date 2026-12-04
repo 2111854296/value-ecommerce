@@ -60,4 +60,21 @@ $rows=quantities($db);check((int)$rows[0]['reserved_quantity']===7&&(int)$rows[0
 $winner=state($db,$c)==='reserved'?$c:$d;
 move($db,$winner,'cancel','race-cancel');
 check(quantities($db)===$base,'race winner releases exactly once');
+
+$e=draft($db,'expiry-a',[['sku_id'=>101,'quantity'=>2]]);
+$deadline=time()+600;
+reject(fn()=>OrderStockService::transition($db,101,102,$e,'reserve','bad-deadline',time()-1),'INVALID_DEADLINE');
+check(OrderStockService::transition($db,101,102,$e,'reserve','expiry-reserve',$deadline)['status']==='reserved','explicit future deadline');
+reject(fn()=>OrderStockService::transition($db,101,102,$e,'reserve','expiry-reserve',$deadline+1),'IDEMPOTENCY_CONFLICT');
+reject(fn()=>move($db,$e,'expire','system-expire'),'NOT_EXPIRED');
+$st=$db->prepare("UPDATE orders SET reservation_expires_at=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE public_id=?");$st->execute([$e]);
+check(move($db,$e,'expire','system-expire')['status']==='expired','expired reservation released');
+check(quantities($db)===$base,'expiry releases stock without decrement');
+check(move($db,$e,'expire','system-expire')['replayed']&&quantities($db)===$base,'expiry replay no double release');
+reject(fn()=>move($db,$e,'cancel','cancel-expired'),'INVALID_STATE');
+$f=draft($db,'no-expiry-a',[['sku_id'=>101,'quantity'=>1]]);
+move($db,$f,'reserve','no-expiry-reserve');
+reject(fn()=>move($db,$f,'expire','system-expire'),'NOT_EXPIRED');
+move($db,$f,'cancel','no-expiry-cancel');
+check(quantities($db)===$base,'null deadline not automatically expired');
 echo "Order stock real MySQL: $checks checks passed (state, reservation, rollback, replay, concurrent sessions)\n";

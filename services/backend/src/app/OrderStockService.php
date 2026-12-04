@@ -14,31 +14,34 @@ final class OrderStockService
     {
         $st=$db->prepare($sql);$st->execute($args);return $st;
     }
-    public static function transition(PDO $db,int $merchant,int $actor,string $public,string $action,string $key): array
+    public static function transition(PDO $db,int $merchant,int $actor,string $public,string $action,string $key,?int $expiresAt=null): array
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
-        if (min($merchant,$actor)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!in_array($action,['reserve','cancel'],true)||!preg_match('/^[a-z0-9_-]{1,80}$/D',$key)||$key==='draft-created')
+        if (min($merchant,$actor)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!in_array($action,['reserve','cancel','expire'],true)||!preg_match('/^[a-z0-9_-]{1,80}$/D',$key)||$key==='draft-created'||($action==='expire')!==($key==='system-expire')||($expiresAt!==null&&($action!=='reserve'||$expiresAt<1||$expiresAt>253402300799)))
             throw new DomainException('INVALID_TRANSITION');
-        $target=$action==='reserve'?'reserved':'cancelled';
+        $target=match($action){'reserve'=>'reserved','cancel'=>'cancelled','expire'=>'expired'};
+        $deadline=$expiresAt===null?null:gmdate('Y-m-d H:i:s',$expiresAt);
         $source=$action==='reserve'?'draft':'reserved';
         $db->beginTransaction();
         try {
             // Same merchant-first locking order as draft service.
             if (!self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
             if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn()) throw new DomainException('INVALID_ACTOR');
-            $o=self::q($db,'SELECT id,store_id,status,request_hash FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
+            $o=self::q($db,'SELECT id,store_id,status,request_hash,reservation_expires_at FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
             if (!$o) throw new DomainException('ORDER_NOT_FOUND');
             if (!is_string($o['request_hash'])) throw new DomainException('LEGACY_ORDER');
             $oid=(int)$o['id'];$store=(int)$o['store_id'];
             $event=self::q($db,'SELECT actor_user_id,from_status,to_status FROM order_status_events WHERE merchant_id=? AND order_id=? AND event_key=?',[$merchant,$oid,$key])->fetch(PDO::FETCH_ASSOC);
             if ($event) {
-                if ((int)$event['actor_user_id']!==$actor||$event['from_status']!==$source||$event['to_status']!==$target)
+                if ((int)$event['actor_user_id']!==$actor||$event['from_status']!==$source||$event['to_status']!==$target||($action==='reserve'&&$o['reservation_expires_at']!==$deadline))
                     throw new DomainException('IDEMPOTENCY_CONFLICT');
                 $db->commit();
                 return ['public_id'=>$public,'status'=>$o['status'],'event_status'=>$target,'replayed'=>true];
             }
             if ($o['status']!==$source) throw new DomainException('INVALID_STATE');
+            if ($action==='expire'&&($o['reservation_expires_at']===null||strtotime($o['reservation_expires_at'].' UTC')>time())) throw new DomainException('NOT_EXPIRED');
             if ($action==='reserve') {
+                if ($expiresAt!==null&&$expiresAt<=time()) throw new DomainException('INVALID_DEADLINE');
                 if (!self::q($db,'SELECT id FROM stores WHERE merchant_id=? AND id=? AND status=1 FOR UPDATE',[$merchant,$store])->fetchColumn()) throw new DomainException('INVALID_STORE');
                 $lines=self::q($db,'SELECT sku_id,quantity FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
                 if (!$lines) throw new DomainException('EMPTY_ORDER');
@@ -64,7 +67,8 @@ final class OrderStockService
                     self::q($db,'UPDATE order_stock_reservations SET released_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND sku_id=?',[$merchant,$oid,$sku]);
                 }
             }
-            self::q($db,'UPDATE orders SET status=? WHERE merchant_id=? AND id=?',[$target,$merchant,$oid]);
+            if ($action==='reserve') self::q($db,'UPDATE orders SET status=?,reservation_expires_at=? WHERE merchant_id=? AND id=?',[$target,$deadline,$merchant,$oid]);
+            else self::q($db,'UPDATE orders SET status=? WHERE merchant_id=? AND id=?',[$target,$merchant,$oid]);
             self::q($db,'INSERT INTO order_status_events(merchant_id,order_id,actor_user_id,event_key,from_status,to_status) VALUES (?,?,?,?,?,?)',[$merchant,$oid,$actor,$key,$source,$target]);
             $db->commit();
             return ['public_id'=>$public,'status'=>$target,'event_status'=>$target,'replayed'=>false];

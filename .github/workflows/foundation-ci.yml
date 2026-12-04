@@ -103,6 +103,15 @@ jobs:
           test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='value_ecommerce_ci'")" = 32
           test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM inventory WHERE reserved_quantity<>0")" = 0
           echo 'Stock reservation migration: 21 tables, 32 foreign keys'
+      - name: Reservation deadline migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < services/backend/database/migrations/006_reservation_deadline.sql
+          test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='value_ecommerce_ci' AND table_name='orders' AND column_name='reservation_expires_at'")" = 1
+          test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM orders WHERE reservation_expires_at IS NOT NULL")" = 0
+          echo 'Reservation deadline migration preserves legacy orders'
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
   backend-api:

@@ -155,19 +155,33 @@ final class AuthApi
                 unset($order['id'],$order['merchant_id']);
                 return self::ok(['order'=>$order,'items'=>array_slice($items,0,100),'events'=>array_slice($events,0,100),'reservations'=>array_slice($reservations,0,100),'truncated'=>count($items)>100||count($events)>100||count($reservations)>100]);
             }
-            $rows = match($kind) {
-                'admin-users'=>self::query($db,'SELECT public_id,status,created_at FROM users ORDER BY id LIMIT 100')->fetchAll(),
-                'admin-merchants'=>self::query($db,'SELECT public_id,name,status FROM merchants ORDER BY id LIMIT 100')->fetchAll(),
-                'merchant-stores'=>self::query($db,'SELECT id,name,status FROM stores WHERE merchant_id=? ORDER BY id LIMIT 100',[$merchant])->fetchAll(),
-                'merchant-products'=>self::query($db,'SELECT id,name,status FROM products WHERE merchant_id=? ORDER BY id LIMIT 100',[$merchant])->fetchAll(),
-                'admin-orders'=>self::query($db,'SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id ORDER BY o.id LIMIT 100')->fetchAll(),
-                'merchant-orders'=>self::query($db,'SELECT public_id,status,total_amount,created_at FROM orders WHERE merchant_id=? ORDER BY id LIMIT 100',[$merchant])->fetchAll(),
-                'admin-inventory'=>self::query($db,"SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id ORDER BY i.merchant_id,i.store_id,i.sku_id LIMIT 100")->fetchAll(),
-                'merchant-inventory'=>self::query($db,"SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id WHERE i.merchant_id=? ORDER BY i.store_id,i.sku_id LIMIT 100",[$merchant])->fetchAll(),
+            $rawPage=$request->get('page','1');$rawSize=$request->get('page_size','100');
+            if ((!is_string($rawPage)&&!is_int($rawPage))||(!is_string($rawSize)&&!is_int($rawSize))||
+                !preg_match('/^[1-9][0-9]{0,4}$/D',(string)$rawPage)||!preg_match('/^[1-9][0-9]{0,2}$/D',(string)$rawSize)) return self::error('INVALID_REQUEST',422);
+            $page=(int)$rawPage;$size=(int)$rawSize;
+            if ($page>10000||$size>100) return self::error('INVALID_REQUEST',422);
+            $query=match($kind) {
+                'admin-users'=>['SELECT public_id,status,created_at FROM users ORDER BY id',[]],
+                'admin-merchants'=>['SELECT public_id,name,status FROM merchants ORDER BY id',[]],
+                'merchant-stores'=>['SELECT id,name,status FROM stores WHERE merchant_id=? ORDER BY id',[$merchant]],
+                'merchant-products'=>['SELECT id,name,status FROM products WHERE merchant_id=? ORDER BY id',[$merchant]],
+                'admin-orders'=>['SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id ORDER BY o.id',[]],
+                'merchant-orders'=>['SELECT public_id,status,total_amount,created_at FROM orders WHERE merchant_id=? ORDER BY id',[$merchant]],
+                'admin-inventory'=>["SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id ORDER BY i.merchant_id,i.store_id,i.sku_id",[]],
+                'merchant-inventory'=>["SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id WHERE i.merchant_id=? ORDER BY i.store_id,i.sku_id",[$merchant]],
                 default=>null,
             };
-            if ($rows===null) return self::error('NOT_FOUND',404);
-            return self::ok(['items'=>$rows,'limit'=>100]);
+            if ($query===null) return self::error('NOT_FOUND',404);
+            [$sql,$args]=$query;
+            // Both count and page share the exact same fixed tenant-scoped query.
+            // Only validated bounded integers enter LIMIT/OFFSET.
+            $offset=($page-1)*$size;
+            $countSql=preg_replace('/ ORDER BY [^;]+$/D','',$sql);
+            $db->beginTransaction();
+            $total=(int)self::query($db,'SELECT COUNT(*) FROM ('.$countSql.') AS scoped_rows',$args)->fetchColumn();
+            $rows=self::query($db,$sql.' LIMIT '.$size.' OFFSET '.$offset,$args)->fetchAll();
+            $db->commit();
+            return self::ok(['items'=>$rows,'limit'=>$size,'page'=>$page,'page_size'=>$size,'total'=>$total]);
         } catch (PDOException|\RuntimeException $e) { if (isset($db)&&$db->inTransaction()) $db->rollBack(); return self::error('SERVICE_UNAVAILABLE',503); }
     }
 

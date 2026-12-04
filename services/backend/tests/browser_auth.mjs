@@ -41,6 +41,14 @@ try{
  const admin=await browser.newPage();
  await login(admin,18762,'admin');
  await list(admin,'用户管理','用户列表','users','users-1','ci-admin');
+ const next=admin.getByRole('button',{name:'下一页',exact:true});
+ await next.click();
+ await admin.getByRole('cell',{name:'ci-paging-8',exact:true}).waitFor();
+ assert.equal(await admin.getByRole('cell',{name:'ci-admin',exact:true}).count(),0);
+ assert.match(await admin.getByTestId('page-summary').innerText(),/第 2 页.*13 条/);
+ await admin.getByRole('button',{name:'上一页',exact:true}).click();
+ await admin.getByRole('cell',{name:'ci-admin',exact:true}).waitFor();
+ checks++;
  await list(admin,'商家管理','商家列表','merchants','merchants-2','Shop A');
  assert.equal(await admin.getByRole('cell',{name:'Shop B',exact:true}).count(),1);
  await list(admin,'订单与支付','订单列表','orders','orders-1','CI-ORDER-A');
