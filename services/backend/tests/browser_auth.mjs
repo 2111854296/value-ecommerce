@@ -56,6 +56,11 @@ try{
  await detail(admin,'A','B');
  await list(admin,'商品与供应链','分类库存','products','products-2','SKU-A-DETAIL');
  assert.equal(await admin.getByRole('cell',{name:'SKU-B-DETAIL',exact:true}).count(),1);
+ await list(admin,'商品与供应链','供应商档案','products','products-4','CI Supply A');
+ assert.equal(await admin.getByRole('cell',{name:'CI Supply B',exact:true}).count(),1);
+ await list(admin,'商品与供应链','供应链商品映射','products','products-5','ci-external-b');
+ await list(admin,'商品与供应链','供应链同步草稿','products','products-6','CI Supply B');
+ await list(admin,'商品与供应链','供应链操作审计','products','products-7','停用供应商');
  await list(admin,'贡献值管理','账户列表','contribution','contribution-1','ci-shop-a');
  assert.equal(await admin.getByRole('cell',{name:'ci-no-role',exact:true}).count(),1);
  await list(admin,'贡献值管理','流水记录','contribution','contribution-2','ci-shop-b');
@@ -97,6 +102,10 @@ try{
  await list(page,'订单管理','订单列表','orders','orders-1','CI-ORDER-'+own,'CI-ORDER-'+other);
  await detail(page,own,other);
  await list(page,'商品管理','分类库存','products','products-2','SKU-'+own+'-DETAIL','SKU-'+other+'-DETAIL');
+ await list(page,'商品管理','供应商档案','products','products-4','CI Supply '+own,'CI Supply '+other);
+ await list(page,'商品管理','供应链商品映射','products','products-5','ci-external-'+own.toLowerCase(),'ci-external-'+other.toLowerCase());
+ await list(page,'商品管理','供应链同步草稿','products','products-6','CI Supply '+own,'CI Supply '+other);
+ await list(page,'商品管理','供应链操作审计','products','products-7',own==='A'?'创建同步草稿':'停用供应商','CI Supply '+other);
  await list(page,'贡献值管理','账户记录','contribution','contribution-1','ci-shop-'+own.toLowerCase(),'ci-shop-'+other.toLowerCase());
  await list(page,'贡献值管理','流水明细','contribution','contribution-2','ci-shop-'+own.toLowerCase(),'ci-shop-'+other.toLowerCase());
  await list(page,'代金券管理','代金券账户','vouchers','vouchers-1','ci-shop-'+own.toLowerCase(),'ci-shop-'+other.toLowerCase());
@@ -127,6 +136,7 @@ try{
  assert.equal(await staff.getByTestId('nav-orders-1').count(),0);
  await staff.getByTestId('nav-products').click();
  assert.equal(await staff.getByTestId('nav-products-2').count(),0);
+ for(const k of ['products-4','products-5','products-6','products-7'])assert.equal(await staff.getByTestId('nav-'+k).count(),0);
  assert.equal(await staff.getByTestId('nav-contribution-1').count(),0);
  assert.equal(await staff.getByTestId('nav-contribution-2').count(),0);
  assert.equal(await staff.getByTestId('nav-vouchers-1').count(),0);

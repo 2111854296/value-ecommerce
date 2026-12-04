@@ -227,7 +227,9 @@ jobs:
           reject "INSERT INTO supply_audit_events(merchant_id,supplier_id,actor_user_id,operation,event_key) VALUES (1,1,1,'supplier_create','ci-supplier')" 1062
           echo 'Supply audit migration: 47 tables, 87 foreign keys'
       - name: Check draft API contract
-        run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
+        run: |
+          python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
+          python3 -m json.tool services/backend/contracts/supply-read.openapi.json > /dev/null
   backend-api:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
     runs-on: ubuntu-latest

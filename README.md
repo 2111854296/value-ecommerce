@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第二十一批最终验收 CI-21
-已验证 Commit `4d57f95a0a3cfbe6a742ce17409fdf053502c75b`，[Run 47446469279](https://github.com/2111854296/value-ecommerce/actions/runs/47446469279) completed/success，5/5 Job。database-migration 145437089698：46表85外键、10类拒绝、作用域、回滚和订单商品库存不变；backend-api 145437089628：305项HTTP、18项订单、30项库存、26项贡献值、30项券计划、30项职级、32项任务广告、30项视频、26项风险审核回归通过；browser-integration 145437089438：71项真实Chromium通过；admin-build 145437089740、merchant-build 145437089913 成功。2026-12-04T23:26:22.7383200Z Real Chromium login/list/logout/tenant checks passed: 71。DB-15A验收通过。
+## 第二十二批最终验收 CI-22
+已验证 Commit `49e477d8038a07665bc81c72e1ef0b12c1b8fef9`，[Run 47447380495](https://github.com/2111854296/value-ecommerce/actions/runs/47447380495) completed/success，5/5 Job。database-migration 145440180505：47表87外键；backend-api 145440180418：305项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险审核、33项供应链真实MySQL专项；browser-integration 145440180459：71项真实Chromium；admin-build 145440180117、merchant-build 145440180532 成功。2026-12-04T23:31:59.6080591Z Supply drafts real MySQL: 33 checks passed (authorization, scope, replay, concurrency, audit, rollback, no execution)。DB-15B内部服务通过。
 
 ## 代码分区
 
@@ -30,13 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十二批 DB-15B 内部供应链服务。实际被测 Commit `49e477d8038a07665bc81c72e1ef0b12c1b8fef9`，[Foundation CI Run 47447380495](https://github.com/2111854296/value-ecommerce/actions/runs/47447380495)。以下为交接时观察状态，接续须重新实时查询：
-- admin-build Job 145440180117: completed/success
-- backend-api Job 145440180418: in_progress/pending
-- browser-integration Job 145440180459: in_progress/pending
-- database-migration Job 145440180505: in_progress/pending
-- merchant-build Job 145440180532: completed/success
-CI尚未最终验收。接续核对实际代码Commit及Run/Job日志，失败分析修复重测，全部成功才记录验收并推进供应链只读API及两端联调，不重复运行。暂定最小权限仅merchant-owner、停用后拒绝写入；无HTTP写入、真实第三方同步、采购、支付、生产部署。APP最后。
+第二十三批 DB-15C 供应链两端只读联调待CI。查询最新代码Commit的push Foundation CI，核验Run及实际日志；失败修复重测，成功继续原计划，禁止重复运行。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -393,3 +387,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## 第二十二批 DB-15B 内部供应链服务（待CI）
 新增014迁移 supply_audit_events（目标47表87外键）、SupplyDraftService：仅当前启用商家的启用 merchant-owner（可信调用方先认证）创建供应商草稿、不可变SKU映射、同步请求草稿和停用供应商。锁定商家及权限后事务内写入，作用域、有效状态、指纹冲突、并发重放、追加审计与失败回滚专项测试。ASCII键字符集和长度、仅owner、停用后不再写入、不可变映射均为暂定最小权限及技术规则，不是正式采购授权；同步输入哈希仅标识调用方草稿，不验证外部数据。审计仅服务追加，非防篡改存储；未开放HTTP写入、真实同步/采购/支付、库存变更、自动调度或生产部署。CI须核验后才标完成。下一步：通过后推进供应链只读API、平台及商家联调，APP最后。
+
+## 第二十三批 DB-15C 供应链两端只读联调（待CI）
+平台与商家各4个GET分页接口：supply-suppliers、supply-mappings、supply-sync-drafts、supply-audit-events，统一/api/v1/{admin|merchant}/前缀。保留原17/14一级菜单及供应链订单占位；两端商品管理新增4个真实只读子入口。管理员跨商家查询，merchant-owner限定会话商家，店员默认拒绝；不返回内部操作键、请求指纹、操作人身份或凭据，外部SKU键仅授权范围内显示。商品及供应商状态为当前目录数据；同步草稿不是成功同步，不做采购、交易、支付、网络请求或生产部署。真实合成夹具、HTTP权限/分页/隔离、Chromium双商家与店员检查、既有事务专项回归；无新增表，目标仍47表87外键。独立OpenAPI草案仅JSON语法检查，完整契约验证待完善。CI成功后记录实际结果，再依原计划核对后续核心业务任务；APP最后。

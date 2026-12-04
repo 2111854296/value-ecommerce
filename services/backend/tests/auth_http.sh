@@ -12,6 +12,7 @@ php services/backend/tests/seed_review_reads.php
 php services/backend/tests/seed_engagement_reads.php
 php services/backend/tests/seed_video_reads.php
 php services/backend/tests/seed_risk_reads.php
+php services/backend/tests/seed_supply_reads.php
 cd services/backend/src
 work=$(mktemp -d)
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
@@ -76,4 +77,11 @@ DELETE FROM risk_review_cases WHERE case_key IN ('ci-risk-read-a','ci-risk-read-
 SQL
 php ../tests/risk_review.php
 
+# Clear only dedicated supply fixtures in the isolated CI database.
+docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+DELETE x FROM supply_audit_events x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id WHERE s.supplier_key IN ('ci-supply-read-a','ci-supply-read-b');
+DELETE x FROM supply_sync_drafts x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id WHERE s.supplier_key IN ('ci-supply-read-a','ci-supply-read-b');
+DELETE x FROM supply_sku_mappings x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id WHERE s.supplier_key IN ('ci-supply-read-a','ci-supply-read-b');
+DELETE FROM supply_suppliers WHERE supplier_key IN ('ci-supply-read-a','ci-supply-read-b');
+SQL
 php ../tests/supply_drafts.php

@@ -34,7 +34,7 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
-assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-stores','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
+assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-stores','merchant-supply-audit-events','merchant-supply-mappings','merchant-supply-suppliers','merchant-supply-sync-drafts','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
@@ -218,6 +218,34 @@ for bad in ['0','-1','1.0','18446744073709551616','1%20OR%201=1','']:
 request('admin/risk-cases/detail?case_id[]=1',422,token=admin)
 request('admin/risk-cases/detail?case_id=18446744073709551615',404,token=admin)
 request(path+'&role=platform-admin',422,token=admin)
+supply_routes=['supply-suppliers','supply-mappings','supply-sync-drafts','supply-audit-events']
+for supply_route in supply_routes:
+    expected_total=7 if supply_route=='supply-audit-events' else 2
+    request('admin/'+supply_route,401)
+    request('admin/'+supply_route,403,token=a)
+    first=request('admin/'+supply_route+'?page=1&page_size=1',200,token=admin)
+    second=request('admin/'+supply_route+'?page=2&page_size=1',200,token=admin)
+    assert first['total']==second['total']==expected_total and len(first['items'])==len(second['items'])==1 and first['items'][0]['id']!=second['items'][0]['id']
+    request('admin/'+supply_route+'?page=0',422,token=admin)
+    request('admin/'+supply_route+'?merchant_id=101',422,token=admin)
+    all_rows=request('admin/'+supply_route,200,token=admin)['items']
+    assert {row['merchant_public_id'] for row in all_rows}=={'ci-shop-a','ci-shop-b'}
+    request('merchant/'+supply_route,401)
+    request('merchant/'+supply_route,403,token=admin)
+    for token,suffix in [(a,'a'),(b,'b')]:
+        rows=request('merchant/'+supply_route,200,token=token)
+        expected=(3 if suffix=='a' else 4) if supply_route=='supply-audit-events' else 1
+        assert rows['total']==expected and len(rows['items'])==expected
+        for row in rows['items']:
+            assert row['merchant_public_id']=='ci-shop-'+suffix and row['supplier_name']=='CI Supply '+suffix.upper()
+            assert isinstance(row['id'],str)
+            assert all(k not in row for k in ['actor_user_id','merchant_id','supplier_id','input_hash','request_key','event_key','supplier_key'])
+        if supply_route=='supply-suppliers': assert rows['items'][0]['state']==('draft' if suffix=='a' else 'disabled')
+        if supply_route=='supply-mappings': assert rows['items'][0]['sku_code']=='SKU-'+suffix.upper()+'-DETAIL' and rows['items'][0]['external_sku_key']=='ci-external-'+suffix
+        if supply_route=='supply-sync-drafts': assert rows['items'][0]['state']=='draft'
+        if supply_route=='supply-audit-events': assert {r['operation'] for r in rows['items']}==({'supplier_create','sku_map','sync_draft'} if suffix=='a' else {'supplier_create','sku_map','sync_draft','supplier_disable'})
+    request('merchant/'+supply_route+'?merchant_id=102',422,token=a)
+    assert request('merchant/'+supply_route+'?page=10&page_size=1',200,token=a)['items']==[]
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')
@@ -228,6 +256,9 @@ assert [x['name'] for x in request('merchant/stores',200,token=staff)['items']]=
 request('merchant/orders',403,token=staff)
 request('merchant/orders/detail?public_id=CI-ORDER-A',403,token=staff)
 request('merchant/inventory',403,token=staff)
+for supply_route in supply_routes:
+    request('merchant/'+supply_route,403,token=staff)
+    request('admin/'+supply_route,403,token=staff)
 for route in finance_routes+merchant_review_routes+merchant_engagement_routes+merchant_video_routes: request('merchant/'+route,403,token=staff)
 for route,_ in admin_review_routes+admin_engagement_routes+admin_video_routes: request('admin/'+route,403,token=staff)
 for route in ['risk-cases','risk-events']: request('admin/'+route,403,token=staff)

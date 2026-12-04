@@ -52,6 +52,14 @@ Route::get('api/v1/merchant/video-reviews', function (\think\Request $request) {
 Route::get('api/v1/admin/risk-cases/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-cases',true); });
 Route::get('api/v1/admin/risk-cases', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-cases'); });
 Route::get('api/v1/admin/risk-events', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-events'); });
+Route::get('api/v1/admin/supply-suppliers', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-supply-suppliers'); });
+Route::get('api/v1/admin/supply-mappings', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-supply-mappings'); });
+Route::get('api/v1/admin/supply-sync-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-supply-sync-drafts'); });
+Route::get('api/v1/admin/supply-audit-events', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-supply-audit-events'); });
+Route::get('api/v1/merchant/supply-suppliers', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-supply-suppliers'); });
+Route::get('api/v1/merchant/supply-mappings', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-supply-mappings'); });
+Route::get('api/v1/merchant/supply-sync-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-supply-sync-drafts'); });
+Route::get('api/v1/merchant/supply-audit-events', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-supply-audit-events'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

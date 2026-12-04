@@ -11,6 +11,7 @@ php services/backend/tests/seed_review_reads.php
 php services/backend/tests/seed_engagement_reads.php
 php services/backend/tests/seed_video_reads.php
 php services/backend/tests/seed_risk_reads.php
+php services/backend/tests/seed_supply_reads.php
 work=$(mktemp -d)
 pids=()
 cleanup(){ for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; rm -rf "$work"; }

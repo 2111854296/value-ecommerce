@@ -29,6 +29,22 @@ export const menus = [
       {
         "key": "products-2",
         "label": "分类库存"
+      },
+      {
+        "key": "products-4",
+        "label": "供应商档案"
+      },
+      {
+        "key": "products-5",
+        "label": "供应链商品映射"
+      },
+      {
+        "key": "products-6",
+        "label": "供应链同步草稿"
+      },
+      {
+        "key": "products-7",
+        "label": "供应链操作审计"
       }
     ]
   },
