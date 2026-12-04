@@ -1,0 +1,15 @@
+{
+  "name": "value-ecommerce/api",
+  "description": "Value ecommerce API foundation",
+  "type": "project",
+  "require": {
+    "php": "^8.3",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "topthink/framework": "8.1.4"
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": false
+  }
+}

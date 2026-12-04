@@ -13,3 +13,6 @@ ThinkPHP 8.1 API；前后端分离。统一 /api/v1；JSON；HTTPS；鉴权及�
 ## 草案校验
 已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
 Job 145142614323 仅验证 dashboard.openapi.json 为合法 JSON；尚未执行 OpenAPI 语义校验或真实 HTTP API 测试。ThinkPHP 服务未初始化。
+
+## API-01A 基础服务
+采用 ThinkPHP 8.1.4 / PHP 8.3 独立工程 services/backend/src；GET /api/v1/health 返回服务状态 JSON，不暴露凭据。尚未实现的 dashboard 及其他路由返回 404；未实现鉴权，不开放真实数据或写入。CI 安装依赖、审计、PHP lint、真实 HTTP 200/404 测试待验。后续实现认证、角色范围、数据库读取和 API 契约联调。

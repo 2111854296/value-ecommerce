@@ -7,6 +7,8 @@ on:
       - 'apps/merchant-workbench/**'
       - 'services/backend/database/**'
       - 'services/backend/contracts/**'
+      - 'services/backend/src/**'
+      - 'services/backend/tests/**'
       - '.github/workflows/foundation-ci.yml'
   workflow_dispatch:
 permissions:
@@ -74,5 +76,32 @@ jobs:
           if db -e "INSERT INTO stores(merchant_id,name) VALUES (999,'invalid')"; then echo 'Foreign key not enforced'; exit 1; fi
           if db -e "INSERT INTO users(public_id) VALUES ('ci-user')"; then echo 'Unique key not enforced'; exit 1; fi
           echo 'MySQL 5.7 initial migration, foreign keys and uniqueness passed'
+      - name: Catalog and grid migration tests
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: bash services/backend/tests/catalog_grid.sh
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
+  backend-api:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - name: Install ThinkPHP 8.1 and check dependencies
+        working-directory: services/backend/src
+        run: |
+          composer validate --no-check-publish
+          composer install --no-interaction --prefer-dist --no-progress
+          composer show topthink/framework | grep -E 'versions.*8\.1\.4'
+          composer check-platform-reqs
+          composer audit
+          find public route config -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Real HTTP smoke test
+        run: bash services/backend/tests/http_smoke.sh

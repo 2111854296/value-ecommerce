@@ -30,3 +30,6 @@ erDiagram
 ## 首批迁移证据
 已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
 Job 145142614323：真实 MySQL 5.7.44、六表及六外键、合法数据插入、无效外键/唯一键负向测试通过。后续完整设计、迁移回滚、并发、权限测试仍待开展；未连接生产库。
+
+## V0.2 — 区域、团队及商品库存草案
+新增 002_catalog_grid.sql：regions（三级区域父子关系）、service_providers、provider_regions、teams、team_members、product_categories、products、product_skus、inventory。共新增 9 表，累计 15 表。团队与商品、SKU、库存采用复合归属外键，防止错误跨主体关联。价格 DECIMAL(14,2)，库存非负整数；层级、环路、人员关系及授权须另由服务端检查。测试计划：合法关联、六种跨范围关联拒绝、库存事务回滚；仍待 CI，不代表授权测试。未实现业务计算或接入真实数据。

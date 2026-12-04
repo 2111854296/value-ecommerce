@@ -16,3 +16,6 @@ Homepage CI 保持既有部署，触发路径限定 site/**，避免后台/数�
 | database-migration | 145142614323 | MySQL 5.7.44 容器、6 张表、6 个外键、有效测试数据插入、拒绝无效外键及重复唯一键；API 草案 JSON 解析通过 |
 
 CI 仅验证构建、菜单结构、基础迁移及 JSON 语法，不证明浏览器视觉、真实 API、认证、角色隔离、完整数据库设计或生产部署通过。外键 ERROR 1452、唯一键 ERROR 1062 是预期负向测试通过证据。前端构建有 Ant Design use client 忽略及大于 500 kB 分包警告；GitHub actions v4 的 Node 20 弃用警告。直接依赖已固定，但 lockfile 尚未提交。下一步：固化依赖、补浏览器测试及分包；继续 DB-04–18、ThinkPHP 基础工程、认证授权和 API 契约；涉及业务规则先私密核对。APP 暂缓。现有站点未重新部署，公网验收仍独立待验证。
+
+## CI-02
+Foundation CI 新增 backend-api job（PHP 8.3、Composer、ThinkPHP 8.1.4、依赖审计、lint 与 HTTP smoke test）；数据库 job 增加 002 迁移与跨归属关联和库存回滚测试。未通过不得宣称完成。现有首页部署不变。

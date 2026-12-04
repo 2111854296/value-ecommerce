@@ -34,3 +34,6 @@ Foundation CI 首轮已通过，见下列证据。不得当作已验收业务。
 ## 首轮 CI 结果
 已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
 Job `145142614323`：真实 MySQL 5.7.44 六表迁移及六外键检查通过，正常插入成功，非法外键和重复唯一键拒绝，API JSON 语法通过。尚未完成业务表、ThinkPHP 8.1 工程、实际 HTTP 接口、权限/事务测试，未连接生产数据库。
+
+## 第二批提交
+DB-04A/05A：新增 9 张基础表及跨归属关系/库存回滚测试；API-01A：ThinkPHP 8.1.4 + PHP 8.3 工程及健康路由。CI 待运行。未连接生产数据库，未部署，尚无真实登录权限/业务接口。依赖锁文件待固化。
