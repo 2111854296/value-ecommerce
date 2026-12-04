@@ -141,7 +141,11 @@ jobs:
           "$bin" -p "$base/" -c conf/nginx.conf -t
           install -m 0644 "$work/index.html" "$base/site/index.html.new"
           mv -f "$base/site/index.html.new" "$base/site/index.html"
-          if ! systemctl --user show-environment >/dev/null 2>&1; then echo 'Nginx installed; user service manager unavailable; persistent deployment blocked'; exit 1; fi
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          test -d "$XDG_RUNTIME_DIR" && test -O "$XDG_RUNTIME_DIR"
+          test -S "$XDG_RUNTIME_DIR/bus"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          if ! systemctl --user show-environment >/dev/null 2>&1; then echo 'User service manager connection failed'; exit 1; fi
           if ! test "$(loginctl show-user "$(id -u)" -p Linger --value 2>/dev/null)" = yes; then echo 'Nginx installed; persistent user service not confirmed (linger unavailable); no privilege change made'; exit 1; fi
           mkdir -p "$(dirname "$unit")"
           cat > "$work/service" <<'UNIT'
