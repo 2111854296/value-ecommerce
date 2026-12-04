@@ -5,7 +5,7 @@
 | 层 | 技术 | 状态 |
 |---|---|---|
 | 消费者移动端 | uni-app | 已指定 |
-| 后台管理 UI | Ant Design | 已指定 |
+| 后台管理 UI | React + Ant Design (antd) | 已指定 |
 | 业务后端 | ThinkPHP 8.1.x（topthink/framework） | 已指定 |
 | 数据库 | MySQL 5.7 | 已指定 |
 | 系统架构 | 前后端分离，统一 HTTP API | 已指定 |
@@ -13,7 +13,7 @@
 ## 工程目录与端侧分工
 
 - apps/consumer-app/：uni-app，优先移动 APP，H5 可作为同源测试入口；具体发布目标另确认。
-- apps/merchant-workbench/、apps/provider-workbench/、apps/admin-console/：独立后台工作台源码，按 Ant Design 管理界面方向建设。商家及服务商是否另需移动端入口尚未确认；Ant Design 的具体 React/Vue 实现、版本在工程初始化前明确，不自行更换设计体系。
+- apps/merchant-workbench/、apps/provider-workbench/、apps/admin-console/：独立后台工作台源码，按 React + Ant Design 管理界面方向建设。商家及服务商是否另需移动端入口尚未确认；Ant Design 已确认采用 React 实现（antd），不采用 Ant Design Vue；具体兼容版本在工程初始化前验证并锁定。
 - services/backend/：ThinkPHP 8.1.x API 服务；Composer 锁定 8.1 系列具体经安全和兼容性验证的版本。PHP 运行时版本及扩展以实际依赖、支持状态和环境检测为准。
 - services/backend/contracts/：统一 API 契约，建议 OpenAPI；packages/shared/：适合跨端复用的类型、接口规范及工具，不强行共享不兼容的 UI 组件。
 - site/：当前已部署测试首页，保持现有路径，正式工程验收后再规划切换。
@@ -37,3 +37,6 @@
 ## 初始化验收
 
 实际检查 Node/包管理器、PHP/Composer/扩展、MySQL 5.7 可用性；建立锁文件、独立测试环境、接口健康检查、数据库连接与迁移测试、角色隔离测试。当前仅确认技术选型，未安装依赖、未初始化正式工程、未运行对应 CI。
+
+## 后台框架确认（2026-12-04）
+商家工作台、服务商工作台、平台管理后台统一采用 React + Ant Design（antd），不采用 Vue 版本。消费者 APP 仍使用 uni-app。React、antd 和构建工具的具体版本在兼容性检查后锁定；本次仅确认技术选型，不代表依赖已安装或功能已测试。

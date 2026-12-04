@@ -12,4 +12,4 @@
 各端独立任务见 [MASTER_PLAN](../MASTER_PLAN.md) 的目录映射；优先确认统一设计系统及 API 契约，不将四个角色代码混放。
 
 ## 技术选型更新
-消费者端 uni-app，后台工作台采用 Ant Design；各端 API 对接 ThinkPHP 8.1.x，MySQL 5.7 仅由后端访问。见 [TECH_STACK](../TECH_STACK.md)。正式工程及 CI 尚未初始化。
+消费者端 uni-app，后台工作台采用 React + Ant Design；各端 API 对接 ThinkPHP 8.1.x，MySQL 5.7 仅由后端访问。见 [TECH_STACK](../TECH_STACK.md)。正式工程及 CI 尚未初始化。

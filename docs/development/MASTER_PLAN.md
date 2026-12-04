@@ -57,4 +57,6 @@
 
 ## 已确认技术栈（2026-12-04）
 
-**uni-app + Ant Design + ThinkPHP 8.1.x + MySQL 5.7，前后端分离、API 通信。** 正式约束见 [TECH_STACK.md](TECH_STACK.md)。本次只更新选型与任务档案；正式工程初始化、依赖及数据库测试待执行。未经用户批准不得更换框架或数据库主版本。
+**uni-app + React/Ant Design + ThinkPHP 8.1.x + MySQL 5.7，前后端分离、API 通信。** 正式约束见 [TECH_STACK.md](TECH_STACK.md)。本次只更新选型与任务档案；正式工程初始化、依赖及数据库测试待执行。未经用户批准不得更换框架或数据库主版本。
+
+后台三端统一采用 React + Ant Design（antd），具体版本待初始化验证；消费者端 uni-app 保持不变。以 TECH_STACK.md 为技术选型基线。

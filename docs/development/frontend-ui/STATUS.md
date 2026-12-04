@@ -23,4 +23,4 @@
 已建立消费者、商家、服务商、平台管理四个独立源码及研发档案；当前仅入口骨架，未测试或部署。共享 UI 状态保留本文件，各端业务进度独立记录。详见 [MASTER_PLAN](../MASTER_PLAN.md)。
 
 ## 技术选型更新
-消费者端 uni-app，后台工作台采用 Ant Design；各端 API 对接 ThinkPHP 8.1.x，MySQL 5.7 仅由后端访问。见 [TECH_STACK](../TECH_STACK.md)。正式工程及 CI 尚未初始化。
+消费者端 uni-app，后台工作台采用 React + Ant Design；各端 API 对接 ThinkPHP 8.1.x，MySQL 5.7 仅由后端访问。见 [TECH_STACK](../TECH_STACK.md)。正式工程及 CI 尚未初始化。

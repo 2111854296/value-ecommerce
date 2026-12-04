@@ -9,4 +9,4 @@
 每次研发完成后更新本文件、STATUS.md 及 MASTER_PLAN.md；记录真实 Commit、CI Run/Job、测试证据、阻塞与下一步。未获授权的接口或保密需求不写入公开仓库。
 
 ## 2026-12-04 技术栈确认
-Ant Design 管理界面，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库由服务端使用 MySQL 5.7。详见 [TECH_STACK](../TECH_STACK.md)。下一阶段：明确 Ant Design React/Vue 实现与版本，初始化独立管理后台，统一 API 客户端及权限审计测试。
+React + Ant Design 管理界面，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库由服务端使用 MySQL 5.7。详见 [TECH_STACK](../TECH_STACK.md)。下一阶段：按 React + Ant Design 初始化前核实并锁定兼容依赖版本，初始化独立管理后台，统一 API 客户端及权限审计测试。
