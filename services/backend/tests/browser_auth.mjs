@@ -17,10 +17,12 @@ async function login(page,port,user,merchant){
  await page.getByRole('button',{name:'退出登录',exact:true}).waitFor();
  checks++;
 }
-async function list(page,parent,child,expected,excluded){
+async function list(page,parent,child,parentKey,childKey,expected,excluded){
  console.log('Checking menu: '+parent+' / '+child);
- await page.getByRole('menuitem',{name:parent,exact:true}).click();
- await page.getByRole('menuitem',{name:child,exact:true}).click();
+ const parentLabel=page.getByTestId('nav-'+parentKey).filter({hasText:parent});
+ const childLabel=page.getByTestId('nav-'+childKey).filter({hasText:child});
+ await parentLabel.click();
+ await childLabel.click();
  await page.getByRole('cell',{name:expected,exact:true}).waitFor();
  if(excluded)assert.equal(await page.getByRole('cell',{name:excluded,exact:true}).count(),0);
  checks++;
@@ -28,8 +30,8 @@ async function list(page,parent,child,expected,excluded){
 try{
  const admin=await browser.newPage();
  await login(admin,18762,'admin');
- await list(admin,'用户管理','用户列表','ci-admin');
- await list(admin,'商家管理','商家列表','Shop A');
+ await list(admin,'用户管理','用户列表','users','users-1','ci-admin');
+ await list(admin,'商家管理','商家列表','merchants','merchants-2','Shop A');
  assert.equal(await admin.getByRole('cell',{name:'Shop B',exact:true}).count(),1);
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
@@ -38,8 +40,8 @@ try{
  for(const [user,merchant,own,other] of [['merchant-a','ci-shop-a','A','B'],['merchant-b','ci-shop-b','B','A']]){
  const page=await browser.newPage();
  await login(page,18763,user,merchant);
- await list(page,'店铺管理','门店管理','Store '+own,'Store '+other);
- await list(page,'商品管理','商品列表','Product '+own,'Product '+other);
+ await list(page,'店铺管理','门店管理','shop','shop-2','Store '+own,'Store '+other);
+ await list(page,'商品管理','商品列表','products','products-1','Product '+own,'Product '+other);
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  await page.reload();
  await page.getByRole('button',{name:'登录',exact:true}).waitFor();

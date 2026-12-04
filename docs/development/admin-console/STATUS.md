@@ -54,3 +54,6 @@ Run [47366336306](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - merchant-build Job 145165389547: completed/success
 - admin-build Job 145165389578: completed/success
 已检查构建与菜单测试、20表30外键和29项认证HTTP回归日志，均通过。浏览器仍待最终验收。 上轮 Run 47366336306 的浏览器失败在登录按钮定位，修复显式 aria-label、关闭中文自动插空格，增加真实HTTP 200断言。先检查本Run真实浏览器结果，失败继续修复重测，成功才进入下一批。禁止重复提交正在运行的任务。 未部署；仪表盘仍为演示，完整业务与权限尚未完成，APP最后研发。
+
+## CI-04 第三次浏览器修复
+Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/47368689431) completed/failure，4个回归Job通过。browser-integration Job 145165389348 的真实管理员登录 HTTP 200 已通过；随后精确菜单可访问名称“用户管理”定位超时。推定菜单图标名称混入可访问名称，给两端菜单图标设置 aria-hidden、菜单文本增加稳定 nav-<key> 测试标识，浏览器点击实际可见菜单标签并核对文本，保留真实API、真实数据库、列表内容/隔离、退出及会话清除断言。新CI待验，不跳过测试。
