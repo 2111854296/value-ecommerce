@@ -27,6 +27,13 @@ Route::get('api/v1/merchant/contribution-accounts', function (\think\Request $re
 Route::get('api/v1/merchant/contribution-entries', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-contribution-entries'); });
 Route::get('api/v1/merchant/voucher-accounts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-voucher-accounts'); });
 Route::get('api/v1/merchant/voucher-intents', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-voucher-intents'); });
+Route::get('api/v1/admin/providers', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-providers'); });
+Route::get('api/v1/admin/regions', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-regions'); });
+Route::get('api/v1/admin/teams', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-teams'); });
+Route::get('api/v1/admin/rank-definitions', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-rank-definitions'); });
+Route::get('api/v1/admin/rank-reviews', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-rank-reviews'); });
+Route::get('api/v1/merchant/concession-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-concession-drafts'); });
+Route::get('api/v1/merchant/tip-intents', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-tip-intents'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

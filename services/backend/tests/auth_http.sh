@@ -8,6 +8,7 @@ export VALUE_DB_PASSWORD="$(openssl rand -hex 24)" VALUE_CI_PASSWORD="$(openssl 
 docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIFIED BY '$VALUE_DB_PASSWORD'; GRANT SELECT,INSERT,UPDATE ON value_ecommerce_ci.* TO 'ci_app'@'%';"
 php services/backend/tests/seed_auth.php
 php services/backend/tests/seed_finance_reads.php
+php services/backend/tests/seed_review_reads.php
 cd services/backend/src
 work=$(mktemp -d)
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
@@ -35,4 +36,12 @@ php ../tests/contribution_ledger.php
 
 php ../tests/voucher_planning.php
 
+# Clear dedicated read fixtures before the isolated review service assertions.
+docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+DELETE FROM merchant_tip_intents WHERE event_key IN ('ci-read-tip-a','ci-read-tip-b');
+DELETE FROM merchant_concession_drafts WHERE version_key IN ('ci-concession-a','ci-concession-b');
+DELETE FROM rank_review_requests WHERE request_key='ci-read-promotion';
+DELETE r FROM rank_definitions r JOIN rank_config_versions v ON v.id=r.version_id WHERE v.version_key='ci-read-rank';
+DELETE FROM rank_config_versions WHERE version_key='ci-read-rank';
+SQL
 php ../tests/review_drafts.php

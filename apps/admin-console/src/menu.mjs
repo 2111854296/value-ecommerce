@@ -50,11 +50,11 @@ export const menus = [
       },
       {
         "key": "providers-2",
-        "label": "职级管理"
+        "label": "职级版本草稿"
       },
       {
         "key": "providers-3",
-        "label": "晋升审核"
+        "label": "晋升审核草稿"
       }
     ]
   },

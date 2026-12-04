@@ -94,11 +94,11 @@ export const menus = [
     "children": [
       {
         "key": "reward-1",
-        "label": "让利配置"
+        "label": "让利配置草稿"
       },
       {
         "key": "reward-2",
-        "label": "打赏记录"
+        "label": "打赏意图草稿"
       }
     ]
   },

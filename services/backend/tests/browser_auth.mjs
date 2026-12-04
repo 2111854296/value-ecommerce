@@ -62,6 +62,11 @@ try{
  await list(admin,'代金券管理','代金券账户','vouchers','vouchers-1','ci-shop-a');
  await list(admin,'代金券管理','派发计划草稿','vouchers','vouchers-2','ci-read-batch');
  await list(admin,'代金券管理','生命周期草稿','vouchers','vouchers-3','ci-no-role');
+ await list(admin,'服务商与职级','服务商列表','providers','providers-1','ci-merchant-user');
+ await list(admin,'服务商与职级','职级版本草稿','providers','providers-2','CI Read Rank 8');
+ await list(admin,'服务商与职级','晋升审核草稿','providers','providers-3','CI Read Rank 2');
+ await list(admin,'网格化管理','区域管理','grid','grid-1','CI Region B');
+ await list(admin,'网格化管理','团队管理','grid','grid-2','CI Team Child');
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;
@@ -79,6 +84,9 @@ try{
  await list(page,'代金券管理','代金券账户','vouchers','vouchers-1','ci-shop-'+own.toLowerCase(),'ci-shop-'+other.toLowerCase());
  await list(page,'代金券管理','生命周期草稿','vouchers','vouchers-2',own==='A'?'11':'12',own==='A'?'12':'11');
  assert.equal(await page.getByRole('cell',{name:'草稿（未执行）',exact:true}).count(),1);
+ await list(page,'让利打赏','让利配置草稿','reward','reward-1','ci-concession-'+own.toLowerCase(),'ci-concession-'+other.toLowerCase());
+ await list(page,'让利打赏','打赏意图草稿','reward','reward-2','CI-ORDER-'+own,'CI-ORDER-'+other);
+ assert.equal(await page.getByRole('cell',{name:'草稿（未执行）',exact:true}).count(),1);
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  await page.reload();
  await page.getByRole('button',{name:'登录',exact:true}).waitFor();
@@ -95,6 +103,8 @@ try{
  assert.equal(await staff.getByTestId('nav-contribution-2').count(),0);
  assert.equal(await staff.getByTestId('nav-vouchers-1').count(),0);
  assert.equal(await staff.getByTestId('nav-vouchers-2').count(),0);
+ assert.equal(await staff.getByTestId('nav-reward-1').count(),0);
+ assert.equal(await staff.getByTestId('nav-reward-2').count(),0);
  await list(staff,'店铺管理','门店管理','shop','shop-2','Store A','Store B');
  checks++;
  await staff.close();
