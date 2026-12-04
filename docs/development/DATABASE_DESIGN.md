@@ -56,3 +56,13 @@ API-02A：密码哈希登录、随机 bearer token 哈希存储、服务端平�
 未完成：完整RBAC菜单/权限矩阵、会话过期及角色实时撤销专项测试、全局限流、密码生命周期、安全审查、分页、API完整OpenAPI契约、依赖锁定及前端真实浏览器接入。环境变量配置的PDO用于本次ThinkPHP API数据库访问；没有生产数据库连接或部署。真实业务规则及合规事项必须确认后实施；APP最后。
 
 下一批：API-02B 补充上述认证边界及契约，AD/MW-002A 平台/商家登录和只读真实列表、同源API客户端（令牌不持久化在localStorage）、浏览器端到端测试；继续订单服务设计及依赖锁定。禁止把演示仪表盘当成真实业务数据。
+
+## 第六批 DB-06B2 订单草稿服务
+被测 Commit `bc2a38dcf22d611ca530f73778f7776e1d9c3d06`，[Foundation CI 47373089977](https://github.com/2111854296/value-ecommerce/actions/runs/47373089977)：in_progress/pending。
+- merchant-build Job 145180909090: completed/success
+- browser-integration Job 145180909542: in_progress/pending
+- backend-api Job 145180909735: completed/success
+- database-migration Job 145180909859: completed/success
+- admin-build Job 145180910047: completed/success
+新增内部 OrderDraftService 和 004_order_draft_hash.sql，仍为20表、30外键。迁移新增可空请求指纹，兼容历史订单。服务端以商品 SKU 价格的整数分计算总额，写入订单、明细、创建事件；严格正整数数量、拒绝重复SKU、客户端价格及跨商家门店/SKU；事务中锁定商家和库存行，检查库存，不预占或扣减库存；失败回滚全部订单写入。相同幂等键/相同请求返回原单及原价，不同请求冲突；审计事件记录操作人。商家粒度锁暂用于串行化草稿创建，吞吐和并发压力未验证。内部服务仅可信调用，当前没有公开写入 API 或创建页面；买家授权、实际状态流转、库存预占与释放、支付、奖励规则待确认和后续实现。未修改生产环境。2026-12-04T16:11:54.0665552Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+接续首先核验本轮全部CI及真实日志，失败修复重测，成功继续订单授权接口及状态/库存事务设计；不重复提交运行中任务。APP最后开发。
