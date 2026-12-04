@@ -57,3 +57,5 @@ DELETE FROM task_submissions WHERE event_key='ci-read-submission';
 DELETE FROM task_definitions WHERE task_key='ci-read-task';
 SQL
 php ../tests/engagement_drafts.php
+
+php ../tests/video_drafts.php
