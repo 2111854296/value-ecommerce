@@ -56,6 +56,12 @@ try{
  await detail(admin,'A','B');
  await list(admin,'商品与供应链','分类库存','products','products-2','SKU-A-DETAIL');
  assert.equal(await admin.getByRole('cell',{name:'SKU-B-DETAIL',exact:true}).count(),1);
+ await list(admin,'贡献值管理','账户列表','contribution','contribution-1','ci-shop-a');
+ assert.equal(await admin.getByRole('cell',{name:'ci-no-role',exact:true}).count(),1);
+ await list(admin,'贡献值管理','流水记录','contribution','contribution-2','ci-shop-b');
+ await list(admin,'代金券管理','代金券账户','vouchers','vouchers-1','ci-shop-a');
+ await list(admin,'代金券管理','派发计划草稿','vouchers','vouchers-2','ci-read-batch');
+ await list(admin,'代金券管理','生命周期草稿','vouchers','vouchers-3','ci-no-role');
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;
@@ -68,6 +74,11 @@ try{
  await list(page,'订单管理','订单列表','orders','orders-1','CI-ORDER-'+own,'CI-ORDER-'+other);
  await detail(page,own,other);
  await list(page,'商品管理','分类库存','products','products-2','SKU-'+own+'-DETAIL','SKU-'+other+'-DETAIL');
+ await list(page,'贡献值管理','账户记录','contribution','contribution-1','ci-shop-'+own.toLowerCase(),'ci-shop-'+other.toLowerCase());
+ await list(page,'贡献值管理','流水明细','contribution','contribution-2','ci-shop-'+own.toLowerCase(),'ci-shop-'+other.toLowerCase());
+ await list(page,'代金券管理','代金券账户','vouchers','vouchers-1','ci-shop-'+own.toLowerCase(),'ci-shop-'+other.toLowerCase());
+ await list(page,'代金券管理','生命周期草稿','vouchers','vouchers-2',own==='A'?'11':'12',own==='A'?'12':'11');
+ assert.equal(await page.getByRole('cell',{name:'草稿（未执行）',exact:true}).count(),1);
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  await page.reload();
  await page.getByRole('button',{name:'登录',exact:true}).waitFor();
@@ -80,6 +91,10 @@ try{
  assert.equal(await staff.getByTestId('nav-orders-1').count(),0);
  await staff.getByTestId('nav-products').click();
  assert.equal(await staff.getByTestId('nav-products-2').count(),0);
+ assert.equal(await staff.getByTestId('nav-contribution-1').count(),0);
+ assert.equal(await staff.getByTestId('nav-contribution-2').count(),0);
+ assert.equal(await staff.getByTestId('nav-vouchers-1').count(),0);
+ assert.equal(await staff.getByTestId('nav-vouchers-2').count(),0);
  await list(staff,'店铺管理','门店管理','shop','shop-2','Store A','Store B');
  checks++;
  await staff.close();

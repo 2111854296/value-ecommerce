@@ -7,6 +7,7 @@ export VALUE_DB_HOST=127.0.0.1 VALUE_DB_NAME=value_ecommerce_ci VALUE_DB_USER=ci
 export VALUE_DB_PASSWORD="$(openssl rand -hex 24)" VALUE_CI_PASSWORD="$(openssl rand -hex 24)"
 docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIFIED BY '$VALUE_DB_PASSWORD'; GRANT SELECT,INSERT,UPDATE ON value_ecommerce_ci.* TO 'ci_app'@'%';"
 php services/backend/tests/seed_auth.php
+php services/backend/tests/seed_finance_reads.php
 cd services/backend/src
 work=$(mktemp -d)
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
@@ -22,6 +23,14 @@ php ../tests/order_draft.php
 
 php ../tests/order_stock.php
 
+# Remove only the dedicated read fixtures in this isolated CI database.
+docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+DELETE FROM voucher_lifecycle_intents WHERE account_id IN (301,302,303,304);
+DELETE FROM voucher_dispatch_batches WHERE batch_key='ci-read-batch';
+DELETE FROM voucher_accounts WHERE id IN (301,302,303,304);
+DELETE FROM contribution_entries WHERE account_id IN (301,302,303,304);
+DELETE FROM contribution_accounts WHERE id IN (301,302,303,304);
+SQL
 php ../tests/contribution_ledger.php
 
 php ../tests/voucher_planning.php

@@ -18,6 +18,15 @@ Route::get('api/v1/admin/orders/detail', function (\think\Request $request) { re
 Route::get('api/v1/merchant/orders/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-orders',true); });
 Route::get('api/v1/admin/inventory', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-inventory'); });
 Route::get('api/v1/merchant/inventory', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-inventory'); });
+Route::get('api/v1/admin/contribution-accounts', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-contribution-accounts'); });
+Route::get('api/v1/admin/contribution-entries', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-contribution-entries'); });
+Route::get('api/v1/admin/voucher-accounts', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-voucher-accounts'); });
+Route::get('api/v1/admin/voucher-intents', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-voucher-intents'); });
+Route::get('api/v1/admin/voucher-batches', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-voucher-batches'); });
+Route::get('api/v1/merchant/contribution-accounts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-contribution-accounts'); });
+Route::get('api/v1/merchant/contribution-entries', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-contribution-entries'); });
+Route::get('api/v1/merchant/voucher-accounts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-voucher-accounts'); });
+Route::get('api/v1/merchant/voucher-intents', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-voucher-intents'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

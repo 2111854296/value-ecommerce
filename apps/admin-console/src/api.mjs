@@ -12,6 +12,6 @@ export async function api(path,{token,body,signal}={}){
   return data.data;
 }
 export const portal="admin";
-export const livePages={"users-1":["admin/users","用户列表"],"merchants-2":["admin/merchants","商家列表"],"orders-1":["admin/orders","订单列表"],"products-2":["admin/inventory","库存查询"]};
+export const livePages={"users-1":["admin/users","用户列表"],"merchants-2":["admin/merchants","商家列表"],"orders-1":["admin/orders","订单列表"],"products-2":["admin/inventory","库存查询"],"contribution-1":["admin/contribution-accounts","账户列表"],"contribution-2":["admin/contribution-entries","流水记录"],"vouchers-1":["admin/voucher-accounts","代金券账户"],"vouchers-2":["admin/voucher-batches","派发计划草稿"],"vouchers-3":["admin/voucher-intents","生命周期草稿"]};
 
 export const pagePermission=key=>livePages[key]?.[0].replace('/','-');

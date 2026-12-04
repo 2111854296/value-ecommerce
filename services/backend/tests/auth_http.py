@@ -34,7 +34,7 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
-assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-inventory','merchant-orders','merchant-products','merchant-stores']}
+assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-stores','merchant-voucher-accounts','merchant-voucher-intents']}
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
@@ -71,6 +71,34 @@ for route,token,total in [('admin/users',admin,5),('admin/merchants',admin,2),('
     if total>1: assert first['items']!=second['items']
 for query in ['page=0','page=-1','page=10001','page=1.2','page_size=101','page_size=0','page[]=1','page_size=1%20OR%201=1']:
     request('merchant/orders?'+query,422,token=a)
+finance_routes=['contribution-accounts','contribution-entries','voucher-accounts','voucher-intents']
+for route in finance_routes:
+    request('admin/'+route,401)
+    request('admin/'+route,403,token=a)
+    request('merchant/'+route,403,token=admin)
+    platform=request('admin/'+route+'?page=1&page_size=2',200,token=admin)
+    assert platform['total']==3 and len(platform['items'])==2
+    remaining=request('admin/'+route+'?page=2&page_size=2',200,token=admin)
+    assert len(remaining['items'])==1 and remaining['total']==3
+    all_rows=platform['items']+remaining['items']
+    assert {x['owner_public_id'] for x in all_rows}=={'ci-shop-a','ci-shop-b','ci-no-role'}
+    for token,owner in [(a,'ci-shop-a'),(b,'ci-shop-b')]:
+        result=request('merchant/'+route,200,token=token)
+        assert result['total']==1 and len(result['items'])==1
+        row=result['items'][0]
+        assert row['owner_public_id']==owner and row['owner_type']=='merchant'
+        assert 'actor_user_id' not in row and 'event_key' not in row and 'batch_id' not in row
+        assert isinstance(row['id'],str) and isinstance(row['account_id'],str)
+        for k in ['balance_units','delta_units','before_units','after_units','planned_units','revision']:
+            if k in row: assert isinstance(row[k],str)
+        if route=='contribution-accounts': assert row['balance_units']==('41' if token==a else '52')
+        if route=='voucher-accounts': assert row['balance_units']=='0'
+        if route=='voucher-intents': assert row['state']=='draft' and row['planned_units']==('11' if token==a else '12')
+    request('merchant/'+route+'?merchant_id=102',422,token=a)
+    request('merchant/'+route+'?page_size=101',422,token=a)
+batch=request('admin/voucher-batches',200,token=admin)
+assert batch['total']==1 and batch['items'][0]['batch_key']=='ci-read-batch' and batch['items'][0]['planned_units']=='30' and batch['items'][0]['allocated_units']=='30'
+request('admin/voucher-batches',403,token=a)
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')
@@ -81,6 +109,8 @@ assert [x['name'] for x in request('merchant/stores',200,token=staff)['items']]=
 request('merchant/orders',403,token=staff)
 request('merchant/orders/detail?public_id=CI-ORDER-A',403,token=staff)
 request('merchant/inventory',403,token=staff)
+for route in finance_routes: request('merchant/'+route,403,token=staff)
+request('admin/voucher-batches',403,token=staff)
 assert request('merchant/orders/detail?public_id=CI-ORDER-B',200,token=b)['items'][0]['sku_name_snapshot']=='Snapshot B'
 request('merchant/orders/detail?public_id=CI-ORDER-A',404,token=b)
 assert [x['sku_code'] for x in request('merchant/inventory',200,token=b)['items']]==['SKU-B-DETAIL']

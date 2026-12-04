@@ -108,11 +108,11 @@ export const menus = [
     "children": [
       {
         "key": "vouchers-1",
-        "label": "券记录"
+        "label": "代金券账户"
       },
       {
         "key": "vouchers-2",
-        "label": "核销记录"
+        "label": "生命周期草稿"
       }
     ]
   },
