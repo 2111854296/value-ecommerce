@@ -56,3 +56,13 @@ API-02A：密码哈希登录、随机 bearer token 哈希存储、服务端平�
 
 ## CI-04 首轮故障修复（重测待验）
 Commit b41059d12a0a8d6457a586d9d2d6da6bd66c1a18，Run [47366017164](https://github.com/2111854296/value-ecommerce/actions/runs/47366017164)。admin-build 145155888039、merchant-build 145155888383、database-migration 145155888057、backend-api 145155888256 全部成功（29项HTTP、20表30外键回归）。browser-integration 145155887583 失败，日志：Playwright does not support chromium on ubuntu26.04-x64。仅将浏览器 Job 固定 Ubuntu 24.04，保留真实 Chromium/MySQL/ThinkPHP 测试，重测后再标记完成。
+
+## 第四批修复后 CI 状态
+研发 Commit `fdf3bcc941baf950a498cb6f277ff339c866ee93`，[Run 47366336306](https://github.com/2111854296/value-ecommerce/actions/runs/47366336306)：in_progress/pending。
+- admin-build Job 145157015688: completed/success
+- merchant-build Job 145157016141: completed/success
+- database-migration Job 145157016220: completed/success
+- browser-integration Job 145157016382: in_progress/pending
+- backend-api Job 145157016491: completed/success
+两端构建与菜单测试通过；数据库20表/30外键回归、后端29项HTTP认证回归通过。浏览器 Job 尚未完成，不能标记端到端验收通过。
+第一次浏览器失败 Run 47366017164 已通过固定 Ubuntu 24.04 发起重测。接续窗口必须先查询 Run 47366336306 最终状态及浏览器日志，失败修复重测，成功才进入下一阶段；勿重复触发运行中的 CI。 仪表盘仍为演示，其余菜单功能尚未实现。未部署、未连接生产数据库，消费者APP最后开发。
