@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第四批最终验收（CI-04）
-已验证 Commit `97e1b9d94b0229e21062b4a65dd7418679ce1abb`，[Run 47370162660](https://github.com/2111854296/value-ecommerce/actions/runs/47370162660) completed/success，5/5 Job。browser-integration 145170575489：12项真实Chromium登录、列表、退出、双商家隔离、刷新清除内存会话检查通过。admin-build 145170575760、merchant-build 145170575128、database-migration 145170575531、backend-api 145170575561 均成功，20表30外键及29项HTTP回归通过。此前三轮浏览器故障已修复验证。仅完成登录与四个只读列表子任务，不代表业务全部完成。
+## 第五批最终验收 CI-05
+已验证代码 Commit `26fe45b4e0b9c5e98faaf20c851fbb01951bc96e`，[Run 47371852133](https://github.com/2111854296/value-ecommerce/actions/runs/47371852133) completed/success，5/5 Job。backend-api 145176529752：41项真实HTTP检查通过；browser-integration 145176530107：18项真实Chromium检查通过，覆盖管理员、两家商家、店员登录、订单列表与归属隔离、菜单授权、退出及会话检查。merchant-build 145176530301、database-migration 145176530378、admin-build 145176530616 均成功。第五批细粒度只读权限和订单查询子任务验收通过。店员暂不开放订单权限是保守初始设定，待业务确认。订单创建、状态写入、库存事务、支付、完整动态RBAC及生产部署仍未完成。下一批优先订单草稿创建、服务端金额计算、幂等与事务测试；不得自行假定支付或奖励规则。APP最后开发。
 
 ## 代码分区
 
@@ -30,7 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第五批 CI Run 47371852133，Commit 26fe45b4e0b9c5e98faaf20c851fbb01951bc96e。检查真实Run/Job/日志；失败修复重测，成功继续订单事务与完整权限管理，不重复运行。
+CI-05 Run 47371852133 已成功，继续订单草稿创建、服务端金额计算、库存事务、幂等及审计测试；具体状态与支付规则需确认。先查实时HEAD和CI，不重复运行。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -83,3 +83,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - database-migration Job 145176530378: completed/success
 - admin-build Job 145176530616: completed/success
 服务端按当前数据库角色和商家归属逐请求计算明确权限；/auth/me 返回 permissions，平台和商家后台据此过滤已实现菜单。默认拒绝，保守初始权限：平台管理员用户/商家/订单只读，商家 owner 本商家门店/商品/订单只读，staff 门店/商品只读，订单权限暂不开放待业务确认；不提供权限修改接口。新增两端订单查询页面和API、精确金额字符串、商家范围隔离。增加会话过期、实时角色变更、禁用账号、staff 越权和浏览器权限测试。订单仅查询草稿及既有记录，不执行订单创建、付款、状态变更或奖励。全局限流、动态权限管理、完整菜单矩阵、依赖锁定、订单事务服务待后续。未部署。先核实本轮真实日志，失败修复重测，全部成功才继续，不重复运行。
+
+## 第五批最终验收 CI-05
+已验证代码 Commit `26fe45b4e0b9c5e98faaf20c851fbb01951bc96e`，[Run 47371852133](https://github.com/2111854296/value-ecommerce/actions/runs/47371852133) completed/success，5/5 Job。backend-api 145176529752：41项真实HTTP检查通过；browser-integration 145176530107：18项真实Chromium检查通过，覆盖管理员、两家商家、店员登录、订单列表与归属隔离、菜单授权、退出及会话检查。merchant-build 145176530301、database-migration 145176530378、admin-build 145176530616 均成功。第五批细粒度只读权限和订单查询子任务验收通过。店员暂不开放订单权限是保守初始设定，待业务确认。订单创建、状态写入、库存事务、支付、完整动态RBAC及生产部署仍未完成。下一批优先订单草稿创建、服务端金额计算、幂等与事务测试；不得自行假定支付或奖励规则。APP最后开发。
