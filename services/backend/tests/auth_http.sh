@@ -67,3 +67,5 @@ DELETE v FROM video_versions v JOIN video_content c ON c.merchant_id=v.merchant_
 DELETE FROM video_content WHERE content_key IN ('ci-read-video-a','ci-read-video-b');
 SQL
 php ../tests/video_drafts.php
+
+php ../tests/risk_review.php

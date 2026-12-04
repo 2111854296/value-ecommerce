@@ -191,6 +191,22 @@ jobs:
           db -e "INSERT INTO video_review_requests(merchant_id,version_id,actor_user_id,request_key) VALUES (1,1,1,'ci-review')"
           reject "INSERT INTO video_review_requests(merchant_id,version_id,actor_user_id,request_key) VALUES (1,1,1,'duplicate')" 1062
           echo 'Video draft migration: 41 tables, 74 foreign keys'
+      - name: Manual review audit migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          db() { docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci "$@"; }
+          db < services/backend/database/migrations/012_manual_review_audit.sql
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='value_ecommerce_ci'")" = 43
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='value_ecommerce_ci'")" = 78
+          db -e "INSERT INTO risk_review_cases(id,merchant_id,order_id,actor_user_id,case_key,category,evidence_hash) VALUES (1,1,100,1,'ci-risk','manual_check',REPEAT('a',64));"
+          reject() { local result; if result=$(db -e "$1" 2>&1); then echo 'Invalid risk reference accepted'; exit 1; fi; grep -q "ERROR $2" <<< "$result"; }
+          reject "INSERT INTO risk_review_cases(merchant_id,order_id,actor_user_id,case_key,category,evidence_hash) VALUES (2,100,1,'cross','manual_check',REPEAT('a',64))" 1452
+          reject "INSERT INTO risk_case_events(merchant_id,case_id,actor_user_id,event_key,revision,from_state,to_state,reason_code) VALUES (2,1,1,'cross',1,'pending','in_review','manual_triage')" 1452
+          db -e "INSERT INTO risk_case_events(merchant_id,case_id,actor_user_id,event_key,revision,from_state,to_state,reason_code) VALUES (1,1,1,'ci-event',1,'pending','in_review','manual_triage')"
+          reject "INSERT INTO risk_case_events(merchant_id,case_id,actor_user_id,event_key,revision,from_state,to_state,reason_code) VALUES (1,1,1,'other',1,'pending','in_review','manual_triage')" 1062
+          echo 'Risk review migration: 43 tables, 78 foreign keys'
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
   backend-api:
