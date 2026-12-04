@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第十批最终验收 CI-10
-已验证代码 Commit `a4b628aabe299cee6c592681f169815f051095de`，[Run 47382840000](https://github.com/2111854296/value-ecommerce/actions/runs/47382840000) completed/success，5/5 Job。backend-api 145215232897：81项HTTP、18项订单草稿、30项库存、26项贡献值账务真实MySQL检查通过；browser-integration 145215233620：25项真实Chromium通过；database-migration 145215233561：23表36外键迁移通过；merchant-build 145215233406、admin-build 145215233530 成功。贡献值账户与流水基础子任务验收通过。
+## 第十一批最终验收 CI-11
+已验证代码 Commit `c7b4d973366a47ce2e5f4542093ac9ea8d770629`，[Run 47385616606](https://github.com/2111854296/value-ecommerce/actions/runs/47385616606) completed/success，5/5 Job。backend-api 145225040163：81项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划真实MySQL检查通过；browser-integration 145225040300：25项真实Chromium通过；database-migration 145225040298：26表42外键迁移通过；merchant-build 145225040397、admin-build 145225039932 成功。代金券账户与生命周期草稿基础子任务验收通过，未实际执行券业务。
 
 ## 代码分区
 
@@ -30,7 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第十一批 CI Run 47385616606，Commit c7b4d973366a47ce2e5f4542093ac9ea8d770629。核验真实CI，失败修复重测，成功继续账务和券草稿只读管理查询；不重复运行。
+第十二批 CI Run 47388391323，Commit 62db5bb7ac0cc456ae1d1f4b8cfe0aa4c63ffd92。核验真实CI，失败修复重测，成功继续DB-09/10；不重复运行。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -186,3 +186,23 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - 2026-12-04T17:19:23.5454010Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
 - 2026-12-04T17:19:15.2724685Z Voucher foundation migration: 26 tables, 42 foreign keys
 接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+## 第十一批最终验收 CI-11
+已验证代码 Commit `c7b4d973366a47ce2e5f4542093ac9ea8d770629`，[Run 47385616606](https://github.com/2111854296/value-ecommerce/actions/runs/47385616606) completed/success，5/5 Job。backend-api 145225040163：81项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划真实MySQL检查通过；browser-integration 145225040300：25项真实Chromium通过；database-migration 145225040298：26表42外键迁移通过；merchant-build 145225040397、admin-build 145225039932 成功。代金券账户与生命周期草稿基础子任务验收通过，未实际执行券业务。
+
+## 第十二批 DB-07B/08B 账务和券草稿只读管理联调
+被测 Commit `62db5bb7ac0cc456ae1d1f4b8cfe0aa4c63ffd92`，[Foundation CI 47388391323](https://github.com/2111854296/value-ecommerce/actions/runs/47388391323)：in_progress/pending。
+- backend-api Job 145234819856: completed/success
+- database-migration Job 145234820501: completed/success
+- browser-integration Job 145234820586: in_progress/pending
+- admin-build Job 145234820639: completed/success
+- merchant-build Job 145234820731: completed/success
+新增9个只读API：两端贡献值账户/流水、券账户/生命周期草稿，另平台派发批次草稿。平台管理员可查看合法归属的账户及相关记录；商家负责人仅能查看当前商家主体，不开放用户账户、全平台派发批次或操作人/事件键等内部信息；普通店员默认拒绝（暂定权限策略）。排除无主体或双主体异常账户；券意图/批次只读draft。分页统计同权限范围，整数余额及流水数量字符串化，前端明确标识内部单位、未执行草稿；暂无写入、现金兑换、真实派发、核销、销毁及上链。独立CI虚构账户读测试数据与专项事务测试数据隔离，在临时MySQL中按明确ID清理读测试夹具；生产数据库未连接。未新增表，仍26表42外键。
+实际日志：
+- 2026-12-04T17:34:45.7358549Z Auth HTTP: 124 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T17:34:45.8952039Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T17:34:46.0742856Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+- 2026-12-04T17:34:46.2341282Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
+- 2026-12-04T17:34:46.3605771Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
+- 2026-12-04T17:34:43.7849070Z Voucher foundation migration: 26 tables, 42 foreign keys
+接续先核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
