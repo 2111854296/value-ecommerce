@@ -19,3 +19,5 @@ test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 
 test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM auth_credentials WHERE locked_until>UTC_TIMESTAMP()")" = 1
 echo 'Persisted revocation and account lock verified'
 php ../tests/order_draft.php
+
+php ../tests/order_stock.php

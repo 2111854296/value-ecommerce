@@ -68,9 +68,9 @@ final class OrderDraftService
             $order=(int)$db->lastInsertId();
             $total=0;
             foreach ($lines as $sku=>$qty) {
-                $row=self::q($db,'SELECT s.price,p.name,p.status,i.quantity FROM product_skus s JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id JOIN inventory i ON i.merchant_id=s.merchant_id AND i.sku_id=s.id WHERE s.merchant_id=? AND s.id=? AND i.store_id=? FOR UPDATE',[$merchant,$sku,$store])->fetch(PDO::FETCH_ASSOC);
+                $row=self::q($db,'SELECT s.price,p.name,p.status,i.quantity,i.reserved_quantity FROM product_skus s JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id JOIN inventory i ON i.merchant_id=s.merchant_id AND i.sku_id=s.id WHERE s.merchant_id=? AND s.id=? AND i.store_id=? FOR UPDATE',[$merchant,$sku,$store])->fetch(PDO::FETCH_ASSOC);
                 if (!$row||(int)$row['status']!==1) throw new DomainException('SKU_UNAVAILABLE');
-                if ((int)$row['quantity']<$qty) throw new DomainException('INSUFFICIENT_STOCK');
+                if ((int)$row['quantity']-(int)$row['reserved_quantity']<$qty) throw new DomainException('INSUFFICIENT_STOCK');
                 $unit=self::cents((string)$row['price']);
                 $total+=$unit*$qty;
                 if ($total>self::MAX_CENTS) throw new DomainException('AMOUNT_OVERFLOW');
