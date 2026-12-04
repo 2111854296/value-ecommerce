@@ -1,0 +1,20 @@
+name: Runner smoke test
+on:
+  push:
+    branches: ['test/chatgpt-connectivity']
+    paths: ['.github/workflows/runner-smoke-test.yml']
+permissions: {}
+jobs:
+  smoke:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 3
+    steps:
+      - name: Verify dedicated runner and Git
+        shell: bash
+        run: |
+          set -eu
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$RUNNER_OS" = Linux
+          command -v git >/dev/null
+          echo 'Dedicated Linux runner smoke test passed'
