@@ -47,7 +47,7 @@
 | services/backend/ — 统一后端 | [STATUS](backend/STATUS.md) / [NEXT_TASKS](backend/NEXT_TASKS.md) |
 | packages/shared/ — 共享组件 | [共享前端状态](frontend-ui/STATUS.md) |
 
-本次已创建四个独立静态入口骨架及源码/测试目录，后端与共享目录为空骨架。各端正式技术栈已确认，具体依赖版本与运行环境待验证；独立源码目录不代表必须四个独立安装包。现有 site/index.html 及 CI 部署路径保持不变，新目录尚未接入部署和 CI。最近成功 CI 仅证明原测试首页。新窗口读取对应研发线文件，不要混写不同角色的代码或状态。公共进度仍更新总计划；前端共性工作更新 frontend-ui，角色工作更新对应独立档案。
+本次已创建四个独立静态入口骨架及源码/测试目录，后端与共享目录为空骨架。各端正式技术栈已确认，具体依赖版本与运行环境待验证；独立源码目录不代表必须四个独立安装包。现有 site/index.html 及 CI 部署路径保持不变，平台及商家工程已接入独立 Foundation CI，尚未接入部署。历史 Homepage CI 仅证明原测试首页，最新 Foundation CI 覆盖首批管理端构建与数据库基础迁移。新窗口读取对应研发线文件，不要混写不同角色的代码或状态。公共进度仍更新总计划；前端共性工作更新 frontend-ui，角色工作更新对应独立档案。
 
 ## 已确认技术栈（2026-12-04）
 
@@ -56,4 +56,15 @@
 后台三端统一采用 React + Ant Design（antd），具体版本待初始化验证；消费者端 uni-app 保持不变。以 TECH_STACK.md 为技术选型基线。
 
 ## 正式启动（2026-12-04）
-已确认研发顺序。首批提交平台后台、商家 React/Ant Design 仪表盘及菜单原型、MySQL 5.7 六表基础迁移草案、API 契约草案和独立 Foundation CI。构建与数据库迁移待首次 CI 验证，尚无真实接口、权限、业务功能或部署验收。原首页不变；后台原型不对公网部署。APP 暂缓。README 已提供新窗口交接 Prompt。
+已确认研发顺序。首批提交平台后台、商家 React/Ant Design 仪表盘及菜单原型、MySQL 5.7 六表基础迁移草案、API 契约草案和独立 Foundation CI。首轮构建与基础数据库迁移 CI 已验证通过，尚无真实接口、权限、业务功能或部署验收。原首页不变；后台原型不对公网部署。APP 暂缓。README 已提供新窗口交接 Prompt。
+
+## 首轮 Foundation CI 验证结果
+已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
+
+| Job | ID | 实际结果 |
+|---|---|---|
+| admin-build | 145142615095 | npm 安装、17 个一级菜单结构/键唯一性测试（1 个测试通过）、Vite build 成功 |
+| merchant-build | 145142614964 | npm 安装、14 个一级菜单结构/键唯一性测试（1 个测试通过）、Vite build 成功 |
+| database-migration | 145142614323 | MySQL 5.7.44 容器、6 张表、6 个外键、有效测试数据插入、拒绝无效外键及重复唯一键；API 草案 JSON 解析通过 |
+
+CI 仅验证构建、菜单结构、基础迁移及 JSON 语法，不证明浏览器视觉、真实 API、认证、角色隔离、完整数据库设计或生产部署通过。外键 ERROR 1452、唯一键 ERROR 1062 是预期负向测试通过证据。前端构建有 Ant Design use client 忽略及大于 500 kB 分包警告；GitHub actions v4 的 Node 20 弃用警告。直接依赖已固定，但 lockfile 尚未提交。下一步：固化依赖、补浏览器测试及分包；继续 DB-04–18、ThinkPHP 基础工程、认证授权和 API 契约；涉及业务规则先私密核对。APP 暂缓。现有站点未重新部署，公网验收仍独立待验证。

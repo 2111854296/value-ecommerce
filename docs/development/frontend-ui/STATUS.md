@@ -24,3 +24,7 @@
 
 ## 技术选型更新
 消费者端 uni-app，后台工作台采用 React + Ant Design；各端 API 对接 ThinkPHP 8.1.x，MySQL 5.7 仅由后端访问。见 [TECH_STACK](../TECH_STACK.md)。正式工程及 CI 尚未初始化。
+
+## 正式启动与 CI
+已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
+用户已确认平台管理后台视觉方向；平台及商家 React/Ant Design 首版构建与菜单测试成功，未完成真实浏览器对照验收及 API。消费者端按已确认顺序最后研发。

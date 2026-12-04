@@ -9,3 +9,7 @@ ThinkPHP 8.1 API；前后端分离。统一 /api/v1；JSON；HTTPS；鉴权及�
 - 时间范围使用 from/to，UTC，金额使用十进制字符串；数量整数；指标定义和口径需在业务实现前确认。
 - 当前 UI 使用明确标注的固定演示数据；不连接假 API、不宣称已授权或已联调。
 - 后续实现身份认证、分页、幂等、审计、接口测试，按已批准需求逐项扩展。不得在公开契约写入客户保密规则。
+
+## 草案校验
+已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
+Job 145142614323 仅验证 dashboard.openapi.json 为合法 JSON；尚未执行 OpenAPI 语义校验或真实 HTTP API 测试。ThinkPHP 服务未初始化。

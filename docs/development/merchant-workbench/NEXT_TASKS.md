@@ -14,3 +14,8 @@ React + Ant Design 管理界面，前后端分离，通过统一 API 对接 Thin
 ## 当前优先任务
 - [ ] MW-001A：首批原型 CI 构建、菜单测试，锁定依赖并补浏览器交互测试。
 - [ ] 实际 UI 对照验收及 API/权限实现。
+
+## 已验收的首批子任务与下一步
+已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
+- [x] MW-001A-build：首版菜单结构与编译测试。
+- [ ] 固化 package-lock.json，改 npm ci，补浏览器测试、分包、API 客户端与真实鉴权，按已确认 UI 做视觉验收。

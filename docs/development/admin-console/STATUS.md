@@ -13,4 +13,8 @@ React + Ant Design 管理界面，前后端分离，通过统一 API 对接 Thin
 
 ## 正式启动批次
 已提交 React + Ant Design 独立工程、菜单、仪表盘演示 UI；业务页面为占位，未连接真实 API，未实现认证授权。
-Foundation CI 待首次执行，真实 SHA/Run/Job 和测试结果在 CI 完成后补记。不得当作已验收业务。
+Foundation CI 首轮已通过，见下列证据。不得当作已验收业务。
+
+## 首轮 CI 结果
+已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
+Job `145142615095`：17 个一级菜单、1 项结构测试通过，Vite 构建成功（JS 907.18 kB，gzip 286.13 kB）。尚未完成依赖 lockfile、真实浏览器视觉/交互、角色权限及 API 联调；有分包和 actions Node 20 弃用警告。未部署。

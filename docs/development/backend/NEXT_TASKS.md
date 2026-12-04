@@ -17,3 +17,9 @@ ThinkPHP 8.1.x + MySQL 5.7，前后端分离 HTTP JSON API。下一阶段检测 
 ## 当前优先任务
 - [ ] DB-01/02/03：验证基础迁移，补数据字典及其余业务表设计。
 - [ ] API-01：确认契约，初始化 ThinkPHP 8.1 与兼容运行环境，真实权限测试。
+
+## 已验收的首批子任务与下一步
+已验证研发 Commit `f4a22af1b8203a90a2dd0ec36e1a0c47e68b8fa7`，[Foundation CI Run 47362247985](https://github.com/2111854296/value-ecommerce/actions/runs/47362247985)，2026-12-04 15:13 UTC，completed/success（3/3 Job）。
+- [x] DB-01A：基础六表迁移与外键/唯一键测试（不代表 DB-01 全部完成）。
+- [ ] DB-04–18：扩充完整数据库设计，确认敏感业务规则，编写事务及数据隔离测试。
+- [ ] 初始化 ThinkPHP 8.1 API 健康检查及认证权限；确认真实 MySQL 环境及 PHP/Composer 依赖。
