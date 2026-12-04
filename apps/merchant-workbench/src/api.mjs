@@ -12,6 +12,6 @@ export async function api(path,{token,body,signal}={}){
   return data.data;
 }
 export const portal="merchant";
-export const livePages={"shop-2":["merchant/stores","门店管理"],"products-1":["merchant/products","商品列表"],"orders-1":["merchant/orders","订单列表"]};
+export const livePages={"shop-2":["merchant/stores","门店管理"],"products-1":["merchant/products","商品列表"],"orders-1":["merchant/orders","订单列表"],"products-2":["merchant/inventory","库存查询"]};
 
 export const pagePermission=key=>livePages[key]?.[0].replace('/','-');

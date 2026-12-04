@@ -34,7 +34,7 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
-assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-orders','merchant-products','merchant-stores']}
+assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-inventory','merchant-orders','merchant-products','merchant-stores']}
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
@@ -46,6 +46,23 @@ assert [x['name'] for x in request('merchant/products',200,token=a)['items']]==[
 assert [x['name'] for x in request('merchant/products',200,token=b)['items']]==['Product B']
 request('merchant/stores?merchant_id=102',422,token=a)
 request('merchant/stores?role=platform-admin',422,token=a)
+detail=request('merchant/orders/detail?public_id=CI-ORDER-A',200,token=a)
+assert detail['order']['total_amount']=='25.00' and detail['order']['status']=='reserved'
+assert [x['sku_name_snapshot'] for x in detail['items']]==['Snapshot A']
+assert [x['to_status'] for x in detail['events']]==['reserved','draft']
+assert int(detail['reservations'][0]['quantity'])==2 and detail['reservations'][0]['released_at'] is None
+assert not detail['truncated'] and 'merchant_id' not in detail['order']
+request('merchant/orders/detail?public_id=CI-ORDER-B',404,token=a)
+request('merchant/orders/detail?public_id=unknown',404,token=a)
+request('merchant/orders/detail?public_id[]=CI-ORDER-A',422,token=a)
+request('merchant/orders/detail?public_id=CI-ORDER-A&merchant_id=102',422,token=a)
+assert request('admin/orders/detail?public_id=CI-ORDER-B',200,token=admin)['items'][0]['sku_name_snapshot']=='Snapshot B'
+request('admin/orders/detail?public_id=CI-ORDER-A',403,token=a)
+inv=request('merchant/inventory',200,token=a)['items']
+assert len(inv)==1 and inv[0]['sku_code']=='SKU-A-DETAIL' and int(inv[0]['available_quantity'])==8
+assert {x['sku_code'] for x in request('admin/inventory',200,token=admin)['items']}=={'SKU-A-DETAIL','SKU-B-DETAIL'}
+request('admin/inventory',403,token=a)
+request('merchant/inventory?merchant_id=102',422,token=a)
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')
@@ -54,6 +71,11 @@ staff=login('staff','merchant','ci-shop-a')
 assert request('auth/me',200,token=staff)['permissions']==['merchant-products','merchant-stores']
 assert [x['name'] for x in request('merchant/stores',200,token=staff)['items']]==['Store A']
 request('merchant/orders',403,token=staff)
+request('merchant/orders/detail?public_id=CI-ORDER-A',403,token=staff)
+request('merchant/inventory',403,token=staff)
+assert request('merchant/orders/detail?public_id=CI-ORDER-B',200,token=b)['items'][0]['sku_name_snapshot']=='Snapshot B'
+request('merchant/orders/detail?public_id=CI-ORDER-A',404,token=b)
+assert [x['sku_code'] for x in request('merchant/inventory',200,token=b)['items']]==['SKU-B-DETAIL']
 orders=request('admin/orders',200,token=admin)['items']
 assert {x['public_id'] for x in orders}=={'CI-ORDER-A','CI-ORDER-B'}
 assert all(isinstance(x['total_amount'],str) for x in orders)

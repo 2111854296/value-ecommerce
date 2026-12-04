@@ -47,8 +47,8 @@ final class AuthApi
 
     // Default deny; current role assignments are loaded for every request.
     private const GRANTS = [
-        'platform-admin' => ['admin-users','admin-merchants','admin-orders'],
-        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders'],
+        'platform-admin' => ['admin-users','admin-merchants','admin-orders','admin-inventory'],
+        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory'],
         'merchant-staff' => ['merchant-stores','merchant-products'],
     ];
     private static function permissions(PDO $db, int $user, string $portal, ?int $merchant): array
@@ -126,7 +126,7 @@ final class AuthApi
         return $row ?: null;
     }
 
-    public static function read(Request $request, string $kind): Response
+    public static function read(Request $request, string $kind, bool $detail=false): Response
     {
         try {
             $db=self::db(); $s=self::session($db,$request);
@@ -138,6 +138,23 @@ final class AuthApi
             if (!in_array($kind,$permissions,true)) return self::error('FORBIDDEN',403);
             // No client-supplied tenant or role may override the session.
             if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            if ($detail) {
+                $public=$request->get('public_id');
+                if (!is_string($public)||!preg_match('/^[A-Za-z0-9_-]{1,36}$/D',$public)) return self::error('INVALID_REQUEST',422);
+                $db->beginTransaction();
+                $sql='SELECT o.id,o.merchant_id,o.public_id,o.status,o.total_amount,o.created_at,m.name AS merchant_name,st.name AS store_name FROM orders o JOIN merchants m ON m.id=o.merchant_id JOIN stores st ON st.merchant_id=o.merchant_id AND st.id=o.store_id WHERE o.public_id=?';
+                $args=[$public];
+                if ($merchant!==null) {$sql.=' AND o.merchant_id=?';$args[]=$merchant;}
+                $order=self::query($db,$sql,$args)->fetch();
+                if (!$order) {$db->commit();return self::error('NOT_FOUND',404);}
+                $scope=[$order['merchant_id'],$order['id']];
+                $items=self::query($db,'SELECT id,sku_id,sku_name_snapshot,quantity,unit_price FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY id LIMIT 101',$scope)->fetchAll();
+                $events=self::query($db,'SELECT e.id,e.from_status,e.to_status,e.created_at FROM order_status_events e WHERE e.merchant_id=? AND e.order_id=? ORDER BY e.id DESC LIMIT 101',$scope)->fetchAll();
+                $reservations=self::query($db,'SELECT sku_id,quantity,created_at,released_at FROM order_stock_reservations WHERE merchant_id=? AND order_id=? ORDER BY sku_id LIMIT 101',$scope)->fetchAll();
+                $db->commit();
+                unset($order['id'],$order['merchant_id']);
+                return self::ok(['order'=>$order,'items'=>array_slice($items,0,100),'events'=>array_slice($events,0,100),'reservations'=>array_slice($reservations,0,100),'truncated'=>count($items)>100||count($events)>100||count($reservations)>100]);
+            }
             $rows = match($kind) {
                 'admin-users'=>self::query($db,'SELECT public_id,status,created_at FROM users ORDER BY id LIMIT 100')->fetchAll(),
                 'admin-merchants'=>self::query($db,'SELECT public_id,name,status FROM merchants ORDER BY id LIMIT 100')->fetchAll(),
@@ -145,11 +162,13 @@ final class AuthApi
                 'merchant-products'=>self::query($db,'SELECT id,name,status FROM products WHERE merchant_id=? ORDER BY id LIMIT 100',[$merchant])->fetchAll(),
                 'admin-orders'=>self::query($db,'SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id ORDER BY o.id LIMIT 100')->fetchAll(),
                 'merchant-orders'=>self::query($db,'SELECT public_id,status,total_amount,created_at FROM orders WHERE merchant_id=? ORDER BY id LIMIT 100',[$merchant])->fetchAll(),
+                'admin-inventory'=>self::query($db,"SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id ORDER BY i.merchant_id,i.store_id,i.sku_id LIMIT 100")->fetchAll(),
+                'merchant-inventory'=>self::query($db,"SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id WHERE i.merchant_id=? ORDER BY i.store_id,i.sku_id LIMIT 100",[$merchant])->fetchAll(),
                 default=>null,
             };
             if ($rows===null) return self::error('NOT_FOUND',404);
             return self::ok(['items'=>$rows,'limit'=>100]);
-        } catch (PDOException|\RuntimeException $e) { return self::error('SERVICE_UNAVAILABLE',503); }
+        } catch (PDOException|\RuntimeException $e) { if (isset($db)&&$db->inTransaction()) $db->rollBack(); return self::error('SERVICE_UNAVAILABLE',503); }
     }
 
     public static function logout(Request $request): Response

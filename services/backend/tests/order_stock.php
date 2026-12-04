@@ -32,7 +32,7 @@ reject(fn()=>move($db,$a,'reserve','reserve-a',101,101),'IDEMPOTENCY_CONFLICT');
 reject(fn()=>move($db,$a,'reserve','reserve-again'),'INVALID_STATE');
 reject(fn()=>move($db,$b,'reserve','reserve-b'),'INSUFFICIENT_STOCK');
 check(quantities($db)===$after&&state($db,$b)==='draft','multi-line rollback leaves no partial reservation');
-check((int)$db->query("SELECT COUNT(*) FROM order_stock_reservations")->fetchColumn()===2,'rollback reservation rows');
+check((int)$db->query("SELECT COUNT(*) FROM order_stock_reservations WHERE order_id<>101")->fetchColumn()===2,'rollback reservation rows');
 reject(fn()=>draft($db,'blocked-draft',[['sku_id'=>102,'quantity'=>1]]),'INSUFFICIENT_STOCK');
 check(move($db,$a,'cancel','cancel-a')['status']==='cancelled'&&quantities($db)===$base,'cancel releases counters');
 check(move($db,$a,'cancel','cancel-a')['replayed']&&quantities($db)===$base,'cancel replay no double release');

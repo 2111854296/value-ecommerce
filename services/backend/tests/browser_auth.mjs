@@ -21,10 +21,20 @@ async function list(page,parent,child,parentKey,childKey,expected,excluded){
  console.log('Checking menu: '+parent+' / '+child);
  const parentLabel=page.getByTestId('nav-'+parentKey).filter({hasText:parent});
  const childLabel=page.getByTestId('nav-'+childKey).filter({hasText:child});
- await parentLabel.click();
+ if(!await childLabel.isVisible())await parentLabel.click();
  await childLabel.click();
  await page.getByRole('cell',{name:expected,exact:true}).waitFor();
  if(excluded)assert.equal(await page.getByRole('cell',{name:excluded,exact:true}).count(),0);
+ checks++;
+}
+async function detail(page,own,other){
+ await page.getByRole('button',{name:'查看详情 CI-ORDER-'+own,exact:true}).click();
+ const panel=page.getByTestId('order-detail');
+ await panel.getByRole('cell',{name:'Snapshot '+own,exact:true}).waitFor();
+ assert.equal(await panel.getByRole('cell',{name:'Snapshot '+other,exact:true}).count(),0);
+ if(own==='A') await panel.getByRole('cell',{name:'预占中',exact:true}).waitFor();
+ await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ await panel.waitFor({state:'detached'});
  checks++;
 }
 try{
@@ -35,6 +45,9 @@ try{
  assert.equal(await admin.getByRole('cell',{name:'Shop B',exact:true}).count(),1);
  await list(admin,'订单与支付','订单列表','orders','orders-1','CI-ORDER-A');
  assert.equal(await admin.getByRole('cell',{name:'CI-ORDER-B',exact:true}).count(),1);
+ await detail(admin,'A','B');
+ await list(admin,'商品与供应链','分类库存','products','products-2','SKU-A-DETAIL');
+ assert.equal(await admin.getByRole('cell',{name:'SKU-B-DETAIL',exact:true}).count(),1);
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;
@@ -45,6 +58,8 @@ try{
  await list(page,'店铺管理','门店管理','shop','shop-2','Store '+own,'Store '+other);
  await list(page,'商品管理','商品列表','products','products-1','Product '+own,'Product '+other);
  await list(page,'订单管理','订单列表','orders','orders-1','CI-ORDER-'+own,'CI-ORDER-'+other);
+ await detail(page,own,other);
+ await list(page,'商品管理','分类库存','products','products-2','SKU-'+own+'-DETAIL','SKU-'+other+'-DETAIL');
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  await page.reload();
  await page.getByRole('button',{name:'登录',exact:true}).waitFor();
@@ -55,6 +70,8 @@ try{
  await login(staff,18763,'staff','ci-shop-a');
  await staff.getByTestId('nav-orders').click();
  assert.equal(await staff.getByTestId('nav-orders-1').count(),0);
+ await staff.getByTestId('nav-products').click();
+ assert.equal(await staff.getByTestId('nav-products-2').count(),0);
  await list(staff,'店铺管理','门店管理','shop','shop-2','Store A','Store B');
  checks++;
  await staff.close();
