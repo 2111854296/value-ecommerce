@@ -207,3 +207,8 @@ Job 145148299550 成功；继续 lockfile、浏览器验收、分包及实际认
 
 - [x] DB-15B 内部供应链服务，CI-22通过。
 - [ ] DB-15C 供应链两端只读管理，待CI-23。
+
+## 第二十三批最终验收 CI-23
+已验证代码 Commit `c8b6d337a3d5e4459ae4da98efce352b4476b0bb`，[Run 47448448486](https://github.com/2111854296/value-ecommerce/actions/runs/47448448486) completed/success，5/5 Job。backend-api 145443805641：365项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险审核、33项供应链专项通过；browser-integration 145443805588：83项真实Chromium；database-migration 145443805472：47表87外键；admin-build 145443805147、merchant-build 145443805422 成功。2026-12-04T23:40:43.4130892Z Real Chromium login/list/logout/tenant checks passed: 83。DB-15C两端只读管理验收通过。
+
+- [x] DB-15C 两端供应链只读联调，CI-23通过。

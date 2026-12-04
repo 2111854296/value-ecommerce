@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第二十二批最终验收 CI-22
-已验证 Commit `49e477d8038a07665bc81c72e1ef0b12c1b8fef9`，[Run 47447380495](https://github.com/2111854296/value-ecommerce/actions/runs/47447380495) completed/success，5/5 Job。database-migration 145440180505：47表87外键；backend-api 145440180418：305项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险审核、33项供应链真实MySQL专项；browser-integration 145440180459：71项真实Chromium；admin-build 145440180117、merchant-build 145440180532 成功。2026-12-04T23:31:59.6080591Z Supply drafts real MySQL: 33 checks passed (authorization, scope, replay, concurrency, audit, rollback, no execution)。DB-15B内部服务通过。
+## 第二十三批最终验收 CI-23
+已验证代码 Commit `c8b6d337a3d5e4459ae4da98efce352b4476b0bb`，[Run 47448448486](https://github.com/2111854296/value-ecommerce/actions/runs/47448448486) completed/success，5/5 Job。backend-api 145443805641：365项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险审核、33项供应链专项通过；browser-integration 145443805588：83项真实Chromium；database-migration 145443805472：47表87外键；admin-build 145443805147、merchant-build 145443805422 成功。2026-12-04T23:40:43.4130892Z Real Chromium login/list/logout/tenant checks passed: 83。DB-15C两端只读管理验收通过。
 
 ## 代码分区
 
@@ -30,13 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十三批 DB-15C 供应链两端只读联调。实际被测 Commit `c8b6d337a3d5e4459ae4da98efce352b4476b0bb`，[Foundation CI Run 47448448486](https://github.com/2111854296/value-ecommerce/actions/runs/47448448486)。以下为交接时观察状态，接续须重新实时查询：
-- admin-build Job 145443805147: in_progress/pending
-- merchant-build Job 145443805422: in_progress/pending
-- database-migration Job 145443805472: in_progress/pending
-- browser-integration Job 145443805588: in_progress/pending
-- backend-api Job 145443805641: in_progress/pending
-CI尚未最终验收。接续核对实际代码Commit及Run/Job日志，失败分析修复重测，全部成功才记录验收并依原计划核对后续核心业务，不重复运行。供应链仅只读内部草稿与审计；无真实外部同步、采购、支付、生产部署。APP最后。
+第二十四批结算与对账基础（暂定DB-18A）待CI。查询最新非文档Commit的push Foundation CI，核验Run、Job及实际日志；失败修复重测，成功继续对账草稿只读查询；禁止重复运行。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -396,3 +390,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## 第二十三批 DB-15C 供应链两端只读联调（待CI）
 平台与商家各4个GET分页接口：supply-suppliers、supply-mappings、supply-sync-drafts、supply-audit-events，统一/api/v1/{admin|merchant}/前缀。保留原17/14一级菜单及供应链订单占位；两端商品管理新增4个真实只读子入口。管理员跨商家查询，merchant-owner限定会话商家，店员默认拒绝；不返回内部操作键、请求指纹、操作人身份或凭据，外部SKU键仅授权范围内显示。商品及供应商状态为当前目录数据；同步草稿不是成功同步，不做采购、交易、支付、网络请求或生产部署。真实合成夹具、HTTP权限/分页/隔离、Chromium双商家与店员检查、既有事务专项回归；无新增表，目标仍47表87外键。独立OpenAPI草案仅JSON语法检查，完整契约验证待完善。CI成功后记录实际结果，再依原计划核对后续核心业务任务；APP最后。
+
+## 第二十四批 结算与对账基础（暂定 DB-18A，待CI）
+总计划包含结算及对账，现有两端财务菜单仍占位。本批仅新增015迁移 reconciliation_drafts 和内部 ReconciliationDraftService：平台管理员在可信调用方认证后记录订单金额快照、未验证报告金额、输入证据哈希、操作人、请求键，商家复合外键、精确DECIMAL字符串、作用域、并发重放和冲突检查。无状态审批、差额计算、费用分摊、实际到账确认、支付、退款、结算、券/账务变更或第三方访问；金额同订单单位为调用方前置约束，币种、对账匹配规则、渠道核验及正式结算授权尚未确认。报告金额不等于实收金额。内部记录只追加，非防篡改存储；仅平台角色是暂定最小权限。目标48表89外键，迁移负向、回滚和内部服务专项CI待验。下一步通过后可做两端未验证对账草稿只读查询；原结算菜单不得冒充实际资金业务，APP最后。

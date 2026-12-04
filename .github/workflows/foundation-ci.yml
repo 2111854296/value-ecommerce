@@ -226,6 +226,10 @@ jobs:
           reject "INSERT INTO supply_audit_events(merchant_id,supplier_id,actor_user_id,operation,event_key) VALUES (1,1,999999,'sku_map','unknown')" 1452
           reject "INSERT INTO supply_audit_events(merchant_id,supplier_id,actor_user_id,operation,event_key) VALUES (1,1,1,'supplier_create','ci-supplier')" 1062
           echo 'Supply audit migration: 47 tables, 87 foreign keys'
+      - name: Reconciliation draft migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: bash services/backend/tests/reconciliation_migration.sh
       - name: Check draft API contract
         run: |
           python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null

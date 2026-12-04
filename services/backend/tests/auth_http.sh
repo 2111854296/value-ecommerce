@@ -85,3 +85,5 @@ DELETE x FROM supply_sku_mappings x JOIN supply_suppliers s ON s.merchant_id=x.m
 DELETE FROM supply_suppliers WHERE supplier_key IN ('ci-supply-read-a','ci-supply-read-b');
 SQL
 php ../tests/supply_drafts.php
+
+php ../tests/reconciliation_drafts.php
