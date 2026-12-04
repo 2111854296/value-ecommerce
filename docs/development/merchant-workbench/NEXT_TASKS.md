@@ -23,3 +23,7 @@ React + Ant Design 管理界面，前后端分离，通过统一 API 对接 Thin
 ## 最新回归与接续
 已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
 Job 145148299550 成功；继续 lockfile、浏览器验收、分包及实际认证/只读 API 对接（等待后端真实授权接口）。
+
+## 第三批之后的接续任务
+已验证研发 Commit `7d799a2f7522ce635787a91c6a75c17bebac547a`，[Foundation CI Run 47364919613](https://github.com/2111854296/value-ecommerce/actions/runs/47364919613)，2026-12-04 15:27 UTC，completed/success（4/4 Job）。
+- [ ] MW-002A：真实登录、退出、服务端权限拒绝处理及门店/商品只读列表；同源API客户端、令牌不持久化、演示指标明确标注；浏览器端到端测试与依赖锁定。

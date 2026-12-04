@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
-数据库累计 15 表、21 外键、六类跨范围关联拒绝、库存回滚通过；ThinkPHP 8.1.4 健康接口真实 HTTP 200、未实现接口 404，平台后台与商家构建通过。下一步：认证、服务端租户权限、用户/商家查询 API、订单基础表、依赖锁定及后台浏览器测试。仍未部署业务系统。
+已验证研发 Commit `7d799a2f7522ce635787a91c6a75c17bebac547a`，[Foundation CI Run 47364919613](https://github.com/2111854296/value-ecommerce/actions/runs/47364919613)，2026-12-04 15:27 UTC，completed/success（4/4 Job）。
+数据库累计20表、30外键；ThinkPHP后台认证与租户隔离29项实际HTTP检查通过，订单基础表及约束通过；平台和商家构建通过。下一步：两个后台接入真实登录与只读API、完善权限与认证边界、浏览器测试、订单服务设计及依赖锁定。未部署业务系统。
 
 ## 代码分区
 
@@ -30,7 +30,4 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二批已验收，先读进度表和各端 STATUS/NEXT_TASKS。下一阶段 API-02 认证、角色及租户权限、真实数据访问和测试；DB-06 订单基础表设计；平台和商家后台接入已验证接口并进行浏览器验收。APP 最后。历史失败及修复见 backend/STATUS.md 和 DEVELOPMENT_SCHEDULE.md。
-
-## 第三批 API-02A / DB-06A（待 CI）
-新增 003 迁移：auth_credentials、auth_sessions、orders、order_items、order_status_events（累计 20 表、30 外键）；订单跨商家关联及幂等键负向测试。ThinkPHP 新增登录、退出、会话、平台用户/商家列表、商家门店/商品只读接口；密码哈希、随机 bearer token 的 SHA-256 存储、过期/撤销、账户失败锁定、服务端角色和商家范围校验。初版角色仅 platform-admin、merchant-owner、merchant-staff；不是完整 RBAC/菜单权限。真实 MySQL 5.7 隔离 CI，随机测试凭据，不接触生产数据。订单仅结构，无支付、履约或奖励执行。待验证后更新状态，后续需全局限流、凭据管理、密码重置、细粒度权限、浏览器接入及依赖锁定；未完成不得生产部署。
+第三批已验收。先检查实时 HEAD 与最近被测 SHA/CI，不重复已完成工作。下一批 API-02B 补认证边界/权限与契约，AD/MW-002A 登录、真实用户/商家/门店/商品列表接入与浏览器测试，订单服务设计与依赖锁定。APP 最后。见 DEVELOPMENT_SCHEDULE.md、各端 STATUS/NEXT_TASKS。

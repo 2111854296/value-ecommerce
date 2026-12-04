@@ -22,3 +22,7 @@ Job `145142615095`：17 个一级菜单、1 项结构测试通过，Vite 构建�
 ## 第二批回归测试
 已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
 Job 145148300037：菜单结构测试与构建通过。尚未浏览器视觉验收、登录、真实数据或权限联调；未部署。
+
+## 第三批回归
+已验证研发 Commit `7d799a2f7522ce635787a91c6a75c17bebac547a`，[Foundation CI Run 47364919613](https://github.com/2111854296/value-ecommerce/actions/runs/47364919613)，2026-12-04 15:27 UTC，completed/success（4/4 Job）。
+Job 145151988422 前端菜单结构与构建通过；后端认证与只读API基础通过29项HTTP检查，但本端仍未接入真实API，未完成浏览器测试或部署。

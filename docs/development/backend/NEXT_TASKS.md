@@ -40,5 +40,14 @@ Commit `73974da8a368b875f951d72733f3c28947bf4c7b`，[Run 47363272705](https://gi
 - [ ] DB-06A：订单、订单明细、状态及幂等基础设计，待确认支付规则，不接触真实资金。
 - [ ] 固化 Composer lockfile；实际依赖审计及复现构建。
 
-## 第三批 API-02A / DB-06A（待 CI）
-新增 003 迁移：auth_credentials、auth_sessions、orders、order_items、order_status_events（累计 20 表、30 外键）；订单跨商家关联及幂等键负向测试。ThinkPHP 新增登录、退出、会话、平台用户/商家列表、商家门店/商品只读接口；密码哈希、随机 bearer token 的 SHA-256 存储、过期/撤销、账户失败锁定、服务端角色和商家范围校验。初版角色仅 platform-admin、merchant-owner、merchant-staff；不是完整 RBAC/菜单权限。真实 MySQL 5.7 隔离 CI，随机测试凭据，不接触生产数据。订单仅结构，无支付、履约或奖励执行。待验证后更新状态，后续需全局限流、凭据管理、密码重置、细粒度权限、浏览器接入及依赖锁定；未完成不得生产部署。
+## 第三批 API-02A / DB-06A（已验证基础子任务）
+新增 003 迁移：auth_credentials、auth_sessions、orders、order_items、order_status_events（累计 20 表、30 外键）；订单跨商家关联及幂等键负向测试。ThinkPHP 新增登录、退出、会话、平台用户/商家列表、商家门店/商品只读接口；密码哈希、随机 bearer token 的 SHA-256 存储、过期/撤销、账户失败锁定、服务端角色和商家范围校验。初版角色仅 platform-admin、merchant-owner、merchant-staff；不是完整 RBAC/菜单权限。真实 MySQL 5.7 隔离 CI，随机测试凭据，不接触生产数据。订单仅结构，无支付、履约或奖励执行。CI 已通过，后续需全局限流、凭据管理、密码重置、细粒度权限、浏览器接入及依赖锁定；未完成不得生产部署。
+
+## 最新验收与下一批
+已验证研发 Commit `7d799a2f7522ce635787a91c6a75c17bebac547a`，[Foundation CI Run 47364919613](https://github.com/2111854296/value-ecommerce/actions/runs/47364919613)，2026-12-04 15:27 UTC，completed/success（4/4 Job）。
+- [x] API-02A：登录、退出、会话及只读租户隔离基础29项HTTP测试；完整API-02尚未完成。
+- [x] DB-06A：订单基础三表、关联和幂等约束测试通过；无实际订单业务操作。
+- [ ] API-02B：完整权限矩阵、会话过期/角色撤销专项测试、全局限流、密码生命周期、分页与OpenAPI契约。
+- [ ] AD/MW-002A：联调真实登录及只读列表，浏览器测试。
+- [ ] DB-06B：订单服务状态校验、幂等、事务及测试，支付接入需单独确认。
+- [ ] 固化 Composer/npm 依赖锁文件。

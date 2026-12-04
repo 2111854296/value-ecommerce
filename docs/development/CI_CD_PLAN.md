@@ -32,5 +32,21 @@ Foundation CI 新增 backend-api job（PHP 8.3、Composer、ThinkPHP 8.1.4、依
 
 上一轮 Run 47363272705 失败已修复：显式 CI 样本 ID，不再假定 AUTO_INCREMENT 无间隙；补 ThinkPHP 文件缓存、日志、无连接数据库配置及安全错误消息，使用测试专用 router。未放宽验收。最新 CI 证明基础框架与迁移约束，不证明完整业务、登录、实际 API 数据读取或生产上线。数据库仅在隔离容器测试，未连接生产数据库。未提交 Composer/npm lockfile；依赖锁定、前端真实浏览器验收、业务表、权限和 API 联调仍待开展。下一步优先认证与租户权限、管理端真实用户/商家查询、数据库订单基础设计；客户保密业务规则在私密渠道核对。APP 最后开发。
 
-## 第三批 API-02A / DB-06A（待 CI）
-新增 003 迁移：auth_credentials、auth_sessions、orders、order_items、order_status_events（累计 20 表、30 外键）；订单跨商家关联及幂等键负向测试。ThinkPHP 新增登录、退出、会话、平台用户/商家列表、商家门店/商品只读接口；密码哈希、随机 bearer token 的 SHA-256 存储、过期/撤销、账户失败锁定、服务端角色和商家范围校验。初版角色仅 platform-admin、merchant-owner、merchant-staff；不是完整 RBAC/菜单权限。真实 MySQL 5.7 隔离 CI，随机测试凭据，不接触生产数据。订单仅结构，无支付、履约或奖励执行。待验证后更新状态，后续需全局限流、凭据管理、密码重置、细粒度权限、浏览器接入及依赖锁定；未完成不得生产部署。
+## 第三批 API-02A / DB-06A（已验证基础子任务）
+新增 003 迁移：auth_credentials、auth_sessions、orders、order_items、order_status_events（累计 20 表、30 外键）；订单跨商家关联及幂等键负向测试。ThinkPHP 新增登录、退出、会话、平台用户/商家列表、商家门店/商品只读接口；密码哈希、随机 bearer token 的 SHA-256 存储、过期/撤销、账户失败锁定、服务端角色和商家范围校验。初版角色仅 platform-admin、merchant-owner、merchant-staff；不是完整 RBAC/菜单权限。真实 MySQL 5.7 隔离 CI，随机测试凭据，不接触生产数据。订单仅结构，无支付、履约或奖励执行。CI 已通过，后续需全局限流、凭据管理、密码重置、细粒度权限、浏览器接入及依赖锁定；未完成不得生产部署。
+
+## 第三批验收结果（CI-03）
+已验证研发 Commit `7d799a2f7522ce635787a91c6a75c17bebac547a`，[Foundation CI Run 47364919613](https://github.com/2111854296/value-ecommerce/actions/runs/47364919613)，2026-12-04 15:27 UTC，completed/success（4/4 Job）。
+
+| Job | ID | 实际验证 |
+|---|---|---|
+| admin-build | 145151988422 | 菜单结构 1/1、Vite build 成功 |
+| merchant-build | 145151988397 | 菜单结构 1/1、Vite build 成功 |
+| database-migration | 145151988261 | MySQL 5.7.44 共20表、30外键，订单跨租户关系、幂等唯一键及前序迁移/库存回滚测试通过 |
+| backend-api | 145151987919 | ThinkPHP 8.1.4、Composer audit 当时无已知漏洞、PHP lint、健康检查和404回归、29项真实HTTP认证及隔离测试、持久化撤销和账号锁定验证通过 |
+
+API-02A：密码哈希登录、随机 bearer token 哈希存储、服务端平台/商家角色及归属校验、退出撤销和失败锁定。真实测试覆盖错误凭据、错误角色、伪造参数、跨商家/平台访问拒绝、双商家门店与商品隔离；当前只读列表最多100条。DB-06A：订单、明细、状态事件仅基础表及约束测试，未实现订单创建服务、支付、退款或资金流。CI 首轮成功，无重复运行。
+
+未完成：完整RBAC菜单/权限矩阵、会话过期及角色实时撤销专项测试、全局限流、密码生命周期、安全审查、分页、API完整OpenAPI契约、依赖锁定及前端真实浏览器接入。环境变量配置的PDO用于本次ThinkPHP API数据库访问；没有生产数据库连接或部署。真实业务规则及合规事项必须确认后实施；APP最后。
+
+下一批：API-02B 补充上述认证边界及契约，AD/MW-002A 平台/商家登录和只读真实列表、同源API客户端（令牌不持久化在localStorage）、浏览器端到端测试；继续订单服务设计及依赖锁定。禁止把演示仪表盘当成真实业务数据。
