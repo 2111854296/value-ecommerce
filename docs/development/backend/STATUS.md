@@ -93,3 +93,15 @@ API-02A：密码哈希登录、随机 bearer token 哈希存储、服务端平�
 - merchant-build Job 145165389547: completed/success
 - admin-build Job 145165389578: completed/success
 已检查构建与菜单测试、20表30外键和29项认证HTTP回归日志，均通过。浏览器仍待最终验收。 上轮 Run 47366336306 的浏览器失败在登录按钮定位，修复显式 aria-label、关闭中文自动插空格，增加真实HTTP 200断言。先检查本Run真实浏览器结果，失败继续修复重测，成功才进入下一批。禁止重复提交正在运行的任务。 未部署；仪表盘仍为演示，完整业务与权限尚未完成，APP最后研发。
+
+## 第四批最终验收（CI-04）
+已验证 Commit `97e1b9d94b0229e21062b4a65dd7418679ce1abb`，[Run 47370162660](https://github.com/2111854296/value-ecommerce/actions/runs/47370162660) completed/success，5/5 Job。browser-integration 145170575489：12项真实Chromium登录、列表、退出、双商家隔离、刷新清除内存会话检查通过。admin-build 145170575760、merchant-build 145170575128、database-migration 145170575531、backend-api 145170575561 均成功，20表30外键及29项HTTP回归通过。此前三轮浏览器故障已修复验证。仅完成登录与四个只读列表子任务，不代表业务全部完成。
+
+## 第五批 API-02B1 / DB-06B1
+研发 Commit `26fe45b4e0b9c5e98faaf20c851fbb01951bc96e`，[CI Run 47371852133](https://github.com/2111854296/value-ecommerce/actions/runs/47371852133)：in_progress/pending。
+- backend-api Job 145176529752: completed/success
+- browser-integration Job 145176530107: in_progress/pending
+- merchant-build Job 145176530301: completed/success
+- database-migration Job 145176530378: completed/success
+- admin-build Job 145176530616: completed/success
+服务端按当前数据库角色和商家归属逐请求计算明确权限；/auth/me 返回 permissions，平台和商家后台据此过滤已实现菜单。默认拒绝，保守初始权限：平台管理员用户/商家/订单只读，商家 owner 本商家门店/商品/订单只读，staff 门店/商品只读，订单权限暂不开放待业务确认；不提供权限修改接口。新增两端订单查询页面和API、精确金额字符串、商家范围隔离。增加会话过期、实时角色变更、禁用账号、staff 越权和浏览器权限测试。订单仅查询草稿及既有记录，不执行订单创建、付款、状态变更或奖励。全局限流、动态权限管理、完整菜单矩阵、依赖锁定、订单事务服务待后续。未部署。先核实本轮真实日志，失败修复重测，全部成功才继续，不重复运行。
