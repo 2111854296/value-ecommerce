@@ -196,3 +196,22 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - 2026-12-04T16:49:08.3700448Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
 - 2026-12-04T16:49:08.5805989Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
 接续先核验本轮最终CI及日志，失败修复重测，全部成功才继续；禁止重复触发。 APP最后，未部署生产。
+
+## 第九批最终验收 CI-09
+已验证代码 Commit `884f016fe1b597d45488ecd8cc69ebad2c32b9d0`，[Run 47380078962](https://github.com/2111854296/value-ecommerce/actions/runs/47380078962) completed/success，5/5 Job。backend-api 145205495085：81项HTTP、18项订单草稿及30项库存真实MySQL检查通过；browser-integration 145205495768：25项真实Chromium通过；database-migration 145205495687：21表32外键和截止时间兼容迁移通过；merchant-build 145205495729、admin-build 145205496165 成功。服务端分页及内部到期释放子任务验收通过。
+
+## 第十批 DB-07A 贡献值账户及流水基础
+被测 Commit `a4b628aabe299cee6c592681f169815f051095de`，[Foundation CI 47382840000](https://github.com/2111854296/value-ecommerce/actions/runs/47382840000)：in_progress/pending。
+- backend-api Job 145215232897: completed/success
+- merchant-build Job 145215233406: completed/success
+- admin-build Job 145215233530: completed/success
+- database-migration Job 145215233561: completed/success
+- browser-integration Job 145215233620: in_progress/pending
+新增007迁移，contribution_accounts、contribution_entries（目标23表36外键）。账户区分用户与商家，内部服务校验唯一归属及启用状态；流水记录操作人、事件键、版本、变动及前后余额，按账户锁定事务，重复事件一致性校验，精确整数记账、负余额及溢出拦截、事务回滚、双会话并发、独立余额流水核对。整数单位及上限为暂定技术约束，非业务兑换比例。MySQL5.7不执行CHECK，归属排他由服务校验；应用流水只追加，生产数据库最小权限及防篡改需后续强化。内部调用必须先验证业务事件、主体和操作权限；没有公开余额变更接口、没有自动奖励、真实支付、券释放或兑现。已核对私有原方案，具体发放及释放规则需业务确认，不把原方案内容写入公开仓库。
+实际日志：
+- 2026-12-04T17:04:13.9966556Z Auth HTTP: 81 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T17:04:14.2109686Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T17:04:14.4159205Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+- 2026-12-04T17:04:14.5642134Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
+- 2026-12-04T17:04:11.1395939Z Contribution ledger migration: 23 tables, 36 foreign keys
+接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续DB-08A；禁止重复提交。 APP最后，未部署生产。
