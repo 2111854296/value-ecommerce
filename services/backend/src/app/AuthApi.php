@@ -47,7 +47,7 @@ final class AuthApi
 
     // Default deny; current role assignments are loaded for every request.
     private const GRANTS = [
-        'platform-admin' => ['admin-users','admin-merchants','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews'],
+        'platform-admin' => ['admin-users','admin-merchants','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events'],
         'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory','merchant-contribution-accounts','merchant-contribution-entries','merchant-voucher-accounts','merchant-voucher-intents','merchant-concession-drafts','merchant-tip-intents','merchant-ad-content','merchant-ad-view-reports','merchant-video-content','merchant-video-versions','merchant-video-products','merchant-video-reviews'],
         'merchant-staff' => ['merchant-stores','merchant-products'],
     ];
@@ -138,6 +138,16 @@ final class AuthApi
             if (!in_array($kind,$permissions,true)) return self::error('FORBIDDEN',403);
             // No client-supplied tenant or role may override the session.
             if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            if ($detail && $kind==='admin-risk-cases') {
+                $id=$request->get('case_id');
+                if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
+                $db->beginTransaction();
+                $case=self::query($db,"SELECT CAST(c.id AS CHAR) AS id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,c.category,c.state,CAST(c.revision AS CHAR) AS revision,c.created_at FROM risk_review_cases c JOIN merchants m ON m.id=c.merchant_id JOIN orders o ON o.merchant_id=c.merchant_id AND o.id=c.order_id WHERE c.id=CAST(? AS UNSIGNED)",[$id])->fetch();
+                if(!$case){$db->commit();return self::error('NOT_FOUND',404);}
+                $events=self::query($db,"SELECT CAST(e.id AS CHAR) AS id,CAST(c.id AS CHAR) AS case_id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,u.public_id AS actor_public_id,CAST(e.revision AS CHAR) AS revision,e.from_state,e.to_state,e.reason_code,e.created_at FROM risk_case_events e JOIN risk_review_cases c ON c.merchant_id=e.merchant_id AND c.id=e.case_id JOIN merchants m ON m.id=c.merchant_id JOIN orders o ON o.merchant_id=c.merchant_id AND o.id=c.order_id JOIN users u ON u.id=e.actor_user_id WHERE c.id=CAST(? AS UNSIGNED) ORDER BY e.revision LIMIT 101",[$id])->fetchAll();
+                $db->commit();
+                return self::ok(['case'=>$case,'events'=>array_slice($events,0,100),'truncated'=>count($events)>100]);
+            }
             if ($detail) {
                 $public=$request->get('public_id');
                 if (!is_string($public)||!preg_match('/^[A-Za-z0-9_-]{1,36}$/D',$public)) return self::error('INVALID_REQUEST',422);
@@ -200,6 +210,8 @@ final class AuthApi
                 'merchant-video-versions'=>["SELECT CAST(v.id AS CHAR) AS id,m.public_id AS merchant_public_id,c.content_key,v.version_key,v.title,c.creator_kind,v.state,COALESCE(r.state,'not_requested') AS review_state,v.created_at FROM video_versions v JOIN video_content c ON c.merchant_id=v.merchant_id AND c.id=v.video_id JOIN merchants m ON m.id=v.merchant_id LEFT JOIN video_review_requests r ON r.merchant_id=v.merchant_id AND r.version_id=v.id WHERE c.state='draft' AND v.state='draft' AND v.merchant_id=? ORDER BY v.id",[$merchant]],
                 'merchant-video-products'=>["SELECT CONCAT(v.id,':',p.id) AS id,m.public_id AS merchant_public_id,c.content_key,v.version_key,v.title,p.name AS product_name,p.status AS product_status FROM video_version_products l JOIN video_versions v ON v.merchant_id=l.merchant_id AND v.id=l.version_id JOIN video_content c ON c.merchant_id=v.merchant_id AND c.id=v.video_id JOIN products p ON p.merchant_id=l.merchant_id AND p.id=l.product_id JOIN merchants m ON m.id=l.merchant_id WHERE c.state='draft' AND v.state='draft' AND l.merchant_id=? ORDER BY v.id,p.id",[$merchant]],
                 'merchant-video-reviews'=>["SELECT CAST(r.id AS CHAR) AS id,m.public_id AS merchant_public_id,c.content_key,v.version_key,v.title,r.state,r.created_at FROM video_review_requests r JOIN video_versions v ON v.merchant_id=r.merchant_id AND v.id=r.version_id JOIN video_content c ON c.merchant_id=v.merchant_id AND c.id=v.video_id JOIN merchants m ON m.id=r.merchant_id WHERE c.state='draft' AND v.state='draft' AND r.state='pending_review' AND r.merchant_id=? ORDER BY r.id",[$merchant]],
+                'admin-risk-cases'=>["SELECT CAST(c.id AS CHAR) AS id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,c.category,c.state,CAST(c.revision AS CHAR) AS revision,c.created_at FROM risk_review_cases c JOIN merchants m ON m.id=c.merchant_id JOIN orders o ON o.merchant_id=c.merchant_id AND o.id=c.order_id ORDER BY c.id",[]],
+                'admin-risk-events'=>["SELECT CAST(e.id AS CHAR) AS id,CAST(c.id AS CHAR) AS case_id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,u.public_id AS actor_public_id,CAST(e.revision AS CHAR) AS revision,e.from_state,e.to_state,e.reason_code,e.created_at FROM risk_case_events e JOIN risk_review_cases c ON c.merchant_id=e.merchant_id AND c.id=e.case_id JOIN merchants m ON m.id=c.merchant_id JOIN orders o ON o.merchant_id=c.merchant_id AND o.id=c.order_id JOIN users u ON u.id=e.actor_user_id ORDER BY e.id",[]],
                 default=>null,
             };
             if ($query===null) return self::error('NOT_FOUND',404);

@@ -11,6 +11,7 @@ php services/backend/tests/seed_finance_reads.php
 php services/backend/tests/seed_review_reads.php
 php services/backend/tests/seed_engagement_reads.php
 php services/backend/tests/seed_video_reads.php
+php services/backend/tests/seed_risk_reads.php
 cd services/backend/src
 work=$(mktemp -d)
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
@@ -68,4 +69,9 @@ DELETE FROM video_content WHERE content_key IN ('ci-read-video-a','ci-read-video
 SQL
 php ../tests/video_drafts.php
 
+# Isolated CI read fixture cleanup before risk service assertions.
+docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+DELETE e FROM risk_case_events e JOIN risk_review_cases c ON c.merchant_id=e.merchant_id AND c.id=e.case_id WHERE c.case_key IN ('ci-risk-read-a','ci-risk-read-b');
+DELETE FROM risk_review_cases WHERE case_key IN ('ci-risk-read-a','ci-risk-read-b');
+SQL
 php ../tests/risk_review.php

@@ -49,6 +49,9 @@ Route::get('api/v1/merchant/video-content', function (\think\Request $request) {
 Route::get('api/v1/merchant/video-versions', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-versions'); });
 Route::get('api/v1/merchant/video-products', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-products'); });
 Route::get('api/v1/merchant/video-reviews', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-reviews'); });
+Route::get('api/v1/admin/risk-cases/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-cases',true); });
+Route::get('api/v1/admin/risk-cases', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-cases'); });
+Route::get('api/v1/admin/risk-events', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-events'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

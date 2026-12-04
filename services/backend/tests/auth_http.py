@@ -187,6 +187,37 @@ for route in merchant_video_routes:
         if route=='video-reviews': assert rows['items'][0]['state']=='pending_review'
     assert request('merchant/'+route+'?page=3&page_size=1',200,token=a)['items']==[]
     request('merchant/'+route+'?merchant_id=102',422,token=a)
+for route in ['risk-cases','risk-events']:
+    request('admin/'+route,401)
+    request('admin/'+route,403,token=a)
+    request('admin/'+route,403,token=b)
+    first=request('admin/'+route+'?page=1&page_size=1',200,token=admin)
+    second=request('admin/'+route+'?page=2&page_size=1',200,token=admin)
+    assert first['total']==second['total']==2 and len(first['items'])==len(second['items'])==1 and first['items'][0]['id']!=second['items'][0]['id']
+    request('admin/'+route+'?merchant_id=101',422,token=admin)
+    request('admin/'+route+'?page_size=101',422,token=admin)
+cases=request('admin/risk-cases',200,token=admin)['items']
+assert [r['state'] for r in cases]==['closed','pending']
+assert [r['revision'] for r in cases]==['2','0']
+assert [r['order_public_id'] for r in cases]==['CI-ORDER-A','CI-ORDER-B']
+case_id=cases[0]['id']
+path='admin/risk-cases/detail?case_id='+case_id
+request(path,401)
+request(path,403,token=a)
+request(path,403,token=b)
+detail=request(path,200,token=admin)
+assert detail['case']==cases[0] and not detail['truncated']
+assert [(e['from_state'],e['to_state'],e['revision']) for e in detail['events']]==[('pending','in_review','1'),('in_review','closed','2')]
+assert all(e['actor_public_id']=='ci-admin' and e['case_id']==case_id and e['order_public_id']=='CI-ORDER-A' for e in detail['events'])
+assert request('admin/risk-events',200,token=admin)['items']==detail['events']
+assert request('admin/risk-cases/detail?case_id='+cases[1]['id'],200,token=admin)['events']==[]
+for row in cases+detail['events']:
+    assert all(k not in row for k in ['evidence_hash','case_key','event_key','actor_user_id','merchant_id','order_id'])
+for bad in ['0','-1','1.0','18446744073709551616','1%20OR%201=1','']:
+    request('admin/risk-cases/detail?case_id='+bad,422,token=admin)
+request('admin/risk-cases/detail?case_id[]=1',422,token=admin)
+request('admin/risk-cases/detail?case_id=18446744073709551615',404,token=admin)
+request(path+'&role=platform-admin',422,token=admin)
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')
@@ -199,6 +230,8 @@ request('merchant/orders/detail?public_id=CI-ORDER-A',403,token=staff)
 request('merchant/inventory',403,token=staff)
 for route in finance_routes+merchant_review_routes+merchant_engagement_routes+merchant_video_routes: request('merchant/'+route,403,token=staff)
 for route,_ in admin_review_routes+admin_engagement_routes+admin_video_routes: request('admin/'+route,403,token=staff)
+for route in ['risk-cases','risk-events']: request('admin/'+route,403,token=staff)
+request(path,403,token=staff)
 request('admin/voucher-batches',403,token=staff)
 assert request('merchant/orders/detail?public_id=CI-ORDER-B',200,token=b)['items'][0]['sku_name_snapshot']=='Snapshot B'
 request('merchant/orders/detail?public_id=CI-ORDER-A',404,token=b)

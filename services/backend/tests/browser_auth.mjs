@@ -76,6 +76,15 @@ try{
  await list(admin,'短视频带货','视频内容草稿','video','video-3','ci-read-video-a');
  await list(admin,'短视频带货','历史版本','video','video-4','CI Read Video A2');
  await list(admin,'短视频带货','关联商品','video','video-5','Product B');
+ await list(admin,'风控审核','风险审核案件','risk','risk-1','CI-ORDER-A');
+ await admin.getByRole('button',{name:'查看风险详情 CI-ORDER-A',exact:true}).click();
+ const panel=admin.getByTestId('risk-detail');
+ await panel.getByRole('cell',{name:'记录完成',exact:true}).waitFor();
+ assert.equal(await panel.getByRole('cell',{name:'ci-admin',exact:true}).count(),2);
+ assert.equal(await panel.getByRole('cell',{name:'CI-ORDER-B',exact:true}).count(),0);
+ await admin.getByRole('button',{name:'关闭风险详情',exact:true}).click();
+ await panel.waitFor({state:'detached'});checks++;
+ await list(admin,'风控审核','审核操作日志','risk','risk-3','记录完成');
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;

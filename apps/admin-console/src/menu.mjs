@@ -250,11 +250,15 @@ export const menus = [
     "children": [
       {
         "key": "risk-1",
-        "label": "异常记录"
+        "label": "风险审核案件"
       },
       {
         "key": "risk-2",
         "label": "待办审核"
+      },
+      {
+        "key": "risk-3",
+        "label": "审核操作日志"
       }
     ]
   },
