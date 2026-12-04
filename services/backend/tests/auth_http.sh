@@ -45,3 +45,5 @@ DELETE r FROM rank_definitions r JOIN rank_config_versions v ON v.id=r.version_i
 DELETE FROM rank_config_versions WHERE version_key='ci-read-rank';
 SQL
 php ../tests/review_drafts.php
+
+php ../tests/engagement_drafts.php

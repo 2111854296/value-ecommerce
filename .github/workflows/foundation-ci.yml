@@ -158,6 +158,22 @@ jobs:
           reject "INSERT INTO merchant_tip_intents(merchant_id,order_id,config_id,actor_user_id,event_key) VALUES (1,100,2,1,'cross-config')" 1452
           reject "INSERT INTO merchant_tip_intents(merchant_id,order_id,config_id,actor_user_id,event_key) VALUES (2,100,2,1,'cross-order')" 1452
           echo 'Review draft migration: 31 tables, 52 foreign keys'
+      - name: Task and ad draft migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          db() { docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci "$@"; }
+          db < services/backend/database/migrations/010_task_ad_review.sql
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='value_ecommerce_ci'")" = 37
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='value_ecommerce_ci'")" = 65
+          db -e "INSERT INTO task_definitions(id,task_key,actor_user_id,kind,title) VALUES (1,'ci-task',1,'checkin','CI task'); INSERT INTO ad_placements(id,placement_key,title,actor_user_id) VALUES (1,'ci-placement','CI placement',1); INSERT INTO ad_content_drafts(id,merchant_id,placement_id,actor_user_id,version_key,title,content_hash) VALUES (1,1,1,1,'ci-ad','CI ad',REPEAT('a',64));"
+          reject() { local result; if result=$(db -e "$1" 2>&1); then echo 'Invalid engagement reference accepted'; exit 1; fi; grep -q "ERROR $2" <<< "$result"; }
+          reject "INSERT INTO task_definitions(task_key,actor_user_id,kind,title) VALUES ('ci-task',1,'checkin','duplicate')" 1062
+          reject "INSERT INTO task_submissions(task_id,user_id,actor_user_id,event_key,evidence_hash) VALUES (99999,1,1,'bad',REPEAT('a',64))" 1452
+          reject "INSERT INTO ad_review_requests(merchant_id,content_id,actor_user_id,request_key) VALUES (2,1,1,'cross')" 1452
+          reject "INSERT INTO ad_view_reports(merchant_id,content_id,user_id,actor_user_id,event_key,evidence_hash) VALUES (2,1,1,1,'cross',REPEAT('a',64))" 1452
+          echo 'Engagement draft migration: 37 tables, 65 foreign keys'
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
   backend-api:

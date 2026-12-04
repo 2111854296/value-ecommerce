@@ -1,0 +1,57 @@
+<?php
+declare(strict_types=1);
+use app\EngagementDraftService as E;
+require dirname(__DIR__).'/src/app/EngagementDraftService.php';
+if(PHP_SAPI!=='cli'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci')exit(1);
+$db=new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT').';dbname='.getenv('VALUE_DB_NAME').';charset=utf8mb4',getenv('VALUE_DB_USER'),getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$checks=0;
+function check(bool $ok,string $label):void{global $checks;if(!$ok)throw new RuntimeException('Failed: '.$label);$checks++;echo "PASS $label\n";}
+function reject(callable $fn,string $code):void{try{$fn();}catch(DomainException $e){check($e->getMessage()===$code,$code);return;}throw new RuntimeException('Expected '.$code);}
+function snapshot(PDO $db,array $tables):array{$r=[];foreach($tables as $t)$r[$t]=$db->query("SELECT * FROM $t ORDER BY 1,2")->fetchAll();return $r;}
+$protected=['contribution_accounts','contribution_entries','voucher_accounts','voucher_dispatch_batches','voucher_lifecycle_intents','orders','order_status_events','inventory','user_roles','merchant_members'];
+$before=snapshot($db,$protected);
+$tables=['task_definitions','task_submissions','ad_placements','ad_content_drafts','ad_review_requests','ad_view_reports'];
+$hash=hash('sha256','CI synthetic evidence');$other=hash('sha256','CI different evidence');
+$t=E::task($db,101,'task-a','checkin','CI checkin');
+check($t['state']==='draft'&&E::task($db,101,'task-a','checkin','CI checkin')===$t,'task definition replay');
+check(E::task($db,101,'task-b','browse','CI browse')['state']==='draft','browse draft');
+check(E::task($db,101,'task-c','share','CI share')['state']==='draft','share draft');
+reject(fn()=>E::task($db,101,'task-a','browse','CI checkin'),'IDEMPOTENCY_CONFLICT');
+reject(fn()=>E::task($db,101,'bad-kind','unknown','CI unknown'),'INVALID_KIND');
+reject(fn()=>E::task($db,103,'inactive','checkin','CI inactive'),'INACTIVE_USER');
+$task=(int)$t['id'];
+$r=E::submission($db,101,104,$task,'submission-a',$hash);
+check($r['state']==='unverified'&&E::submission($db,101,104,$task,'submission-a',$hash)===$r,'submission replay not completion');
+reject(fn()=>E::submission($db,101,104,$task,'submission-a',$other),'IDEMPOTENCY_CONFLICT');
+reject(fn()=>E::submission($db,101,104,$task,'invalid-hash','bad'),'INVALID_HASH');
+reject(fn()=>E::submission($db,101,103,$task,'inactive-user',$hash),'INACTIVE_USER');
+reject(fn()=>E::submission($db,101,104,99999,'missing-task',$hash),'INVALID_TASK');
+check(E::submission($db,101,102,$task,'submission-a',$hash)['id']!==$r['id'],'event key scoped to subject');
+$p=E::placement($db,101,'placement-a','CI placement');
+check($p['state']==='draft'&&E::placement($db,101,'placement-a','CI placement')===$p,'placement replay');
+reject(fn()=>E::placement($db,101,'placement-a','changed'),'IDEMPOTENCY_CONFLICT');
+$pid=(int)$p['id'];
+$a=E::content($db,101,101,$pid,'content-a','CI content A',$hash);
+$b=E::content($db,101,102,$pid,'content-a','CI content B',$hash);
+check($a['id']!==$b['id']&&E::content($db,101,101,$pid,'content-a','CI content A',$hash)===$a,'content scoped to merchant');
+reject(fn()=>E::content($db,101,101,$pid,'content-a','CI content A',$other),'IDEMPOTENCY_CONFLICT');
+reject(fn()=>E::content($db,101,101,99999,'no-placement','CI content',$hash),'INVALID_PLACEMENT');
+$aid=(int)$a['id'];$bid=(int)$b['id'];
+$q=E::review($db,101,101,$aid,'review-a');
+check($q['state']==='pending_review'&&E::review($db,101,101,$aid,'review-a')===$q,'review pending not approval');
+reject(fn()=>E::review($db,101,101,$aid,'another-key'),'REVIEW_ALREADY_REQUESTED');
+reject(fn()=>E::review($db,102,101,$aid,'review-a'),'IDEMPOTENCY_CONFLICT');
+reject(fn()=>E::review($db,101,101,$bid,'cross-review'),'CONTENT_NOT_FOUND');
+$report=E::report($db,101,101,$aid,104,'report-a',$hash);
+check($report['state']==='unverified'&&E::report($db,101,101,$aid,104,'report-a',$hash)===$report,'evidence reference replay');
+reject(fn()=>E::report($db,101,101,$aid,104,'report-a',$other),'IDEMPOTENCY_CONFLICT');
+reject(fn()=>E::report($db,101,101,$bid,104,'cross-report',$hash),'CONTENT_NOT_FOUND');
+reject(fn()=>E::report($db,101,101,$aid,103,'inactive-report',$hash),'INACTIVE_USER');
+check(E::report($db,101,102,$bid,104,'report-a',$hash)['id']!==$report['id'],'report merchant scope');
+$after=snapshot($db,$tables);
+reject(fn()=>E::content($db,101,101,$pid,'content-a','changed',$hash),'IDEMPOTENCY_CONFLICT');
+check(snapshot($db,$tables)===$after,'failed updates preserve all records');
+foreach(['task_submissions','ad_view_reports'] as $table)check((int)$db->query("SELECT COUNT(*) FROM $table WHERE state<>'unverified'")->fetchColumn()===0,$table.' not verified');
+check((int)$db->query("SELECT COUNT(*) FROM ad_review_requests WHERE state<>'pending_review'")->fetchColumn()===0,'no approval');
+check(snapshot($db,$protected)===$before,'no reward, billing, voucher or inventory mutation');
+echo "Engagement drafts real MySQL: $checks checks passed (task drafts, unverified evidence, ad review, scope, replay, no execution)\n";
