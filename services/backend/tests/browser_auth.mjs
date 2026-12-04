@@ -4,15 +4,21 @@ const browser=await chromium.launch({headless:true});
 const password=process.env.VALUE_CI_PASSWORD;
 let checks=0;
 async function login(page,port,user,merchant){
+ console.log('Checking login: '+user);
  await page.goto('http://127.0.0.1:'+port);
  await page.getByLabel('账号',{exact:true}).fill(user);
  await page.getByLabel('密码',{exact:true}).fill(password);
  if(merchant)await page.getByLabel('商家编号',{exact:true}).fill(merchant);
- await page.getByRole('button',{name:'登录',exact:true}).click();
+ const submit=page.getByRole('button',{name:'登录',exact:true});
+ await submit.waitFor({timeout:10000});
+ const response=page.waitForResponse(r=>r.url().endsWith('/api/v1/auth/login')&&r.request().method()==='POST');
+ await submit.click();
+ assert.equal((await response).status(),200,'login API response');
  await page.getByRole('button',{name:'退出登录',exact:true}).waitFor();
  checks++;
 }
 async function list(page,parent,child,expected,excluded){
+ console.log('Checking menu: '+parent+' / '+child);
  await page.getByRole('menuitem',{name:parent,exact:true}).click();
  await page.getByRole('menuitem',{name:child,exact:true}).click();
  await page.getByRole('cell',{name:expected,exact:true}).waitFor();
