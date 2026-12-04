@@ -20,8 +20,8 @@ jobs:
           set -eu
           work=$(mktemp -d)
           trap 'rm -rf "$work"' EXIT
-          git clone --quiet --no-checkout https://github.com/2111854296/value-ecommerce.git "$work/repo"
-          git -C "$work/repo" checkout --quiet --detach "$REVISION"
+          mkdir -p "$work/repo/site"
+          curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 35 "https://raw.githubusercontent.com/2111854296/value-ecommerce/$REVISION/site/index.html" -o "$work/repo/site/index.html"
           python3 - "$work/repo/site" <<'PY'
           import sys, pathlib, threading, http.server, functools, urllib.request
           from html.parser import HTMLParser
