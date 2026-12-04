@@ -1,0 +1,78 @@
+name: Foundation CI
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths:
+      - 'apps/admin-console/**'
+      - 'apps/merchant-workbench/**'
+      - 'services/backend/database/**'
+      - 'services/backend/contracts/**'
+      - '.github/workflows/foundation-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  admin-build:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/admin-console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+  merchant-build:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/merchant-workbench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+  database-migration:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: value_ecommerce_ci
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify version, migration and constraints
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          db() { docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci "$@"; }
+          db -e 'SELECT VERSION()' | grep '^5\.7\.'
+          db < services/backend/database/migrations/001_identity_tenant.sql
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='value_ecommerce_ci'")" = 6
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='value_ecommerce_ci'")" = 6
+          db -e "INSERT INTO users(public_id) VALUES ('ci-user'); INSERT INTO merchants(public_id,name) VALUES ('ci-merchant','CI merchant'); INSERT INTO stores(merchant_id,name) VALUES (1,'CI store'); INSERT INTO roles(code,scope) VALUES ('merchant-owner','merchant'); INSERT INTO merchant_members(merchant_id,user_id,role_id) VALUES (1,1,1);"
+          if db -e "INSERT INTO stores(merchant_id,name) VALUES (999,'invalid')"; then echo 'Foreign key not enforced'; exit 1; fi
+          if db -e "INSERT INTO users(public_id) VALUES ('ci-user')"; then echo 'Unique key not enforced'; exit 1; fi
+          echo 'MySQL 5.7 initial migration, foreign keys and uniqueness passed'
+      - name: Check draft API contract
+        run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null

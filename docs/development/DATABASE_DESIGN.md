@@ -1,0 +1,28 @@
+# 数据库设计 V0.1（草案）
+
+目标：MySQL 5.7，InnoDB，utf8mb4，UTC 时间，版本化迁移。初始 SQL： [001_identity_tenant.sql](../../services/backend/database/migrations/001_identity_tenant.sql)。尚不是生产结构。
+
+## ER 与数据字典（首批）
+```mermaid
+erDiagram
+  users ||--o{ user_roles : has
+  roles ||--o{ user_roles : grants
+  merchants ||--o{ stores : owns
+  merchants ||--o{ merchant_members : scopes
+  users ||--o{ merchant_members : joins
+  roles ||--o{ merchant_members : grants
+```
+
+| 表 | 主要字段及约束 |
+|---|---|
+| users | id, public_id 唯一, status, created_at；无真实个人数据 |
+| roles | id, code 唯一；平台与租户角色区分 |
+| user_roles | user_id, role_id 联合主键；仅平台范围授权，由后端校验 |
+| merchants | id, public_id 唯一, name, status |
+| stores | id, merchant_id FK, name, status, merchant_id/id 复合唯一键 |
+| merchant_members | merchant_id/user_id/role_id 复合主键；限定商家数据范围 |
+
+后续按任务 DB-04–18 分模块设计商品、订单、支付、贡献值、券、内容、供应链、审计、区域团队及结算。先确认规则和权限，再冻结表结构。精确数量/金额用 DECIMAL 或明确定义整数单位；重要变更事务、唯一业务键幂等、不可任意修改审计流水；不使用 MySQL 8 专属语法。无生产数据库连接或迁移授权，本次只测试隔离数据库。
+
+## 验收
+在真实 MySQL 5.7 测试容器创建空库、执行迁移，验证表数量、外键、唯一性、非法关联拒绝。后续增加迁移回滚、并发、事务、安全与备份恢复测试。任何历史静态首页测试不得算作数据库通过。

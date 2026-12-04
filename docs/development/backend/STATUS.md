@@ -26,3 +26,7 @@
 
 ## 技术选型更新
 ThinkPHP 8.1.x + MySQL 5.7，前后端分离 HTTP JSON API。下一阶段检测 PHP、Composer、扩展及 MySQL 5.7，锁定依赖，创建 API 健康检查和数据库迁移/连接测试。当前未安装或验证新栈。见 [TECH_STACK](../TECH_STACK.md)。
+
+## 正式启动批次
+已提交 MySQL 5.7 基础六表迁移及 API 只读契约草案；尚未初始化 ThinkPHP 或连接生产数据库。
+Foundation CI 待首次执行，真实 SHA/Run/Job 和测试结果在 CI 完成后补记。不得当作已验收业务。

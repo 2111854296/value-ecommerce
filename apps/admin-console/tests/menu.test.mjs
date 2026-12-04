@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {menus} from '../src/menu.mjs';test('一级菜单完整且入口唯一',()=>{assert.equal(menus.length,17);assert.equal(menus[0].key,'dashboard');const keys=menus.flatMap(m=>[m.key,...m.children.map(c=>c.key)]);assert.equal(new Set(keys).size,keys.length);assert.ok(menus.every(m=>m.label&&m.key));});

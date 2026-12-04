@@ -10,3 +10,7 @@
 
 ## 2026-12-04 技术栈确认
 React + Ant Design 管理界面，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库由服务端使用 MySQL 5.7。详见 [TECH_STACK](../TECH_STACK.md)。仅完成技术选型记录，正式工程未初始化、未运行新 CI。
+
+## 正式启动批次
+已提交 React + Ant Design 独立工程、菜单、仪表盘演示 UI；业务页面为占位，未连接真实 API，未实现认证授权。
+Foundation CI 待首次执行，真实 SHA/Run/Job 和测试结果在 CI 完成后补记。不得当作已验收业务。

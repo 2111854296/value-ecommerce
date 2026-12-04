@@ -2,6 +2,9 @@ name: Homepage CI
 on:
   push:
     branches: ['dev/initial-homepage']
+    paths:
+      - 'site/**'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
