@@ -303,5 +303,33 @@ Commit `73974da8a368b875f951d72733f3c28947bf4c7b`，[Run 47363272705](https://gi
 - 2026-12-04T18:33:51.3900815Z Engagement draft migration: 37 tables, 65 foreign keys
 接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
 
-- [ ] DB-11B/12B：平台任务与广告、商家广告只读列表、权限隔离、分页、真实浏览器验收。
+- [x] DB-11B/12B：平台任务与广告、商家广告只读列表、权限隔离、分页、真实浏览器验收，CI-16通过。
 - [ ] DB-13：短视频内容草稿、审核与商品关联基础，正式内容审核与分佣规则另行确认。继续正式业务授权、账务安全与依赖锁定。
+
+## 第十六批最终验收 CI-16
+已验证代码 Commit `e8ca6faa49066d8893187ed7bafaded27c461845`，[Run 47398966354](https://github.com/2111854296/value-ecommerce/actions/runs/47398966354) completed/success，5/5 Job。backend-api 145271912892：220项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿、32项任务广告草稿真实检查通过；browser-integration 145271912842：56项真实Chromium通过；database-migration 145271913123：37表65外键；merchant-build 145271912925、admin-build 145271912488 成功。任务和广告只读管理联调验收通过。
+
+## 第十七批 DB-13A 短视频版本、商品关联与审核草稿基础
+初始代码 Commit `befdc82a60831fd70c10c3e96ae6b23cc18330bc`，[CI 47401642212](https://github.com/2111854296/value-ecommerce/actions/runs/47401642212) completed/failure，4/5 Job。backend-api Job 145281323399 在并发视频版本重放时抛出 IDEMPOTENCY_CONFLICT（VideoDraftService.php:61），进程退出255。原因：先读取用户状态建立可重复读快照，后锁定读取版本，但商品关联使用普通快照读取，可能看不到另一会话刚提交的关联。修复为商品关联 SELECT ... FOR UPDATE，保留原测试、不跳过。
+修复被测 Commit `12784a68f4958a345f35e7c85f95c5474da92216`，[Foundation CI 47401952811](https://github.com/2111854296/value-ecommerce/actions/runs/47401952811)：in_progress/pending。
+- merchant-build Job 145282400726: completed/success
+- admin-build Job 145282401425: completed/success
+- backend-api Job 145282401470: completed/success
+- database-migration Job 145282401523: completed/success
+- browser-integration Job 145282401668: in_progress/pending
+新增011迁移与内部 VideoDraftService：video_content、video_versions、video_version_products、video_review_requests，目标41表74外键。商家/达人创作者元数据、不可变内容版本哈希与商品集合、租户复合外键、待审核申请、重复提交幂等、商品关联部分写入失败整体回滚与两个数据库会话并发重放。仅草稿与待审核，商品关联只验证归属不认定实际可售，未实现上传/存储、播放、审核通过、发布、自动推荐/流量、交易归因或分佣，不开放HTTP写入。创作者身份与授权、内容权利、审核标准、发布状态与可售校验、数据留存、业务参数需确认。50件关联上限为暂定技术限制，非业务规定；仅CI合成数据，生产未连接。保护账务、券、订单、库存、角色、任务和广告记录的前后快照不变。
+实际日志：
+- 2026-12-04T18:51:00.8881851Z Auth HTTP: 220 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T18:51:01.0617943Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T18:51:01.2802363Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+- 2026-12-04T18:51:01.4609402Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
+- 2026-12-04T18:51:01.5938715Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
+- 2026-12-04T18:51:01.8502289Z Review drafts real MySQL: 30 checks passed (rank versions, review drafts, tenant references, replay, no execution)
+- 2026-12-04T18:51:02.0785512Z Engagement drafts real MySQL: 32 checks passed (task drafts, unverified evidence, ad review, scope, replay, no execution)
+- 2026-12-04T18:51:02.2253496Z Video drafts real MySQL: 30 checks passed (version metadata, product scope, review, rollback, concurrent replay, no publication)
+- 2026-12-04T18:50:50.3478105Z Video draft migration: 41 tables, 74 foreign keys
+接续必须核验修复轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+- [ ] DB-13A：短视频元数据、版本、商品关联、审核草稿与事务检查。
+- [ ] DB-13B：平台及商家视频、审核与商品关联只读管理，分页、租户隔离与真实浏览器验收。
+- [ ] 后续核心业务基础、正式授权、审核、内容存储和依赖锁定；不执行未确认的交易及奖励规则。
