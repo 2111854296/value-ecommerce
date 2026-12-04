@@ -172,3 +172,29 @@ Job 145148299550 成功；继续 lockfile、浏览器验收、分包及实际认
 
 - [ ] DB-11B/12B：平台任务与广告、商家广告只读列表、权限隔离、分页、真实浏览器验收。
 - [ ] DB-13：短视频内容草稿、审核与商品关联基础，正式内容审核与分佣规则另行确认。继续正式业务授权、账务安全与依赖锁定。
+
+## 第十七批最终验收 CI-17
+已验证修复 Commit `12784a68f4958a345f35e7c85f95c5474da92216`，[Run 47401952811](https://github.com/2111854296/value-ecommerce/actions/runs/47401952811) completed/success，5/5 Job。backend-api 145282401470：220项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿、32项任务广告草稿、30项视频草稿真实检查通过；browser-integration 145282401668：56项真实Chromium通过；database-migration 145282401523：41表74外键；merchant-build 145282400726、admin-build 145282401425 成功。并发版本重放及唯一商品关联通过，首次失败修复完成。
+
+## 第十八批 DB-13B 短视频只读管理联调
+被测 Commit `8833db2dac33794e78bb27b95f95eebe8b8dab86`，[Foundation CI 47404327850](https://github.com/2111854296/value-ecommerce/actions/runs/47404327850)：in_progress/pending。
+- database-migration Job 145290726924: completed/success
+- backend-api Job 145290727472: completed/success
+- browser-integration Job 145290727547: in_progress/pending
+- admin-build Job 145290727681: completed/success
+- merchant-build Job 145290727807: completed/success
+新增两端共8个只读API及对应列表：内容草稿、历史版本、关联商品、待审核申请；按商家会话隔离，普通店员默认拒绝，分页计数同授权范围；仅显示创作者类型，不返回创作者/操作人身份、内容哈希、事件键。显示未申请审核及待审核；关联商品名称及状态为当前目录信息而非历史商品快照或可售承诺。保留原有达人管理、转化统计占位入口，未实现真实视频上传、播放、审核通过、发布、分发、转化归因、分佣。新增合成夹具，专项测试前独立清理；未新增表，仍41表74外键。生产未连接，未开放写入；正式权限、内容权利、审核规则、隐私、内容存储及交易规则待确认。
+实际日志：
+- 2026-12-04T19:04:29.6628755Z Video draft migration: 41 tables, 74 foreign keys
+- 2026-12-04T19:04:31.0284047Z Auth HTTP: 272 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T19:04:31.1879370Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T19:04:31.3407137Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+- 2026-12-04T19:04:31.6975861Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
+- 2026-12-04T19:04:32.3234686Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
+- 2026-12-04T19:04:32.5613463Z Review drafts real MySQL: 30 checks passed (rank versions, review drafts, tenant references, replay, no execution)
+- 2026-12-04T19:04:32.6901006Z Engagement drafts real MySQL: 32 checks passed (task drafts, unverified evidence, ad review, scope, replay, no execution)
+- 2026-12-04T19:04:32.8552734Z Video drafts real MySQL: 30 checks passed (version metadata, product scope, review, rollback, concurrent replay, no publication)
+接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+- [ ] DB-13B：两端视频内容、历史版本、关联商品及审核只读列表、权限隔离、分页与真实浏览器验收。
+- [ ] DB-14：人工审核与风险记录基础；正式券转让、交易、放行、资金操作、奖励业务与合规规则待确认，禁止擅自实现执行逻辑。
