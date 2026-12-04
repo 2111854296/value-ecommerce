@@ -6,9 +6,9 @@ db < services/backend/database/migrations/002_catalog_grid.sql
 test "$(db -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='value_ecommerce_ci'")" = 15
 test "$(db -e "SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='value_ecommerce_ci'")" = 21
 db <<'SQL'
-INSERT INTO users(public_id) VALUES ('ci-user-b');
-INSERT INTO merchants(public_id,name) VALUES ('ci-merchant-b','CI merchant B');
-INSERT INTO stores(merchant_id,name) VALUES (2,'CI store B');
+INSERT INTO users(id,public_id) VALUES (2,'ci-user-b');
+INSERT INTO merchants(id,public_id,name) VALUES (2,'ci-merchant-b','CI merchant B');
+INSERT INTO stores(id,merchant_id,name) VALUES (2,2,'CI store B');
 INSERT INTO regions(code,name,level) VALUES ('CI-P','CI province',1);
 INSERT INTO regions(parent_id,code,name,level) VALUES (1,'CI-C','CI city',2);
 INSERT INTO regions(parent_id,code,name,level) VALUES (2,'CI-D','CI district',3);

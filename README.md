@@ -31,3 +31,6 @@
 
 ## 当前接续任务
 第二批：区域团队与商品库存基础迁移、ThinkPHP API 健康检查，Foundation CI 扩展为四个 Job，提交后实时检查 SHA、Run、Job 与日志，完成后更新各研发档案。下一步认证权限、数据库其余模块、后台浏览器/API 联调；APP 最后。不要把待验代码当成已完成。
+
+## CI-02 首轮失败与修复（待重测）
+Commit `73974da8a368b875f951d72733f3c28947bf4c7b`，[Run 47363272705](https://github.com/2111854296/value-ecommerce/actions/runs/47363272705) completed/failure。admin-build 145146199132、merchant-build 145146199735 成功；database-migration 145146199795 在新增合法样本插入失败：前序预期拒绝的 INSERT 消耗 AUTO_INCREMENT，样本不能假定连续 ID。backend-api 145146199697 的 Composer 8.1.4 安装、平台检查、审计（未发现已知漏洞）及 PHP lint 通过，但 HTTP 失败，默认异常模板因 error_message 缺失对 null 调用 htmlentities，掩盖原始启动错误。经核对框架源码，Db 初始化需要 cache store；补文件缓存、日志及无连接数据库配置，固定项目根目录与测试 router，安全错误消息和 JSON 请求；修复样本显式 ID，不减少外键、回滚、HTTP 200/404 验收。下一次 CI 需确认根因修复，未通过前不标完成。
