@@ -1,0 +1,68 @@
+name: Homepage CI
+on:
+  push:
+    branches: ['dev/initial-homepage']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    steps:
+      - name: Verify runner
+        run: test "$RUNNER_NAME" = value-ecommerce-linux
+      - name: Validate homepage and HTTP preview
+        env:
+          REVISION: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          git clone --quiet --no-checkout https://github.com/2111854296/value-ecommerce.git "$work/repo"
+          git -C "$work/repo" checkout --quiet --detach "$REVISION"
+          python3 - "$work/repo/site" <<'PY'
+          import sys, pathlib, threading, http.server, functools, urllib.request
+          from html.parser import HTMLParser
+          root = pathlib.Path(sys.argv[1])
+          html = (root / "index.html").read_text(encoding="utf-8")
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.tags = set()
+                  self.ids = set()
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  self.tags.add(tag)
+                  attrs = dict(attrs)
+                  if "id" in attrs: self.ids.add(attrs["id"])
+                  if tag == "a" and attrs.get("href", "").startswith("#"): self.links.append(attrs["href"][1:])
+          p = Check()
+          p.feed(html)
+          assert {"html", "title", "main", "h1", "nav", "footer"} <= p.tags
+          assert set(p.links) <= p.ids
+          assert "价值电商" in html
+          handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
+          with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+              thread = threading.Thread(target=server.serve_forever, daemon=True)
+              thread.start()
+              with urllib.request.urlopen("http://127.0.0.1:%d/" % server.server_port, timeout=5) as response:
+                  assert response.status == 200
+                  assert response.read().decode("utf-8") == html
+              server.shutdown()
+          print("Homepage structure, anchor links and HTTP preview passed")
+          PY
+      - name: Check port 80 availability without changing server
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import socket
+          with socket.socket() as s:
+              try:
+                  s.bind(("0.0.0.0", 80))
+              except OSError as e:
+                  print("Port 80 not bindable by runner; deployment requires review:", e.strerror)
+              else:
+                  print("Port 80 bindable at time of check")
+          PY
