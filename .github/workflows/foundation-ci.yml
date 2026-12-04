@@ -142,6 +142,22 @@ jobs:
           reject "INSERT INTO voucher_accounts(merchant_id) VALUES (999999)" 1452
           reject "INSERT INTO voucher_lifecycle_intents(account_id,event_key,actor_user_id,event_kind,planned_units) VALUES (999999,'invalid',1,'release',1)" 1452
           echo 'Voucher foundation migration: 26 tables, 42 foreign keys'
+      - name: Rank and merchant review draft migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          db() { docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci "$@"; }
+          db < services/backend/database/migrations/009_rank_review_drafts.sql
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='value_ecommerce_ci'")" = 31
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='value_ecommerce_ci'")" = 52
+          db -e "INSERT INTO rank_config_versions(id,version_key,actor_user_id,config_hash) VALUES (1,'ci-v1',1,REPEAT('a',64)); INSERT INTO rank_definitions(version_id,ordinal,label) VALUES (1,1,'CI rank'); INSERT INTO merchant_concession_drafts(id,merchant_id,actor_user_id,version_key) VALUES (1,1,1,'ci-c1'),(2,2,1,'ci-c2');"
+          reject() { local result; if result=$(db -e "$1" 2>&1); then echo 'Invalid draft reference accepted'; exit 1; fi; grep -q "ERROR $2" <<< "$result"; }
+          reject "INSERT INTO rank_definitions(version_id,ordinal,label) VALUES (1,1,'duplicate')" 1062
+          reject "INSERT INTO rank_review_requests(user_id,actor_user_id,version_id,target_ordinal,request_key) VALUES (1,1,1,2,'invalid')" 1452
+          reject "INSERT INTO merchant_tip_intents(merchant_id,order_id,config_id,actor_user_id,event_key) VALUES (1,100,2,1,'cross-config')" 1452
+          reject "INSERT INTO merchant_tip_intents(merchant_id,order_id,config_id,actor_user_id,event_key) VALUES (2,100,2,1,'cross-order')" 1452
+          echo 'Review draft migration: 31 tables, 52 foreign keys'
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
   backend-api:

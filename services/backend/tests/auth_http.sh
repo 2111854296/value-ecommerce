@@ -34,3 +34,5 @@ SQL
 php ../tests/contribution_ledger.php
 
 php ../tests/voucher_planning.php
+
+php ../tests/review_drafts.php
