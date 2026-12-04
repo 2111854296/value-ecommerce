@@ -18,3 +18,4 @@ python3 ../tests/auth_http.py || { cat "$work/server.log"; exit 1; }
 test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM auth_sessions WHERE LENGTH(token_hash)=64 AND revoked_at IS NOT NULL")" = 1
 test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM auth_credentials WHERE locked_until>UTC_TIMESTAMP()")" = 1
 echo 'Persisted revocation and account lock verified'
+php ../tests/order_draft.php

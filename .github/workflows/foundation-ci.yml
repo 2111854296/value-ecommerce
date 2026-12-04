@@ -84,6 +84,15 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.mysql.id }}
         run: bash services/backend/tests/auth_orders.sh
+      - name: Order draft fingerprint migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < services/backend/database/migrations/004_order_draft_hash.sql
+          test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='value_ecommerce_ci' AND table_name='orders' AND column_name='request_hash'")" = 1
+          test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM orders WHERE request_hash IS NULL")" = 1
+          echo 'Order fingerprint migration preserves legacy order'
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
   backend-api:
