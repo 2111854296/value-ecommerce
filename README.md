@@ -31,3 +31,6 @@
 
 ## 当前接续任务
 第三批已验收。先检查实时 HEAD 与最近被测 SHA/CI，不重复已完成工作。下一批 API-02B 补认证边界/权限与契约，AD/MW-002A 登录、真实用户/商家/门店/商品列表接入与浏览器测试，订单服务设计与依赖锁定。APP 最后。见 DEVELOPMENT_SCHEDULE.md、各端 STATUS/NEXT_TASKS。
+
+## 第四批 AD/MW-002A（待 CI）
+两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。

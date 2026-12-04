@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${DB_CONTAINER:?}" "${VALUE_DB_PORT:?}"
+for f in services/backend/database/migrations/*.sql; do docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < "$f"; done
+export VALUE_DB_HOST=127.0.0.1 VALUE_DB_NAME=value_ecommerce_ci VALUE_DB_USER=ci_app
+export VALUE_DB_PASSWORD="$(openssl rand -hex 24)" VALUE_CI_PASSWORD="$(openssl rand -hex 24)"
+docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIFIED BY '$VALUE_DB_PASSWORD'; GRANT SELECT,INSERT,UPDATE ON value_ecommerce_ci.* TO 'ci_app'@'%';"
+php services/backend/tests/seed_auth.php
+work=$(mktemp -d)
+pids=()
+cleanup(){ for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; rm -rf "$work"; }
+trap cleanup EXIT
+(cd services/backend/src && exec php -S 127.0.0.1:18761 -t public ../tests/router.php) >"$work/api.log" 2>&1 & pids+=("$!")
+(cd apps/admin-console && exec node node_modules/vite/bin/vite.js preview --port 18762 --strictPort) >"$work/admin.log" 2>&1 & pids+=("$!")
+(cd apps/merchant-workbench && exec node node_modules/vite/bin/vite.js preview --port 18763 --strictPort) >"$work/merchant.log" 2>&1 & pids+=("$!")
+for url in http://127.0.0.1:18761/api/v1/health http://127.0.0.1:18762 http://127.0.0.1:18763; do
+ for i in $(seq 1 20); do if curl -fsS "$url" >/dev/null 2>&1; then break; fi; sleep 1; done
+ curl -fsS "$url" >/dev/null
+done
+node services/backend/tests/browser_auth.mjs || { cat "$work/"*.log; exit 1; }

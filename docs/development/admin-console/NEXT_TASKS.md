@@ -27,3 +27,6 @@ Job 145148300037 成功；继续 lockfile、浏览器验收、分包及实际认
 ## 第三批之后的接续任务
 已验证研发 Commit `7d799a2f7522ce635787a91c6a75c17bebac547a`，[Foundation CI Run 47364919613](https://github.com/2111854296/value-ecommerce/actions/runs/47364919613)，2026-12-04 15:27 UTC，completed/success（4/4 Job）。
 - [ ] AD-002A：真实登录、退出、服务端权限拒绝处理及用户/商家只读列表；同源API客户端、令牌不持久化、演示指标明确标注；浏览器端到端测试与依赖锁定。
+
+## 第四批 AD/MW-002A（待 CI）
+两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。

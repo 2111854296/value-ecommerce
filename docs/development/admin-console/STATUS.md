@@ -26,3 +26,6 @@ Job 145148300037：菜单结构测试与构建通过。尚未浏览器视觉验�
 ## 第三批回归
 已验证研发 Commit `7d799a2f7522ce635787a91c6a75c17bebac547a`，[Foundation CI Run 47364919613](https://github.com/2111854296/value-ecommerce/actions/runs/47364919613)，2026-12-04 15:27 UTC，completed/success（4/4 Job）。
 Job 145151988422 前端菜单结构与构建通过；后端认证与只读API基础通过29项HTTP检查，但本端仍未接入真实API，未完成浏览器测试或部署。
+
+## 第四批 AD/MW-002A（待 CI）
+两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
