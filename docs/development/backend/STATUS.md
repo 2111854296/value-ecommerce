@@ -84,3 +84,12 @@ API-02A：密码哈希登录、随机 bearer token 哈希存储、服务端平�
 - backend-api Job 145157016491: completed/success
 两端构建与菜单测试通过；数据库20表/30外键回归、后端29项HTTP认证回归通过。浏览器 Job 尚未完成，不能标记端到端验收通过。
 第一次浏览器失败 Run 47366017164 已通过固定 Ubuntu 24.04 发起重测。接续窗口必须先查询 Run 47366336306 最终状态及浏览器日志，失败修复重测，成功才进入下一阶段；勿重复触发运行中的 CI。 仪表盘仍为演示，其余菜单功能尚未实现。未部署、未连接生产数据库，消费者APP最后开发。
+
+## CI-04 第二次修复后检查
+被测 Commit `7edd8b52fba24d92675096167dc00e9b684d5c60`，[Foundation CI 47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/47368689431)：in_progress/pending。
+- database-migration Job 145165388870: completed/success
+- browser-integration Job 145165389348: in_progress/pending
+- backend-api Job 145165389368: completed/success
+- merchant-build Job 145165389547: completed/success
+- admin-build Job 145165389578: completed/success
+已检查构建与菜单测试、20表30外键和29项认证HTTP回归日志，均通过。浏览器仍待最终验收。 上轮 Run 47366336306 的浏览器失败在登录按钮定位，修复显式 aria-label、关闭中文自动插空格，增加真实HTTP 200断言。先检查本Run真实浏览器结果，失败继续修复重测，成功才进入下一批。禁止重复提交正在运行的任务。 未部署；仪表盘仍为演示，完整业务与权限尚未完成，APP最后研发。

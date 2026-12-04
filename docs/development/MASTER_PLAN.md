@@ -124,3 +124,12 @@ Commit b41059d12a0a8d6457a586d9d2d6da6bd66c1a18，Run [47366017164](https://gith
 
 ## CI-04 第二次失败与修复
 Run [47366336306](https://github.com/2111854296/value-ecommerce/actions/runs/47366336306) completed/failure，常规4项通过；browser-integration Job 145157016382 在 Chromium 启动成功后等待精确名称“登录”的按钮超时，未发送登录请求。源码使用 Ant Design 两字中文按钮自动插空格，推定可访问名称不匹配；本次为两端登录按钮显式 aria-label 且关闭自动插空格，退出/刷新按钮也明确可访问名称。浏览器测试仍使用精确角色名称、真实 API，增加登录 HTTP 200 断言和阶段日志。待新 CI 验证，不宣称已修复成功，不跳过浏览器测试。
+
+## CI-04 第二次修复后检查
+被测 Commit `7edd8b52fba24d92675096167dc00e9b684d5c60`，[Foundation CI 47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/47368689431)：in_progress/pending。
+- database-migration Job 145165388870: completed/success
+- browser-integration Job 145165389348: in_progress/pending
+- backend-api Job 145165389368: completed/success
+- merchant-build Job 145165389547: completed/success
+- admin-build Job 145165389578: completed/success
+已检查构建与菜单测试、20表30外键和29项认证HTTP回归日志，均通过。浏览器仍待最终验收。 上轮 Run 47366336306 的浏览器失败在登录按钮定位，修复显式 aria-label、关闭中文自动插空格，增加真实HTTP 200断言。先检查本Run真实浏览器结果，失败继续修复重测，成功才进入下一批。禁止重复提交正在运行的任务。 未部署；仪表盘仍为演示，完整业务与权限尚未完成，APP最后研发。
