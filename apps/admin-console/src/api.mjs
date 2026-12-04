@@ -12,4 +12,6 @@ export async function api(path,{token,body,signal}={}){
   return data.data;
 }
 export const portal="admin";
-export const livePages={"users-1":["admin/users","用户列表"],"merchants-2":["admin/merchants","商家列表"]};
+export const livePages={"users-1":["admin/users","用户列表"],"merchants-2":["admin/merchants","商家列表"],"orders-1":["admin/orders","订单列表"]};
+
+export const pagePermission=key=>livePages[key]?.[0].replace('/','-');

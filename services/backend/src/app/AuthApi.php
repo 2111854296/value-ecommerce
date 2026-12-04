@@ -45,15 +45,28 @@ final class AuthApi
         return json(['data' => $data])->header(['Cache-Control' => 'no-store']);
     }
 
-    private static function permitted(PDO $db, int $user, string $portal, ?int $merchant): bool
+    // Default deny; current role assignments are loaded for every request.
+    private const GRANTS = [
+        'platform-admin' => ['admin-users','admin-merchants','admin-orders'],
+        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders'],
+        'merchant-staff' => ['merchant-stores','merchant-products'],
+    ];
+    private static function permissions(PDO $db, int $user, string $portal, ?int $merchant): array
     {
         if ($portal === 'admin' && $merchant === null) {
-            return (bool) self::query($db, "SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.scope='platform' AND r.code IN ('platform-admin') LIMIT 1", [$user])->fetchColumn();
-        }
-        if ($portal === 'merchant' && $merchant !== null) {
-            return (bool) self::query($db, "SELECT 1 FROM merchant_members mm JOIN roles r ON r.id=mm.role_id JOIN merchants m ON m.id=mm.merchant_id WHERE mm.user_id=? AND mm.merchant_id=? AND m.status=1 AND r.scope='merchant' AND r.code IN ('merchant-owner','merchant-staff') LIMIT 1", [$user,$merchant])->fetchColumn();
-        }
-        return false;
+            $roles = self::query($db, "SELECT r.code FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.scope='platform' AND r.code='platform-admin'", [$user])->fetchAll(PDO::FETCH_COLUMN);
+        } elseif ($portal === 'merchant' && $merchant !== null) {
+            $roles = self::query($db, "SELECT r.code FROM merchant_members mm JOIN roles r ON r.id=mm.role_id JOIN merchants m ON m.id=mm.merchant_id WHERE mm.user_id=? AND mm.merchant_id=? AND m.status=1 AND r.scope='merchant' AND r.code IN ('merchant-owner','merchant-staff')", [$user,$merchant])->fetchAll(PDO::FETCH_COLUMN);
+        } else return [];
+        $grants=[];
+        foreach ($roles as $role) $grants=array_merge($grants,self::GRANTS[$role]??[]);
+        $grants=array_values(array_unique($grants));
+        sort($grants);
+        return $grants;
+    }
+    private static function permitted(PDO $db, int $user, string $portal, ?int $merchant): bool
+    {
+        return self::permissions($db,$user,$portal,$merchant)!==[];
     }
 
     public static function login(Request $request): Response
@@ -119,10 +132,10 @@ final class AuthApi
             $db=self::db(); $s=self::session($db,$request);
             if (!$s) return self::error('UNAUTHENTICATED',401);
             $merchant=$s['merchant_id']===null?null:(int)$s['merchant_id'];
-            if (!self::permitted($db,(int)$s['user_id'],$s['portal'],$merchant)) return self::error('FORBIDDEN',403);
-            if ($kind==='me') return self::ok(['user'=>$s['public_id'],'portal'=>$s['portal']]);
-            $required = str_starts_with($kind,'admin-')?'admin':'merchant';
-            if ($s['portal']!==$required) return self::error('FORBIDDEN',403);
+            $permissions=self::permissions($db,(int)$s['user_id'],$s['portal'],$merchant);
+            if ($permissions===[]) return self::error('FORBIDDEN',403);
+            if ($kind==='me') return self::ok(['user'=>$s['public_id'],'portal'=>$s['portal'],'permissions'=>$permissions]);
+            if (!in_array($kind,$permissions,true)) return self::error('FORBIDDEN',403);
             // No client-supplied tenant or role may override the session.
             if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
             $rows = match($kind) {
@@ -130,6 +143,8 @@ final class AuthApi
                 'admin-merchants'=>self::query($db,'SELECT public_id,name,status FROM merchants ORDER BY id LIMIT 100')->fetchAll(),
                 'merchant-stores'=>self::query($db,'SELECT id,name,status FROM stores WHERE merchant_id=? ORDER BY id LIMIT 100',[$merchant])->fetchAll(),
                 'merchant-products'=>self::query($db,'SELECT id,name,status FROM products WHERE merchant_id=? ORDER BY id LIMIT 100',[$merchant])->fetchAll(),
+                'admin-orders'=>self::query($db,'SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id ORDER BY o.id LIMIT 100')->fetchAll(),
+                'merchant-orders'=>self::query($db,'SELECT public_id,status,total_amount,created_at FROM orders WHERE merchant_id=? ORDER BY id LIMIT 100',[$merchant])->fetchAll(),
                 default=>null,
             };
             if ($rows===null) return self::error('NOT_FOUND',404);

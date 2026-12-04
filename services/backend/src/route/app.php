@@ -12,6 +12,8 @@ Route::get('api/v1/admin/users', function (\think\Request $request) { return \ap
 Route::get('api/v1/admin/merchants', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-merchants'); });
 Route::get('api/v1/merchant/stores', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-stores'); });
 Route::get('api/v1/merchant/products', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products'); });
+Route::get('api/v1/admin/orders', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-orders'); });
+Route::get('api/v1/merchant/orders', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-orders'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

@@ -33,6 +33,8 @@ try{
  await list(admin,'用户管理','用户列表','users','users-1','ci-admin');
  await list(admin,'商家管理','商家列表','merchants','merchants-2','Shop A');
  assert.equal(await admin.getByRole('cell',{name:'Shop B',exact:true}).count(),1);
+ await list(admin,'订单与支付','订单列表','orders','orders-1','CI-ORDER-A');
+ assert.equal(await admin.getByRole('cell',{name:'CI-ORDER-B',exact:true}).count(),1);
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;
@@ -42,11 +44,19 @@ try{
  await login(page,18763,user,merchant);
  await list(page,'店铺管理','门店管理','shop','shop-2','Store '+own,'Store '+other);
  await list(page,'商品管理','商品列表','products','products-1','Product '+own,'Product '+other);
+ await list(page,'订单管理','订单列表','orders','orders-1','CI-ORDER-'+own,'CI-ORDER-'+other);
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  await page.reload();
  await page.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;
  await page.close();
  }
+ const staff=await browser.newPage();
+ await login(staff,18763,'staff','ci-shop-a');
+ await staff.getByTestId('nav-orders').click();
+ assert.equal(await staff.getByTestId('nav-orders-1').count(),0);
+ await list(staff,'店铺管理','门店管理','shop','shop-2','Store A','Store B');
+ checks++;
+ await staff.close();
  console.log('Real Chromium login/list/logout/tenant checks passed: '+checks);
 }finally{await browser.close();}

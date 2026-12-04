@@ -1,4 +1,4 @@
-import json, os, urllib.request, urllib.error
+import json, os, urllib.request, urllib.error, subprocess, pathlib
 base='http://127.0.0.1:18761/api/v1/'
 password=os.environ['VALUE_CI_PASSWORD']
 count=0
@@ -34,9 +34,9 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
-assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant'}
+assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-orders','merchant-products','merchant-stores']}
 users=request('admin/users',200,token=admin)['items']
-assert len(users)==4 and all(set(x)=={'public_id','status','created_at'} for x in users)
+assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
 request('admin/users',403,token=a)
 request('merchant/stores',403,token=admin)
@@ -50,4 +50,21 @@ request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')
 login('merchant-a','merchant','ci-shop-a',401)
+staff=login('staff','merchant','ci-shop-a')
+assert request('auth/me',200,token=staff)['permissions']==['merchant-products','merchant-stores']
+assert [x['name'] for x in request('merchant/stores',200,token=staff)['items']]==['Store A']
+request('merchant/orders',403,token=staff)
+orders=request('admin/orders',200,token=admin)['items']
+assert {x['public_id'] for x in orders}=={'CI-ORDER-A','CI-ORDER-B'}
+assert all(isinstance(x['total_amount'],str) for x in orders)
+assert [x['public_id'] for x in request('merchant/orders',200,token=b)['items']]==['CI-ORDER-B']
+request('admin/orders',403,token=b)
+request('merchant/orders?merchant_id=101',422,token=b)
+request('auth/me',401,token='e'*64)
+script=str(pathlib.Path(__file__).with_name('auth_boundary.php').resolve())
+subprocess.run(['php',script,'revoke-staff'],check=True)
+request('auth/me',403,token=staff)
+request('merchant/products',403,token=staff)
+subprocess.run(['php',script,'disable-b'],check=True)
+request('auth/me',401,token=b)
 print(f'Auth HTTP: {count} checks passed (login, scope, data isolation, spoof rejection, logout, lockout)')

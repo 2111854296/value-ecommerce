@@ -11,7 +11,8 @@ export function LiveList({page,token,onExpired}){
  const [rows,setRows]=useState([]),[busy,setBusy]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
  const [path,label]=livePages[page];
  useEffect(()=>{const ctrl=new AbortController();setRows([]);setBusy(true);setError('');api(path,{token,signal:ctrl.signal}).then(d=>{if(!ctrl.signal.aborted){if(!Array.isArray(d.items))throw new Error('INVALID_LIST');setRows(d.items);}}).catch(e=>{if(!ctrl.signal.aborted){setError(messageFor(e));if(e.status===401||e.status===403)onExpired();}}).finally(()=>{if(!ctrl.signal.aborted)setBusy(false);});return()=>ctrl.abort();},[path,token,refresh,onExpired]);
- const columns=path==='admin/users'?[{title:'用户编号',dataIndex:'public_id'},{title:'创建时间',dataIndex:'created_at'}]:[{title:'编号',dataIndex:portal==='admin'?'public_id':'id'},{title:'名称',dataIndex:'name'}];
- columns.push({title:'状态',dataIndex:'status',render:s=><Tag color={Number(s)===1?'green':'default'}>{Number(s)===1?'启用':'其他状态'}</Tag>});
+ const isOrder=path.endsWith('/orders');
+ const columns=isOrder?[{title:'订单编号',dataIndex:'public_id'},...(portal==='admin'?[{title:'商家',dataIndex:'merchant_name'}]:[]),{title:'订单金额',dataIndex:'total_amount'},{title:'创建时间',dataIndex:'created_at'}]:path==='admin/users'?[{title:'用户编号',dataIndex:'public_id'},{title:'创建时间',dataIndex:'created_at'}]:[{title:'编号',dataIndex:portal==='admin'?'public_id':'id'},{title:'名称',dataIndex:'name'}];
+ columns.push({title:'状态',dataIndex:'status',render:s=><Tag color={!isOrder&&Number(s)===1?'green':'default'}>{isOrder?(s==='draft'?'草稿':String(s)):Number(s)===1?'启用':'其他状态'}</Tag>});
  return <Card title={label} extra={<Space><Tag color="green">真实 API · 只读</Tag><Button aria-label="刷新" autoInsertSpace={false} onClick={()=>setRefresh(x=>x+1)} disabled={busy}>刷新</Button></Space>}>{error&&<Alert type="error" message={error} showIcon/>}<Table rowKey={r=>r.public_id??r.id} loading={busy} columns={columns} dataSource={rows} pagination={{pageSize:10}}/><p className="muted">接口最多返回100条；服务端分页与编辑功能待开发。</p></Card>;
 }
