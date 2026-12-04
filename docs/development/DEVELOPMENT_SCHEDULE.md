@@ -111,3 +111,12 @@ Run [47366336306](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## CI-04 第三次浏览器修复
 Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/47368689431) completed/failure，4个回归Job通过。browser-integration Job 145165389348 的真实管理员登录 HTTP 200 已通过；随后精确菜单可访问名称“用户管理”定位超时。推定菜单图标名称混入可访问名称，给两端菜单图标设置 aria-hidden、菜单文本增加稳定 nav-<key> 测试标识，浏览器点击实际可见菜单标签并核对文本，保留真实API、真实数据库、列表内容/隔离、退出及会话清除断言。新CI待验，不跳过测试。
+
+## 第四批菜单定位修复后 CI
+被测 Commit `97e1b9d94b0229e21062b4a65dd7418679ce1abb`，[Foundation CI 47370162660](https://github.com/2111854296/value-ecommerce/actions/runs/47370162660)：in_progress/pending。
+- merchant-build Job 145170575128: completed/success
+- browser-integration Job 145170575489: in_progress/pending
+- database-migration Job 145170575531: completed/success
+- backend-api Job 145170575561: in_progress/pending
+- admin-build Job 145170575760: completed/success
+上一轮真实管理员登录已通过，菜单定位失败已提交修复。本轮浏览器最终结果待核实。 接续先检查本轮真实CI及浏览器日志；失败修复重测，成功再继续。禁止重复运行。 未部署生产环境。
