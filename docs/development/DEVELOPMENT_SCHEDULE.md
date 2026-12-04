@@ -145,3 +145,20 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - admin-build Job 145180910047: completed/success
 新增内部 OrderDraftService 和 004_order_draft_hash.sql，仍为20表、30外键。迁移新增可空请求指纹，兼容历史订单。服务端以商品 SKU 价格的整数分计算总额，写入订单、明细、创建事件；严格正整数数量、拒绝重复SKU、客户端价格及跨商家门店/SKU；事务中锁定商家和库存行，检查库存，不预占或扣减库存；失败回滚全部订单写入。相同幂等键/相同请求返回原单及原价，不同请求冲突；审计事件记录操作人。商家粒度锁暂用于串行化草稿创建，吞吐和并发压力未验证。内部服务仅可信调用，当前没有公开写入 API 或创建页面；买家授权、实际状态流转、库存预占与释放、支付、奖励规则待确认和后续实现。未修改生产环境。2026-12-04T16:11:54.0665552Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
 接续首先核验本轮全部CI及真实日志，失败修复重测，成功继续订单授权接口及状态/库存事务设计；不重复提交运行中任务。APP最后开发。
+
+## 第六批最终验收 CI-06
+已验证代码 Commit `bc2a38dcf22d611ca530f73778f7776e1d9c3d06`，[Run 47373089977](https://github.com/2111854296/value-ecommerce/actions/runs/47373089977) completed/success，5/5 Job。backend-api 145180909735：41项HTTP认证及18项订单草稿真实MySQL检查通过；browser-integration 145180909542：18项真实Chromium通过；database-migration 145180909859：20表30外键及历史订单指纹兼容迁移成功；merchant-build 145180909090、admin-build 145180910047 成功。草稿内部服务验收，不代表订单交易上线。
+
+## 第七批 DB-06B3a 库存预占及释放基础
+被测 Commit `ef911a1bdc1f5aceb4ddf287c70f6b275039391b`，[Foundation CI 47374377488](https://github.com/2111854296/value-ecommerce/actions/runs/47374377488)：in_progress/pending。
+- browser-integration Job 145185462591: in_progress/pending
+- merchant-build Job 145185462972: completed/success
+- backend-api Job 145185463087: completed/success
+- database-migration Job 145185463170: completed/success
+- admin-build Job 145185463234: completed/success
+新增005迁移：inventory.reserved_quantity 与 order_stock_reservations（目标21表、32外键），保留既有物理库存。内部 OrderStockService 提供暂定技术状态 draft→reserved→cancelled，预占与释放、幂等状态事件、事务回滚、租户范围校验；草稿可用量改为实际库存减预占。新增两个独立PHP进程/数据库会话争抢有限库存测试。采用商家粒度串行锁，不代表高并发性能验收。内部调用前必须先完成买家同意、操作人授权；未开放写入API、不触发付款、发货、奖励或实扣库存。自动过期释放、完整状态规则、取消权限、订单详情及浏览器操作页面、真实授权和压力测试仍待确认或开发。
+实际日志：
+- 2026-12-04T16:18:51.0504022Z Auth HTTP: 41 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T16:18:51.2480100Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T16:18:51.4283357Z Order stock real MySQL: 20 checks passed (state, reservation, rollback, replay, concurrent sessions)
+接续必须先核验本轮最终CI及日志，失败修复重测，成功继续；禁止重复触发。 APP最后，未部署生产。
