@@ -37,3 +37,6 @@ Job 145142614323：真实 MySQL 5.7.44、六表及六外键、合法数据插入
 ## V0.2 测试结果
 已验证研发 Commit `101736f62e133df37f6d4dd7949129cd8ea520c4`，[Foundation CI Run 47363873000](https://github.com/2111854296/value-ecommerce/actions/runs/47363873000)，2026-12-04 15:21 UTC，completed/success（4/4 Job）。
 Job 145148300217：15 表、21 外键、六种跨范围关联拒绝、库存事务回滚和基线约束通过。后续订单设计及完整业务表继续；没有生产连接，区域/团队层级和权限服务仍需实现。
+
+## 第三批 API-02A / DB-06A（待 CI）
+新增 003 迁移：auth_credentials、auth_sessions、orders、order_items、order_status_events（累计 20 表、30 外键）；订单跨商家关联及幂等键负向测试。ThinkPHP 新增登录、退出、会话、平台用户/商家列表、商家门店/商品只读接口；密码哈希、随机 bearer token 的 SHA-256 存储、过期/撤销、账户失败锁定、服务端角色和商家范围校验。初版角色仅 platform-admin、merchant-owner、merchant-staff；不是完整 RBAC/菜单权限。真实 MySQL 5.7 隔离 CI，随机测试凭据，不接触生产数据。订单仅结构，无支付、履约或奖励执行。待验证后更新状态，后续需全局限流、凭据管理、密码重置、细粒度权限、浏览器接入及依赖锁定；未完成不得生产部署。

@@ -6,7 +6,8 @@
     "php": "^8.3",
     "ext-json": "*",
     "ext-mbstring": "*",
-    "topthink/framework": "8.1.4"
+    "topthink/framework": "8.1.4",
+    "ext-pdo_mysql": "*"
   },
   "config": {
     "sort-packages": true,

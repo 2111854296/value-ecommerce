@@ -31,3 +31,6 @@
 
 ## 当前接续任务
 第二批已验收，先读进度表和各端 STATUS/NEXT_TASKS。下一阶段 API-02 认证、角色及租户权限、真实数据访问和测试；DB-06 订单基础表设计；平台和商家后台接入已验证接口并进行浏览器验收。APP 最后。历史失败及修复见 backend/STATUS.md 和 DEVELOPMENT_SCHEDULE.md。
+
+## 第三批 API-02A / DB-06A（待 CI）
+新增 003 迁移：auth_credentials、auth_sessions、orders、order_items、order_status_events（累计 20 表、30 外键）；订单跨商家关联及幂等键负向测试。ThinkPHP 新增登录、退出、会话、平台用户/商家列表、商家门店/商品只读接口；密码哈希、随机 bearer token 的 SHA-256 存储、过期/撤销、账户失败锁定、服务端角色和商家范围校验。初版角色仅 platform-admin、merchant-owner、merchant-staff；不是完整 RBAC/菜单权限。真实 MySQL 5.7 隔离 CI，随机测试凭据，不接触生产数据。订单仅结构，无支付、履约或奖励执行。待验证后更新状态，后续需全局限流、凭据管理、密码重置、细粒度权限、浏览器接入及依赖锁定；未完成不得生产部署。

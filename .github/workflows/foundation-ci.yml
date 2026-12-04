@@ -80,12 +80,29 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.mysql.id }}
         run: bash services/backend/tests/catalog_grid.sh
+      - name: Auth and order migration tests
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: bash services/backend/tests/auth_orders.sh
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
   backend-api:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: value_ecommerce_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -102,6 +119,11 @@ jobs:
           composer show topthink/framework | grep -E 'versions.*8\.1\.4'
           composer check-platform-reqs
           composer audit
-          find public route config -name '*.php' -print0 | xargs -0 -n1 php -l
+          find public route config app -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Real HTTP smoke test
         run: bash services/backend/tests/http_smoke.sh
+      - name: Real authenticated API and tenant isolation
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+          VALUE_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: bash services/backend/tests/auth_http.sh

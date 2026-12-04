@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# GitHub-hosted isolated CI service only.
+: "${DB_CONTAINER:?}" "${VALUE_DB_PORT:?}"
+for f in services/backend/database/migrations/*.sql; do docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < "$f"; done
+export VALUE_DB_HOST=127.0.0.1 VALUE_DB_NAME=value_ecommerce_ci VALUE_DB_USER=ci_app
+export VALUE_DB_PASSWORD="$(openssl rand -hex 24)" VALUE_CI_PASSWORD="$(openssl rand -hex 24)"
+docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIFIED BY '$VALUE_DB_PASSWORD'; GRANT SELECT,INSERT,UPDATE ON value_ecommerce_ci.* TO 'ci_app'@'%';"
+php services/backend/tests/seed_auth.php
+cd services/backend/src
+work=$(mktemp -d)
+php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true; rm -rf "$work"' EXIT
+for i in $(seq 1 15); do if curl -fsS -H 'Accept: application/json' http://127.0.0.1:18761/api/v1/health >/dev/null 2>&1; then break; fi; sleep 1; done
+python3 ../tests/auth_http.py || { cat "$work/server.log"; exit 1; }
+# Verify persisted tokens are hashes, not plaintext, and expiry/revocation behavior.
+test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM auth_sessions WHERE LENGTH(token_hash)=64 AND revoked_at IS NOT NULL")" = 1
+test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM auth_credentials WHERE locked_until>UTC_TIMESTAMP()")" = 1
+echo 'Persisted revocation and account lock verified'
