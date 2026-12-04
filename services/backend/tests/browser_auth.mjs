@@ -72,6 +72,10 @@ try{
  await list(admin,'广告投放','广告位草稿','ads','ads-1','CI Placement Read');
  await list(admin,'广告投放','广告待审核','ads','ads-2','CI Ad A');
  await list(admin,'广告投放','待验证观看记录','ads','ads-3','CI Ad B');
+ await list(admin,'短视频带货','视频待审核','video','video-1','CI Read Video B');
+ await list(admin,'短视频带货','视频内容草稿','video','video-3','ci-read-video-a');
+ await list(admin,'短视频带货','历史版本','video','video-4','CI Read Video A2');
+ await list(admin,'短视频带货','关联商品','video','video-5','Product B');
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;
@@ -96,6 +100,12 @@ try{
  assert.equal(await page.getByRole('cell',{name:own==='A'?'待审核':'未申请审核',exact:true}).count(),1);
  await list(page,'广告投放','待验证观看记录','ads','ads-2','CI Ad '+own,'CI Ad '+other);
  assert.equal(await page.getByRole('cell',{name:'待验证',exact:true}).count(),1);
+ await list(page,'短视频营销','视频内容草稿','video','video-1','ci-read-video-'+own.toLowerCase(),'ci-read-video-'+other.toLowerCase());
+ await list(page,'短视频营销','历史版本','video','video-3','CI Read Video '+own,'CI Read Video '+other);
+ if(own==='A')await page.getByRole('cell',{name:'CI Read Video A2',exact:true}).waitFor();
+ await list(page,'短视频营销','关联商品','video','video-4','Product '+own,'Product '+other);
+ await list(page,'短视频营销','视频待审核','video','video-5','CI Read Video '+own,'CI Read Video '+other);
+ assert.equal(await page.getByRole('cell',{name:'待审核',exact:true}).count(),1);
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  await page.reload();
  await page.getByRole('button',{name:'登录',exact:true}).waitFor();
@@ -116,6 +126,7 @@ try{
  assert.equal(await staff.getByTestId('nav-reward-2').count(),0);
  assert.equal(await staff.getByTestId('nav-ads-1').count(),0);
  assert.equal(await staff.getByTestId('nav-ads-2').count(),0);
+ for(const k of ['video-1','video-3','video-4','video-5'])assert.equal(await staff.getByTestId('nav-'+k).count(),0);
  await list(staff,'店铺管理','门店管理','shop','shop-2','Store A','Store B');
  checks++;
  await staff.close();

@@ -196,11 +196,23 @@ export const menus = [
     "children": [
       {
         "key": "video-1",
-        "label": "视频审核"
+        "label": "视频待审核"
       },
       {
         "key": "video-2",
         "label": "达人管理"
+      },
+      {
+        "key": "video-3",
+        "label": "视频内容草稿"
+      },
+      {
+        "key": "video-4",
+        "label": "历史版本"
+      },
+      {
+        "key": "video-5",
+        "label": "关联商品"
       }
     ]
   },

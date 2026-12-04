@@ -136,11 +136,23 @@ export const menus = [
     "children": [
       {
         "key": "video-1",
-        "label": "视频列表"
+        "label": "视频内容草稿"
       },
       {
         "key": "video-2",
         "label": "转化统计"
+      },
+      {
+        "key": "video-3",
+        "label": "历史版本"
+      },
+      {
+        "key": "video-4",
+        "label": "关联商品"
+      },
+      {
+        "key": "video-5",
+        "label": "视频待审核"
       }
     ]
   },

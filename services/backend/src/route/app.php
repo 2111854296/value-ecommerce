@@ -41,6 +41,14 @@ Route::get('api/v1/admin/ad-reviews', function (\think\Request $request) { retur
 Route::get('api/v1/admin/ad-view-reports', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-ad-view-reports'); });
 Route::get('api/v1/merchant/ad-content', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-ad-content'); });
 Route::get('api/v1/merchant/ad-view-reports', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-ad-view-reports'); });
+Route::get('api/v1/admin/video-content', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-content'); });
+Route::get('api/v1/admin/video-versions', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-versions'); });
+Route::get('api/v1/admin/video-products', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-products'); });
+Route::get('api/v1/admin/video-reviews', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-reviews'); });
+Route::get('api/v1/merchant/video-content', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-content'); });
+Route::get('api/v1/merchant/video-versions', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-versions'); });
+Route::get('api/v1/merchant/video-products', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-products'); });
+Route::get('api/v1/merchant/video-reviews', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-reviews'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

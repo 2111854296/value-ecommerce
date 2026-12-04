@@ -10,6 +10,7 @@ php services/backend/tests/seed_auth.php
 php services/backend/tests/seed_finance_reads.php
 php services/backend/tests/seed_review_reads.php
 php services/backend/tests/seed_engagement_reads.php
+php services/backend/tests/seed_video_reads.php
 cd services/backend/src
 work=$(mktemp -d)
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
@@ -58,4 +59,11 @@ DELETE FROM task_definitions WHERE task_key='ci-read-task';
 SQL
 php ../tests/engagement_drafts.php
 
+# Clear synthetic video read fixtures before isolated service tests.
+docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+DELETE FROM video_review_requests WHERE request_key IN ('ci-read-video-review-a','ci-read-video-review-b');
+DELETE l FROM video_version_products l JOIN video_versions v ON v.merchant_id=l.merchant_id AND v.id=l.version_id JOIN video_content c ON c.merchant_id=v.merchant_id AND c.id=v.video_id WHERE c.content_key IN ('ci-read-video-a','ci-read-video-b');
+DELETE v FROM video_versions v JOIN video_content c ON c.merchant_id=v.merchant_id AND c.id=v.video_id WHERE c.content_key IN ('ci-read-video-a','ci-read-video-b');
+DELETE FROM video_content WHERE content_key IN ('ci-read-video-a','ci-read-video-b');
+SQL
 php ../tests/video_drafts.php
