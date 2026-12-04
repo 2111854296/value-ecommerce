@@ -127,6 +127,21 @@ jobs:
           reject "INSERT INTO contribution_accounts(merchant_id) VALUES (999999)" 1452
           reject "INSERT INTO contribution_entries(account_id,revision,event_key,actor_user_id,delta_units,before_units,after_units) VALUES (999999,1,'invalid',1,1,0,1)" 1452
           echo 'Contribution ledger migration: 23 tables, 36 foreign keys'
+      - name: Voucher foundation migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          db() { docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci "$@"; }
+          db < services/backend/database/migrations/008_voucher_foundation.sql
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='value_ecommerce_ci'")" = 26
+          test "$(db -e "SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='value_ecommerce_ci'")" = 42
+          db -e "INSERT INTO voucher_accounts(user_id) VALUES (1); INSERT INTO voucher_accounts(merchant_id) VALUES (1);"
+          reject() { local result; if result=$(db -e "$1" 2>&1); then echo 'Invalid voucher reference accepted'; exit 1; fi; grep -q "ERROR $2" <<< "$result"; }
+          reject "INSERT INTO voucher_accounts(user_id) VALUES (1)" 1062
+          reject "INSERT INTO voucher_accounts(merchant_id) VALUES (999999)" 1452
+          reject "INSERT INTO voucher_lifecycle_intents(account_id,event_key,actor_user_id,event_kind,planned_units) VALUES (999999,'invalid',1,'release',1)" 1452
+          echo 'Voucher foundation migration: 26 tables, 42 foreign keys'
       - name: Check draft API contract
         run: python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
   backend-api:
