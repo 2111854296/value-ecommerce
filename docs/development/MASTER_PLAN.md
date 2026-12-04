@@ -30,14 +30,27 @@
 ## 每次研发必须执行的规范
 
 1. 只操作本仓库和授权分支 dev/initial-homepage；本项目使用仓库所有者账户 2111854296，实时获取有效连接，授权错误刷新后重试；不得切换账户或项目。
-2. 开始前读本目录五份文件，查询实时 HEAD、对应 CI run、job、日志；避免重复提交正在运行的任务，发现并发变更先核对。
+2. 开始前读总计划、共享前端及各独立研发线 STATUS/NEXT_TASKS，查询实时 HEAD、对应 CI run、job、日志；避免重复提交正在运行的任务，发现并发变更先核对。
 3. 按 NEXT_TASKS 中优先级推进；失败分析、最小修复、重新测试；完成以可复现的测试证据为准。
 4. 每次实际研发或验收完成后，更新 MASTER_PLAN 的阶段状态以及对应 STATUS/NEXT_TASKS；记录工作日期、已完成任务、被测 Commit SHA、CI Run ID、Job ID、实际测试及范围、失败原因、阻塞、下一步及风险。无 CI 则标明未运行/等待，不能编造。
-5. 纯文档交接提交可使用 [skip ci] 避免重复部署；将最近已验证研发提交与当前分支 HEAD 区分，不要求文档记录自身 SHA。下一轮实时检查 HEAD。
+5. 纯文档或未接入现有部署的目录骨架提交可使用 [skip ci]（须注明未测试） 避免重复部署；将最近已验证研发提交与当前分支 HEAD 区分，不要求文档记录自身 SHA。下一轮实时检查 HEAD。
 6. 仅使用可信代码和已授权资源；不覆盖其他站点、不停止其他服务、不扩大权限、不绕过授权。不得记录密码、令牌、连接标识、内网敏感参数、客户保密资料或真实个人数据。公开仓库使用自托管 Runner 存在风险，建议经授权后转私有并限制运行来源。
 7. 公网首页验收成功后停止首页上线专项任务，不等同于业务研发全部完成。完整研发任务全部完成后停止。
 8. 上下文即将不足时先落库并核实提交，再给出交接 Prompt。新窗口从本目录恢复，无需重复已通过的工作。
 
 ## 新窗口交接 Prompt
 
-读取本仓库 dev/initial-homepage 的 docs/development/MASTER_PLAN.md 和两条研发线的 STATUS.md、NEXT_TASKS.md。按当前授权账户查询真实 HEAD、CI、job、日志，依优先级继续。每次完成后更新对应文档，区分已验证、待验证、失败与阻塞；严禁虚报、泄露凭据或修改其他项目。
+读取本仓库 dev/initial-homepage 的 docs/development/MASTER_PLAN.md 和各独立研发线的 STATUS.md、NEXT_TASKS.md。按当前授权账户查询真实 HEAD、CI、job、日志，依优先级继续。每次完成后更新对应文档，区分已验证、待验证、失败与阻塞；严禁虚报、泄露凭据或修改其他项目。
+
+## 独立代码目录与研发线
+
+| 代码目录 | 研发档案 |
+|---|---|
+| apps/consumer-app/ — 消费者 APP | [STATUS](consumer-app/STATUS.md) / [NEXT_TASKS](consumer-app/NEXT_TASKS.md) |
+| apps/merchant-workbench/ — 商家工作台 | [STATUS](merchant-workbench/STATUS.md) / [NEXT_TASKS](merchant-workbench/NEXT_TASKS.md) |
+| apps/provider-workbench/ — 服务商工作台 | [STATUS](provider-workbench/STATUS.md) / [NEXT_TASKS](provider-workbench/NEXT_TASKS.md) |
+| apps/admin-console/ — 平台管理后台 | [STATUS](admin-console/STATUS.md) / [NEXT_TASKS](admin-console/NEXT_TASKS.md) |
+| services/backend/ — 统一后端 | [STATUS](backend/STATUS.md) / [NEXT_TASKS](backend/NEXT_TASKS.md) |
+| packages/shared/ — 共享组件 | [共享前端状态](frontend-ui/STATUS.md) |
+
+本次已创建四个独立静态入口骨架及源码/测试目录，后端与共享目录为空骨架。各端正式技术栈尚未批准；独立源码目录不代表必须四个独立安装包。现有 site/index.html 及 CI 部署路径保持不变，新目录尚未接入部署和 CI。最近成功 CI 仅证明原测试首页。新窗口读取对应研发线文件，不要混写不同角色的代码或状态。公共进度仍更新总计划；前端共性工作更新 frontend-ui，角色工作更新对应独立档案。
