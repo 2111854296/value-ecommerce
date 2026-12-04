@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第十二批最终验收 CI-12
-已验证代码 Commit `62db5bb7ac0cc456ae1d1f4b8cfe0aa4c63ffd92`，[Run 47388391323](https://github.com/2111854296/value-ecommerce/actions/runs/47388391323) completed/success，5/5 Job。backend-api 145234819856：124项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划真实检查通过；browser-integration 145234820586：38项真实Chromium通过；database-migration 145234820501：26表42外键迁移通过；admin-build 145234820639、merchant-build 145234820731 成功。两端账务及券草稿只读管理子任务验收通过。
+## 第十三批最终验收 CI-13
+已验证代码 Commit `5eb3738618ff00fad762fd9401a61c0c25d3f5dd`，[Run 47391008196](https://github.com/2111854296/value-ecommerce/actions/runs/47391008196) completed/success，5/5 Job。backend-api 145244050562：124项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿真实检查通过；browser-integration 145244050445：38项真实Chromium通过；database-migration 145244050432：31表52外键；merchant-build 145244049844、admin-build 145244050572 成功。职级版本与商家审核草稿基础验收通过。
 
 ## 代码分区
 
@@ -30,7 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第十三批 CI Run 47391008196，Commit 5eb3738618ff00fad762fd9401a61c0c25d3f5dd。核验真实CI，失败修复重测，成功继续服务商、职级及商家草稿管理联调；不重复运行。
+第十四批 CI Run 47393675247，Commit fa0bb3ece4b7a19ccec32a8a73414f1be122c7cf。核验真实CI，失败修复重测，成功继续DB-11/12任务中心及广告内容基础；不重复运行。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -226,4 +226,25 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 - 2026-12-04T17:49:30.2294386Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
 - 2026-12-04T17:49:30.3457916Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
 - 2026-12-04T17:49:30.4526142Z Review drafts real MySQL: 30 checks passed (rank versions, review drafts, tenant references, replay, no execution)
+接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+## 第十三批最终验收 CI-13
+已验证代码 Commit `5eb3738618ff00fad762fd9401a61c0c25d3f5dd`，[Run 47391008196](https://github.com/2111854296/value-ecommerce/actions/runs/47391008196) completed/success，5/5 Job。backend-api 145244050562：124项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿真实检查通过；browser-integration 145244050445：38项真实Chromium通过；database-migration 145244050432：31表52外键；merchant-build 145244049844、admin-build 145244050572 成功。职级版本与商家审核草稿基础验收通过。
+
+## 第十四批 DB-09B/10B 服务商网格与审核草稿只读联调
+被测 Commit `fa0bb3ece4b7a19ccec32a8a73414f1be122c7cf`，[Foundation CI 47393675247](https://github.com/2111854296/value-ecommerce/actions/runs/47393675247)：in_progress/pending。
+- merchant-build Job 145253393956: completed/success
+- database-migration Job 145253394115: completed/success
+- backend-api Job 145253394447: completed/success
+- browser-integration Job 145253394459: in_progress/pending
+- admin-build Job 145253394484: completed/success
+新增7个只读API及管理列表：平台服务商列表（区域和团队数）、区域及上级编码、团队及上级/成员数、职级版本定义、晋升申请草稿；商家让利配置草稿与订单关联打赏意图。分页与统计同授权范围。平台范围由管理员权限约束；商家负责人只能读取会话归属商家草稿，普通店员默认拒绝，操作人及事件键不返回前端。职级、晋升、让利和打赏均显示未执行草稿；未配置正式职级、金额或比例，未执行任何奖励。服务商完整详情、区域树操作、团队归属变更、独立服务商工作台及正式审核/写入仍待开发。新增合成数据读测试夹具与专项测试数据隔离，未新增表，仍31表52外键；未接生产数据库。
+实际日志：
+- 2026-12-04T18:04:18.3684162Z Review draft migration: 31 tables, 52 foreign keys
+- 2026-12-04T18:04:23.9945368Z Auth HTTP: 173 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T18:04:24.1965116Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T18:04:24.4047427Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+- 2026-12-04T18:04:24.6135437Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
+- 2026-12-04T18:04:24.7570139Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
+- 2026-12-04T18:04:24.9333808Z Review drafts real MySQL: 30 checks passed (rank versions, review drafts, tenant references, replay, no execution)
 接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。

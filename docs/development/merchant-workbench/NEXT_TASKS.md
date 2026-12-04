@@ -130,3 +130,27 @@ Job 145148299550 成功；继续 lockfile、浏览器验收、分包及实际认
 
 - [ ] DB-07B/08B：账务及券草稿只读列表、权限隔离、分页与真实浏览器测试。
 - [ ] DB-09/10：职级及让利打赏基础数据结构，正式奖励和执行规则待确认；继续账务安全、防篡改与依赖锁定。
+
+## 第十三批最终验收 CI-13
+已验证代码 Commit `5eb3738618ff00fad762fd9401a61c0c25d3f5dd`，[Run 47391008196](https://github.com/2111854296/value-ecommerce/actions/runs/47391008196) completed/success，5/5 Job。backend-api 145244050562：124项HTTP、18项订单草稿、30项库存、26项贡献值账务、30项代金券计划、30项职级审核草稿真实检查通过；browser-integration 145244050445：38项真实Chromium通过；database-migration 145244050432：31表52外键；merchant-build 145244049844、admin-build 145244050572 成功。职级版本与商家审核草稿基础验收通过。
+
+## 第十四批 DB-09B/10B 服务商网格与审核草稿只读联调
+被测 Commit `fa0bb3ece4b7a19ccec32a8a73414f1be122c7cf`，[Foundation CI 47393675247](https://github.com/2111854296/value-ecommerce/actions/runs/47393675247)：in_progress/pending。
+- merchant-build Job 145253393956: completed/success
+- database-migration Job 145253394115: completed/success
+- backend-api Job 145253394447: completed/success
+- browser-integration Job 145253394459: in_progress/pending
+- admin-build Job 145253394484: completed/success
+新增7个只读API及管理列表：平台服务商列表（区域和团队数）、区域及上级编码、团队及上级/成员数、职级版本定义、晋升申请草稿；商家让利配置草稿与订单关联打赏意图。分页与统计同授权范围。平台范围由管理员权限约束；商家负责人只能读取会话归属商家草稿，普通店员默认拒绝，操作人及事件键不返回前端。职级、晋升、让利和打赏均显示未执行草稿；未配置正式职级、金额或比例，未执行任何奖励。服务商完整详情、区域树操作、团队归属变更、独立服务商工作台及正式审核/写入仍待开发。新增合成数据读测试夹具与专项测试数据隔离，未新增表，仍31表52外键；未接生产数据库。
+实际日志：
+- 2026-12-04T18:04:18.3684162Z Review draft migration: 31 tables, 52 foreign keys
+- 2026-12-04T18:04:23.9945368Z Auth HTTP: 173 checks passed (login, scope, data isolation, spoof rejection, logout, lockout)
+- 2026-12-04T18:04:24.1965116Z Order draft real MySQL: 18 checks passed (transaction, pricing, retry, rollback, tenant scope, audit)
+- 2026-12-04T18:04:24.4047427Z Order stock real MySQL: 30 checks passed (state, reservation, rollback, replay, concurrent sessions)
+- 2026-12-04T18:04:24.6135437Z Contribution ledger real MySQL: 26 checks passed (exact units, idempotency, isolation, rollback, concurrency, reconciliation)
+- 2026-12-04T18:04:24.7570139Z Voucher planning real MySQL: 30 checks passed (draft lifecycle, idempotency, scope, capacity, concurrency, reconciliation, no balance changes)
+- 2026-12-04T18:04:24.9333808Z Review drafts real MySQL: 30 checks passed (rank versions, review drafts, tenant references, replay, no execution)
+接续必须核验本轮最终CI与实际日志，失败修复重测，全部成功才继续；禁止重复提交。 APP最后，未部署生产。
+
+- [ ] DB-09B/10B：平台服务商网格与职级审核草稿、商家让利打赏只读管理及浏览器验收。
+- [ ] DB-11/12：任务中心和广告内容基础；未确认的奖励、实际资金操作及自动调度不开放。完整权限、生产安全和服务商详情及写入仍待推进。
