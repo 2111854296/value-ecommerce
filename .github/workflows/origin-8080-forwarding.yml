@@ -70,3 +70,27 @@ jobs:
         run: python3 deploy/origin-forwarding/test_fidelity.py
       - name: Compare external HTTPS with actual 8080 content
         run: python3 deploy/origin-forwarding/check.py public "$RUNNER_TEMP/origin-8080-evidence/expected.json"
+  public-browser:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium on disposable runner
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Diagnose actual public login rendering
+        env:
+          EVIDENCE: ${{ runner.temp }}/public-admin-browser
+        run: node deploy/origin-forwarding/public-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-admin-browser-evidence
+          path: ${{ runner.temp }}/public-admin-browser/
+          retention-days: 3
+          if-no-files-found: warn
