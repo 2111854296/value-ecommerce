@@ -1,5 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+import {join} from 'node:path';
 const browser=await chromium.launch({headless:true});
 const password=process.env.VALUE_CI_PASSWORD;
 let checks=0;
@@ -70,8 +72,45 @@ try{
  await admin.getByRole('button',{name:'关闭基础详情',exact:true}).click();
  await admin.getByTestId('master-detail').waitFor({state:'detached'});checks++;
  await list(admin,'商品与供应链','商品管理','products','products-1','Product A');
+ await admin.getByLabel('每页条数',{exact:true}).selectOption('20');
+ await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
  await admin.getByRole('button',{name:'查看商品详情 101',exact:true}).click();
  await admin.getByTestId('master-detail').getByRole('cell',{name:'SKU-A-DETAIL',exact:true}).waitFor();
+ assert.match(admin.url(),/#\/products\/101\?page=1&size=20$/);
+ assert.equal(await admin.locator('.ant-drawer').count(),0);
+ await admin.getByRole('heading',{name:'商品详情',exact:true}).waitFor();
+ const isV2=process.env.VALUE_CI_USE_V2==='1';
+ if(isV2){await admin.getByText('Browser V2 summary',{exact:true}).waitFor();await admin.getByText('Browser Root / Browser Parent / Browser Leaf',{exact:true}).waitFor();await admin.getByText('主图：已关联（待资源发布）',{exact:true}).waitFor();}
+ else await admin.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();
+ if(process.env.VALUE_UI_EVIDENCE_DIR){
+  mkdirSync(process.env.VALUE_UI_EVIDENCE_DIR,{recursive:true});
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await admin.setViewportSize({width,height});
+   await admin.getByRole('heading',{name:'商品详情',exact:true}).scrollIntoViewIfNeeded();
+   assert.ok(await admin.getByTestId('master-detail').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),'detail fits viewport');
+   await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-product-page-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await admin.setViewportSize({width:1280,height:800});
+ }
+ await admin.goBack();
+ await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
+ assert.equal(await admin.getByLabel('每页条数',{exact:true}).inputValue(),'20');
+ await admin.goForward();
+ await admin.getByTestId('master-detail').getByRole('cell',{name:'SKU-A-DETAIL',exact:true}).waitFor();
+ const deep=admin.url();
+ const isolated=await browser.newPage();
+ await isolated.goto(deep);
+ await isolated.getByRole('button',{name:'登录',exact:true}).waitFor();
+ assert.equal(await isolated.getByTestId('master-detail').count(),0);
+ await isolated.getByLabel('账号',{exact:true}).fill('admin');
+ await isolated.getByLabel('密码',{exact:true}).fill(password);
+ await isolated.getByRole('button',{name:'登录',exact:true}).click();
+ await isolated.getByTestId('master-detail').getByRole('cell',{name:'SKU-A-DETAIL',exact:true}).waitFor();
+ await isolated.reload();
+ await isolated.getByRole('button',{name:'登录',exact:true}).waitFor();
+ assert.equal(await isolated.getByTestId('master-detail').count(),0);
+ await isolated.close();
+ checks+=5;
  assert.equal(await admin.getByTestId('master-detail').getByRole('cell',{name:'SKU-B-DETAIL',exact:true}).count(),0);
  await admin.getByRole('button',{name:'关闭基础详情',exact:true}).click();
  await admin.getByTestId('master-detail').waitFor({state:'detached'});checks++;

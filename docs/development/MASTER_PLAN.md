@@ -690,3 +690,8 @@ DB-V2-ORIGIN-01-FIX（待复测）：Run [47496144952](https://github.com/211185
 ## AD-CATALOG-V2-01（待CI）
 DB-V2-ORIGIN-01-FIX 已真实验收：Commit de7e257e8074c8095540594cd7b81823325d824f，[Run 47496484594](https://github.com/2111854296/value-ecommerce/actions/runs/47496484594) 2/2成功；package 145600643769，origin-shadow 145600741386：07:56:43Z 实际服务器备份独立恢复逐字节一致，07:56:49Z V2候选143表1407列279FK、10主图20SKU图10媒体记录；旧库仍V1、原env不变，私有备份保留，未切换。
 新增平台/商家商品V2分页与详情、平台用户姓名详情共5个只读路由，复用现有会话、权限及租户归属，原V1契约不变；三级分类、品牌、扩展商品资料、SKU价格规格、图片对象键固定投影。仅安全demo-products JPEG键，不返回任意路径或成本、联系方式等受限字段，不是已服务URL。旧库新路由503，原路由继续工作。新增OpenAPI services/backend/contracts/catalog-v2-read.openapi.json 和真实V1/V2 HTTP权限、租户、分页、路径过滤、敏感字段断言；待CI。后续独立商品页面、真实静态资源HTTP验收及新鲜备份、停写与回滚门禁。未改源站、未切换库或实际发布图片，过期独立副本不可直接切换。APP最后。
+
+
+## AD-CATALOG-PAGE-01（待CI及视觉验收）
+AD-CATALOG-V2-01 实际验收：Commit 4e95b7b7e5db03a1d0c08b4297e81174bd05033f，Foundation CI [47497351806](https://github.com/2111854296/value-ecommerce/actions/runs/47497351806) completed/success 9/9（专用origin-ai-photo-stage按条件skipped）；backend-api-v2 145603332394：466认证HTTP、174服务商HTTP、144契约；backend-api 145603332606：458认证HTTP、174服务商HTTP、144契约；browser-integration-v2 145603332461：94+68 Chromium。V2目录及旧库隔离/租户检查日志通过。
+平台商品详情由大型Drawer迁移至独立完整hash路由（兼容/admin/固定静态路由），保留旧列表与分页，返回列表/浏览器前进后退、深链接及刷新重新登录。页面复用AntD白卡/深蓝后台框架，V2真实基础资料、三级分类、SKU、图片关联状态；旧库V2接口503时回退V1并明确提示。图片对象键不是URL，不显示假图或热链。令牌仍仅内存，同标签默认，新标签直接访问独立登录，无URL凭据；当前只读，不假装新增、编辑、保存可用。新增route单测、legacy/V2真实Chromium独立页、无Drawer、分页保留、前进后退、独立登录、刷新认证及1280/1440/1920截图，更新原隔离preview截图采集兼容独立路由。仅平台商品详情，其他旧抽屉、商家端、商品写API、长表单、实际图片HTTP、源站更新仍待做。尚未实际渲染/人工截图检查，UI-01源码/规范已读，批准图直接对照未做；UI-02~10及UI-12未完成实际验收，UI-11 N/A后台；新CI通过且截图人工核验后再进入新增/编辑及发布门禁。APP最后。

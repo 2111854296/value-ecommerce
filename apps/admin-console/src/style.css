@@ -3,3 +3,6 @@
 .login-wrap{min-height:100vh;display:grid;place-items:center;background:#edf2fa;padding:24px}.login-card{width:min(420px,100%);padding:16px}.login-card h1{color:#142b4d;margin:0;font-size:26px}.login-card p{margin:10px 0 20px}.login-card .ant-alert{margin-bottom:16px}
 
 .dashboard-group{height:100%}.dashboard-group .status-row{align-items:center;min-height:36px}.dashboard-group .status-row>span:first-child{min-width:0;overflow-wrap:anywhere}.metric .metric-value{overflow-wrap:anywhere;white-space:normal;font-variant-numeric:tabular-nums}.metric .ant-card-body{align-items:flex-start}
+
+/* Product detail uses the existing full-width management workspace. */
+.product-detail-page{min-width:0;display:grid;gap:16px}.product-detail-page .head{margin-bottom:0}.product-detail-page .head h1:focus-visible{outline:2px solid #0958d9;outline-offset:4px}.product-detail-page .head p,.product-detail-note{color:#536174}.product-detail-page .ant-card,.product-detail-page .ant-descriptions{min-width:0;overflow-wrap:anywhere}.product-detail-page .ant-card-head-title{white-space:normal}.product-detail-page .ant-descriptions-item-content{overflow-wrap:anywhere;word-break:break-word}.product-detail-page .ant-table-wrapper{min-width:0}.product-detail-page .ant-alert{margin-bottom:8px}.shell>.ant-layout{min-width:0}

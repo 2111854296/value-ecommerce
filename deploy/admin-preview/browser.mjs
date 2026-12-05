@@ -30,7 +30,7 @@ for(const path of assets){
 async function captureMasterDetail(page,name){
  await page.waitForFunction(()=>{
   const detail=document.querySelector('[data-testid="master-detail"]');
-  const panel=detail?.closest('.ant-drawer-content-wrapper');
+  const panel=detail?.closest('.ant-drawer-content-wrapper')??detail?.closest('.product-detail-page');
   if(!panel)return false;
   const p=panel.getBoundingClientRect(),d=detail.getBoundingClientRect();
   if(p.width<=0||p.height<=0||p.left< -1||p.right>innerWidth+1||d.width<=0||d.height<=0)return false;
