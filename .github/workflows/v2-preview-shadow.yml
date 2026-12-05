@@ -1,0 +1,71 @@
+name: V2 Preview Shadow Preparation
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths:
+      - '.github/workflows/v2-preview-shadow.yml'
+      - 'deploy/v2-preview-upgrade/**'
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-v2-shadow
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql
+      - name: Verify and package exact MySQL client and shadow scripts
+        run: |
+          set -euo pipefail
+          bash -n deploy/v2-preview-upgrade/prepare-shadow.sh
+          php -l deploy/v2-preview-upgrade/enrich_v2_shadow.php
+          d="$RUNNER_TEMP/v2-shadow"
+          mkdir -p "$d/mysql-lib" "$d/migrations" "$d/fixtures"
+          docker pull mysql:5.7.44
+          cid=$(docker create mysql:5.7.44)
+          trap 'docker rm "$cid" >/dev/null' EXIT
+          bin=$(docker run --rm --entrypoint sh mysql:5.7.44 -c 'command -v mysqldump')
+          docker cp -L "$cid:$bin" "$d/mysqldump"
+          docker run --rm --entrypoint sh mysql:5.7.44 -c "ldd '$bin'" | awk '$2=="=>" && $3 ~ /^\\// {print $1,$3}' | while read -r n f; do
+            case "$n" in libc.so.*|libm.so.*|libpthread.so.*|libdl.so.*|librt.so.*|libresolv.so.*|libnss_*|ld-linux*) continue;; esac
+            docker cp -L "$cid:$f" "$d/mysql-lib/$n"
+          done
+          chmod +x "$d/mysqldump"
+          LD_LIBRARY_PATH="$d/mysql-lib" "$d/mysqldump" --version
+          cp deploy/v2-preview-upgrade/{prepare-shadow.sh,enrich_v2_shadow.php} "$d/"
+          cp services/backend/database/upgrade-candidates/{016_commerce_master_data,017_commerce_operations,018_core_business_drafts,019_platform_operations_drafts}.sql "$d/migrations/"
+          cp services/backend/tests/fixtures/demo_catalog_v2.json "$d/fixtures/"
+          printf '%s\n' "$GITHUB_SHA" > "$d/REVISION"
+          (cd "$d" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-shadow-package
+          path: ${{ runner.temp }}/v2-shadow/
+          retention-days: 2
+  origin-shadow:
+    needs: package
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 10
+    steps:
+      - run: test "$RUNNER_NAME" = value-ecommerce-linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-shadow-package
+          path: ${{ runner.temp }}/v2-shadow-${{ github.run_id }}
+      - name: Backup live preview and prepare independent V2 candidate
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/v2-shadow-$GITHUB_RUN_ID"
+          trap 'rm -rf "$d"' EXIT
+          (cd "$d" && sha256sum -c SHA256SUMS >/dev/null)
+          test "$(cat "$d/REVISION")" = "$GITHUB_SHA"
+          chmod +x "$d/mysqldump"
+          bash "$d/prepare-shadow.sh" "$d"

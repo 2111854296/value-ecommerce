@@ -409,3 +409,8 @@ DB-V2-05 已真实验收：Commit 8d656cebaac1eb044a9c4c17ab3981184b1a5350，Fou
 
 
 AI-MEDIA-01-CI-FIX（待CI）：初次提交 46aa98110509ab9390f00f77f37a7f2d5bb3b959 的[Run 47494895269](https://github.com/2111854296/value-ecommerce/actions/runs/47494895269) completed/failure，0 Jobs，工作流解析阶段未进入测试；源码检查定位新增origin Job的if裸YAML标量含冒号加空格（未取得独立GitHub语法标注）。仅改为合法folded scalar且绑定本次精确修复提交消息，原9项测试及服务器防护保持；10个真实JPEG Git blob已通过树/大小/SHA核对，临时个人Library传输文本已移入垃圾箱。无源站写入证据，核对新Run/实际Job及日志后再确认图片暂存；DB仍需后续V2升级及事务绑定，不冒充完成。
+
+
+## DB-V2-ORIGIN-01（待CI）
+AI-MEDIA-01 实际成功：a59fdfd，Run 47495024124 10/10，服务器Job 145596687372 07:40:35Z 10张真实JPEG暂存成功，48表301列89FK，120合成商品；CI Job 145596074092 10主图/20SKU绑定及4755旧记录恢复通过。
+独立专用Workflow .github/workflows/v2-preview-shadow.yml：从官方MySQL5.7.44镜像提取mysqldump，打包固定四份候选SQL与图片关联脚本；专用源站runner固定路径、锁、原release、原schema和已上传图片SHA校验。实际V1备份仅保留在服务器私有目录，恢复到独立value_ecommerce_preview_v2_candidate并比对dump，应用016-019及合成样本分类/名称/10主图/20SKU路径，原订单/账本/库存/账号投影比对。临时最小权限候选账号清理，失败仅删除本次新建候选库；绝不修改当前env、现有服务和路由，原库继续V1。候选完成后仍需源站停写窗口/新鲜备份、会话处理、真实API图片投影、静态资源访问及切换回滚验收，不将候选路径写入正在运行的旧库。若原库发生变化，禁止直接切换过期副本。旧部署包不含mysqldump，本次先补可验证客户端；真实执行结果待CI。APP最后。
