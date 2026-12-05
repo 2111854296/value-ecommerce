@@ -17,3 +17,6 @@ DB-V2-05 已真实验收：Commit 8d656cebaac1eb044a9c4c17ab3981184b1a5350，Fou
 | 600091 | 600019 | 防滑瑜伽垫 | demo-products/yoga-mat.jpg | 88550182421f5a02aaefd54f621edb4592d63fae7d60661b0087b11c72f1901c |
 
 资产目录 services/backend/tests/fixtures/ai-demo-products。原9Job不放宽任何断言；额外图片绑定通过真实MySQL外键及精确名称/商家编号/对象键核验。服务器Job依赖全部9Job成功，固定项目、分支、actor、提交消息、专用runner及网络标识、旧release和共享发布锁；下载同run验证资产，精确10文件摘要，按revision私有目录原子暂存，不替换原静态目录，重复同revision须逐字节相等；再只读查询当前 schema/合成商品数量。尚无V2源站升级或已公开资源URL证明，不能宣称实际后台绑定。正式升级前需独立源站备份恢复/服务切换/权限及回滚验收；迁移后由事务绑定产品cover_key、product_media.object_key、SKU image_key（原同租户商品必须是实际DEMO样本），新媒体路由仅白名单静态资源、无路径穿越、真实200/MIME/哈希及三后台UI验收；保留原订单和凭据。正式API目前未投影图片，不能以数据库字段存在冒充展示成功。
+
+
+AI-MEDIA-01-CI-FIX（待CI）：初次提交 46aa98110509ab9390f00f77f37a7f2d5bb3b959 的[Run 47494895269](https://github.com/2111854296/value-ecommerce/actions/runs/47494895269) completed/failure，0 Jobs，工作流解析阶段未进入测试；源码检查定位新增origin Job的if裸YAML标量含冒号加空格（未取得独立GitHub语法标注）。仅改为合法folded scalar且绑定本次精确修复提交消息，原9项测试及服务器防护保持；10个真实JPEG Git blob已通过树/大小/SHA核对，临时个人Library传输文本已移入垃圾箱。无源站写入证据，核对新Run/实际Job及日志后再确认图片暂存；DB仍需后续V2升级及事务绑定，不冒充完成。

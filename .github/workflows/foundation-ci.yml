@@ -502,7 +502,10 @@ jobs:
 
   origin-ai-photo-stage:
     needs: [admin-build, merchant-build, provider-build, database-migration, backend-api, browser-integration, backend-api-v2, browser-integration-v2, db-v2-upgrade-proof]
-    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage' && github.event_name == 'push' && github.event.head_commit.message == 'feat(media): stage ten generated demo product photos and verify V2 bindings'
+    if: >-
+      github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' &&
+      github.ref == 'refs/heads/dev/initial-homepage' && github.event_name == 'push' &&
+      github.event.head_commit.message == 'fix(ci): quote AI media staging condition'
     runs-on: [self-hosted, linux]
     timeout-minutes: 6
     steps:
