@@ -41,6 +41,6 @@ foreach([1,2] as $_){$p=proc_open([PHP_BINARY,__FILE__,'worker'],[0=>['pipe','r'
 $res=[];foreach($procs as [$p,$pipes]){$res[]=trim(stream_get_contents($pipes[1]));$err=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);if(proc_close($p)!==0)throw new RuntimeException('worker failed '.$err);}
 sort($res);check($res===['created','replayed'],'concurrent replay');
 check((int)$db->query("SELECT COUNT(*) FROM reconciliation_drafts WHERE merchant_id=101 AND request_key='race'")->fetchColumn()===1,'one concurrent observation');
-check((int)$db->query('SELECT COUNT(*) FROM reconciliation_drafts')===5,'rejections create no records');
+check((int)$db->query('SELECT COUNT(*) FROM reconciliation_drafts')->fetchColumn()===5,'rejections create no records');
 check(snap($db,$protected)===$before,'orders inventory balances roles and other drafts unchanged');
 echo "Reconciliation drafts real MySQL: $checks checks passed (authorization, tenant scope, decimal exactness, replay, concurrency, no payment or settlement)\n";

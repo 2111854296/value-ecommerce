@@ -424,3 +424,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## 第二十四批 结算与对账基础（暂定 DB-18A，待CI）
 总计划包含结算及对账，现有两端财务菜单仍占位。本批仅新增015迁移 reconciliation_drafts 和内部 ReconciliationDraftService：平台管理员在可信调用方认证后记录订单金额快照、未验证报告金额、输入证据哈希、操作人、请求键，商家复合外键、精确DECIMAL字符串、作用域、并发重放和冲突检查。无状态审批、差额计算、费用分摊、实际到账确认、支付、退款、结算、券/账务变更或第三方访问；金额同订单单位为调用方前置约束，币种、对账匹配规则、渠道核验及正式结算授权尚未确认。报告金额不等于实收金额。内部记录只追加，非防篡改存储；仅平台角色是暂定最小权限。目标48表89外键，迁移负向、回滚和内部服务专项CI待验。下一步通过后可做两端未验证对账草稿只读查询；原结算菜单不得冒充实际资金业务，APP最后。
+
+## CI-24 首轮失败及修复重测
+实际被测 Commit `a67bc5ae53eb133a2e8760c9f3cbd46312beee36`，[Run 47449722308](https://github.com/2111854296/value-ecommerce/actions/runs/47449722308) completed/failure，4/5 Job 成功。database-migration 145448114897：48表89外键、非法引用及唯一键拒绝、回滚与原订单库存账户不变；browser-integration 145448114746：83项真实Chromium通过；admin-build 145448114976、merchant-build 145448114924 成功。backend-api 145448115182 失败：2026-12-04T23:49:48.5178432Z PHP Warning: Object of class PDOStatement could not be converted to int，reconciliation_drafts.php 第44行，随后 Failed: rejections create no records，退出255。此前新对账服务的25项断言（含并发及唯一记录）通过，末两项未完成。根因是测试将PDOStatement对象转int而非取SQL COUNT(*)标量；本次仅添加fetchColumn()，保留原预期5条记录及其后保护表不变断言，不降低验收标准，不改业务代码。完整Foundation CI重测，未通过不得标记DB-18A完成或进入DB-18B。

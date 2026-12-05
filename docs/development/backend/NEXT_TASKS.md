@@ -448,3 +448,6 @@ Commit `73974da8a368b875f951d72733f3c28947bf4c7b`，[Run 47363272705](https://gi
 
 - [x] DB-15C 两端供应链只读联调，CI-23通过。
 - [ ] DB-18A（暂定）内部对账草稿基础，待CI-24。
+
+## CI-24 首轮失败及修复重测
+实际被测 Commit `a67bc5ae53eb133a2e8760c9f3cbd46312beee36`，[Run 47449722308](https://github.com/2111854296/value-ecommerce/actions/runs/47449722308) completed/failure，4/5 Job 成功。database-migration 145448114897：48表89外键、非法引用及唯一键拒绝、回滚与原订单库存账户不变；browser-integration 145448114746：83项真实Chromium通过；admin-build 145448114976、merchant-build 145448114924 成功。backend-api 145448115182 失败：2026-12-04T23:49:48.5178432Z PHP Warning: Object of class PDOStatement could not be converted to int，reconciliation_drafts.php 第44行，随后 Failed: rejections create no records，退出255。此前新对账服务的25项断言（含并发及唯一记录）通过，末两项未完成。根因是测试将PDOStatement对象转int而非取SQL COUNT(*)标量；本次仅添加fetchColumn()，保留原预期5条记录及其后保护表不变断言，不降低验收标准，不改业务代码。完整Foundation CI重测，未通过不得标记DB-18A完成或进入DB-18B。
