@@ -13,3 +13,9 @@
 
 ## 技术选型更新
 消费者端 uni-app，后台工作台采用 React + Ant Design；各端 API 对接 ThinkPHP 8.1.x，MySQL 5.7 仅由后端访问。见 [TECH_STACK](../TECH_STACK.md)。正式工程及 CI 尚未初始化。
+
+## UI 强制设计 Skill（2026-12-05）
+依据用户要求，仓库所有 UI 设计、开发、修复和审查必须先读取根目录 AGENTS.md 与 .agents/skills/value-ecommerce-ui/SKILL.md 及适用 references。消费者 APP 按红色原图与移动尺寸规范，三个后台保留现有深蓝/浅灰/白卡与 React/Ant Design。每次交付记录真实截图、可访问性、设备适配及测试证据；无真实证据不标验收。当前仅提交规范，不启动 APP，不修改应用/CI/生产，不把既有页面标为已符合。具体数值是工程起始值，按实际设备验证。
+
+- [x] 建立项目专属 UI Skill v1.0（文档规范）。
+- [ ] 后续每项 UI 研发按 UI-01–11 记录实际证据；既有 UI 缺口逐步核验，不提前启动 APP。

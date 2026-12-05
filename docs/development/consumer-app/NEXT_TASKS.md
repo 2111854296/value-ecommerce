@@ -22,3 +22,6 @@ uni-app，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库�
 
 ## 消费者 APP 原图无损归档
 [查看用户确认的原始设计图](design/consumer-home-reference.webp)。107204 字节，WebP 709×1536，SHA-256 `01ea3feb9d7595b52b909d9f0a6bb2a2aa30f86f8eed73dc2425fa4418a92131`，Git Blob SHA `401c52eb0730d7ae1302d44a746f37f0a7791154`。按照用户指定规范使用 Git 二进制补丁恢复、双哈希校验和 Git Blob API 提交原始字节，未重绘、压缩或转码。仅文档/参考图归档，不提前启动 APP 或重复触发 CI。
+
+## UI 强制设计 Skill（2026-12-05）
+依据用户要求，仓库所有 UI 设计、开发、修复和审查必须先读取根目录 AGENTS.md 与 .agents/skills/value-ecommerce-ui/SKILL.md 及适用 references。消费者 APP 按红色原图与移动尺寸规范，三个后台保留现有深蓝/浅灰/白卡与 React/Ant Design。每次交付记录真实截图、可访问性、设备适配及测试证据；无真实证据不标验收。当前仅提交规范，不启动 APP，不修改应用/CI/生产，不把既有页面标为已符合。具体数值是工程起始值，按实际设备验证。

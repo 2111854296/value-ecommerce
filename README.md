@@ -8,9 +8,15 @@
 - [数据库设计](docs/development/DATABASE_DESIGN.md) · [API 设计](docs/development/API_DESIGN.md) · [CI/CD 计划](docs/development/CI_CD_PLAN.md)
 - [平台后台](docs/development/admin-console/STATUS.md) · [商家工作台](docs/development/merchant-workbench/STATUS.md) · [后端](docs/development/backend/STATUS.md) · [服务商](docs/development/provider-workbench/STATUS.md) · [消费者 APP](docs/development/consumer-app/STATUS.md)
 
+## UI 强制执行入口
+
+- [项目级 AGENTS.md](AGENTS.md) · [价值电商专属 UI Skill](.agents/skills/value-ecommerce-ui/SKILL.md) · [APP 首页原图与需求](docs/development/consumer-app/HOME_REQUIREMENTS.md)
+
+每次 UI 任务开始前读取 Skill 及适用 references，交付前执行验收表，未验收不得宣称通过。
+
 ## 新窗口接续 Prompt（复制给下一窗口）
 
-> 继续价值电商项目研发。仓库 2111854296/value-ecommerce，授权账户 2111854296，研发分支 dev/initial-homepage。先读取 README.md、docs/development/MASTER_PLAN.md、TECH_STACK.md、DEVELOPMENT_SCHEDULE.md、DATABASE_DESIGN.md、API_DESIGN.md、CI_CD_PLAN.md 和各研发线 STATUS.md / NEXT_TASKS.md。实时查询分支 HEAD、最近实际被测 Commit、CI Run ID、Job ID 及真实日志。当前顺序：优先数据库/API 设计、平台管理后台（按已确认 UI）、商家工作台，再核心业务和服务商，消费者 uni-app 最后开发。管理端 React + Ant Design，服务端 ThinkPHP 8.1，MySQL 5.7，前后端 API 分离。消费者APP首页按 docs/development/consumer-app/HOME_REQUIREMENTS.md 中用户确认红色参考图功能及布局执行；严格按客户已确认需求和任务编号推进；不能自行假定业务公式。仅操作本项目，刷新有效授权连接，不重复运行中的任务，不虚报，不把保密方案、凭据或真实客户数据写入公开仓库。CI 失败分析修复重测，CI 成功后保存证据并按计划继续。每次完成任务更新对应 STATUS、NEXT_TASKS、MASTER_PLAN 和进度表，更新本 README 交接入口。窗口不足时先将真实进度、阻塞、下一步落库并核验，再交接；已完成全部研发目标后停止。
+> 继续价值电商项目研发。仓库 2111854296/value-ecommerce，授权账户 2111854296，研发分支 dev/initial-homepage。先读取 README.md、docs/development/MASTER_PLAN.md、TECH_STACK.md、DEVELOPMENT_SCHEDULE.md、DATABASE_DESIGN.md、API_DESIGN.md、CI_CD_PLAN.md 和各研发线 STATUS.md / NEXT_TASKS.md。实时查询分支 HEAD、最近实际被测 Commit、CI Run ID、Job ID 及真实日志。当前顺序：优先数据库/API 设计、平台管理后台（按已确认 UI）、商家工作台，再核心业务和服务商，消费者 uni-app 最后开发。管理端 React + Ant Design，服务端 ThinkPHP 8.1，MySQL 5.7，前后端 API 分离。消费者APP首页按 docs/development/consumer-app/HOME_REQUIREMENTS.md 中用户确认红色参考图功能及布局执行；任何 UI 任务必须先读根目录 AGENTS.md、.agents/skills/value-ecommerce-ui/SKILL.md 及相关 references，执行并记录真实视觉验收；严格按客户已确认需求和任务编号推进；不能自行假定业务公式。仅操作本项目，刷新有效授权连接，不重复运行中的任务，不虚报，不把保密方案、凭据或真实客户数据写入公开仓库。CI 失败分析修复重测，CI 成功后保存证据并按计划继续。每次完成任务更新对应 STATUS、NEXT_TASKS、MASTER_PLAN 和进度表，更新本 README 交接入口。窗口不足时先将真实进度、阻塞、下一步落库并核验，再交接；已完成全部研发目标后停止。
 
 ## 最新已验证研发进度
 
@@ -424,3 +430,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## 第二十九批 PW-002B 服务商区域及团队详情（待CI）
 新增GET /api/v1/provider/region-detail 与 /api/v1/provider/team-detail，沿用provider-regions/provider-teams授权，record_id为严格正整数十进制字符串（无符号BIGINT边界）；查询与同一会话用户、有效角色和启用服务商绑定，外部或不存在记录统一404，拒绝伪造角色及作用域参数。详情仅展示已授权记录、明确分配区域或本人团队的直接下级（最多100条并返回truncated），不因区域层级扩大授权，不返回成员个人资料。详情和直接下级查询使用同一事务，团队仅统计直接成员关联记录，不是独立人数或收益。React列表新增详情抽屉、加载、空数据、错误和关闭状态，撤权清理会话；新增HTTP及真实Chromium隔离回归。区域B设为A的下级但仅分配给服务商B，用于验证不跨服务商扩权。无新增表，目标仍48表89外键。OpenAPI更新，依赖和完整契约校验仍待完善。暂定只读最小技术功能，正式服务商完整功能矩阵、成员管理、收益/分佣规则仍未确认，未实施写入和生产部署。APP原图及首页需求保持原样，消费者APP最后开发。
+
+## UI 强制设计 Skill（2026-12-05）
+依据用户要求，仓库所有 UI 设计、开发、修复和审查必须先读取根目录 AGENTS.md 与 .agents/skills/value-ecommerce-ui/SKILL.md 及适用 references。消费者 APP 按红色原图与移动尺寸规范，三个后台保留现有深蓝/浅灰/白卡与 React/Ant Design。每次交付记录真实截图、可访问性、设备适配及测试证据；无真实证据不标验收。当前仅提交规范，不启动 APP，不修改应用/CI/生产，不把既有页面标为已符合。具体数值是工程起始值，按实际设备验证。
