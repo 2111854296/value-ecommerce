@@ -20,8 +20,8 @@
 
 ## 最新已验证研发进度
 
-## 第二十八批最终验收 CI-28
-已验证代码 Commit `7d43e650b6c15b37d651b254ba12d4cf089c0afb`，[Run 47457127780](https://github.com/2111854296/value-ecommerce/actions/runs/47457127780) completed/success，6/6 Job。backend-api 145473302123：387项原HTTP、95项服务商HTTP及原有订单、库存、贡献值、券、职级、任务广告、视频、风险、供应链、对账专项全部通过；browser-integration 145473302284：原两端86项、服务商22项真实Chromium；database-migration 145473302079：48表89外键；merchant-build 145473301968、provider-build 145473302012、admin-build 145473302032成功。2026-12-05T00:51:47.2376481Z Provider Chromium login/scope/revocation/logout checks passed: 22。PW-002A概览及团队汇总通过。
+## 第二十九批最终验收 CI-29（修复后）
+实际受测 Commit `9ba6c4530b72fb251ddde39a62dac5cc7613c7b3`，[Run 47460315067](https://github.com/2111854296/value-ecommerce/actions/runs/47460315067) completed/success，6/6 Job。backend-api 145483959271：387项原HTTP、174项服务商HTTP，既有专项全部通过；browser-integration 145483958931：原两端86项、服务商25项真实Chromium（2026-12-05T01:19:32.0014366Z Provider Chromium login/scope/revocation/logout checks passed: 25）；database-migration 145483958993：48表89外键；provider-build 145483958955、merchant-build 145483958971、admin-build 145483959247成功。明确可访问名称及真实详情响应回归通过，PW-002B最小只读功能验收通过，不等于服务商全部功能或视觉通过。
 
 ## 代码分区
 
@@ -36,14 +36,8 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十九批PW-002B服务商区域及团队详情修复后重测。实际被测 Commit `9ba6c4530b72fb251ddde39a62dac5cc7613c7b3`，[Foundation CI Run 47460315067](https://github.com/2111854296/value-ecommerce/actions/runs/47460315067)。以下为交接时观察状态，接续须重新实时查询：
-- browser-integration Job 145483958931: in_progress/pending
-- provider-build Job 145483958955: in_progress/pending
-- merchant-build Job 145483958971: in_progress/pending
-- database-migration Job 145483958993: in_progress/pending
-- admin-build Job 145483959247: in_progress/pending
-- backend-api Job 145483959271: in_progress/pending
-核对实际代码Commit及全部6个Job和真实日志，失败分析修复重测，全部成功才记录验收并按PW-002及剩余优先级继续，不重复运行。抽屉可访问名称根因尚需重测证实；实际截图及完整视觉验收未完成。APP原图及专属UI Skill保持不变，消费者APP最后。
+第三十批PW-003A服务商异常状态及桌面渲染证据待CI。核对最新非文档Commit的push Foundation CI、6个Job和实际日志；失败修复重测，全部通过后核查截图及余项，不重复运行。APP原图、首页规范及UI Skill保持不变。
+
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
 
@@ -437,3 +431,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 实际受测 Commit `9c41e48a7b9f2b9ffd08b0e4b085b65ebf11e433`，[Run 47458907652](https://github.com/2111854296/value-ecommerce/actions/runs/47458907652) completed/failure，5/6 Job通过。admin-build 145479262194、provider-build 145479262200、merchant-build 145479262335、database-migration 145479262387、backend-api 145479262299成功；backend-api 真实387项原HTTP、174项服务商HTTP及既有专项通过。browser-integration 145479262013：原两端86项通过，2026-12-05T01:07:01.5096749Z locator.waitFor: Timeout 30000ms exceeded；等待 getByRole('dialog', { name: '区域详情' }).getByText('暂无授权直接下级', { exact: true }) 可见，browser_provider.mjs:48:56。
 源码分析：Ant Design 5.27.6 Drawer 的 title 用于可见头部；rc-drawer 对话框通过 aria 属性提供名称。已查阅 Ant Design 5.27.6 components/drawer/index.tsx（rest 转发）和 rc-drawer v7.3.0 src/DrawerPopup.tsx / DrawerPanel.tsx（aria 转发、role=dialog）。最可能的原因是未显式提供可访问名称，首轮日志未含实际DOM/截图，根因需重测证实。修复：区域/团队 Drawer 可见标题及 aria-label 使用同一值，保持角色、范围、样式与数据逻辑；浏览器 helper 先验证真实详情 GET 200、record.id/name、children.id及truncated，再要求命名dialog和可见详情、原有空状态/隔离/关闭检查；不增加超时、不跳过、不弱化断言，不改后端/数据库/CI配置。通过完整6项CI再进入下一批。
 UI Skill v1.0 执行记录：已读取 AGENTS、Skill、设计变量、交互可访问性、后台及验收规范和服务商源码；UI-01/04：源码保持既有视觉/导航并补齐语义名称，实际可访问性待CI；UI-02/03/05/06/07/08：无主题/媒体/布局/业务变更，旧页面全量适配与视觉证据仍待验收，不能宣称通过；UI-09待完整重测；UI-10实际截图与人工对照未完成；UI-11不适用本次后台修复，消费者APP最后。
+
+## 第三十批 PW-003A 服务商异常状态及桌面渲染证据（待CI）
+先行实施PW-003已有功能的测试加固，不将PW-001/PW-002整体勾为完成，不新增未批准业务。保留原浏览器及HTTP断言；独立CI夹具暂时把区域A的归属移至无服务商角色的用户404所对应服务商，原列表过期后从真实API得到404、抽屉不显示记录及其他区域，再恢复原夹具并复测真实200、键盘Escape关闭；独立B会话在服务商被禁用后真实详情403、清除会话及数据，保留原列表403。只调整测试夹具、测试及CI证据上传，无业务代码/数据库迁移、角色扩权、APP改动。截图使用隔离合成数据，登录空表单、概览、区域空下级、团队有下级，在1280×800、1440×900、1920×1080检查非预期页面横向溢出并截图；404状态另截图。CI artifact provider-ui-evidence保留7天，人工查看仍待完成；不得将截图生成当视觉验收。已读取仓库AGENTS、UI Skill v1.0、设计变量、交互及管理后台、验收门禁和现有服务商源码。UI-01：已读规范且不改变原设计；UI-02/05/06/10：待渲染证据和人工查看（200%缩放、窄屏、真实对比、字体及焦点恢复未覆盖）；UI-03：无新媒体；UI-04/07/08：新增局部键盘、真实404/403、隔离及恢复验证待CI；UI-09：本批CI待完成；UI-11：后台不适用。完整权限、成员管理、收益规则及第三方授权仍未确认；正式发布和APP开发不得提前。

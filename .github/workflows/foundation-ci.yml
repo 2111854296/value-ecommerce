@@ -333,4 +333,13 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.mysql.id }}
           VALUE_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          VALUE_UI_EVIDENCE_DIR: ${{ runner.temp }}/provider-ui-evidence
         run: bash services/backend/tests/browser_auth.sh
+      - name: Upload synthetic provider UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-ui-evidence
+          path: ${{ runner.temp }}/provider-ui-evidence/*.png
+          if-no-files-found: warn
+          retention-days: 7
