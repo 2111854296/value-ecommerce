@@ -1,0 +1,70 @@
+name: Origin 8080 Forwarding Check
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths:
+      - '.github/workflows/origin-8080-forwarding.yml'
+      - 'deploy/origin-forwarding/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-origin-8080-forwarding
+  cancel-in-progress: false
+jobs:
+  origin-8080:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    steps:
+      - name: Verify existing project runner and services
+        shell: bash
+        run: |
+          set -eu
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3), "Target host address not confirmed"'
+          base="$HOME/.local/share/value-ecommerce-admin-preview"
+          test -f "$base/.value-ecommerce-managed"
+          test -f "$HOME/.local/share/value-ecommerce-nginx/.value-ecommerce-managed"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          systemctl --user is-active --quiet value-ecommerce-nginx.service
+          systemctl --user is-active --quiet value-ecommerce-admin-preview.service
+          for port in 8080 18765 18766; do
+            test -n "$(ss -H -ltn "sport = :$port")"
+            echo "TCP $port listening"
+          done
+          echo 'Both existing project services active; no restart'
+      - name: Verify 8080 forwarding and actual local admin login
+        shell: bash
+        run: |
+          set -eu
+          umask 077
+          work="$RUNNER_TEMP/origin-forwarding-$GITHUB_RUN_ID"
+          mkdir "$work"
+          curl -fsS --connect-timeout 10 --max-time 30 "https://raw.githubusercontent.com/2111854296/value-ecommerce/$GITHUB_SHA/deploy/origin-forwarding/check.py" -o "$work/check.py"
+          python3 "$work/check.py" origin "$work/expected.json"
+          base="$HOME/.local/share/value-ecommerce-admin-preview"
+          python3 "$base/release/check.py" http://127.0.0.1:8080 "$base/private/admin-password"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: origin-8080-content-digests
+          path: ${{ runner.temp }}/origin-forwarding-${{ github.run_id }}/expected.json
+          retention-days: 1
+      - name: Clean diagnostic directory
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/origin-forwarding-$GITHUB_RUN_ID"
+  external-https:
+    needs: origin-8080
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: origin-8080-content-digests
+          path: ${{ runner.temp }}/origin-8080-evidence
+      - name: Compare external HTTPS with actual 8080 content
+        run: python3 deploy/origin-forwarding/check.py public "$RUNNER_TEMP/origin-8080-evidence/expected.json"
