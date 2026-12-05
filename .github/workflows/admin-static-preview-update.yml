@@ -20,7 +20,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: admin-preview-verified-build
-          run-id: 47479880903
+          run-id: 47483202905
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/pinned-admin
       - name: Verify exact accepted artifact
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: admin-preview-verified-build
-          run-id: 47479880903
+          run-id: 47483202905
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/admin-static-${{ github.run_id }}/package
       - uses: actions/download-artifact@v4

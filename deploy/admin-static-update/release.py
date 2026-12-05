@@ -9,15 +9,15 @@ import tempfile
 import urllib.error
 import urllib.request
 
-REVISION='928434437860d955445daf84bd8fc2af1bdc8580'
+REVISION='8afae4d4edab49c370d0e764f5978c1fc670ca2b'
 BASE_REVISION='2f8c532b2d8d82d502b2d9cb8e78329d250c81a8'
-OLD_INDEX='1da42e4908baa2842e50dfcb73c6eaa6068b2bce3bee0f3a64a3646b96abb182'
+OLD_INDEX='f62b8f33986b2a2c8167995d1f4ca37db29cddbc8c87d3320e7f933c18099f5c'
 FILES={
-    'REVISION':'0b32f602b648d4bb85af6e996409097174da8196167176f704c8cee979a27edd',
-    'admin/assets/index-D2mBuf-q.js':'b53fe9ef1a277799e1b3cdc2e495301d515f86cd18bdec86b4017279c6cc1788',
-    'admin/assets/index-DgsbUkr3.css':'be6a2d0ee79a991160b6a66b116eba4763e0afb2cad580a5371a93672a67c349',
+    'REVISION':'1e0ff5b0c72de930544b995364ccdf987363a868a95c9345df049ed57ad3bef3',
+    'admin/assets/index-Ca0l1Cy6.js':'36a83ad8b8b6bd83bea26855f8339a6bd47899a06342ec527a1abb7a569ef3c9',
+    'admin/assets/index-BM97k8Hw.css':'cf9c7381d843a520f3a48db0d0c94a53a14b46af17f9106d812bc939bcae4e76',
     'admin/assets/login-scene-Yfv8p5aB.svg':'f7adc74c1ae6a2c7c0db303755376a26001477292c45443a54dfab60cea6919c',
-    'admin/index.html':'f62b8f33986b2a2c8167995d1f4ca37db29cddbc8c87d3320e7f933c18099f5c',
+    'admin/index.html':'206bab2d25e8cb8063fc79f6f76df86e3109d585eff845afdbe86408f2b72193',
     'composer.lock':'204f6dfc285b01dd40b3c520bc3676621bc5e2081bb26d9053038615a68e21ad',
     'package-lock.json':'e6c690bb7b9f5dd5c7801638ca434941d9bf0b43126d196de4fd22c4f9c166c7',
 }
