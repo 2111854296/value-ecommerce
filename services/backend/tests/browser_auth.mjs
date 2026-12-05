@@ -207,7 +207,9 @@ try{
    const selected=await mediaRoot.evaluate(el=>({type:el.files[0]?.type,size:el.files[0]?.size}));
    assert.equal(selected.type,name.endsWith('.png')?'image/png':'image/jpeg');
    assert.ok(selected.size>0&&selected.size<=2097152);
-   await editor.getByRole('button',{name:'上传图片',exact:true}).click();
+   const uploadButton=editor.getByRole('button',{name:'上传图片',exact:true});
+   await uploadButton.waitFor({state:'visible'});
+   await uploadButton.click();
    await waitImageHttp(since,'/images/upload','POST');
    // Chromium may evict inspector response bodies during long full-page sessions.
    // The actual app must consume the response and refresh the authorized resource list.

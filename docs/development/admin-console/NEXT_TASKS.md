@@ -511,3 +511,7 @@ AD-CATALOG-V2-01 实际验收：Commit 4e95b7b7e5db03a1d0c08b4297e81174bd05033f�
 
 ## AD-CATALOG-WRITE-03C-2A 正式商品图片关联预填（提交后待CI）
 03C-1-FIX-02实际受测927d52ecfffff4bac50003610a13486bfc8f42ff，Foundation [47528713430](https://github.com/2111854296/value-ecommerce/actions/runs/47528713430) completed/success，9成功1条件跳过；V2 browser 145700909150 118+68，V2 backend 145700909193 215输入、41草稿读、50草稿写、37图片HTTP、466认证、174服务商、144契约，2路径2审计零二进制DB字段。03C-2A首次正式商品预填按商家+商品读取cover、通用image按sort_order,id稳定顺序映射gallery、SKU image按原SKU码映射；现有表无详情图分类，不假定detail，非image媒体不在本次草稿范围。采用既有媒体校验器，非法路径、重复、超限及未登记/损坏上传文件拒绝PREFILL_INCOMPLETE；demo历史键仅证明归属关联，不证明文件可访问。首次草稿不能省略已有media（MEDIA_REQUIRED），原正式表不变。现有编辑器复用hydrateMedia并更新提示；新增HTTP非法历史行拒绝探针（保留原负向读测试后才清理专用合成夹具）、合法预填、旧客户端保护及浏览器真实保存请求断言。未完成旧草稿补齐、历史demo真实预览、详情图历史分类、并发发布校验、人工视觉和生产发布。UI-01已读规范及源码，批准图未直接查看；UI-02至10及12待验、UI-11 N/A。CI待实际Run/Job，不宣称通过，APP最后，源站不改，CI仅文字链接。
+
+
+## AD-CATALOG-WRITE-03C-2A-FIX-01 上传按钮稳定可访问名称（待CI）
+实际受测75b8f8635c7bec7376a349b283dc102e486f3b67，Foundation 47529716667 completed/failure（8成功1失败1条件跳过），browser-integration-v2 145703960402于2026-12-05T14:20:19Z在第二次JPEG上传 browser_auth.mjs:210/226 等待精确名称上传按钮30秒超时；首次PNG上传及资源列表断言已过，第二次请求和后续断言未完成。V2 backend 145703960315成功：215输入、非法历史图片预填拒绝、41草稿读、51草稿写、37图片HTTP。Admin Preview 47529716677 2/2成功。为上传按钮设置明确aria-label及关闭自动中文插空格，浏览器等待可见后使用正常click（仍需可操作且非强制），不放宽真实HTTP、文件、预览、排序、保存、回读与截图断言。不确定名称变化是否唯一根因，待CI验证。仅当前批修复，未进入下一阶段；历史详情分类、旧草稿补齐、人工视觉及正式发布待完成。UI规范已读，批准图未直接核对，视觉未验。APP最后，源站不改，CI仅文字链接。

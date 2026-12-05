@@ -82,7 +82,7 @@ export function ProductMedia({form,change,token,onExpired,disabled,canEnable}){
  <p>图片存放在独立文件目录，草稿只保存关联路径。支持 JPEG/PNG，单张不超过2 MiB，边长不超过2048像素。取消编辑不删除已上传的资源。</p>
  <fieldset disabled={locked} className="editor-skus">
  <label className="editor-field">选择本地商品图片<input ref={input} type="file" accept="image/jpeg,image/png" aria-label="选择本地商品图片" onChange={e=>{setFile(e.target.files?.[0]||null);setError('');setNotice('');}}/></label>
- <Space wrap><Button htmlType="button" type="primary" loading={uploading} disabled={locked||!file||!merchant} onClick={upload}>上传图片</Button><Button htmlType="button" disabled={locked} onClick={()=>{setError('');setRetry(n=>n+1);}}>刷新图片资源</Button><span role="status">{ready?'商家资源 '+items.length+' 张':'正在读取或资源暂不可用'}</span></Space>
+ <Space wrap><Button htmlType="button" type="primary" aria-label="上传图片" autoInsertSpace={false} loading={uploading} disabled={locked||!file||!merchant} onClick={upload}>上传图片</Button><Button htmlType="button" disabled={locked} onClick={()=>{setError('');setRetry(n=>n+1);}}>刷新图片资源</Button><span role="status">{ready?'商家资源 '+items.length+' 张':'正在读取或资源暂不可用'}</span></Space>
  {error&&<Alert type="error" message={error} showIcon/>}{notice&&<Alert type="success" message={notice} showIcon/>}
  <ImageSelect label="商品主图" value={m.cover_key} items={items} disabled={locked||!ready} onChange={key=>{if(!key&&m.cover_key&&!window.confirm('清除草稿主图关联？'))return;patch('cover_key',key);setPreview(key);}}/>
  <Preview merchant={merchant} token={token} objectKey={preview||m.cover_key} onExpired={onExpired}/>
