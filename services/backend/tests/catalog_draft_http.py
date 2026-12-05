@@ -43,6 +43,26 @@ def read(path,expected,token=admin):
 a='?merchant_public_id=ci-shop-a'
 b='?merchant_public_id=ci-shop-b'
 prepare='/prepare'+a+'&product_id=101'
+if os.environ.get('VALUE_CI_LEGACY_MEDIA_PROBE')=='1':
+    old=read(prepare,200)
+    assert old['revision']=='2'
+    payload=old['payload']
+    assert payload['skus'][-1]['price']=='15.00'
+    assert payload['media']=={'cover_key':'demo-products/apple.jpg','gallery':[{'object_key':'demo-products/apple.jpg','alt_text':'Synthetic image'},{'object_key':'demo-products/orange.jpg','alt_text':'Second synthetic image'}],'detail':[],'sku_images':[{'sku_code':'SKU-A-DETAIL','object_key':'demo-products/apple.jpg'}]}
+    detail='/detail'+a+'&draft_id='+old['draft_id']
+    assert read(detail,200)==old
+    read('/detail'+b+'&draft_id='+old['draft_id'],404)
+    body=dict(payload,draft_id=old['draft_id'],expected_version='2',idempotency_key='catalog-ci-legacy-media-repair')
+    omitted=dict(body);del omitted['media']
+    assert request(route,409,omitted,admin)['code']=='MEDIA_REQUIRED'
+    assert read(detail,200)==old
+    saved=request(route,200,body,admin)
+    assert saved['revision']=='3'
+    assert request(route,200,body,admin)==dict(saved,replayed=True)
+    assert read(detail,200)['payload']==payload
+    assert request(route,409,dict(body,idempotency_key='catalog-ci-legacy-media-stale'),admin)['code']=='VERSION_CONFLICT'
+    print('Catalog legacy draft media: read fallback, tenant, omission, explicit save, replay and stale version checks passed')
+    raise SystemExit(0)
 if os.environ.get('VALUE_CI_PREFILL_INVALID_PROBE')=='1':
     assert read(prepare,409)['code']=='PREFILL_INCOMPLETE'
     print('Catalog historical invalid image prefill: rejected')

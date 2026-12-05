@@ -138,15 +138,20 @@ fi
 catalog_before="$(catalog_snapshot)"
 python3 ../tests/catalog_draft_http.py
 python3 ../tests/catalog_image_http.py
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  # Synthetic legacy revision only, after original API and persistence regression.
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE catalog_product_draft_revisions r JOIN catalog_product_drafts d ON d.merchant_id=r.merchant_id AND d.id=r.draft_id AND d.revision=r.revision SET r.payload=JSON_REMOVE(r.payload,'$.media') WHERE d.merchant_id=101 AND d.product_id=101 AND d.revision=2"
+  VALUE_CI_LEGACY_MEDIA_PROBE=1 python3 ../tests/catalog_draft_http.py
+fi
 test "$(catalog_snapshot)" = "$catalog_before"
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_drafts')" = 3
-  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_draft_revisions')" = 5
-  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft' AND action_code='save_draft'")" = 5
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_draft_revisions')" = 6
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft' AND action_code='save_draft'")" = 6
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM catalog_product_draft_revisions WHERE JSON_UNQUOTE(JSON_EXTRACT(payload,'$.skus[0].price'))='12.50'")" = 2
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_image_assets')" = 2
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='value_ecommerce_ci' AND TABLE_NAME='catalog_image_assets' AND DATA_TYPE IN ('blob','tinyblob','mediumblob','longblob','binary','varbinary')")" = 0
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_image_asset' AND action_code='upload_image'")" = 2
   echo 'Catalog upload persistence: 2 tenant-scoped path/metadata records, 2 audit events, zero binary DB columns'
-  echo 'Catalog draft persistence: 3 drafts, 5 revision records, 5 audit events; original product, SKU, inventory, order and media dumps unchanged'
+  echo 'Catalog draft persistence: 3 drafts, 6 revision records, 6 audit events; original product, SKU, inventory, order and media dumps unchanged'
 fi

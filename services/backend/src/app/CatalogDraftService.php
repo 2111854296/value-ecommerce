@@ -84,6 +84,11 @@ final class CatalogDraftService
             $existing=self::q($db,'SELECT CAST(id AS CHAR) FROM product_skus WHERE merchant_id=? AND sku_code=? FOR UPDATE',[$merchant,$sku['sku_code']])->fetchColumn();
             if ($existing!==false && $existing!==$sku['id']) self::fail('SKU_CODE_CONFLICT');
         }
+        if ($draft!==null&&$product!==null&&!array_key_exists('media',$previous)) {
+            // Recheck against the locked current draft, not client-supplied SKU IDs.
+            $legacy=CatalogDraftRead::legacyDraftMedia($db,$merchant,$product,$previous['skus']??[]);
+            if ($legacy!==null&&!array_key_exists('media',$input)) self::fail('MEDIA_REQUIRED');
+        }
         if ($draft===null&&$product!==null) {
             $source=CatalogDraftRead::prepareProduct($db,$merchant,$product);
             if ($source['truncated']) self::fail('PREFILL_INCOMPLETE');

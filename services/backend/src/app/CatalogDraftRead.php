@@ -112,7 +112,44 @@ final class CatalogDraftRead
         $payload=json_decode($row['payload'],true,16,JSON_THROW_ON_ERROR);
         if (!is_array($payload)||($payload['product_id']??null)!==$row['product_id']) throw new \RuntimeException('Invalid stored draft');
         $payload['merchant_public_id']=$row['merchant_public_id'];
+        if ($row['product_id']!==null&&!array_key_exists('media',$payload)) {
+            $media=self::legacyDraftMedia($db,$merchant,$row['product_id'],$payload['skus']??[]);
+            if ($media!==null) $payload['media']=$media;
+            if (strlen(json_encode($payload,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))>60000) throw new DomainException('PREFILL_INCOMPLETE');
+        }
         return ['draft_id'=>$row['draft_id'],'revision'=>$row['revision'],'payload'=>self::projection($payload),'truncated'=>false];
+    }
+
+    // Read-only fallback for pre-media draft revisions. Explicit empty media
+    // is intentional and never replaced. Do not mutate the stored revision.
+    public static function legacyDraftMedia(PDO $db,string $merchant,string $product,array $draftSkus): ?array
+    {
+        $source=self::prepareProduct($db,$merchant,$product);
+        if ($source['truncated']) throw new DomainException('PREFILL_INCOMPLETE');
+        $live=$source['payload'];
+        if (!array_key_exists('media',$live)) return null;
+        $media=$live['media'];
+        $liveIds=[];
+        foreach ($live['skus'] as $sku) $liveIds['s:'.$sku['sku_code']]=$sku['id'];
+        $draftCodes=[];
+        foreach ($draftSkus as $sku) {
+            if (!is_array($sku)) throw new DomainException('PREFILL_INCOMPLETE');
+            if (($sku['id']??null)===null) continue;
+            $id='i:'.$sku['id'];
+            if (isset($draftCodes[$id])) throw new DomainException('PREFILL_INCOMPLETE');
+            $draftCodes[$id]=$sku['sku_code'];
+        }
+        foreach ($media['sku_images'] as &$image) {
+            $id='i:'.($liveIds['s:'.$image['sku_code']]??'');
+            if (!isset($draftCodes[$id])) throw new DomainException('PREFILL_INCOMPLETE');
+            $image['sku_code']=$draftCodes[$id];
+        }
+        unset($image);
+        try {
+            return CatalogDraftInput::media(json_decode(json_encode($media,JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR),$draftSkus);
+        } catch (\InvalidArgumentException|\JsonException $e) {
+            throw new DomainException('PREFILL_INCOMPLETE',0,$e);
+        }
     }
 
     /**
