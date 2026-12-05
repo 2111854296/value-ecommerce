@@ -63,6 +63,17 @@ if os.environ.get('VALUE_CI_LEGACY_MEDIA_PROBE')=='1':
     assert request(route,409,dict(body,idempotency_key='catalog-ci-legacy-media-stale'),admin)['code']=='VERSION_CONFLICT'
     print('Catalog legacy draft media: read fallback, tenant, omission, explicit save, replay and stale version checks passed')
     raise SystemExit(0)
+if os.environ.get('VALUE_CI_MEDIA_ROLE_PROBE')=='1':
+    seed=read(prepare,200)
+    assert seed['draft_id'] is None and seed['revision'] is None
+    media=seed['payload']['media']
+    assert media['gallery']==[{'object_key':'demo-products/apple.jpg','alt_text':'Synthetic image'}]
+    assert media['detail']==[{'object_key':'demo-products/orange.jpg','alt_text':'Second synthetic image'}]
+    assert media['cover_key']=='demo-products/apple.jpg'
+    assert media['sku_images']==[{'sku_code':'SKU-A-DETAIL','object_key':'demo-products/apple.jpg'}]
+    read('/prepare'+b+'&product_id=101',404)
+    print('Catalog image role candidate: historical NULL, explicit detail and tenant isolation passed')
+    raise SystemExit(0)
 if os.environ.get('VALUE_CI_PREFILL_INVALID_PROBE')=='1':
     assert read(prepare,409)['code']=='PREFILL_INCOMPLETE'
     print('Catalog historical invalid image prefill: rejected')

@@ -140,6 +140,14 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   VALUE_CI_PREFILL_INVALID_PROBE=1 python3 ../tests/catalog_draft_http.py
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "DELETE FROM product_media WHERE merchant_id=101 AND product_id=101 AND media_kind='image' AND object_key='../private/secret.jpg' AND alt_text='private'"
 fi
+# 022 is opt-in and only exercised after the existing 021 compatibility probe.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/022_catalog_media_roles.sql
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM product_media WHERE image_role IS NOT NULL')" = 0
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE product_media SET image_role='detail' WHERE merchant_id=101 AND product_id=101 AND object_key='demo-products/orange.jpg'"
+  VALUE_CI_MEDIA_ROLE_PROBE=1 python3 ../tests/catalog_draft_http.py
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE product_media SET image_role=NULL WHERE merchant_id=101 AND product_id=101 AND object_key='demo-products/orange.jpg'"
+fi
 catalog_before="$(catalog_snapshot)"
 python3 ../tests/catalog_draft_http.py
 python3 ../tests/catalog_image_http.py

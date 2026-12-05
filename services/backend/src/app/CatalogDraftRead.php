@@ -201,17 +201,21 @@ final class CatalogDraftRead
             $details[]=$detail;
         }
         if ($options!==[]||$hasPhysical||$links!==[]) $record['specifications']=['options'=>$options,'sku_details'=>$details];
-        // Legacy image rows have no gallery/detail discriminator. Preserve their
-        // stable order in gallery; never invent detail associations or truncate.
-        $rows=self::q($db,"SELECT object_key,alt_text FROM product_media WHERE merchant_id=? AND product_id=? AND media_kind='image' ORDER BY sort_order,id LIMIT 21",$args)->fetchAll();
-        $media=['cover_key'=>$record['cover_key'],'gallery'=>$rows,'detail'=>[],'sku_images'=>[]];
+        // Optional 022 candidate: NULL means unclassified, not an inferred detail image.
+        // Keep the historical gallery projection when the candidate is not installed.
+        $classified=(int)self::q($db,"SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='product_media' AND COLUMN_NAME='image_role'")->fetchColumn()===1;
+        $galleryFilter=$classified?" AND (image_role IS NULL OR image_role='gallery')":"";
+        $rows=self::q($db,"SELECT object_key,alt_text FROM product_media WHERE merchant_id=? AND product_id=? AND media_kind='image'".$galleryFilter." ORDER BY sort_order,id LIMIT 21",$args)->fetchAll();
+        $detailRows=$classified?self::q($db,"SELECT object_key,alt_text FROM product_media WHERE merchant_id=? AND product_id=? AND media_kind='image' AND image_role='detail' ORDER BY sort_order,id LIMIT 51",$args)->fetchAll():[];
+        if ($classified&&self::q($db,"SELECT id FROM product_media WHERE merchant_id=? AND product_id=? AND media_kind='image' AND image_role IS NOT NULL AND image_role NOT IN ('gallery','detail') LIMIT 1",$args)->fetchColumn()!==false) throw new DomainException('PREFILL_INCOMPLETE');
+        $media=['cover_key'=>$record['cover_key'],'gallery'=>$rows,'detail'=>$detailRows,'sku_images'=>[]];
         foreach ($skus as $sku) {
             if ($sku['image_key']!==null) $media['sku_images'][]=['sku_code'=>$sku['sku_code'],'object_key'=>$sku['image_key']];
         }
-        if ($media['cover_key']!==null||$rows!==[]||$media['sku_images']!==[]) {
+        if ($media['cover_key']!==null||$rows!==[]||$detailRows!==[]||$media['sku_images']!==[]) {
             try {
                 $media=CatalogDraftInput::media(json_decode(json_encode($media,JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR),$record['skus']);
-                $keys=array_merge($media['cover_key']===null?[]:[$media['cover_key']],array_column($media['gallery'],'object_key'),array_column($media['sku_images'],'object_key'));
+                $keys=array_merge($media['cover_key']===null?[]:[$media['cover_key']],array_column($media['gallery'],'object_key'),array_column($media['detail'],'object_key'),array_column($media['sku_images'],'object_key'));
                 foreach (array_unique($keys) as $key) {
                     // Demo references are only associations, never proof of bytes.
                     if (str_starts_with($key,'catalog-images/')) {

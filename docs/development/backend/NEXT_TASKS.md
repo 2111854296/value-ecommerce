@@ -653,3 +653,7 @@ AD-CATALOG-V2-01 实际验收：Commit 4e95b7b7e5db03a1d0c08b4297e81174bd05033f�
 
 ## AD-CATALOG-WRITE-03C-3A-FIX-01 独立草稿基线修复（待CI）
 实际受测3f0f937e94bf028bb20cb138f6d9d597f149cfb5，Foundation 47557943364 completed/failure，8成功1失败1条件跳过；backend-api-v2 145792382892 于2026-12-05T19:10:22Z catalog_image_http.py:148 完整回读相等断言失败，此前215输入、41读、51写、历史原图读取及两个异常保存503断言已过。源码确认测试用dict浅拷贝旧payload，随后修改嵌套media.cover_key同时污染旧基线；改为copy.deepcopy独立基线，保留完整载荷、版本、异常拒绝、原图恢复及原持久化计数断言，不放宽测试或改变业务逻辑。真实复测前不宣称通过。后续历史详情分类、正式发布、生产存储与人工视觉待完成；源站未改，APP最后，CI仅文字链接。
+
+
+## AD-CATALOG-WRITE-03C-3B 图片分类候选（待CI）
+前批实测71afa58cb3b2e614e9a25abe22fe0938e3264dfb，Foundation 47559608120 9成功1条件跳过；backend-api-v2 145797585362：215输入、41读取、51写入、53图片HTTP，3草稿6版本6审计，正式数据不变；browser-integration-v2 145797585488：120平台商家、68服务商检查通过。新批新增可选022候选，product_media.image_role ENUM gallery/detail nullable，历史NULL不自动分类；读接口保持NULL轮播兼容投影，显式详情独立排序与上限，上传键含详情统一字节校验，旧021无列时兼容。真实HTTP隔离验证迁移历史NULL、显式详情分类、主图SKU和跨商家拒绝；恢复合成分类后执行原完整回归，不开放正式写入或发布、不改正式迁移和源站。分类写入、正式发布、生产存储和人工视觉待验，APP最后。CI仅文字链接，待实际结果。
