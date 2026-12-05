@@ -114,6 +114,76 @@ async function openDetail(p,resource,id,name,childrenIds){
  console.log('Provider detail HTTP and named dialog verified: '+resource+' '+id);
  return dialog;
 }
+async function pageResponse(p,page,size,action,expected){
+ const response=p.waitForResponse(r=>{
+  const u=new URL(r.url());
+  return u.pathname==='/api/v1/provider/regions'&&u.searchParams.get('page')===String(page)&&u.searchParams.get('page_size')===String(size)&&r.request().method()==='GET';
+ });
+ await action();
+ const result=await response;assert.equal(result.status(),200);
+ const data=(await result.json()).data;
+ assert.equal(data.total,13);assert.deepEqual(data.items.map(r=>r.id),expected);
+ await p.getByText('第 '+page+' 页 · 共 13 条',{exact:true}).waitFor();
+ await p.getByRole('cell',{name:'CI-PW-PAGE-'+expected.at(-1),exact:true}).waitFor();
+ assert.equal(await p.getByRole('cell',{name:'Provider Region B',exact:true}).count(),0);
+ checks++;
+}
+async function touchTarget(locator,label){
+ await locator.scrollIntoViewIfNeeded();
+ const box=await locator.boundingBox();
+ assert.ok(box&&box.width>=47.9&&box.height>=47.9,label+' touch target '+JSON.stringify(box));
+ checks++;
+}
+async function touchListRegression(){
+ // These additional rows are created after all original count assertions.
+ fixture('add-region-pages');
+ const ctx=await browser.newContext({viewport:{width:640,height:400},hasTouch:true,deviceScaleFactor:1});
+ try{
+  const p=await ctx.newPage();
+  await login(p,'provider-a',200);
+  assert.equal(await p.evaluate(()=>matchMedia('(pointer: coarse)').matches),true);
+  await p.waitForFunction(()=>document.querySelector('.provider-shell .sidebar')?.getBoundingClientRect().width<=73);
+  const menu=p.getByRole('menuitem').filter({has:p.getByTestId('nav-regions')});
+  await touchTarget(menu,'region menu');
+  const first=['401',...Array.from({length:9},(_,i)=>String(410+i))];
+  const second=['419','420','421'];
+  await pageResponse(p,1,10,()=>menu.tap(),first);
+  const scroll=p.getByRole('region',{name:'区域管理表格',exact:true});
+  await scroll.scrollIntoViewIfNeeded();
+  const metrics=await scroll.evaluate(el=>({client:el.clientWidth,content:el.scrollWidth,outer:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+  assert.ok(metrics.content>metrics.client&&metrics.outer<=metrics.viewport+1,JSON.stringify(metrics));
+  await scroll.focus();await p.keyboard.press('ArrowRight');
+  await p.waitForFunction(()=>document.querySelector('.provider-list-scroll').scrollLeft>0);
+  checks++;
+  await capture(p,'region-list-touch-scrolled');
+  const next=p.getByRole('button',{name:'下一页',exact:true});
+  const previous=p.getByRole('button',{name:'上一页',exact:true});
+  const size=p.getByLabel('每页条数',{exact:true});
+  await touchTarget(next,'next page');
+  await pageResponse(p,2,10,()=>next.tap(),second);
+  assert.equal(await next.isDisabled(),true);
+  assert.equal(await p.getByRole('cell',{name:'Provider Region A',exact:true}).count(),0);
+  const name='CI-PW-Long-'+'X'.repeat(88)+'-421';
+  const detail=p.getByRole('button',{name:'查看详情 '+name,exact:true});
+  await touchTarget(detail,'detail button');
+  const response=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/provider/region-detail'&&new URL(r.url()).searchParams.get('record_id')==='421');
+  await detail.tap();const result=await response;assert.equal(result.status(),200);
+  const data=(await result.json()).data;assert.equal(data.record.id,'421');assert.equal(data.record.name,name);assert.deepEqual(data.children,[]);
+  const dialog=p.getByRole('dialog',{name:'区域详情',exact:true});await settledDrawer(dialog);
+  await dialog.getByText(name,{exact:true}).waitFor();
+  const close=dialog.getByRole('button',{name:'关闭详情',exact:true});
+  await touchTarget(close,'drawer close');await capture(p,'region-long-detail-touch');
+  await close.tap();await dialog.waitFor({state:'hidden'});await assertFocus(p,'查看详情 '+name);
+  await touchTarget(previous,'previous page');
+  await pageResponse(p,1,10,()=>previous.tap(),first);
+  assert.equal(await previous.isDisabled(),true);
+  await touchTarget(size,'page size');
+  await pageResponse(p,1,20,()=>size.selectOption('20'),[...first,...second]);
+  assert.equal(await next.isDisabled(),true);
+  await capture(p,'region-list-touch-page-size');
+  console.log('Provider touch-emulation pagination, keyboard scroll and long record verified');
+ }finally{await ctx.close();}
+}
 try{
  for(const user of ['admin','staff','provider-disabled','provider-no-role','role-no-provider']){
   const p=await browser.newPage();await login(p,user,403);await p.close();
@@ -216,5 +286,6 @@ try{
  assert.equal((await logout).status(),200);await loginButton(a).waitFor();checks++;
  await login(a,'provider-a',200);await a.reload();await loginButton(a).waitFor();checks++;
  await a.close();await b.close();
+ await touchListRegression();
  console.log('Provider Chromium login/scope/revocation/logout checks passed: '+checks);
 }finally{await browser.close();}

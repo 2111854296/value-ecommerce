@@ -5,6 +5,16 @@ $db=new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT
 $action=$argv[1]??'seed';
 if($action==='move-region-a'){$db->exec('UPDATE provider_regions SET provider_id=404 WHERE provider_id=401 AND region_id=401');exit;}
 if($action==='restore-region-a'){$db->exec('UPDATE provider_regions SET provider_id=401 WHERE provider_id=404 AND region_id=401');exit;}
+if($action==='add-region-pages'){
+ $db->beginTransaction();
+ $region=$db->prepare('INSERT INTO regions(id,code,name,level) VALUES (?,?,?,1)');
+ $assign=$db->prepare('INSERT INTO provider_regions(provider_id,region_id) VALUES (401,?)');
+ for($i=410;$i<=421;$i++){
+  $region->execute([$i,'CI-PW-PAGE-'.$i,'CI-PW-Long-'.str_repeat('X',88).'-'.$i]);
+  $assign->execute([$i]);
+ }
+ $db->commit();exit;
+}
 if($action==='disable-b'){$db->exec('UPDATE service_providers SET status=0 WHERE id=402');exit;}
 if($action==='revoke-a'){$db->exec('UPDATE user_roles SET role_id=102 WHERE user_id=401 AND role_id=401');exit;}
 if($action!=='seed')exit(1);

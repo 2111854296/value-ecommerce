@@ -12,3 +12,15 @@
 .login-card .muted,.provider-content .ant-statistic-title,.provider-detail-drawer .ant-descriptions-item-label,.provider-detail-drawer .ant-empty-normal,.provider-detail-drawer .ant-empty-description{color:#595959}
 .provider-shell .ant-btn:focus-visible,.provider-detail-drawer .ant-btn:focus-visible,.login-card .ant-btn:focus-visible{outline:2px solid #0958d9;outline-offset:2px}
 @media(max-width:991px){.provider-shell .topbar{height:auto!important;min-height:56px;line-height:normal;flex-wrap:wrap;gap:8px;padding:8px 12px!important}.provider-shell .ant-card-head-wrapper{flex-wrap:wrap;gap:8px}.provider-shell .ant-card-extra{margin-inline-start:0}.provider-shell .brand{padding-inline:12px}}
+
+/* Keep horizontal overflow within the named, keyboard-focusable list region. */
+.provider-list-scroll{max-width:100%;overflow-x:auto}
+.provider-list-scroll .ant-table-wrapper{min-width:640px}
+.provider-list-scroll .ant-table-cell{overflow-wrap:anywhere}
+.provider-list-scroll:focus-visible{outline:2px solid #0958d9;outline-offset:2px}
+@media(pointer:coarse){
+ .login-card .ant-btn,.login-card .ant-input-affix-wrapper,.login-card input.ant-input:not(.ant-input-affix-wrapper input),
+ .provider-shell .ant-btn,.provider-detail-drawer .ant-btn,.provider-list-pagination select{min-height:48px;min-width:48px}
+ .provider-shell .sidebar .ant-menu-item{height:48px;line-height:48px}
+ .provider-list-pagination .ant-btn{min-width:80px}
+}
