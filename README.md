@@ -30,7 +30,13 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十六批PW-001A服务商认证及区域团队只读范围基础待CI。查询最新非文档Commit的push Foundation CI，核对Run、Job及实际日志；失败修复重测，成功继续服务商工作台初始化；禁止重复运行。
+第二十六批PW-001A服务商认证及区域团队只读范围基础。实际被测 Commit `3ddd321728e7e86654aef9fd638cb94f6828e0c9`，[Foundation CI Run 47453492513](https://github.com/2111854296/value-ecommerce/actions/runs/47453492513)。以下为交接时观察状态，接续须重新实时查询：
+- backend-api Job 145460970884: in_progress/pending
+- database-migration Job 145460971235: in_progress/pending
+- browser-integration Job 145460971239: in_progress/pending
+- merchant-build Job 145460971275: in_progress/pending
+- admin-build Job 145460971344: in_progress/pending
+CI尚未最终验收。接续核对实际代码Commit及Run/Job日志，失败分析修复重测，全部成功才记录验收并推进PW-001B服务商独立React/Ant Design工作台初始化及真实登录联调，不重复运行。服务商角色暂定最小权限，仅本人明确分配区域与团队；生产角色、收益、成员权限、正式功能矩阵待确认。P1–P4尚未完整验收，APP最后。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
