@@ -1,9 +1,12 @@
 import json, os, urllib.request, urllib.error, pathlib, subprocess
+from provider_contract import validate_response, self_test
+self_test()
+contract_checks=0
 base='http://127.0.0.1:18761/api/v1/'
 password=os.environ['VALUE_CI_PASSWORD']
 count=0
 def request(path, expected, data=None, token=None):
-    global count
+    global count, contract_checks
     headers={'Accept':'application/json'}
     if token: headers['Authorization']='Bearer '+token
     if data is not None: headers['Content-Type']='application/json'
@@ -14,6 +17,9 @@ def request(path, expected, data=None, token=None):
         body=json.load(response)
         assert response.status==expected,(path,response.status,expected,body.get('code'))
         assert response.headers.get('Cache-Control')=='no-store',path
+        if path.startswith('provider/'):
+            validate_response(path,response.status,body,response.headers.get('Cache-Control'))
+            contract_checks+=1
     count+=1
     return body.get('data',body)
 def login(user, expected=200, portal='provider', **extra):
@@ -123,3 +129,6 @@ request('provider/team-detail?record_id=401',401,token=a)
 request('provider/overview',401,token=a)
 request('provider/teams',401,token=a)
 print(f'Provider auth HTTP: {count} checks passed (portal, active role, provider scope, pagination, revocation, logout)')
+
+assert contract_checks>0
+print(f'Provider contract real HTTP: {contract_checks} response checks passed')

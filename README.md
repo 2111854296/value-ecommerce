@@ -20,8 +20,8 @@
 
 ## 最新已验证研发进度
 
-## 第三十一批最终验收 CI-31
-实际受测 Commit `1d502f580a0a3cc6fc2c7033d2f40a998cb44cd4`，[Run 47464002636](https://github.com/2111854296/value-ecommerce/actions/runs/47464002636) completed/success，6/6 Job。backend-api 145496148477：387项原HTTP、174项服务商HTTP及既有专项通过；browser-integration 145496148352：原两端86项、服务商55项真实Chromium（2026-12-05T01:54:00.7034750Z），登录按钮、选中菜单、区域详情链接实际DOM对比均6.16:1；database-migration 145496148385：48表89外键；admin-build 145496148319、merchant-build 145496148074、provider-build 145496148540成功。[截图artifact 15907303537](https://github.com/2111854296/value-ecommerce/actions/runs/47464002636/artifacts/15907303537)，ZIP 954260字节，实际下载解压完整性检查通过，19张PNG尺寸逐张核对并查看总览，404异常抽屉已完整显示，窄宽概览正常重排、窄宽详情关闭按钮可见。原CI-30两项已发现问题复测通过；未覆盖全部页面组合色、实际浏览器200%缩放、实体触屏、暗色设置/屏幕阅读器等，不宣称全端视觉验收完成。PW-003B本批测试通过。
+## 第三十二批最终验收 CI-32
+实际受测 Commit `f69118c278c4972a3c89b6b5882a3ff95fd717d4`，[Run 47465458672](https://github.com/2111854296/value-ecommerce/actions/runs/47465458672) completed/success，6/6 Job。backend-api 145501002035：387项原HTTP、174项服务商HTTP及既有专项回归通过；browser-integration 145501001811：原两端86项、服务商68项真实Chromium（2026-12-05T02:08:15.4972738Z），触屏仿真分页、键盘内部滚动及长记录通过，三项DOM对比均6.16:1；database-migration 145501001933：48表89外键；admin-build 145501001995、merchant-build 145501002043、provider-build 145501002119成功。[截图artifact 15909441075](https://github.com/2111854296/value-ecommerce/actions/runs/47465458672/artifacts/15909441075)，ZIP 1020568字节，实际下载及ZIP CRC检查通过，22张PNG尺寸与日志一致，已查看总览及640×400长名称详情，长名称换行、列表内部横滚及关闭按钮可见。长列表截图显示可滚动内容局部，不代表全页或真实设备全面视觉通过。PW-003C本批功能及证据通过；真实浏览器200%缩放、实体触屏、全部组合色、暗色/屏幕阅读器等仍未覆盖。
 
 ## 代码分区
 
@@ -36,14 +36,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第三十二批PW-003C服务商长列表、分页与触屏仿真。实际被测 Commit `f69118c278c4972a3c89b6b5882a3ff95fd717d4`，[Foundation CI Run 47465458672](https://github.com/2111854296/value-ecommerce/actions/runs/47465458672)。交接时实际状态：
-- browser-integration Job 145501001811: in_progress/pending
-- database-migration Job 145501001933: in_progress/pending
-- admin-build Job 145501001995: in_progress/pending
-- backend-api Job 145501002035: in_progress/pending
-- merchant-build Job 145501002043: completed/success
-- provider-build Job 145501002119: in_progress/pending
-实时核对实际受测SHA、全部6个Job及日志；失败先定位修复重测，全部通过后下载provider-ui-evidence复核长列表、分页、内部滚动、长名称详情及48 CSS px触控证据；记录剩余视觉验收和未确认业务阻塞，再按原计划推进。禁止重复提交/运行；APP原图Blob SHA 401c52eb0730d7ae1302d44a746f37f0a7791154保持不变，APP最后开发。
+第三十三批PW-001C服务商API契约一致性验收待CI。实时核对最新受测Commit、Foundation CI六个Job及实际日志；失败修复重测，全部通过后记录真实契约校验数量并按原计划推进。禁止重复运行。APP原图、首页规范及UI Skill保持不变。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -447,3 +440,6 @@ UI Skill v1.0 执行记录：已读取 AGENTS、Skill、设计变量、交互可
 
 ## 第三十二批 PW-003C 服务商长列表、分页与触屏仿真（待CI）
 基于现有只读区域与团队列表，不扩大权限、不增接口或迁移。将列表横向溢出限制在带可访问名称且可键盘聚焦的内部滚动区（最小表格宽640 CSS px，固定表布局，长名称可断行），保留全部字段和详情入口；coarse pointer 下服务商按钮、菜单、分页控件及登录输入扩大触控区域，继续保持既有深蓝/浅灰/白卡及路由。隔离CI数据库仅在原有测试完成后新增12条分配给A的合成长区域名称记录；独立640×400 Chromium touch emulation会话检查真实API第一页10条、第二页3条、上一页、每页20条与13条真实总数、另一服务商区域排除、长名称详情GET 200及返回ID、内部滚动区键盘滚动、48 CSS px目标尺寸、触控点击和焦点恢复，截图存档。保留原六个Job与全部既有测试。UI-01已核对AGENTS、UI Skill v1.0及后台/交互/设计/视觉规范、现有源码和CI-31截图；UI-02/04/06/07/10本批真实复测及截图复核待完成；UI-03无新增媒体；UI-05前批三项已通过但全面对比及真实缩放仍待；UI-08原权限不变、真实隔离待回归；UI-09本批待CI；UI-11后台不适用。仅Chromium触屏仿真，不等于实体触屏或消费者APP真机。正式功能矩阵、成员及收益规则、第三方授权仍待确认，不实施生产发布、消费者APP继续最后开发。
+
+## 第三十三批 PW-001C / API-02 服务商契约一致性验收（待CI）
+继续已授权的服务商范围内基础契约与真实联调任务，不扩大业务权限。provider-overview.openapi.json从0.1.0更新0.2.0，补齐GET /api/v1/provider/regions列表、统一五个已实现读接口的成功和401/403/422/503错误结构及详情404、Cache-Control no-store、分页默认值/范围、字符串ID/数量、区域层级与名称边界。契约忠实于当前AuthApi返回，未实现的request_id不虚构。新增标准库Python测试专用严格schema子集校验器（非通用OpenAPI语义校验器），拒绝未知schema关键字、额外字段、缺字段、错误类型、超出无符号BIGINT/分页上限和错误缓存头；12项负向变异测试验证拒绝，原provider_auth.py每次真实provider HTTP响应执行契约检查并输出独立计数，保留所有现有权限/隔离/字段/撤权断言。未增加外部依赖、业务代码、API路由、迁移、UI或生产调用；数据库仍目标48表89外键，完整全系统契约及正式业务权限、成员/收益规则、第三方授权待确认。只做已有接口的一致性验收，P1–P5不标整体完成。消费者APP仍最后开发，原图与专属UI Skill保持不变。UI本批无改动，沿用CI-32局部视觉证据，不宣称未测项通过。
