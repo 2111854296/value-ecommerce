@@ -25,7 +25,7 @@ async function options(kind,merchant,token,signal){
 export function ProductDraftList({token,onExpired,onBack,onOpen}){
  const [data,setData]=useState(null),[error,setError]=useState(''),[page,setPage]=useState(1),[retry,setRetry]=useState(0);
  useEffect(()=>{const ctrl=new AbortController();setError('');setData(null);api(root+query({page:String(page),page_size:'20'}),{token,signal:ctrl.signal}).then(d=>{if(!ctrl.signal.aborted)setData(d);}).catch(e=>{if(ctrl.signal.aborted)return;if(e.status===401)onExpired();else setError(errorText(e));});return()=>ctrl.abort();},[token,page,retry,onExpired]);
- return <section className="product-detail-page" data-testid="catalog-draft-list"><div className="head"><div><h1>商品草稿列表</h1><p>仅草稿，不代表正式商品已新增或上架。</p></div><Button onClick={onBack}>返回商品列表</Button></div>{error?<Alert type="error" message={error} action={<Button onClick={()=>setRetry(n=>n+1)}>重试</Button>}/>:!data?<Card><Spin/> 正在读取草稿</Card>:<Card><Table rowKey="draft_id" pagination={false} scroll={{x:'max-content'}} dataSource={data.items} columns={[{title:'草稿编号',dataIndex:'draft_id'},{title:'商品名称',dataIndex:'name'},{title:'所属商家',dataIndex:'merchant_name'},{title:'版本',dataIndex:'revision'},{title:'更新时间',dataIndex:'updated_at'},{title:'操作',render:(_,r)=><Button type="link" aria-label={'继续编辑草稿 '+r.draft_id} onClick={()=>onOpen(r.draft_id,r.merchant_public_id)}>继续编辑</Button>}]}/><Space wrap><span>共 {data.total} 条 · 第 {page} 页</span><Button disabled={page===1} onClick={()=>setPage(n=>n-1)}>上一页</Button><Button disabled={page>=Math.ceil(data.total/20)} onClick={()=>setPage(n=>n+1)}>下一页</Button></Space></Card>}</section>;
+ return <section className="product-detail-page" data-testid="catalog-draft-list"><div className="head"><div><h1>商品草稿列表</h1><p>仅草稿，不代表正式商品已新增或上架。</p></div><Button onClick={onBack}>返回商品列表</Button></div>{error?<Alert type="error" message={error} action={<Button aria-label="重试" autoInsertSpace={false} onClick={()=>setRetry(n=>n+1)}>重试</Button>}/>:!data?<Card><Spin/> 正在读取草稿</Card>:<Card><Table rowKey="draft_id" pagination={false} scroll={{x:'max-content'}} dataSource={data.items} columns={[{title:'草稿编号',dataIndex:'draft_id'},{title:'商品名称',dataIndex:'name'},{title:'所属商家',dataIndex:'merchant_name'},{title:'版本',dataIndex:'revision'},{title:'更新时间',dataIndex:'updated_at'},{title:'操作',render:(_,r)=><Button type="link" aria-label={'继续编辑草稿 '+r.draft_id} onClick={()=>onOpen(r.draft_id,r.merchant_public_id)}>继续编辑</Button>}]}/><Space wrap><span>共 {data.total} 条 · 第 {page} 页</span><Button disabled={page===1} onClick={()=>setPage(n=>n-1)}>上一页</Button><Button disabled={page>=Math.ceil(data.total/20)} onClick={()=>setPage(n=>n+1)}>下一页</Button></Space></Card>}</section>;
 }
 export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,savedNotice}){
  const [form,setForm]=useState(null),[revision,setRevision]=useState(null),[draft,setDraft]=useState(null),[error,setError]=useState(''),[success,setSuccess]=useState(''),[retry,setRetry]=useState(0);
@@ -86,7 +86,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
  return <section className="product-detail-page catalog-editor" data-testid="catalog-editor" aria-labelledby="catalog-editor-title">
   <div className="head"><div><h1 id="catalog-editor-title" ref={heading} tabIndex={-1}>{title}</h1><p>商品管理 / {title}</p></div><Space wrap><Tag>仅保存草稿</Tag><Button disabled={busy} onClick={onBack}>返回商品列表</Button></Space></div>
   <Alert type="info" showIcon message="草稿不会修改现有商品、库存、订单或上架状态。图片、完整规格组合与审核发布待后续验收。"/>
-  {error&&<Alert type="error" showIcon message={error} action={!form?<Button onClick={()=>setRetry(n=>n+1)}>重试</Button>:merchant&&!tenantReady?<Button onClick={()=>setTenantRetry(n=>n+1)}>重试选项</Button>:null}/>}
+  {error&&<Alert type="error" showIcon message={error} action={!form?<Button aria-label="重试" autoInsertSpace={false} onClick={()=>setRetry(n=>n+1)}>重试</Button>:merchant&&!tenantReady?<Button onClick={()=>setTenantRetry(n=>n+1)}>重试选项</Button>:null}/>}
   {(success||savedNotice)&&<Alert type="success" message={success||savedNotice} showIcon/>}
   {!form?!error&&<Card><Spin/> 正在读取商品资料</Card>:<form onSubmit={save}>
    {blocked&&<Alert type="warning" message="SKU记录超过100条，禁止截断保存。"/>}
@@ -108,7 +108,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
      </div></div>)}
     </fieldset>
    </Card>
-   <Card><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button disabled={busy} onClick={onBack}>取消</Button></Space></Card>
+   <Card><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button aria-label="取消" autoInsertSpace={false} htmlType="button" disabled={busy} onClick={onBack}>取消</Button></Space></Card>
   </form>}
  </section>;
 }

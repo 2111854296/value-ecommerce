@@ -116,12 +116,23 @@ def status(path):
             return r.status
     except urllib.error.HTTPError as e:
         return e.code
-for _ in range(20):
-    if status('/admin/')==404:
+paths=['/admin/','/admin/assets/unknown.js','/api/v1/health','/api/v1/auth/login','/api/v1/admin/users']
+# Nginx HUP replaces workers asynchronously. A single 404 is not evidence
+# that every worker has adopted the closed configuration. During transition
+# only denied responses are allowed (the stopped verifier returns 500).
+deadline=time.monotonic()+15
+stable=0
+while time.monotonic()<deadline:
+    observed={path:status(path) for path in paths}
+    assert all(code in (403,404,500) for code in observed.values()), ('rollback exposed protected route',observed)
+    stable=stable+1 if all(code==404 for code in observed.values()) else 0
+    if stable>=4:
         break
     time.sleep(.25)
-for path in ['/admin/','/admin/assets/unknown.js','/api/v1/health','/api/v1/auth/login','/api/v1/admin/users']:
-    assert status(path)==404,path
+assert stable>=4, ('rollback did not converge to closed routes',observed)
+for path in paths:
+    code=status(path)
+    assert code==404,(path,code,404)
 with urllib.request.urlopen(base+'/',timeout=5) as r:
     assert r.read()==pathlib.Path('site/index.html').read_bytes()
 with urllib.request.urlopen('http://127.0.0.1:18765/api/v1/health',timeout=5) as r:
