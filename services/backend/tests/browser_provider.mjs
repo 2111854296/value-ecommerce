@@ -29,10 +29,25 @@ try{
  }
  const a=await browser.newPage(),b=await browser.newPage();
  await login(a,'provider-a',200);await login(b,'provider-b',200);
+ for(const [p,teams,members] of [[a,'2','3'],[b,'1','0']]){
+  for(const [key,value] of [['region_count','1'],['team_count',teams],['membership_count',members]]){
+   const metric=p.getByTestId('metric-'+key);
+   await metric.waitFor();assert.equal(await metric.innerText(),value);
+  }
+  checks++;
+ }
+ const refreshed=a.waitForResponse(r=>r.url().endsWith('/api/v1/provider/overview'));
+ await a.getByRole('button',{name:'刷新概览',exact:true}).click();
+ assert.equal((await refreshed).status(),200);
+ await a.getByTestId('metric-membership_count').waitFor();
+ assert.equal(await a.getByTestId('metric-membership_count').innerText(),'3');checks++;
  await list(a,'regions','Provider Region A','Provider Region B',1);
  await list(b,'regions','Provider Region B','Provider Region A',1);
  await list(a,'teams','Provider Team A Child','Provider Team B',2);
  await list(b,'teams','Provider Team B','Provider Team A Child',1);
+ const parentRow=a.getByRole('row').filter({has:a.getByRole('cell',{name:'Provider Team A',exact:true})}).filter({hasNot:a.getByRole('cell',{name:'Provider Team A Child',exact:true})});
+ assert.equal(await parentRow.getByRole('cell',{name:'2',exact:true}).count(),1);
+ assert.equal(await b.getByRole('row').filter({has:b.getByRole('cell',{name:'Provider Team B',exact:true})}).getByRole('cell',{name:'0',exact:true}).count(),1);checks++;
  assert.equal(await cell(a,'Provider Team A').count(),2);
  assert.equal(await cell(a,'Provider Team C').count(),0);
  checks++;

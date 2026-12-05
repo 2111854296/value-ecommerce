@@ -13,6 +13,7 @@ $db->exec("INSERT INTO service_providers(id,user_id,status) VALUES (401,401,1),(
 $db->exec("INSERT INTO regions(id,code,name,level) VALUES (401,'CI-PW-A','Provider Region A',1),(402,'CI-PW-B','Provider Region B',1),(403,'CI-PW-C','Provider Region C',1)");
 $db->exec("INSERT INTO provider_regions(provider_id,region_id) VALUES (401,401),(402,402),(403,403)");
 $db->exec("INSERT INTO teams(id,provider_id,parent_id,name) VALUES (401,401,NULL,'Provider Team A'),(402,401,401,'Provider Team A Child'),(403,402,NULL,'Provider Team B'),(404,403,NULL,'Provider Team C')");
+$db->exec("INSERT INTO team_members(provider_id,team_id,user_id) VALUES (401,401,401),(401,401,406),(401,402,401),(403,404,403)");
 $db->exec("INSERT INTO merchant_members(merchant_id,user_id,role_id) VALUES (101,406,102)");
 $st=$db->prepare('INSERT INTO auth_credentials(user_id,login_name,password_hash) VALUES (?,?,?)');
 foreach([401=>'provider-a',402=>'provider-b',403=>'provider-disabled',404=>'provider-no-role',405=>'role-no-provider',406=>'provider-test-merchant'] as $id=>$name)$st->execute([$id,$name,password_hash(getenv('VALUE_CI_PASSWORD'),PASSWORD_BCRYPT,['cost'=>10])]);

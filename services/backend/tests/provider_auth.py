@@ -30,9 +30,16 @@ a=login('provider-a')
 b=login('provider-b')
 admin=login('admin',portal='admin')
 for token,name in [(a,'ci-provider-a'),(b,'ci-provider-b')]:
-    assert request('auth/me',200,token=token)=={'user':name,'portal':'provider','permissions':['provider-regions','provider-teams']}
+    assert request('auth/me',200,token=token)=={'user':name,'portal':'provider','permissions':['provider-overview','provider-regions','provider-teams']}
     for path in ['admin/users','admin/providers','merchant/stores','merchant/reconciliation-drafts']:
         request(path,403,token=token)
+request('provider/overview',401)
+request('provider/overview',403,token=admin)
+assert request('provider/overview',200,token=a)=={'region_count':'1','team_count':'2','membership_count':'3'}
+assert request('provider/overview',200,token=b)=={'region_count':'1','team_count':'1','membership_count':'0'}
+for token in [a,b]:
+    for param in ['provider_id=402','region_id=402','team_id=403','merchant_id=102','role=platform-admin']:
+        request('provider/overview?'+param,422,token=token)
 for resource in ['regions','teams']:
     path='provider/'+resource
     request(path,401)
@@ -45,7 +52,8 @@ for resource in ['regions','teams']:
         else:
             names=['Provider Team A','Provider Team A Child'] if suffix=='A' else ['Provider Team B']
             assert result['total']==len(names) and [r['name'] for r in result['items']]==names
-            assert all(set(r)=={'id','name','parent_name'} for r in result['items'])
+            assert all(set(r)=={'id','name','parent_name','membership_count'} for r in result['items'])
+            assert [r['membership_count'] for r in result['items']]==(['2','1'] if suffix=='A' else ['0'])
             if suffix=='A': assert result['items'][1]['parent_name']=='Provider Team A'
         assert all(isinstance(r['id'],str) for r in result['items'])
         assert request(path+'?page=4&page_size=1',200,token=token)['items']==[]
@@ -57,18 +65,22 @@ for resource in ['regions','teams']:
         assert first['total']==second['total']==2 and first['items'][0]['id']!=second['items'][0]['id']
 # A valid merchant session must not gain provider rights.
 merchant=login('provider-test-merchant',portal='merchant',merchant='ci-shop-a')
+request('provider/overview',403,token=merchant)
 request('provider/regions',403,token=merchant)
 request('provider/teams',403,token=merchant)
 login('provider-test-merchant',403)
 script=str(pathlib.Path(__file__).with_name('seed_provider_auth.php').resolve())
 subprocess.run(['php',script,'disable-b'],check=True)
 request('auth/me',403,token=b)
+request('provider/overview',403,token=b)
 request('provider/regions',403,token=b)
 login('provider-b',403)
 subprocess.run(['php',script,'revoke-a'],check=True)
 request('auth/me',403,token=a)
+request('provider/overview',403,token=a)
 request('provider/teams',403,token=a)
 login('provider-a',403)
 request('auth/logout',200,{},a)
+request('provider/overview',401,token=a)
 request('provider/teams',401,token=a)
 print(f'Provider auth HTTP: {count} checks passed (portal, active role, provider scope, pagination, revocation, logout)')

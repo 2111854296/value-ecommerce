@@ -62,6 +62,7 @@ Route::get('api/v1/merchant/supply-sync-drafts', function (\think\Request $reque
 Route::get('api/v1/merchant/supply-audit-events', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-supply-audit-events'); });
 Route::get('api/v1/admin/reconciliation-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-reconciliation-drafts'); });
 Route::get('api/v1/merchant/reconciliation-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-reconciliation-drafts'); });
+Route::get('api/v1/provider/overview', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-overview'); });
 Route::get('api/v1/provider/regions', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-regions'); });
 Route::get('api/v1/provider/teams', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-teams'); });
 Route::miss(function () {

@@ -251,6 +251,7 @@ jobs:
           python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
           python3 -m json.tool services/backend/contracts/supply-read.openapi.json > /dev/null
           python3 -m json.tool services/backend/contracts/reconciliation-read.openapi.json > /dev/null
+          python3 -m json.tool services/backend/contracts/provider-overview.openapi.json > /dev/null
   backend-api:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
     runs-on: ubuntu-latest
