@@ -70,7 +70,13 @@ $max=$base; $max['name']=str_repeat('字',200); check(parse($max)['name']===$max
 // Extension is opt-in; old request hashes and normalized shape are unchanged.
 check(!array_key_exists('attributes',parse($base)));
 $attrs=['spu_code'=>'SPU-001','barcode'=>'0012345678905','search_keywords'=>'苹果 水果','manufacturer_name'=>'合成生产商','origin_country_code'=>'CN','warranty_summary'=>'合成保障摘要','parameters'=>[['parameter_name'=>'净含量','parameter_value'=>'500g'],['parameter_name'=>'储存方式','parameter_value'=>'阴凉处']]];
-check(parse($base+['attributes'=>$attrs])['attributes']===$attrs);
+$normalized=parse($base+['attributes'=>$attrs])['attributes'];
+// PHP strict array equality includes key order. Check every value/type and
+// separately require stable normalized order for the idempotency hash.
+check(count($normalized)===count($attrs));
+foreach ($attrs as $key=>$value) check(array_key_exists($key,$normalized)&&$normalized[$key]===$value);
+check(array_keys($normalized)===['spu_code','barcode','search_keywords','manufacturer_name','warranty_summary','origin_country_code','parameters']);
+check(parse($base+['attributes'=>array_reverse($attrs,true)])['attributes']===$normalized);
 foreach ([null,[],1,'bad'] as $v) reject($base+['attributes'=>$v]);
 foreach (['cost_price','status','review_status','cover_key','merchant_id','inventory','description_html'] as $key) reject($base+['attributes'=>[$key=>'x']]);
 foreach (['cn','CHN','1A',' CN',1] as $v) reject($base+['attributes'=>['origin_country_code'=>$v]]);
