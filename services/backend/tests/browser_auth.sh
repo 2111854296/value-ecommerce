@@ -35,6 +35,9 @@ work=$(mktemp -d)
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   export VALUE_CATALOG_IMAGE_ROOT="$work/catalog-images" VALUE_CI_IMAGE_FIXTURE_DIR="$work/fixtures"
   mkdir -m 0700 "$VALUE_CATALOG_IMAGE_ROOT" "$VALUE_CI_IMAGE_FIXTURE_DIR"
+  export VALUE_CATALOG_LEGACY_IMAGE_ROOT="$work/legacy-images"
+  mkdir -m 0700 "$VALUE_CATALOG_LEGACY_IMAGE_ROOT"
+  cp services/backend/tests/fixtures/ai-demo-products/{SOURCES.json,apple.jpg} "$VALUE_CATALOG_LEGACY_IMAGE_ROOT/"
   php -r '$d=getenv("VALUE_CI_IMAGE_FIXTURE_DIR");$a=imagecreatetruecolor(32,24);imagefill($a,0,0,imagecolorallocate($a,64,128,192));imagepng($a,$d."/front.png");imagefill($a,0,0,imagecolorallocate($a,192,96,32));imagejpeg($a,$d."/side.jpg",90);imagedestroy($a);'
 fi
 pids=()

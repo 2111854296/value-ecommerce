@@ -17,16 +17,17 @@ async function binary(path,{token,signal,file}){
  if(!blob.size||blob.size>2097152)throw Error('INVALID_IMAGE_RESPONSE');
  return blob;
 }
-function Preview({merchant,token,objectKey,onExpired}){
+function Preview({merchant,product,token,objectKey,onExpired}){
  const [url,setUrl]=useState(''),[error,setError]=useState('');
  useEffect(()=>{
   const c=new AbortController();let local='';setUrl('');setError('');
-  if(uploadedKey(objectKey))binary(root+'/content'+query(merchant,objectKey),{token,signal:c.signal}).then(blob=>{
+  const legacy=typeof objectKey==='string'&&/^demo-products\/[a-z0-9-]{1,80}\.jpg$/.test(objectKey)&&!!product;
+  if(uploadedKey(objectKey)||legacy)binary(root+'/content'+query(merchant,objectKey)+(legacy?'&'+new URLSearchParams({product_id:product}):''),{token,signal:c.signal}).then(blob=>{
    if(c.signal.aborted)return;local=URL.createObjectURL(blob);setUrl(local);
   }).catch(e=>{if(c.signal.aborted)return;if(e.status===401)onExpired();else setError(errorText(e));});
   return()=>{c.abort();if(local)URL.revokeObjectURL(local);};
- },[merchant,token,objectKey,onExpired]);
- return <div className="catalog-image-preview" aria-live="polite">{!objectKey?<span>请选择图片查看预览</span>:!uploadedKey(objectKey)?<span>历史图片仅保留关联，真实访问尚待验收</span>:error?<span role="alert">{error}</span>:url?<img data-testid="catalog-image-preview" src={url} alt="已授权商品图片预览" onError={()=>setError('图片解码失败')}/>:<span>正在读取图片</span>}</div>;
+ },[merchant,product,token,objectKey,onExpired]);
+ return <div className="catalog-image-preview" aria-live="polite">{!objectKey?<span>请选择图片查看预览</span>:!uploadedKey(objectKey)&&!(product&&/^demo-products\/[a-z0-9-]{1,80}\.jpg$/.test(objectKey))?<span>图片关联不可预览</span>:error?<span role="alert">{error}</span>:url?<img data-testid="catalog-image-preview" src={url} alt="已授权商品图片预览" onError={()=>setError('图片解码失败')}/>:<span>正在读取图片</span>}</div>;
 }
 function ImageSelect({label,value,items,onChange,disabled}){
  return <label className="editor-field">{label}<select aria-label={label} value={value||''} onChange={e=>onChange(e.target.value)} disabled={disabled}>
@@ -85,7 +86,7 @@ export function ProductMedia({form,change,token,onExpired,disabled,canEnable}){
  <Space wrap><Button htmlType="button" type="primary" aria-label="上传图片" autoInsertSpace={false} loading={uploading} disabled={locked||!file||!merchant} onClick={upload}>上传图片</Button><Button htmlType="button" disabled={locked} onClick={()=>{setError('');setRetry(n=>n+1);}}>刷新图片资源</Button><span role="status">{ready?'商家资源 '+items.length+' 张':'正在读取或资源暂不可用'}</span></Space>
  {error&&<Alert type="error" message={error} showIcon/>}{notice&&<Alert type="success" message={notice} showIcon/>}
  <ImageSelect label="商品主图" value={m.cover_key} items={items} disabled={locked||!ready} onChange={key=>{if(!key&&m.cover_key&&!window.confirm('清除草稿主图关联？'))return;patch('cover_key',key);setPreview(key);}}/>
- <Preview merchant={merchant} token={token} objectKey={preview||m.cover_key} onExpired={onExpired}/>
+ <Preview merchant={merchant} product={form.product_id} token={token} objectKey={preview||m.cover_key} onExpired={onExpired}/>
  {list('gallery','轮播图',20)}
  {list('detail','详情图',50)}
  <div className="editor-skus"><strong>SKU 图片</strong>{form.skus.map((s,i)=><div key={i} className="editor-sku">

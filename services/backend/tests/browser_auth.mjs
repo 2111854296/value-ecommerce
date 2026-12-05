@@ -301,6 +301,13 @@ try{
   await editor.getByLabel('商品名称',{exact:true}).waitFor();
   assert.equal(await editor.getByLabel('商品名称',{exact:true}).inputValue(),'Product A');
   assert.equal(await editor.getByLabel('SKU编码 1',{exact:true}).inputValue(),'SKU-A-DETAIL');
+  const legacyPreview=editor.getByTestId('catalog-image-preview');
+  await legacyPreview.waitFor();
+  await legacyPreview.evaluate(img=>img.decode());
+  assert.equal(await legacyPreview.evaluate(img=>img.naturalWidth),800);
+  assert.equal(await legacyPreview.evaluate(img=>img.naturalHeight),800);
+  if(process.env.VALUE_UI_EVIDENCE_DIR)await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-historical-image-preview.png'),animations:'disabled',fullPage:true});
+  checks+=2;
   assert.equal(await editor.getByLabel('SPU编码',{exact:true}).inputValue(),'BROWSER-LIVE-SPU');
   assert.equal(await editor.getByLabel('商品条码',{exact:true}).inputValue(),'00012345');
   assert.equal(await editor.getByLabel('生产商',{exact:true}).inputValue(),'Browser manufacturer');

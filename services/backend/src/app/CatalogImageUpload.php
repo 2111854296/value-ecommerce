@@ -94,15 +94,62 @@ final class CatalogImageUpload
         return $row;
     }
 
+    // Historical demo assets are an independent, explicitly configured namespace.
+    // Never expose a public path or infer a file's availability from a DB key.
+    private static function legacyContent(PDO $db,string $merchant,string $product,string $key): array
+    {
+        if (!preg_match('/\A[1-9][0-9]{0,19}\z/D',$product)||strlen($product)===20&&strcmp($product,'18446744073709551615')>0) self::invalid();
+        if (!preg_match('/\Ademo-products\/[a-z0-9-]{1,80}\.jpg\z/D',$key)) self::invalid();
+        $args=[$merchant,$product,$key];
+        $found=self::q($db,'SELECT id FROM products WHERE merchant_id=? AND id=? AND BINARY cover_key=?',$args)->fetchColumn()!==false
+            ||self::q($db,"SELECT id FROM product_media WHERE merchant_id=? AND product_id=? AND media_kind='image' AND BINARY object_key=? LIMIT 1",$args)->fetchColumn()!==false
+            ||self::q($db,'SELECT id FROM product_skus WHERE merchant_id=? AND product_id=? AND BINARY image_key=? LIMIT 1',$args)->fetchColumn()!==false;
+        if (!$found) throw new DomainException('NOT_FOUND');
+        $configured=getenv('VALUE_CATALOG_LEGACY_IMAGE_ROOT');
+        if (!$configured||$configured[0]!=='/'||is_link($configured)) throw new \RuntimeException('Legacy image root unavailable');
+        $root=realpath($configured);$public=realpath(dirname(__DIR__).'/public');
+        if ($root===false||$root==='/'||$public===false||!is_dir($root)||!is_readable($root)
+            ||($root===$public||str_starts_with($root,$public.'/')||str_starts_with($public,$root.'/'))
+            ||((fileperms($root)&0077)!==0)) throw new \RuntimeException('Unsafe legacy image root');
+        $manifest=$root.'/SOURCES.json';
+        if (is_link($manifest)||!is_file($manifest)) throw new \RuntimeException('Legacy manifest unavailable');
+        $raw=@file_get_contents($manifest,false,null,0,65537);
+        if ($raw===false||strlen($raw)>65536) throw new \RuntimeException('Invalid legacy manifest');
+        $entries=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
+        if (!is_array($entries)||!array_is_list($entries)) throw new \RuntimeException('Invalid legacy manifest');
+        $matches=array_values(array_filter($entries,static fn($row)=>is_array($row)&&($row['object_key']??null)===$key));
+        if (count($matches)!==1) throw new \RuntimeException('Legacy image not registered in manifest');
+        $entry=$matches[0];$name=substr($key,strlen('demo-products/'));
+        if (($entry['file']??null)!==$name||!is_int($entry['bytes']??null)||$entry['bytes']<1||$entry['bytes']>self::MAX_BYTES
+            ||!is_string($entry['sha256']??null)||!preg_match('/\A[0-9a-f]{64}\z/D',$entry['sha256'])) throw new \RuntimeException('Invalid legacy metadata');
+        $path=$root.'/'.$name;
+        if (is_link($path)||!is_file($path)) throw new \RuntimeException('Legacy image unavailable');
+        $bytes=@file_get_contents($path,false,null,0,self::MAX_BYTES+1);
+        if ($bytes===false||strlen($bytes)!==$entry['bytes']||!hash_equals($entry['sha256'],hash('sha256',$bytes))) throw new \RuntimeException('Legacy image unavailable or corrupt');
+        // Validate actual JPEG content, but serve the original verified bytes.
+        $info=@getimagesizefromstring($bytes);
+        if (!$info||($info['mime']??null)!=='image/jpeg'||$info[0]<1||$info[1]<1||$info[0]>self::MAX_SIDE||$info[1]>self::MAX_SIDE||$info[0]*$info[1]>self::MAX_PIXELS
+            ||(new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes)!=='image/jpeg') throw new \RuntimeException('Invalid legacy image');
+        $im=@imagecreatefromstring($bytes);
+        if (!$im) throw new \RuntimeException('Legacy image decode failed');
+        imagedestroy($im);
+        return ['mime_type'=>'image/jpeg','bytes'=>$bytes];
+    }
+
     public static function read(PDO $db,array $query,bool $content): array
     {
-        $allowed=$content?['merchant_public_id','object_key']:['merchant_public_id'];
+        $allowed=$content?['merchant_public_id','object_key','product_id']:['merchant_public_id'];
         if (array_diff(array_keys($query),$allowed)!==[]||!isset($query['merchant_public_id'])||!is_string($query['merchant_public_id'])||!preg_match('/\A[A-Za-z0-9_-]{1,36}\z/D',$query['merchant_public_id'])) self::invalid();
         self::q($db,'SELECT id FROM catalog_image_assets LIMIT 0');
         $merchant=self::q($db,'SELECT CAST(id AS CHAR) FROM merchants WHERE public_id=? AND status=1',[$query['merchant_public_id']])->fetchColumn();
         if ($merchant===false) throw new DomainException('NOT_FOUND');
         if ($content) {
             if (!isset($query['object_key'])||!is_string($query['object_key'])) self::invalid();
+            if (str_starts_with($query['object_key'],'demo-products/')) {
+                if (!isset($query['product_id'])||!is_string($query['product_id'])) self::invalid();
+                return self::legacyContent($db,$merchant,$query['product_id'],$query['object_key']);
+            }
+            if (array_key_exists('product_id',$query)) self::invalid();
             $row=self::registered($db,$merchant,$query['object_key']);
             return ['mime_type'=>$row['mime_type'],'bytes'=>self::checkedBytes($row)];
         }

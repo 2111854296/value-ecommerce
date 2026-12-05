@@ -30,6 +30,11 @@ cd services/backend/src
 work=$(mktemp -d)
 export VALUE_CATALOG_IMAGE_ROOT="$work/catalog-images"
 mkdir -m 0700 "$VALUE_CATALOG_IMAGE_ROOT"
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  export VALUE_CATALOG_LEGACY_IMAGE_ROOT="$work/legacy-images"
+  mkdir -m 0700 "$VALUE_CATALOG_LEGACY_IMAGE_ROOT"
+  cp ../tests/fixtures/ai-demo-products/{SOURCES.json,apple.jpg,orange.jpg,banana.jpg} "$VALUE_CATALOG_LEGACY_IMAGE_ROOT/"
+fi
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; rm -rf "$work"' EXIT

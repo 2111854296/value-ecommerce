@@ -29,10 +29,11 @@ image=png(3,2)
 route='admin/products/v2/images/upload?merchant_public_id='
 def upload(expected, data=image, mime='image/png', token=admin, shop='ci-shop-a'):
     return req(route+shop,expected,data,mime,token)
-def read_image(expected,shop='ci-shop-a',key=None,token=admin):
+def read_image(expected,shop='ci-shop-a',key=None,token=admin,product=None):
     global count
     params={'merchant_public_id':shop}
     if key is not None: params['object_key']=key
+    if product is not None: params['product_id']=product
     url=BASE+'admin/products/v2/images'+('/content' if key is not None else '')+'?'+urllib.parse.urlencode(params)
     headers={'Accept':'image/png, image/jpeg' if key is not None else 'application/json'}
     if token: headers['Authorization']='Bearer '+token
@@ -43,7 +44,7 @@ def read_image(expected,shop='ci-shop-a',key=None,token=admin):
         assert response.headers.get('Cache-Control')=='no-store'
         data=response.read()
         if expected==200 and key is not None:
-            assert response.headers.get('Content-Type')=='image/png'
+            assert response.headers.get('Content-Type')==('image/jpeg' if key.endswith('.jpg') else 'image/png')
             assert response.headers.get('X-Content-Type-Options')=='nosniff'
             assert response.headers.get('Cross-Origin-Resource-Policy')=='same-origin'
             assert int(response.headers.get('Content-Length'))==len(data)
@@ -101,6 +102,31 @@ else:
     read_image(404,key=second['object_key'])
     read_image(404,key='catalog-images/'+'a'*32+'.png')
     read_image(422,key='../private/secret.jpg')
+    legacy='demo-products/apple.jpg'
+    legacy_root=pathlib.Path(os.environ['VALUE_CATALOG_LEGACY_IMAGE_ROOT'])
+    legacy_path=legacy_root/'apple.jpg'
+    original=legacy_path.read_bytes()
+    read_image(401,key=legacy,product='101',token=None)
+    read_image(403,key=legacy,product='101',token=merchant)
+    read_image(422,key=legacy)
+    read_image(422,key=legacy,product='0')
+    read_image(404,key=legacy,product='102')
+    read_image(404,key=legacy,product='101',shop='ci-shop-b')
+    read_image(404,key='demo-products/banana.jpg',product='101')
+    read_image(422,key=key,product='101')
+    assert read_image(200,key=legacy,product='101')==original
+    legacy_path.rename(legacy_root/'apple.backup')
+    try:
+        read_image(503,key=legacy,product='101')
+        legacy_path.symlink_to(legacy_root/'apple.backup')
+        try: read_image(503,key=legacy,product='101')
+        finally: legacy_path.unlink()
+    finally: (legacy_root/'apple.backup').rename(legacy_path)
+    legacy_path.write_bytes(b'x'*len(original))
+    try: read_image(503,key=legacy,product='101')
+    finally: legacy_path.write_bytes(original)
+    assert read_image(200,key=legacy,product='101')==original
+    print('Catalog historical JPEG: original bytes, scope, missing, symlink, corrupt and recovery checks passed')
     # New product draft references only verified assets of its own merchant.
     body={'merchant_public_id':'ci-shop-a','category_id':'101','platform_category_id':'703','brand_id':'801','name':'CI uploaded image draft','idempotency_key':'catalog-ci-upload-draft-001','skus':[{'sku_code':'CI-UPLOADED-SKU','price':'7.00'}],
           'media':{'cover_key':key,'gallery':[{'object_key':key,'alt_text':'Front'}],'detail':[],'sku_images':[{'sku_code':'CI-UPLOADED-SKU','object_key':key}]}}

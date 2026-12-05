@@ -96,7 +96,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
   {(success||savedNotice)&&<Alert type="success" message={success||savedNotice} showIcon/>}
   {!form?!error&&<Card><Spin/> 正在读取商品资料</Card>:<form onSubmit={save}>
    {blocked&&<Alert type="warning" message="SKU记录超过100条，禁止截断保存。"/>}
-   {route.mode==='edit'&&!draft&&<Alert type="warning" message="已读取正式商品当前支持的基础资料、扩展属性、规格及图片关联。历史图片仅保留关联，真实访问待验收；保存仅生成草稿，不会发布。"/>}
+   {route.mode==='edit'&&!draft&&<Alert type="warning" message="已读取正式商品当前支持的基础资料、扩展属性、规格及图片关联。历史图片需通过授权接口读取，缺失资源会提示错误；保存仅生成草稿，不会发布。"/>}
    <Card title="基础资料" extra={<span>{draft?'草稿 '+draft+' · 版本 '+revision:'尚未保存'}</span>}>
     <fieldset disabled={disabled} className="editor-grid">
      <Option label="所属商家" value={merchant} onChange={v=>{if(v===merchant)return;if(form.mediaForm&&!window.confirm('切换商家将清除当前草稿图片关联，已上传文件仍保留在原商家。确认？'))return;change({...form,merchant_public_id:v,category_id:'',brand_id:'',mediaForm:null,skus:form.skus.map(s=>({...s,imageKey:''}))});}} items={all.merchant} disabled={route.mode!=='new'||!!draft} required/>
