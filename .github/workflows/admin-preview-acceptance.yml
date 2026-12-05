@@ -1,0 +1,107 @@
+name: Admin Preview Acceptance
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths:
+      - '.github/workflows/admin-preview-acceptance.yml'
+      - 'deploy/admin-preview/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-admin-preview-acceptance
+  cancel-in-progress: false
+jobs:
+  isolated-preview:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: value_ecommerce_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated hosted-runner runtime
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends nginx php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - name: Build admin subpath and dependencies
+        run: |
+          (cd apps/admin-console && npm install --ignore-scripts --no-audit --no-fund && npm test && npm run build -- --base=/admin/)
+          (cd services/backend/src && composer install --no-interaction --prefer-dist --no-progress && composer check-platform-reqs)
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Verify real isolated Nginx and PHP-FPM stack
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+          VALUE_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          VALUE_PREVIEW_EVIDENCE: ${{ runner.temp }}/admin-preview-evidence
+        run: bash deploy/admin-preview/verify.sh
+      - name: Package verified frontend and resolved dependency metadata
+        if: success()
+        run: |
+          mkdir -p "$RUNNER_TEMP/admin-preview-package"
+          cp -a apps/admin-console/dist "$RUNNER_TEMP/admin-preview-package/admin"
+          cp apps/admin-console/package-lock.json "$RUNNER_TEMP/admin-preview-package/package-lock.json"
+          cp services/backend/src/composer.lock "$RUNNER_TEMP/admin-preview-package/composer.lock"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/admin-preview-package/REVISION"
+          (cd "$RUNNER_TEMP/admin-preview-package" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: admin-preview-verified-build
+          path: ${{ runner.temp }}/admin-preview-package/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-preview-ui-evidence
+          path: ${{ runner.temp }}/admin-preview-evidence/*.png
+          if-no-files-found: warn
+          retention-days: 7
+  origin-runtime-inventory:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 4
+    steps:
+      - name: Read-only project host runtime and installation permission readiness
+        shell: bash
+        run: |
+          set -eu
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3), "Target host address not confirmed"'
+          test -f "$HOME/.local/share/value-ecommerce-nginx/.value-ecommerce-managed"
+          awk -F= '/^(ID|VERSION_ID)=/{print}' /etc/os-release
+          uname -m
+          for file in /usr/sbin/php-fpm /usr/sbin/php-fpm8.3 /usr/bin/php /usr/bin/php8.3 /usr/bin/mysql /usr/bin/docker /usr/bin/podman; do
+            if test -x "$file"; then printf '%s: executable\n' "$file"; else printf '%s: not detected\n' "$file"; fi
+          done
+          if test -S /var/run/docker.sock; then echo 'Docker socket exists (not accessed)'; else echo 'Docker socket not detected'; fi
+          if command -v sudo >/dev/null && timeout 5 sudo -n -l /usr/bin/apt-get install php8.3-fpm php8.3-mysql php8.3-mbstring >/dev/null 2>&1; then
+            echo 'Noninteractive exact apt install policy: permitted (not executed)'
+          else
+            echo 'Noninteractive exact apt install policy: not confirmed'
+          fi
+          if test "$(df -Pk "$HOME" | awk 'NR==2 {print $4}')" -ge 5242880; then echo 'Home filesystem available space: at least 5 GiB'; else echo 'Home filesystem available space: below 5 GiB'; fi
+          echo 'No installation, privilege change, database connection, or deployment performed on origin.'

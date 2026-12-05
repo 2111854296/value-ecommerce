@@ -1,0 +1,20 @@
+; Loopback CI worker only. All database credentials are ephemeral process environment values.
+[global]
+pid = @WORK@/fpm.pid
+error_log = @WORK@/fpm.log
+daemonize = no
+[preview]
+listen = @WORK@/fpm.sock
+listen.mode = 0600
+pm = static
+pm.max_children = 2
+clear_env = yes
+env[VALUE_DB_HOST] = $VALUE_DB_HOST
+env[VALUE_DB_PORT] = $VALUE_DB_PORT
+env[VALUE_DB_NAME] = $VALUE_DB_NAME
+env[VALUE_DB_USER] = $VALUE_DB_USER
+env[VALUE_DB_PASSWORD] = $VALUE_DB_PASSWORD
+security.limit_extensions = .php
+php_admin_flag[display_errors] = off
+php_admin_flag[log_errors] = on
+php_admin_value[error_log] = @WORK@/php.log
