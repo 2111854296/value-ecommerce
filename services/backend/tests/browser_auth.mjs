@@ -164,20 +164,34 @@ try{
   await editor.getByRole('combobox',{name:'SKU 2 规格组 1',exact:true}).selectOption('1');
   await editor.getByRole('button',{name:'管理商品图片',exact:true}).click();
   const mediaRoot=editor.getByLabel('选择本地商品图片',{exact:true});
-  const uploadFixture=async name=>{
+  const cover=editor.getByRole('combobox',{name:'商品主图',exact:true});
+  const resourceKeys=()=>cover.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value).filter(Boolean));
+  await editor.getByText('商家资源 0 张',{exact:true}).waitFor();
+  const uploadFixture=async (name,expectedCount)=>{
+   const before=await resourceKeys();
+   assert.equal(before.length,expectedCount-1);
    await mediaRoot.setInputFiles(join(process.env.VALUE_CI_IMAGE_FIXTURE_DIR,name));
-   const response=admin.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/admin/products/v2/images/upload')&&r.request().method()==='POST');
+   const response=admin.waitForResponse(r=>{const u=new URL(r.url());return u.pathname.endsWith('/admin/products/v2/images/upload')&&u.searchParams.get('merchant_public_id')==='ci-shop-a'&&r.request().method()==='POST';});
    await editor.getByRole('button',{name:'上传图片',exact:true}).click();
    const res=await response;assert.equal(res.status(),200);
-   const d=(await res.json()).data;
+   // Chromium may evict inspector response bodies during long full-page sessions.
+   // The actual app must consume the response and refresh the authorized resource list.
    await editor.getByText('图片已上传至商家资源库，请选择关联位置',{exact:true}).waitFor();
-   return d.object_key;
+   await editor.getByText('商家资源 '+expectedCount+' 张',{exact:true}).waitFor();
+   const after=await resourceKeys();
+   assert.equal(after.length,expectedCount);
+   assert.ok(before.every(k=>after.includes(k)),'previously registered resources remain listed');
+   const added=after.filter(k=>!before.includes(k));
+   assert.equal(added.length,1);
+   assert.match(added[0],/^catalog-images\/[0-9a-f]{32}\.(jpg|png)$/);
+   assert.ok(added[0].endsWith(name.endsWith('.png')?'.png':'.jpg'));
+   return added[0];
   };
-  const imageA=await uploadFixture('front.png');
-  const imageB=await uploadFixture('side.jpg');
-  const cover=editor.getByRole('combobox',{name:'商品主图',exact:true});
-  await cover.locator('option[value="'+imageB+'"]').waitFor({state:'attached'});
+  const imageA=await uploadFixture('front.png',1);
+  const imageB=await uploadFixture('side.jpg',2);
+  const coverContent=admin.waitForResponse(r=>{const u=new URL(r.url());return u.pathname.endsWith('/admin/products/v2/images/content')&&u.searchParams.get('merchant_public_id')==='ci-shop-a'&&u.searchParams.get('object_key')===imageA;});
   await cover.selectOption(imageA);
+  assert.equal((await coverContent).status(),200);
   await editor.getByTestId('catalog-image-preview').waitFor();
   await editor.getByTestId('catalog-image-preview').evaluate(img=>img.decode());
   assert.equal(await editor.getByTestId('catalog-image-preview').evaluate(img=>img.naturalWidth),32);
