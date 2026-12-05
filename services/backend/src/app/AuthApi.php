@@ -47,7 +47,7 @@ final class AuthApi
 
     // Default deny; current role assignments are loaded for every request.
     private const GRANTS = [
-        'platform-admin' => ['admin-users','admin-merchants','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events','admin-supply-suppliers','admin-supply-mappings','admin-supply-sync-drafts','admin-supply-audit-events','admin-reconciliation-drafts'],
+        'platform-admin' => ['admin-users','admin-merchants','admin-stores','admin-products','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events','admin-supply-suppliers','admin-supply-mappings','admin-supply-sync-drafts','admin-supply-audit-events','admin-reconciliation-drafts'],
         'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory','merchant-contribution-accounts','merchant-contribution-entries','merchant-voucher-accounts','merchant-voucher-intents','merchant-concession-drafts','merchant-tip-intents','merchant-ad-content','merchant-ad-view-reports','merchant-video-content','merchant-video-versions','merchant-video-products','merchant-video-reviews','merchant-supply-suppliers','merchant-supply-mappings','merchant-supply-sync-drafts','merchant-supply-audit-events','merchant-reconciliation-drafts'],
         'merchant-staff' => ['merchant-stores','merchant-products'],
         'provider-owner' => ['provider-overview','provider-regions','provider-teams'],
@@ -167,6 +167,31 @@ final class AuthApi
                 $db->commit();
                 return self::ok(['record'=>$record,'children'=>array_slice($children,0,100),'truncated'=>count($children)>100]);
             }
+            // Platform master data detail is a fixed, whitelisted projection.
+            if ($detail && in_array($kind,['admin-users','admin-merchants','admin-stores','admin-products'],true)) {
+                $publicKind=in_array($kind,['admin-users','admin-merchants'],true);
+                $id=$request->get($publicKind?'public_id':'record_id');
+                if ($publicKind) {
+                    if (!is_string($id)||!preg_match('/^[A-Za-z0-9_-]{1,36}$/D',$id)||$request->get('record_id')!==null) return self::error('INVALID_REQUEST',422);
+                } else {
+                    if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0)||$request->get('public_id')!==null) return self::error('INVALID_REQUEST',422);
+                }
+                $sql=match($kind){
+                    'admin-users'=>"SELECT u.public_id,u.status,u.created_at,CAST((SELECT COUNT(*) FROM orders o WHERE o.buyer_id=u.id) AS CHAR) AS order_count FROM users u WHERE u.public_id=?",
+                    'admin-merchants'=>"SELECT m.public_id,m.name,m.status,m.created_at,CAST((SELECT COUNT(*) FROM stores s WHERE s.merchant_id=m.id) AS CHAR) AS store_count,CAST((SELECT COUNT(*) FROM products p WHERE p.merchant_id=m.id) AS CHAR) AS product_count FROM merchants m WHERE m.public_id=?",
+                    'admin-stores'=>"SELECT CAST(s.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,s.name,s.status,CAST((SELECT COUNT(*) FROM inventory i WHERE i.merchant_id=s.merchant_id AND i.store_id=s.id) AS CHAR) AS inventory_count FROM stores s JOIN merchants m ON m.id=s.merchant_id WHERE s.id=CAST(? AS UNSIGNED)",
+                    'admin-products'=>"SELECT CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,p.name,c.name AS category_name,p.status,CAST((SELECT COUNT(*) FROM product_skus k WHERE k.merchant_id=p.merchant_id AND k.product_id=p.id) AS CHAR) AS sku_count FROM products p JOIN merchants m ON m.id=p.merchant_id JOIN product_categories c ON c.merchant_id=p.merchant_id AND c.id=p.category_id WHERE p.id=CAST(? AS UNSIGNED)"
+                };
+                $db->beginTransaction();
+                $record=self::query($db,$sql,[$id])->fetch();
+                if(!$record){$db->commit();return self::error('NOT_FOUND',404);}
+                $skus=[];
+                if($kind==='admin-products'){
+                    $skus=self::query($db,"SELECT CAST(k.id AS CHAR) AS id,k.sku_code,CAST(k.price AS CHAR) AS price FROM product_skus k JOIN products p ON p.merchant_id=k.merchant_id AND p.id=k.product_id WHERE p.id=CAST(? AS UNSIGNED) ORDER BY k.id LIMIT 101",[$id])->fetchAll();
+                }
+                $db->commit();
+                return self::ok(['record'=>$record,'skus'=>array_slice($skus,0,100),'truncated'=>count($skus)>100]);
+            }
             if ($detail && $kind==='admin-risk-cases') {
                 $id=$request->get('case_id');
                 if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
@@ -214,6 +239,8 @@ final class AuthApi
                 'provider-teams'=>["SELECT CAST(t.id AS CHAR) AS id,t.name,p.name AS parent_name,CAST((SELECT COUNT(*) FROM team_members tm WHERE tm.provider_id=t.provider_id AND tm.team_id=t.id) AS CHAR) AS membership_count FROM teams t JOIN service_providers sp ON sp.id=t.provider_id LEFT JOIN teams p ON p.provider_id=t.provider_id AND p.id=t.parent_id JOIN user_roles ur ON ur.user_id=sp.user_id JOIN roles ro ON ro.id=ur.role_id AND ro.scope='provider' AND ro.code='provider-owner' JOIN users u ON u.id=sp.user_id AND u.status=1 WHERE sp.user_id=? AND sp.status=1 ORDER BY t.id",[(int)$s['user_id']]],
                 'admin-users'=>['SELECT public_id,status,created_at FROM users ORDER BY id',[]],
                 'admin-merchants'=>['SELECT public_id,name,status FROM merchants ORDER BY id',[]],
+                'admin-stores'=>["SELECT CAST(s.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,s.name,s.status FROM stores s JOIN merchants m ON m.id=s.merchant_id ORDER BY s.id",[]],
+                'admin-products'=>["SELECT CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,p.name,c.name AS category_name,p.status FROM products p JOIN merchants m ON m.id=p.merchant_id JOIN product_categories c ON c.merchant_id=p.merchant_id AND c.id=p.category_id ORDER BY p.id",[]],
                 'merchant-stores'=>['SELECT id,name,status FROM stores WHERE merchant_id=? ORDER BY id',[$merchant]],
                 'merchant-products'=>['SELECT id,name,status FROM products WHERE merchant_id=? ORDER BY id',[$merchant]],
                 'admin-orders'=>['SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id ORDER BY o.id',[]],

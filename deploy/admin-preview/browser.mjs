@@ -103,6 +103,27 @@ try{
  await page.getByRole('cell',{name:'ci-admin',exact:true}).waitFor();
  await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-users.png'),animations:'disabled'});
  checks++;
+ await page.getByRole('button',{name:'查看用户详情 ci-admin',exact:true}).click();
+ await page.getByTestId('master-detail').getByText('关联订单记录数',{exact:true}).waitFor();
+ await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-user-detail.png'),animations:'disabled'});
+ await page.getByRole('button',{name:'关闭基础详情',exact:true}).click();
+ await page.getByTestId('master-detail').waitFor({state:'detached'});checks++;
+ for(const [parentKey,childKey,endpoint,cell,detailButton,detailText] of [
+  ['merchants','merchants-2','merchants','Shop A','查看商家详情 ci-shop-a','门店记录数'],
+  ['merchants','merchants-3','stores','Store A','查看门店详情 101','库存记录数'],
+  ['products','products-1','products','Product A','查看商品详情 101','SKU-A-DETAIL']
+ ]){
+  const nav=page.getByTestId('nav-'+childKey);
+  if(!await nav.isVisible())await page.getByTestId('nav-'+parentKey).click();
+  await nav.click();
+  await page.getByRole('cell',{name:cell,exact:true}).waitFor();
+  await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-'+endpoint+'.png'),animations:'disabled'});
+  await page.getByRole('button',{name:detailButton,exact:true}).click();
+  await page.getByTestId('master-detail').getByText(detailText,{exact:true}).waitFor();
+  await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-'+endpoint+'-detail.png'),animations:'disabled'});
+  await page.getByRole('button',{name:'关闭基础详情',exact:true}).click();
+  await page.getByTestId('master-detail').waitFor({state:'detached'});checks++;
+ }
  const me=await http('/api/v1/auth/me',200,{headers:{Authorization:'Bearer '+token}});
  assert.equal((await me.json()).data.portal,'admin');
  const logout=page.waitForResponse(r=>r.url()===base+'/api/v1/auth/logout');

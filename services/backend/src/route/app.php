@@ -10,6 +10,12 @@ Route::post('api/v1/auth/logout', function (\think\Request $request) { return \a
 Route::get('api/v1/auth/me', function (\think\Request $request) { return \app\AuthApi::read($request,'me'); });
 Route::get('api/v1/admin/users', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users'); });
 Route::get('api/v1/admin/merchants', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-merchants'); });
+Route::get('api/v1/admin/users/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users',true); });
+Route::get('api/v1/admin/merchants/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-merchants',true); });
+Route::get('api/v1/admin/stores', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-stores'); });
+Route::get('api/v1/admin/stores/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-stores',true); });
+Route::get('api/v1/admin/products', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products'); });
+Route::get('api/v1/admin/products/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',true); });
 Route::get('api/v1/merchant/stores', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-stores'); });
 Route::get('api/v1/merchant/products', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products'); });
 Route::get('api/v1/admin/orders', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-orders'); });

@@ -18,4 +18,6 @@ Object.assign(livePages,{"products-4":["admin/supply-suppliers","供应商档案
 
 Object.assign(livePages,{"finance-2":["admin/reconciliation-drafts","未验证对账草稿"]});
 
+Object.assign(livePages,{"merchants-3":["admin/stores","门店管理"],"products-1":["admin/products","商品管理"]});
+
 export const pagePermission=key=>livePages[key]?.[0].replace('/','-');

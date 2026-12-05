@@ -1,0 +1,775 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Platform master data read API",
+    "version": "0.1.0",
+    "description": "Platform-admin only. Real MySQL reads, no credentials, role changes or writes."
+  },
+  "paths": {
+    "/api/v1/admin/stores": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized database response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "limit",
+                        "page",
+                        "page_size",
+                        "total"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "merchant_public_id",
+                              "merchant_name",
+                              "name",
+                              "status"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "merchant_public_id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_-]{1,36}$"
+                              },
+                              "merchant_name": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "422": {
+            "description": "Invalid query"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized database response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "limit",
+                        "page",
+                        "page_size",
+                        "total"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "merchant_public_id",
+                              "merchant_name",
+                              "name",
+                              "category_name",
+                              "status"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "merchant_public_id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_-]{1,36}$"
+                              },
+                              "merchant_name": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "category_name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "422": {
+            "description": "Invalid query"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/detail": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,36}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized database response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record",
+                        "skus",
+                        "truncated"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "status",
+                            "created_at",
+                            "order_count"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,36}$"
+                            },
+                            "status": {
+                              "type": "integer"
+                            },
+                            "created_at": {
+                              "type": "string"
+                            },
+                            "order_count": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            }
+                          }
+                        },
+                        "skus": {
+                          "type": "array",
+                          "maxItems": 0,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "sku_code",
+                              "price"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "sku_code": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "string",
+                                "pattern": "^[0-9]+\\.[0-9]{2}$"
+                              }
+                            }
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "422": {
+            "description": "Invalid query"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/merchants/detail": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,36}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized database response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record",
+                        "skus",
+                        "truncated"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "name",
+                            "status",
+                            "created_at",
+                            "store_count",
+                            "product_count"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,36}$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "integer"
+                            },
+                            "created_at": {
+                              "type": "string"
+                            },
+                            "store_count": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "product_count": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            }
+                          }
+                        },
+                        "skus": {
+                          "type": "array",
+                          "maxItems": 0,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "sku_code",
+                              "price"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "sku_code": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "string",
+                                "pattern": "^[0-9]+\\.[0-9]{2}$"
+                              }
+                            }
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "422": {
+            "description": "Invalid query"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/stores/detail": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized database response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record",
+                        "skus",
+                        "truncated"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "merchant_public_id",
+                            "merchant_name",
+                            "name",
+                            "status",
+                            "inventory_count"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,19}$"
+                            },
+                            "merchant_public_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,36}$"
+                            },
+                            "merchant_name": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "integer"
+                            },
+                            "inventory_count": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            }
+                          }
+                        },
+                        "skus": {
+                          "type": "array",
+                          "maxItems": 0,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "sku_code",
+                              "price"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "sku_code": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "string",
+                                "pattern": "^[0-9]+\\.[0-9]{2}$"
+                              }
+                            }
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "422": {
+            "description": "Invalid query"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/detail": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized database response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record",
+                        "skus",
+                        "truncated"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "merchant_public_id",
+                            "merchant_name",
+                            "name",
+                            "category_name",
+                            "status",
+                            "sku_count"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,19}$"
+                            },
+                            "merchant_public_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,36}$"
+                            },
+                            "merchant_name": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "category_name": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "integer"
+                            },
+                            "sku_count": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            }
+                          }
+                        },
+                        "skus": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "sku_code",
+                              "price"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "sku_code": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "string",
+                                "pattern": "^[0-9]+\\.[0-9]{2}$"
+                              }
+                            }
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "422": {
+            "description": "Invalid query"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

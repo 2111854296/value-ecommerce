@@ -38,6 +38,50 @@ assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merc
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
+# Platform master data: scope, exact fields, pagination and detail projections.
+for kind,expected,fields in [
+ ('stores',{'Store A','Store B'},{'id','merchant_public_id','merchant_name','name','status'}),
+ ('products',{'Product A','Product B'},{'id','merchant_public_id','merchant_name','name','category_name','status'})
+]:
+    route='admin/'+kind
+    request(route,401)
+    for other in [a,b]: request(route,403,token=other)
+    rows=request(route,200,token=admin)
+    assert rows['total']==2 and {row['name'] for row in rows['items']}==expected
+    assert all(set(row)==fields and isinstance(row['id'],str) for row in rows['items'])
+    one=request(route+'?page=1&page_size=1',200,token=admin)
+    two=request(route+'?page=2&page_size=1',200,token=admin)
+    assert one['total']==two['total']==2 and one['items']+two['items']==rows['items']
+    assert request(route+'?page=3&page_size=1',200,token=admin)['items']==[]
+    for query in ['page=0','page_size=101','merchant_id=101','role=platform-admin']: request(route+'?'+query,422,token=admin)
+details=[
+ ('users','public_id','ci-no-role',{'public_id','status','created_at','order_count'}),
+ ('merchants','public_id','ci-shop-a',{'public_id','name','status','created_at','store_count','product_count'}),
+ ('stores','record_id','101',{'id','merchant_public_id','merchant_name','name','status','inventory_count'}),
+ ('products','record_id','101',{'id','merchant_public_id','merchant_name','name','category_name','status','sku_count'})
+]
+for kind,param,value,fields in details:
+    route='admin/'+kind+'/detail'
+    query='?'+param+'='+value
+    request(route+query,401)
+    for other in [a,b]: request(route+query,403,token=other)
+    data=request(route+query,200,token=admin)
+    assert set(data)=={'record','skus','truncated'} and set(data['record'])==fields and data['truncated'] is False
+    assert data['record']['public_id' if param=='public_id' else 'id']==value
+    if kind=='products':
+        assert data['record']['category_name']=='Category A' and data['record']['sku_count']=='1'
+        assert data['skus']==[{'id':'201','sku_code':'SKU-A-DETAIL','price':'12.50'}]
+    else:
+        assert data['skus']==[]
+        if kind=='users': assert data['record']['order_count']=='2'
+        if kind=='merchants': assert data['record']['store_count']==data['record']['product_count']=='1'
+        if kind=='stores': assert data['record']['inventory_count']=='1'
+    request(route,422,token=admin)
+    request(route+'?'+param+'[]=101',422,token=admin)
+    request(route+query+'&role=platform-admin',422,token=admin)
+    request(route+query+'&merchant_id=101',422,token=admin)
+    request(route+'?'+param+'='+('missing-master' if param=='public_id' else '18446744073709551615'),404,token=admin)
+    request(route+'?'+param+'='+('x%20y' if param=='public_id' else '18446744073709551616'),422,token=admin)
 request('admin/users',403,token=a)
 request('merchant/stores',403,token=admin)
 assert [x['name'] for x in request('merchant/stores',200,token=a)['items']]==['Store A']
