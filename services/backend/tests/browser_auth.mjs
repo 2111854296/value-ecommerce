@@ -163,6 +163,38 @@ try{
   await editor.getByText('SKU规格组合重复，请调整SKU 2',{exact:true}).waitFor();
   await editor.getByRole('combobox',{name:'SKU 2 规格组 1',exact:true}).selectOption('1');
   await editor.getByRole('button',{name:'管理商品图片',exact:true}).click();
+  // Observe the actual browser fetch at its call site, not an inspector cache
+  // or a synthetic response. Record only non-sensitive metadata, never body bytes.
+  await admin.evaluate(()=>{
+   const realFetch=window.fetch;
+   window.__ciImageHttp=[];
+   window.fetch=async function(input,init){
+    const u=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,location.href);
+    if(u.origin!==location.origin||!u.pathname.startsWith('/api/v1/admin/products/v2/images'))return realFetch.call(this,input,init);
+    const entry={path:u.pathname,method:init?.method||'GET',merchant:u.searchParams.get('merchant_public_id'),key:u.searchParams.get('object_key'),status:null};
+    window.__ciImageHttp.push(entry);
+    try{
+     const response=await realFetch.call(this,input,init);
+     entry.status=response.status;
+     return response;
+    }catch(err){entry.error=err?.name||'FetchError';throw err;}
+   };
+  });
+  const imageHttpCount=()=>admin.evaluate(()=>window.__ciImageHttp.length);
+  async function waitImageHttp(since,suffix,method,key=null){
+   try{
+    const record=await admin.waitForFunction(({since,suffix,method,key})=>window.__ciImageHttp?.slice(since).find(e=>e.path.endsWith(suffix)&&e.method===method&&(key===null||e.key===key)&&(e.status!==null||e.error)),{since,suffix,method,key},{timeout:15000});
+    const result=await record.jsonValue();
+    assert.equal(result.merchant,'ci-shop-a','actual image request tenant');
+    assert.equal(result.status,200,'actual image response: '+suffix+' '+(result.error||''));
+   }catch(err){
+    // Diagnostic is deliberately limited to method/path/status/error. No headers,
+    // credentials, file contents, response bodies, or screenshots enter logs.
+    const requests=await admin.evaluate(()=>window.__ciImageHttp?.map(({path,method,merchant,status,error})=>({path,method,merchant,status,error}))||[]);
+    console.log('Image HTTP diagnostics: '+JSON.stringify(requests));
+    throw err;
+   }
+  }
   const mediaRoot=editor.getByLabel('选择本地商品图片',{exact:true});
   const cover=editor.getByRole('combobox',{name:'商品主图',exact:true});
   const resourceKeys=()=>cover.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value).filter(Boolean));
@@ -171,9 +203,12 @@ try{
    const before=await resourceKeys();
    assert.equal(before.length,expectedCount-1);
    await mediaRoot.setInputFiles(join(process.env.VALUE_CI_IMAGE_FIXTURE_DIR,name));
-   const response=admin.waitForResponse(r=>{const u=new URL(r.url());return u.pathname.endsWith('/admin/products/v2/images/upload')&&u.searchParams.get('merchant_public_id')==='ci-shop-a'&&r.request().method()==='POST';});
+   const since=await imageHttpCount();
+   const selected=await mediaRoot.evaluate(el=>({type:el.files[0]?.type,size:el.files[0]?.size}));
+   assert.equal(selected.type,name.endsWith('.png')?'image/png':'image/jpeg');
+   assert.ok(selected.size>0&&selected.size<=2097152);
    await editor.getByRole('button',{name:'上传图片',exact:true}).click();
-   const res=await response;assert.equal(res.status(),200);
+   await waitImageHttp(since,'/images/upload','POST');
    // Chromium may evict inspector response bodies during long full-page sessions.
    // The actual app must consume the response and refresh the authorized resource list.
    await editor.getByText('图片已上传至商家资源库，请选择关联位置',{exact:true}).waitFor();
@@ -189,9 +224,9 @@ try{
   };
   const imageA=await uploadFixture('front.png',1);
   const imageB=await uploadFixture('side.jpg',2);
-  const coverContent=admin.waitForResponse(r=>{const u=new URL(r.url());return u.pathname.endsWith('/admin/products/v2/images/content')&&u.searchParams.get('merchant_public_id')==='ci-shop-a'&&u.searchParams.get('object_key')===imageA;});
+  const beforeCover=await imageHttpCount();
   await cover.selectOption(imageA);
-  assert.equal((await coverContent).status(),200);
+  await waitImageHttp(beforeCover,'/images/content','GET',imageA);
   await editor.getByTestId('catalog-image-preview').waitFor();
   await editor.getByTestId('catalog-image-preview').evaluate(img=>img.decode());
   assert.equal(await editor.getByTestId('catalog-image-preview').evaluate(img=>img.naturalWidth),32);
