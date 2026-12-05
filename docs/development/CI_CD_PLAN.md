@@ -427,3 +427,9 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## CI-24 首轮失败及修复重测
 实际被测 Commit `a67bc5ae53eb133a2e8760c9f3cbd46312beee36`，[Run 47449722308](https://github.com/2111854296/value-ecommerce/actions/runs/47449722308) completed/failure，4/5 Job 成功。database-migration 145448114897：48表89外键、非法引用及唯一键拒绝、回滚与原订单库存账户不变；browser-integration 145448114746：83项真实Chromium通过；admin-build 145448114976、merchant-build 145448114924 成功。backend-api 145448115182 失败：2026-12-04T23:49:48.5178432Z PHP Warning: Object of class PDOStatement could not be converted to int，reconciliation_drafts.php 第44行，随后 Failed: rejections create no records，退出255。此前新对账服务的25项断言（含并发及唯一记录）通过，末两项未完成。根因是测试将PDOStatement对象转int而非取SQL COUNT(*)标量；本次仅添加fetchColumn()，保留原预期5条记录及其后保护表不变断言，不降低验收标准，不改业务代码。完整Foundation CI重测，未通过不得标记DB-18A完成或进入DB-18B。
+
+## 第二十四批最终验收 CI-24
+重测代码 Commit `fdd8e108c8e81953f822f695c266add6de078b23`，[Run 47451443812](https://github.com/2111854296/value-ecommerce/actions/runs/47451443812) completed/success，5/5 Job。database-migration 145453957706：48表89外键、负向约束、回滚与原数据不变；backend-api 145453957791：365项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险、33项供应链、27项对账专项真实MySQL通过；browser-integration 145453957729：83项真实Chromium；admin-build 145453957455、merchant-build 145453957812 成功。2026-12-05T00:03:29.1504771Z Reconciliation drafts real MySQL: 27 checks passed (authorization, tenant scope, decimal exactness, replay, concurrency, no payment or settlement)。原测试计数读取错误已修复验证，DB-18A（暂定编号）内部对账草稿验收通过。
+
+## 第二十五批 DB-18B（暂定）对账草稿两端只读联调（待CI）
+新增 GET /api/v1/admin/reconciliation-drafts 与 /api/v1/merchant/reconciliation-drafts，统一服务端分页、权限、租户范围；两端财务原对账子入口改为“未验证对账草稿”，一级菜单17/14不变。仅平台管理员或本商家owner查询，店员默认拒绝；返回记录/商家/订单公开编号、订单金额快照与未验证报告金额（精确十进制字符串）、草稿状态及时间，不返回内部操作人、证据哈希、请求键。金额相同不代表已到账，未核验币种或渠道，不执行差额确认、付款、退款、结算、奖励、提现或外部请求；结算记录仍占位。合成夹具测试金额相同、零报告及不一致记录、HTTP分页与双商家隔离、店员拒绝、Chromium实际菜单联调；无新增数据库表，预计仍48表89外键。独立OpenAPI草案仅JSON语法检查，完整契约验证待完善。CI成功后按原45天计划核对剩余后端及后台基础任务，继续服务商工作台前置准备，APP最后。

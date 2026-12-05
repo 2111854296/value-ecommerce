@@ -13,6 +13,7 @@ php services/backend/tests/seed_engagement_reads.php
 php services/backend/tests/seed_video_reads.php
 php services/backend/tests/seed_risk_reads.php
 php services/backend/tests/seed_supply_reads.php
+php services/backend/tests/seed_reconciliation_reads.php
 cd services/backend/src
 work=$(mktemp -d)
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
@@ -86,4 +87,6 @@ DELETE FROM supply_suppliers WHERE supplier_key IN ('ci-supply-read-a','ci-suppl
 SQL
 php ../tests/supply_drafts.php
 
+# Remove dedicated synthetic reconciliation read fixtures in CI only.
+docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "DELETE FROM reconciliation_drafts WHERE request_key IN ('ci-recon-read-a','ci-recon-read-zero','ci-recon-read-b')"
 php ../tests/reconciliation_drafts.php

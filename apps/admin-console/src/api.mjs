@@ -16,4 +16,6 @@ export const livePages={"users-1":["admin/users","用户列表"],"merchants-2":[
 
 Object.assign(livePages,{"products-4":["admin/supply-suppliers","供应商档案"],"products-5":["admin/supply-mappings","供应链商品映射"],"products-6":["admin/supply-sync-drafts","供应链同步草稿"],"products-7":["admin/supply-audit-events","供应链操作审计"]});
 
+Object.assign(livePages,{"finance-2":["admin/reconciliation-drafts","未验证对账草稿"]});
+
 export const pagePermission=key=>livePages[key]?.[0].replace('/','-');

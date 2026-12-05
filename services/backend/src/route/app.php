@@ -60,6 +60,8 @@ Route::get('api/v1/merchant/supply-suppliers', function (\think\Request $request
 Route::get('api/v1/merchant/supply-mappings', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-supply-mappings'); });
 Route::get('api/v1/merchant/supply-sync-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-supply-sync-drafts'); });
 Route::get('api/v1/merchant/supply-audit-events', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-supply-audit-events'); });
+Route::get('api/v1/admin/reconciliation-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-reconciliation-drafts'); });
+Route::get('api/v1/merchant/reconciliation-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-reconciliation-drafts'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

@@ -242,3 +242,12 @@ Job 145148300037 成功；继续 lockfile、浏览器验收、分包及实际认
 已验证代码 Commit `c8b6d337a3d5e4459ae4da98efce352b4476b0bb`，[Run 47448448486](https://github.com/2111854296/value-ecommerce/actions/runs/47448448486) completed/success，5/5 Job。backend-api 145443805641：365项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险审核、33项供应链专项通过；browser-integration 145443805588：83项真实Chromium；database-migration 145443805472：47表87外键；admin-build 145443805147、merchant-build 145443805422 成功。2026-12-04T23:40:43.4130892Z Real Chromium login/list/logout/tenant checks passed: 83。DB-15C两端只读管理验收通过。
 
 - [x] DB-15C 两端供应链只读联调，CI-23通过。
+
+## 第二十四批最终验收 CI-24
+重测代码 Commit `fdd8e108c8e81953f822f695c266add6de078b23`，[Run 47451443812](https://github.com/2111854296/value-ecommerce/actions/runs/47451443812) completed/success，5/5 Job。database-migration 145453957706：48表89外键、负向约束、回滚与原数据不变；backend-api 145453957791：365项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险、33项供应链、27项对账专项真实MySQL通过；browser-integration 145453957729：83项真实Chromium；admin-build 145453957455、merchant-build 145453957812 成功。2026-12-05T00:03:29.1504771Z Reconciliation drafts real MySQL: 27 checks passed (authorization, tenant scope, decimal exactness, replay, concurrency, no payment or settlement)。原测试计数读取错误已修复验证，DB-18A（暂定编号）内部对账草稿验收通过。
+
+## 第二十五批 DB-18B（暂定）对账草稿两端只读联调（待CI）
+新增 GET /api/v1/admin/reconciliation-drafts 与 /api/v1/merchant/reconciliation-drafts，统一服务端分页、权限、租户范围；两端财务原对账子入口改为“未验证对账草稿”，一级菜单17/14不变。仅平台管理员或本商家owner查询，店员默认拒绝；返回记录/商家/订单公开编号、订单金额快照与未验证报告金额（精确十进制字符串）、草稿状态及时间，不返回内部操作人、证据哈希、请求键。金额相同不代表已到账，未核验币种或渠道，不执行差额确认、付款、退款、结算、奖励、提现或外部请求；结算记录仍占位。合成夹具测试金额相同、零报告及不一致记录、HTTP分页与双商家隔离、店员拒绝、Chromium实际菜单联调；无新增数据库表，预计仍48表89外键。独立OpenAPI草案仅JSON语法检查，完整契约验证待完善。CI成功后按原45天计划核对剩余后端及后台基础任务，继续服务商工作台前置准备，APP最后。
+
+- [x] DB-18A（暂定）内部对账草稿基础，CI-24修复后通过。
+- [ ] DB-18B（暂定）对账草稿只读联调，待CI-25。

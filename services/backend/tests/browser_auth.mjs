@@ -90,6 +90,9 @@ try{
  await admin.getByRole('button',{name:'关闭风险详情',exact:true}).click();
  await panel.waitFor({state:'detached'});checks++;
  await list(admin,'风控审核','审核操作日志','risk','risk-3','记录完成');
+ await list(admin,'结算与对账','未验证对账草稿','finance','finance-2','31.49');
+ assert.equal(await admin.getByRole('cell',{name:'CI-ORDER-A',exact:true}).count(),2);
+ assert.equal(await admin.getByRole('cell',{name:'草稿（未执行）',exact:true}).count(),3);
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;
@@ -124,6 +127,8 @@ try{
  await list(page,'短视频营销','关联商品','video','video-4','Product '+own,'Product '+other);
  await list(page,'短视频营销','视频待审核','video','video-5','CI Read Video '+own,'CI Read Video '+other);
  assert.equal(await page.getByRole('cell',{name:'待审核',exact:true}).count(),1);
+ await list(page,'财务中心','未验证对账草稿','finance','finance-2',own==='A'?'0.00':'31.49',own==='A'?'CI-ORDER-B':'CI-ORDER-A');
+ assert.equal(await page.getByRole('cell',{name:'草稿（未执行）',exact:true}).count(),own==='A'?2:1);
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  await page.reload();
  await page.getByRole('button',{name:'登录',exact:true}).waitFor();
@@ -146,6 +151,8 @@ try{
  assert.equal(await staff.getByTestId('nav-ads-1').count(),0);
  assert.equal(await staff.getByTestId('nav-ads-2').count(),0);
  for(const k of ['video-1','video-3','video-4','video-5'])assert.equal(await staff.getByTestId('nav-'+k).count(),0);
+ await staff.getByTestId('nav-finance').click();
+ assert.equal(await staff.getByTestId('nav-finance-2').count(),0);
  await list(staff,'店铺管理','门店管理','shop','shop-2','Store A','Store B');
  checks++;
  await staff.close();

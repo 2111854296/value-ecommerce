@@ -34,7 +34,7 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
-assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-stores','merchant-supply-audit-events','merchant-supply-mappings','merchant-supply-suppliers','merchant-supply-sync-drafts','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
+assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-reconciliation-drafts','merchant-stores','merchant-supply-audit-events','merchant-supply-mappings','merchant-supply-suppliers','merchant-supply-sync-drafts','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
@@ -246,6 +246,32 @@ for supply_route in supply_routes:
         if supply_route=='supply-audit-events': assert {r['operation'] for r in rows['items']}==({'supplier_create','sku_map','sync_draft'} if suffix=='a' else {'supplier_create','sku_map','sync_draft','supplier_disable'})
     request('merchant/'+supply_route+'?merchant_id=102',422,token=a)
     assert request('merchant/'+supply_route+'?page=10&page_size=1',200,token=a)['items']==[]
+recon='reconciliation-drafts'
+request('admin/'+recon,401)
+request('admin/'+recon,403,token=a)
+request('admin/'+recon,403,token=b)
+request('merchant/'+recon,401)
+request('merchant/'+recon,403,token=admin)
+first=request('admin/'+recon+'?page=1&page_size=1',200,token=admin)
+second=request('admin/'+recon+'?page=2&page_size=1',200,token=admin)
+assert first['total']==second['total']==3 and first['items'][0]['id']!=second['items'][0]['id']
+rows=request('admin/'+recon,200,token=admin)['items']
+assert [r['order_public_id'] for r in rows]==['CI-ORDER-A','CI-ORDER-A','CI-ORDER-B']
+assert [r['order_amount_snapshot'] for r in rows]==['25.00','25.00','31.50']
+assert [r['reported_amount'] for r in rows]==['25.00','0.00','31.49']
+for row in rows:
+    assert row['state']=='draft' and isinstance(row['id'],str)
+    assert set(row)=={'id','merchant_public_id','order_public_id','order_amount_snapshot','reported_amount','state','created_at'}
+for token,suffix,expected in [(a,'a',2),(b,'b',1)]:
+    result=request('merchant/'+recon,200,token=token)
+    assert result['total']==expected and len(result['items'])==expected
+    assert all(r['merchant_public_id']=='ci-shop-'+suffix and r['order_public_id']=='CI-ORDER-'+suffix.upper() for r in result['items'])
+    assert request('merchant/'+recon+'?page=3&page_size=1',200,token=token)['items']==[]
+    request('merchant/'+recon+'?merchant_id=101',422,token=token)
+    request('merchant/'+recon+'?role=platform-admin',422,token=token)
+for portal,token in [('admin',admin),('merchant',a)]:
+    request(portal+'/'+recon+'?page=0',422,token=token)
+    request(portal+'/'+recon+'?page_size=101',422,token=token)
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')
@@ -256,6 +282,8 @@ assert [x['name'] for x in request('merchant/stores',200,token=staff)['items']]=
 request('merchant/orders',403,token=staff)
 request('merchant/orders/detail?public_id=CI-ORDER-A',403,token=staff)
 request('merchant/inventory',403,token=staff)
+request('merchant/'+recon,403,token=staff)
+request('admin/'+recon,403,token=staff)
 for supply_route in supply_routes:
     request('merchant/'+supply_route,403,token=staff)
     request('admin/'+supply_route,403,token=staff)

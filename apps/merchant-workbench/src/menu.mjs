@@ -182,7 +182,7 @@ export const menus = [
       },
       {
         "key": "finance-2",
-        "label": "对账"
+        "label": "未验证对账草稿"
       }
     ]
   },
