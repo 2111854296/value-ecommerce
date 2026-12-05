@@ -78,8 +78,15 @@ else:
     seed=read(prepare,200)
     assert seed['draft_id'] is None and seed['revision'] is None and not seed['truncated']
     assert seed['payload']['product_id']=='101' and seed['payload']['category_id']=='101'
-    assert seed['payload']['skus'][0]['id']=='201'
-    assert set(seed['payload']['skus'][0])=={'id','sku_code','spec_label','price','list_price'}
+    # Earlier order_draft.php regression adds 101, 102 and 104 for product 101.
+    # Assert the complete ordered tenant projection, not the position of the original fixture.
+    skus=seed['payload']['skus']
+    assert [s['id'] for s in skus]==['101','102','104','201']
+    assert all(set(s)=={'id','sku_code','spec_label','price','list_price'} for s in skus)
+    assert [(s['sku_code'],s['price']) for s in skus]==[
+        ('ci-sku-a','20.00'),('ci-sku-b','0.10'),
+        ('ci-expensive','999999999999.99'),('SKU-A-DETAIL','12.50')]
+    assert skus[-1]['spec_label']=='Synthetic spec'
     save(422,{'status':1})
     save(404,{'merchant_public_id':'missing-shop'})
     save(404,{'category_id':'102'})
