@@ -29,6 +29,7 @@ php services/backend/tests/seed_video_reads.php
 php services/backend/tests/seed_risk_reads.php
 php services/backend/tests/seed_supply_reads.php
 php services/backend/tests/seed_reconciliation_reads.php
+source deploy/admin-preview/restore-proof.sh
 /usr/sbin/php-fpm8.3 -y "$work/fpm.conf" -t
 /usr/sbin/nginx -p "$work/" -c "$work/nginx.conf" -t
 /usr/sbin/php-fpm8.3 -y "$work/fpm.conf" -F >"$work/fpm-start.log" 2>&1 & pids+=("$!")
@@ -39,6 +40,18 @@ for i in $(seq 1 20); do if curl -fsS --max-time 3 http://127.0.0.1:18765/api/v1
 curl -fsS --max-time 5 http://127.0.0.1:18765/ -o "$work/home.html"
 cmp "$work/home.html" site/index.html
 echo 'Existing homepage bytes unchanged in acceptance instance'
+python3 - <<'PY'
+import os, urllib.request, urllib.error, json
+request=urllib.request.Request('http://127.0.0.1:18765/api/v1/admin/users',headers={'Authorization':'Bearer '+os.environ['VALUE_RESTORE_OLD_TOKEN']})
+try:
+    with urllib.request.urlopen(request,timeout=5) as response:
+        raise AssertionError('Restored historical token was accepted')
+except urllib.error.HTTPError as error:
+    assert error.code==401
+    assert json.load(error)['code']=='UNAUTHENTICATED'
+print('Restored historical valid-at-backup token rejected by real API: 401')
+PY
+unset VALUE_RESTORE_OLD_TOKEN
 node deploy/admin-preview/browser.mjs
 bash deploy/admin-preview/verify-gate.sh "$work"
 echo 'Isolated Nginx/FPM/MySQL admin subpath acceptance finished'
