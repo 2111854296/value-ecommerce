@@ -28,6 +28,8 @@ php services/backend/tests/seed_supply_reads.php
 php services/backend/tests/seed_reconciliation_reads.php
 cd services/backend/src
 work=$(mktemp -d)
+export VALUE_CATALOG_IMAGE_ROOT="$work/catalog-images"
+mkdir -m 0700 "$VALUE_CATALOG_IMAGE_ROOT"
 php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; rm -rf "$work"' EXIT
@@ -112,6 +114,7 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test "${RUNNER_ENVIRONMENT:-}" = github-hosted
   test "$(docker inspect -f '{{.Config.Image}}' "$DB_CONTAINER")" = mysql:5.7.44
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/020_catalog_product_drafts.sql
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/021_catalog_image_assets.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "INSERT INTO catalog_brands(id,merchant_id,brand_code,brand_name) VALUES(801,101,'ci-brand-a','Brand A'),(802,102,'ci-brand-b','Brand B')"
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
 UPDATE products SET spu_code='CI-LIVE-SPU',barcode='00012345',manufacturer_name='Synthetic manufacturer',origin_country_code='CN',search_keywords='Synthetic keywords',warranty_summary='Synthetic warranty' WHERE merchant_id=101 AND id=101;
@@ -128,11 +131,16 @@ catalog_snapshot() {
 }
 catalog_before="$(catalog_snapshot)"
 python3 ../tests/catalog_draft_http.py
+python3 ../tests/catalog_image_http.py
 test "$(catalog_snapshot)" = "$catalog_before"
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_drafts')" = 2
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_draft_revisions')" = 4
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft' AND action_code='save_draft'")" = 4
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM catalog_product_draft_revisions WHERE JSON_UNQUOTE(JSON_EXTRACT(payload,'$.skus[0].price'))='12.50'")" = 2
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_image_assets')" = 2
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='value_ecommerce_ci' AND TABLE_NAME='catalog_image_assets' AND DATA_TYPE IN ('blob','tinyblob','mediumblob','longblob','binary','varbinary')")" = 0
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_image_asset' AND action_code='upload_image'")" = 2
+  echo 'Catalog upload persistence: 2 tenant-scoped path/metadata records, 2 audit events, zero binary DB columns'
   echo 'Catalog draft persistence: 2 drafts, 4 revision records, 4 audit events; original product, SKU, inventory, order and media dumps unchanged'
 fi

@@ -89,3 +89,6 @@ Route::get('api/v1/admin/products/v2/drafts/options', function (\think\Request $
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });
+
+require_once dirname(__DIR__) . '/app/CatalogImageUpload.php';
+Route::post('api/v1/admin/products/v2/images/upload', function (\think\Request $request) { return \app\AuthApi::uploadCatalogImage($request); });
