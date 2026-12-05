@@ -359,3 +359,143 @@ jobs:
           path: ${{ runner.temp }}/provider-ui-evidence/*.png
           if-no-files-found: warn
           retention-days: 7
+  backend-api-v2:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: value_ecommerce_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - name: Install ThinkPHP 8.1 and check dependencies
+        working-directory: services/backend/src
+        run: |
+          composer validate --no-check-publish
+          composer install --no-interaction --prefer-dist --no-progress
+          composer show topthink/framework | grep -E 'versions.*8\.1\.4'
+          composer check-platform-reqs
+          composer audit
+          find public route config app -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Real HTTP smoke test
+        run: bash services/backend/tests/http_smoke.sh
+      - name: Real authenticated API and tenant isolation
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+          VALUE_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          VALUE_CI_USE_V2: '1'
+        run: bash services/backend/tests/auth_http.sh
+  browser-integration-v2:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: value_ecommerce_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - name: Build three portals and install real API
+        run: |
+          for app in admin-console merchant-workbench provider-workbench; do
+            (cd "apps/$app" && npm install --ignore-scripts --no-audit --no-fund && npm run build)
+          done
+          (cd services/backend/src && composer install --no-interaction --prefer-dist --no-progress)
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Real browser and database integration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+          VALUE_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          VALUE_CI_USE_V2: '1'
+          VALUE_UI_EVIDENCE_DIR: ${{ runner.temp }}/provider-ui-evidence-v2
+        run: bash services/backend/tests/browser_auth.sh
+      - name: Upload synthetic provider UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-ui-evidence-v2
+          path: ${{ runner.temp }}/provider-ui-evidence-v2/*.png
+          if-no-files-found: warn
+          retention-days: 7
+  db-v2-upgrade-proof:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: value_ecommerce_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - name: Install ThinkPHP 8.1 and check dependencies
+        working-directory: services/backend/src
+        run: |
+          composer validate --no-check-publish
+          composer install --no-interaction --prefer-dist --no-progress
+          composer show topthink/framework | grep -E 'versions.*8\.1\.4'
+          composer check-platform-reqs
+          composer audit
+          find public route config app -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Full synthetic migration, restore, API and catalog proof
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+          VALUE_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          VALUE_DEMO_PHOTO_DIR: ${{ runner.temp }}/demo-products
+        run: bash services/backend/tests/db_v2_upgrade_proof.sh
+      - name: Upload only verified public product photo assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-v2-demo-product-photos
+          path: ${{ runner.temp }}/demo-products/
+          if-no-files-found: error
+          retention-days: 7

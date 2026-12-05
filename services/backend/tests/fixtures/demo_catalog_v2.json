@@ -1,0 +1,783 @@
+{
+  "groups": [
+    {
+      "code": "DEMO-CAT-1",
+      "name": "食品生鲜",
+      "shops": [
+        "青禾鲜果铺",
+        "果香四季铺"
+      ],
+      "children": [
+        {
+          "name": "新鲜水果",
+          "code": "DEMO-CAT-1-1",
+          "children": [
+            {
+              "name": "苹果",
+              "code": "DEMO-CAT-1-1-1",
+              "products": [
+                "鲜脆苹果",
+                "红脆苹果"
+              ]
+            },
+            {
+              "name": "柑橘",
+              "code": "DEMO-CAT-1-1-2",
+              "products": [
+                "新鲜甜橙",
+                "清甜蜜橘"
+              ]
+            },
+            {
+              "name": "香蕉",
+              "code": "DEMO-CAT-1-1-3",
+              "products": [
+                "香甜香蕉",
+                "鲜熟香蕉"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "休闲食品",
+          "code": "DEMO-CAT-1-2",
+          "children": [
+            {
+              "name": "坚果炒货",
+              "code": "DEMO-CAT-1-2-1",
+              "products": [
+                "原味坚果",
+                "烘焙腰果"
+              ]
+            },
+            {
+              "name": "饼干糕点",
+              "code": "DEMO-CAT-1-2-2",
+              "products": [
+                "燕麦饼干",
+                "苏打饼干"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-2",
+      "name": "手机数码",
+      "shops": [
+        "简序数码店",
+        "新序数码馆"
+      ],
+      "children": [
+        {
+          "name": "手机配件",
+          "code": "DEMO-CAT-2-1",
+          "children": [
+            {
+              "name": "数据线",
+              "code": "DEMO-CAT-2-1-1",
+              "products": [
+                "编织充电线",
+                "双接口数据线"
+              ]
+            },
+            {
+              "name": "手机支架",
+              "code": "DEMO-CAT-2-1-2",
+              "products": [
+                "折叠手机支架",
+                "桌面手机支架"
+              ]
+            },
+            {
+              "name": "手机壳",
+              "code": "DEMO-CAT-2-1-3",
+              "products": [
+                "轻便手机保护壳",
+                "透明手机保护壳"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "数码影音",
+          "code": "DEMO-CAT-2-2",
+          "children": [
+            {
+              "name": "耳机",
+              "code": "DEMO-CAT-2-2-1",
+              "products": [
+                "无线蓝牙耳机",
+                "入耳式有线耳机"
+              ]
+            },
+            {
+              "name": "音箱",
+              "code": "DEMO-CAT-2-2-2",
+              "products": [
+                "便携蓝牙音箱",
+                "桌面小音箱"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-3",
+      "name": "电脑办公",
+      "shops": [
+        "方格办公馆",
+        "简墨电脑店"
+      ],
+      "children": [
+        {
+          "name": "电脑外设",
+          "code": "DEMO-CAT-3-1",
+          "children": [
+            {
+              "name": "鼠标",
+              "code": "DEMO-CAT-3-1-1",
+              "products": [
+                "静音无线鼠标",
+                "有线办公鼠标"
+              ]
+            },
+            {
+              "name": "键盘",
+              "code": "DEMO-CAT-3-1-2",
+              "products": [
+                "薄膜办公键盘",
+                "紧凑无线键盘"
+              ]
+            },
+            {
+              "name": "鼠标垫",
+              "code": "DEMO-CAT-3-1-3",
+              "products": [
+                "软木鼠标垫",
+                "防滑桌垫"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "办公用品",
+          "code": "DEMO-CAT-3-2",
+          "children": [
+            {
+              "name": "文件收纳",
+              "code": "DEMO-CAT-3-2-1",
+              "products": [
+                "透明文件夹",
+                "抽杆报告夹"
+              ]
+            },
+            {
+              "name": "桌面用品",
+              "code": "DEMO-CAT-3-2-2",
+              "products": [
+                "桌面笔筒",
+                "金属书立"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-4",
+      "name": "家用电器",
+      "shops": [
+        "禾风电器馆",
+        "家悦生活电器"
+      ],
+      "children": [
+        {
+          "name": "厨房电器",
+          "code": "DEMO-CAT-4-1",
+          "children": [
+            {
+              "name": "电饭煲",
+              "code": "DEMO-CAT-4-1-1",
+              "products": [
+                "家用小型电饭煲",
+                "迷你电饭煲"
+              ]
+            },
+            {
+              "name": "电水壶",
+              "code": "DEMO-CAT-4-1-2",
+              "products": [
+                "不锈钢电水壶",
+                "家用保温电水壶"
+              ]
+            },
+            {
+              "name": "料理机",
+              "code": "DEMO-CAT-4-1-3",
+              "products": [
+                "便携榨汁杯",
+                "迷你料理杯"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "生活电器",
+          "code": "DEMO-CAT-4-2",
+          "children": [
+            {
+              "name": "电风扇",
+              "code": "DEMO-CAT-4-2-1",
+              "products": [
+                "桌面循环风扇",
+                "便携电风扇"
+              ]
+            },
+            {
+              "name": "加湿器",
+              "code": "DEMO-CAT-4-2-2",
+              "products": [
+                "桌面加湿器",
+                "小型雾化加湿器"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-5",
+      "name": "服装服饰",
+      "shops": [
+        "棉里衣舍",
+        "日常衣橱"
+      ],
+      "children": [
+        {
+          "name": "男装",
+          "code": "DEMO-CAT-5-1",
+          "children": [
+            {
+              "name": "衬衫",
+              "code": "DEMO-CAT-5-1-1",
+              "products": [
+                "男士棉质衬衫",
+                "男士休闲衬衫"
+              ]
+            },
+            {
+              "name": "T恤",
+              "code": "DEMO-CAT-5-1-2",
+              "products": [
+                "男士圆领T恤",
+                "男士宽松T恤"
+              ]
+            },
+            {
+              "name": "休闲裤",
+              "code": "DEMO-CAT-5-1-3",
+              "products": [
+                "休闲直筒长裤",
+                "日常休闲长裤"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "女装",
+          "code": "DEMO-CAT-5-2",
+          "children": [
+            {
+              "name": "连衣裙",
+              "code": "DEMO-CAT-5-2-1",
+              "products": [
+                "棉麻休闲连衣裙",
+                "简约长款连衣裙"
+              ]
+            },
+            {
+              "name": "针织衫",
+              "code": "DEMO-CAT-5-2-2",
+              "products": [
+                "轻薄针织开衫",
+                "圆领针织衫"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-6",
+      "name": "鞋靴箱包",
+      "shops": [
+        "向行鞋包馆",
+        "步履生活店"
+      ],
+      "children": [
+        {
+          "name": "鞋靴",
+          "code": "DEMO-CAT-6-1",
+          "children": [
+            {
+              "name": "休闲鞋",
+              "code": "DEMO-CAT-6-1-1",
+              "products": [
+                "轻便帆布鞋",
+                "软底休闲鞋"
+              ]
+            },
+            {
+              "name": "拖鞋",
+              "code": "DEMO-CAT-6-1-2",
+              "products": [
+                "室内软底拖鞋",
+                "居家防滑拖鞋"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "箱包",
+          "code": "DEMO-CAT-6-2",
+          "children": [
+            {
+              "name": "双肩包",
+              "code": "DEMO-CAT-6-2-1",
+              "products": [
+                "轻便双肩背包",
+                "通勤双肩包"
+              ]
+            },
+            {
+              "name": "手提包",
+              "code": "DEMO-CAT-6-2-2",
+              "products": [
+                "帆布手提袋",
+                "简约通勤手提包"
+              ]
+            },
+            {
+              "name": "钱包",
+              "code": "DEMO-CAT-6-2-3",
+              "products": [
+                "便携零钱包",
+                "布面零钱包"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-7",
+      "name": "家居家装",
+      "shops": [
+        "木屿家居馆",
+        "栖木家居店"
+      ],
+      "children": [
+        {
+          "name": "家纺",
+          "code": "DEMO-CAT-7-1",
+          "children": [
+            {
+              "name": "枕头",
+              "code": "DEMO-CAT-7-1-1",
+              "products": [
+                "柔软纤维枕",
+                "透气家用枕"
+              ]
+            },
+            {
+              "name": "床品",
+              "code": "DEMO-CAT-7-1-2",
+              "products": [
+                "纯色床单",
+                "棉质枕套"
+              ]
+            },
+            {
+              "name": "桌布",
+              "code": "DEMO-CAT-7-1-3",
+              "products": [
+                "棉麻桌布",
+                "简约餐桌布"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "收纳用品",
+          "code": "DEMO-CAT-7-2",
+          "children": [
+            {
+              "name": "收纳盒",
+              "code": "DEMO-CAT-7-2-1",
+              "products": [
+                "透明收纳盒",
+                "带盖整理箱"
+              ]
+            },
+            {
+              "name": "衣架",
+              "code": "DEMO-CAT-7-2-2",
+              "products": [
+                "防滑衣架",
+                "木质衣架"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-8",
+      "name": "美妆个护",
+      "shops": [
+        "清和日用店",
+        "晨露个护馆"
+      ],
+      "children": [
+        {
+          "name": "面部护理",
+          "code": "DEMO-CAT-8-1",
+          "children": [
+            {
+              "name": "洁面",
+              "code": "DEMO-CAT-8-1-1",
+              "products": [
+                "温和洁面乳",
+                "泡沫洁面啫喱"
+              ]
+            },
+            {
+              "name": "面霜",
+              "code": "DEMO-CAT-8-1-2",
+              "products": [
+                "日常保湿面霜",
+                "清爽保湿乳"
+              ]
+            },
+            {
+              "name": "洁面工具",
+              "code": "DEMO-CAT-8-1-3",
+              "products": [
+                "棉柔洗脸巾",
+                "柔软洁面巾"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "个人清洁",
+          "code": "DEMO-CAT-8-2",
+          "children": [
+            {
+              "name": "洗发",
+              "code": "DEMO-CAT-8-2-1",
+              "products": [
+                "清爽洗发水",
+                "温和洗发露"
+              ]
+            },
+            {
+              "name": "洗手",
+              "code": "DEMO-CAT-8-2-2",
+              "products": [
+                "温和洗手液",
+                "泡沫洗手液"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-9",
+      "name": "母婴用品",
+      "shops": [
+        "暖芽母婴馆",
+        "小芽亲子店"
+      ],
+      "children": [
+        {
+          "name": "喂养用品",
+          "code": "DEMO-CAT-9-1",
+          "children": [
+            {
+              "name": "儿童水杯",
+              "code": "DEMO-CAT-9-1-1",
+              "products": [
+                "轻便儿童水杯",
+                "儿童带柄水杯"
+              ]
+            },
+            {
+              "name": "儿童餐具",
+              "code": "DEMO-CAT-9-1-2",
+              "products": [
+                "儿童餐盘",
+                "儿童餐勺套装"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "婴童日用",
+          "code": "DEMO-CAT-9-2",
+          "children": [
+            {
+              "name": "棉柔巾",
+              "code": "DEMO-CAT-9-2-1",
+              "products": [
+                "婴童棉柔巾",
+                "柔软棉纱巾"
+              ]
+            },
+            {
+              "name": "围兜",
+              "code": "DEMO-CAT-9-2-2",
+              "products": [
+                "棉质口水巾",
+                "柔软围兜"
+              ]
+            },
+            {
+              "name": "出行收纳",
+              "code": "DEMO-CAT-9-2-3",
+              "products": [
+                "婴童衣物收纳袋",
+                "亲子出行收纳袋"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-10",
+      "name": "运动户外",
+      "shops": [
+        "向野运动馆",
+        "森跃户外店"
+      ],
+      "children": [
+        {
+          "name": "运动装备",
+          "code": "DEMO-CAT-10-1",
+          "children": [
+            {
+              "name": "瑜伽垫",
+              "code": "DEMO-CAT-10-1-1",
+              "products": [
+                "防滑瑜伽垫",
+                "加厚运动垫"
+              ]
+            },
+            {
+              "name": "跳绳",
+              "code": "DEMO-CAT-10-1-2",
+              "products": [
+                "轻量训练跳绳",
+                "可调节跳绳"
+              ]
+            },
+            {
+              "name": "弹力带",
+              "code": "DEMO-CAT-10-1-3",
+              "products": [
+                "弹力拉伸带",
+                "训练弹力带"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "户外用品",
+          "code": "DEMO-CAT-10-2",
+          "children": [
+            {
+              "name": "运动水壶",
+              "code": "DEMO-CAT-10-2-1",
+              "products": [
+                "便携运动水壶",
+                "户外饮水瓶"
+              ]
+            },
+            {
+              "name": "运动毛巾",
+              "code": "DEMO-CAT-10-2-2",
+              "products": [
+                "速干运动毛巾",
+                "轻便吸汗巾"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-11",
+      "name": "图书文具",
+      "shops": [
+        "纸间文具店",
+        "青页书屋"
+      ],
+      "children": [
+        {
+          "name": "图书",
+          "code": "DEMO-CAT-11-1",
+          "children": [
+            {
+              "name": "儿童绘本",
+              "code": "DEMO-CAT-11-1-1",
+              "products": [
+                "森林里的四季绘本",
+                "小小城市探索绘本"
+              ]
+            },
+            {
+              "name": "生活图书",
+              "code": "DEMO-CAT-11-1-2",
+              "products": [
+                "家庭收纳入门",
+                "阳台种植手册"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "文具",
+          "code": "DEMO-CAT-11-2",
+          "children": [
+            {
+              "name": "笔记本",
+              "code": "DEMO-CAT-11-2-1",
+              "products": [
+                "横线笔记本",
+                "方格记事本"
+              ]
+            },
+            {
+              "name": "书写工具",
+              "code": "DEMO-CAT-11-2-2",
+              "products": [
+                "黑色中性笔套装",
+                "自动铅笔"
+              ]
+            },
+            {
+              "name": "笔袋",
+              "code": "DEMO-CAT-11-2-3",
+              "products": [
+                "便携笔袋",
+                "帆布文具袋"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DEMO-CAT-12",
+      "name": "宠物用品",
+      "shops": [
+        "萌尾宠物馆",
+        "爪印生活店"
+      ],
+      "children": [
+        {
+          "name": "宠物食品",
+          "code": "DEMO-CAT-12-1",
+          "children": [
+            {
+              "name": "猫粮",
+              "code": "DEMO-CAT-12-1-1",
+              "products": [
+                "成猫日常主粮",
+                "成猫颗粒主粮"
+              ]
+            },
+            {
+              "name": "犬粮",
+              "code": "DEMO-CAT-12-1-2",
+              "products": [
+                "成犬日常主粮",
+                "成犬颗粒主粮"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "宠物日用",
+          "code": "DEMO-CAT-12-2",
+          "children": [
+            {
+              "name": "食盆",
+              "code": "DEMO-CAT-12-2-1",
+              "products": [
+                "不锈钢宠物食盆",
+                "防滑宠物食碗"
+              ]
+            },
+            {
+              "name": "玩具",
+              "code": "DEMO-CAT-12-2-2",
+              "products": [
+                "宠物逗猫棒",
+                "宠物互动球"
+              ]
+            },
+            {
+              "name": "梳理用品",
+              "code": "DEMO-CAT-12-2-3",
+              "products": [
+                "宠物梳毛刷",
+                "宠物日常梳子"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "file": "apple.jpg",
+      "title": "鲜脆苹果",
+      "product_id": 600001,
+      "merchant_id": 600001,
+      "source": "https://upload.wikimedia.org/wikipedia/commons/0/00/Apples_fruit.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Apples_fruit.jpg",
+      "author": "safaritravelplus",
+      "license": "CC0-1.0",
+      "sha1": "f793f876a54c23234e82621ab16e0652287bb5f7"
+    },
+    {
+      "file": "orange.jpg",
+      "title": "新鲜甜橙",
+      "product_id": 600002,
+      "merchant_id": 600001,
+      "source": "https://upload.wikimedia.org/wikipedia/commons/3/37/Orange_fruit_%28Citrus_%C3%97_sinensis%29.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Orange_fruit_(Citrus_%C3%97_sinensis).jpg",
+      "author": "Kuttykrishnan Photos",
+      "license": "CC0-1.0",
+      "sha1": "283d5f725e16fb19e3648d37d5a23274c9fe8a76"
+    },
+    {
+      "file": "banana.jpg",
+      "title": "香甜香蕉",
+      "product_id": 600003,
+      "merchant_id": 600001,
+      "source": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Banana_Fruit.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Banana_Fruit.JPG",
+      "author": "ZooFari",
+      "license": "Public domain (author release)",
+      "sha1": "6167a37c17f8611b0bb055918df27fcc8c2b6163"
+    }
+  ]
+}
