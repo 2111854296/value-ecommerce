@@ -20,8 +20,8 @@
 
 ## 最新已验证研发进度
 
-## 第三十二批最终验收 CI-32
-实际受测 Commit `f69118c278c4972a3c89b6b5882a3ff95fd717d4`，[Run 47465458672](https://github.com/2111854296/value-ecommerce/actions/runs/47465458672) completed/success，6/6 Job。backend-api 145501002035：387项原HTTP、174项服务商HTTP及既有专项回归通过；browser-integration 145501001811：原两端86项、服务商68项真实Chromium（2026-12-05T02:08:15.4972738Z），触屏仿真分页、键盘内部滚动及长记录通过，三项DOM对比均6.16:1；database-migration 145501001933：48表89外键；admin-build 145501001995、merchant-build 145501002043、provider-build 145501002119成功。[截图artifact 15909441075](https://github.com/2111854296/value-ecommerce/actions/runs/47465458672/artifacts/15909441075)，ZIP 1020568字节，实际下载及ZIP CRC检查通过，22张PNG尺寸与日志一致，已查看总览及640×400长名称详情，长名称换行、列表内部横滚及关闭按钮可见。长列表截图显示可滚动内容局部，不代表全页或真实设备全面视觉通过。PW-003C本批功能及证据通过；真实浏览器200%缩放、实体触屏、全部组合色、暗色/屏幕阅读器等仍未覆盖。
+## 第三十三批最终验收 CI-33
+实际受测 Commit `33e33e6584a2729f77440116f1afd8648e95c273`，[Run 47466953193](https://github.com/2111854296/value-ecommerce/actions/runs/47466953193) completed/success，6/6 Job。backend-api 145506000280：387项原HTTP、174项服务商HTTP、12项负向变异拒绝、144项真实HTTP契约检查通过（2026-12-05T02:21:27.1120959Z），原订单、库存、贡献值、券、职级、任务广告、视频、风控、供应链及对账专项通过；browser-integration 145506000227：原两端86项、服务商68项；database-migration 145506000090：48表89外键；admin-build 145505999927、merchant-build 145506000138、provider-build 145506000213成功。仅现有服务商只读API契约子集验收通过，非全部OpenAPI/完整业务验收。
 
 ## 代码分区
 
@@ -36,14 +36,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第三十三批PW-001C服务商API契约一致性验收。实际被测 Commit `33e33e6584a2729f77440116f1afd8648e95c273`，[Foundation CI Run 47466953193](https://github.com/2111854296/value-ecommerce/actions/runs/47466953193)。交接时实际状态：
-- admin-build Job 145505999927: in_progress/pending
-- database-migration Job 145506000090: in_progress/pending
-- merchant-build Job 145506000138: completed/success
-- provider-build Job 145506000213: completed/success
-- browser-integration Job 145506000227: in_progress/pending
-- backend-api Job 145506000280: in_progress/pending
-核对实际受测SHA、全部6个Job及日志；失败先定位修复重测，全部通过后记录12项负向变异及真实HTTP契约检查数量，核对截图与剩余研发任务。严格测试子集不等同于完整OpenAPI规范验证；完整权限和业务规则仍待确认。禁止重复提交/运行；APP原图Blob SHA 401c52eb0730d7ae1302d44a746f37f0a7791154保持不变，APP最后开发。
+CI-33全部通过。用户新增管理员后台预览网址交付门槛，优先AD-PREVIEW-01只读环境预检。查询Admin Preview Preflight的实际Run/Job和日志，核实公网、源站及工具，失败先排查阻塞；预检并非部署。详见docs/development/admin-console/PREVIEW_DEPLOYMENT.md；APP最后开发，原图不变。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -450,3 +443,6 @@ UI Skill v1.0 执行记录：已读取 AGENTS、Skill、设计变量、交互可
 
 ## 第三十三批 PW-001C / API-02 服务商契约一致性验收（待CI）
 继续已授权的服务商范围内基础契约与真实联调任务，不扩大业务权限。provider-overview.openapi.json从0.1.0更新0.2.0，补齐GET /api/v1/provider/regions列表、统一五个已实现读接口的成功和401/403/422/503错误结构及详情404、Cache-Control no-store、分页默认值/范围、字符串ID/数量、区域层级与名称边界。契约忠实于当前AuthApi返回，未实现的request_id不虚构。新增标准库Python测试专用严格schema子集校验器（非通用OpenAPI语义校验器），拒绝未知schema关键字、额外字段、缺字段、错误类型、超出无符号BIGINT/分页上限和错误缓存头；12项负向变异测试验证拒绝，原provider_auth.py每次真实provider HTTP响应执行契约检查并输出独立计数，保留所有现有权限/隔离/字段/撤权断言。未增加外部依赖、业务代码、API路由、迁移、UI或生产调用；数据库仍目标48表89外键，完整全系统契约及正式业务权限、成员/收益规则、第三方授权待确认。只做已有接口的一致性验收，P1–P5不标整体完成。消费者APP仍最后开发，原图与专属UI Skill保持不变。UI本批无改动，沿用CI-32局部视觉证据，不宣称未测项通过。
+
+## 2026-12-05 用户确认新增交付门槛：管理员后台预览
+在消费者APP完成之前，优先完成平台管理员后台的独立可访问预览环境及交付网址；不得等APP整体完成才提供。按现有授权范围先做只读部署环境预检，核实此前配置的目标域名 b.aikissgo.com 及隔离Nginx 8080源站；拟定预览路径 https://b.aikissgo.com/admin/（待TLS、路由及实际浏览器验收，非已开通地址）。详细计划见 docs/development/admin-console/PREVIEW_DEPLOYMENT.md。使用独立测试数据库及合成数据，真实API与授权登录，管理员凭据通过安全渠道设置，不在公开仓库/日志/聊天交接文件暴露；禁止公开已知测试口令、生产资金及未授权接口。保留现有首页、站点服务及APP原图，不擅自停止服务、修改其他项目或绕过外部管理授权。暂不发布生产版本；APP仍最后开发。

@@ -256,3 +256,13 @@ Job 145148300037 成功；继续 lockfile、浏览器验收、分包及实际认
 已验证 Commit `e1f47c3f44d59d1f83320bc1756f0461d4ed251a`，[Run 47452524605](https://github.com/2111854296/value-ecommerce/actions/runs/47452524605) completed/success，5/5 Job。backend-api 145457670744：387项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险、33项供应链、27项对账专项通过；browser-integration 145457670789：86项真实Chromium；database-migration 145457670697：48表89外键；admin-build 145457670452、merchant-build 145457670751 成功。2026-12-05T00:12:53.2796062Z Real Chromium login/list/logout/tenant checks passed: 86。DB-18B对账草稿两端只读联调通过。
 
 - [x] DB-18B 对账草稿两端只读联调，CI-25通过。
+
+## 第三十三批最终验收 CI-33
+实际受测 Commit `33e33e6584a2729f77440116f1afd8648e95c273`，[Run 47466953193](https://github.com/2111854296/value-ecommerce/actions/runs/47466953193) completed/success，6/6 Job。backend-api 145506000280：387项原HTTP、174项服务商HTTP、12项负向变异拒绝、144项真实HTTP契约检查通过（2026-12-05T02:21:27.1120959Z），原订单、库存、贡献值、券、职级、任务广告、视频、风控、供应链及对账专项通过；browser-integration 145506000227：原两端86项、服务商68项；database-migration 145506000090：48表89外键；admin-build 145505999927、merchant-build 145506000138、provider-build 145506000213成功。仅现有服务商只读API契约子集验收通过，非全部OpenAPI/完整业务验收。
+
+## 2026-12-05 用户确认新增交付门槛：管理员后台预览
+在消费者APP完成之前，优先完成平台管理员后台的独立可访问预览环境及交付网址；不得等APP整体完成才提供。按现有授权范围先做只读部署环境预检，核实此前配置的目标域名 b.aikissgo.com 及隔离Nginx 8080源站；拟定预览路径 https://b.aikissgo.com/admin/（待TLS、路由及实际浏览器验收，非已开通地址）。详细计划见 docs/development/admin-console/PREVIEW_DEPLOYMENT.md。使用独立测试数据库及合成数据，真实API与授权登录，管理员凭据通过安全渠道设置，不在公开仓库/日志/聊天交接文件暴露；禁止公开已知测试口令、生产资金及未授权接口。保留现有首页、站点服务及APP原图，不擅自停止服务、修改其他项目或绕过外部管理授权。暂不发布生产版本；APP仍最后开发。
+
+- [ ] AD-PREVIEW-01：独立预览只读环境预检。
+- [ ] AD-PREVIEW-02：构建/API/隔离数据及访问控制配置。
+- [ ] AD-PREVIEW-03/04：授权部署、真实公网及登录验收，交付网址。

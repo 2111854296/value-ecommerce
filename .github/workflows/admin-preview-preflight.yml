@@ -1,0 +1,69 @@
+name: Admin Preview Preflight
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths: ['.github/workflows/admin-preview-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-admin-preview-preflight
+  cancel-in-progress: false
+jobs:
+  source-readiness:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    steps:
+      - name: Confirm project runner and existing origin (read only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3), "Target host address not confirmed"'
+          base="$HOME/.local/share/value-ecommerce-nginx"
+          unit="$HOME/.config/systemd/user/value-ecommerce-nginx.service"
+          test -f "$base/.value-ecommerce-managed"
+          grep -Fxq '# value-ecommerce managed service' "$unit"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          test -d "$XDG_RUNTIME_DIR" && test -O "$XDG_RUNTIME_DIR"
+          test -S "$XDG_RUNTIME_DIR/bus"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          systemctl --user is-active --quiet value-ecommerce-nginx.service
+          echo 'Managed Nginx service: active'
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          code=$(curl -fsS --connect-timeout 5 --max-time 10 -H 'Host: b.aikissgo.com' -o "$work/home" -w '%{http_code}' http://127.0.0.1:8080/)
+          test "$code" = 200
+          cmp -s "$work/home" "$base/site/index.html"
+          grep -q '价值电商' "$work/home"
+          echo 'Existing project origin: HTTP 200, exact deployed homepage'
+      - name: Inventory runtime readiness (no installation or service changes)
+        shell: bash
+        run: |
+          set -eu
+          for tool in node npm php composer docker mysql php-fpm php-fpm8.3; do
+            if command -v "$tool" >/dev/null 2>&1; then echo "$tool: detected"; else echo "$tool: not detected"; fi
+          done
+          if command -v node >/dev/null 2>&1; then node --version; fi
+          if command -v php >/dev/null 2>&1; then
+            php -r 'echo "PHP ".PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION.".".PHP_RELEASE_VERSION.PHP_EOL; foreach(["pdo_mysql","mbstring","openssl","json"] as $m) echo $m.": ".(extension_loaded($m)?"yes":"no").PHP_EOL;'
+          fi
+          echo 'Readiness inventory only; no database connection, no service changes, no credentials or production data.'
+  public-homepage:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify existing HTTPS homepage from external runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          code=$(curl --fail --silent --show-error --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 25 -o "$work/home" -w '%{http_code}' https://b.aikissgo.com/)
+          test "$code" = 200
+          grep -q '价值电商' "$work/home"
+          echo 'Existing public HTTPS homepage: HTTP 200, expected brand marker'
+          echo 'Not an admin deployment; /admin/ still requires configuration and validation.'
