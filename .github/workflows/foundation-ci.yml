@@ -254,6 +254,10 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.mysql.id }}
         run: bash services/backend/tests/db_v2_commerce_operations.sh
+      - name: DB-V2 core business draft candidate migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: bash services/backend/tests/db_v2_core_business.sh
       - name: Check draft API contract
         run: |
           python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
