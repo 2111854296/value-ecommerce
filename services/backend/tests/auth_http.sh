@@ -106,3 +106,24 @@ php ../tests/reconciliation_drafts.php
 # Separate provider fixtures run after all existing regression assertions.
 php ../tests/seed_provider_auth.php
 python3 ../tests/provider_auth.py || { cat "$work/server.log"; exit 1; }
+
+# Separate candidate draft validation, after the original V1/V2 and provider regression.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+  test "$(docker inspect -f '{{.Config.Image}}' "$DB_CONTAINER")" = mysql:5.7.44
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/020_catalog_product_drafts.sql
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "INSERT INTO catalog_brands(id,merchant_id,brand_code,brand_name) VALUES(801,101,'ci-brand-a','Brand A'),(802,102,'ci-brand-b','Brand B')"
+fi
+catalog_snapshot() {
+  docker exec -i "$DB_CONTAINER" mysqldump -uroot --compact --skip-lock-tables --no-create-info value_ecommerce_ci products product_skus inventory orders order_items | sha256sum
+}
+catalog_before="$(catalog_snapshot)"
+python3 ../tests/catalog_draft_http.py
+test "$(catalog_snapshot)" = "$catalog_before"
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_drafts')" = 2
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_draft_revisions')" = 3
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft' AND action_code='save_draft'")" = 3
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM catalog_product_draft_revisions WHERE JSON_UNQUOTE(JSON_EXTRACT(payload,'$.skus[0].price'))='12.50'")" = 2
+  echo 'Catalog draft persistence: 2 drafts, 3 revision records, 3 audit events; original product, SKU, inventory and order dumps unchanged'
+fi

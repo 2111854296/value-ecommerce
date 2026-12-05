@@ -1,0 +1,65 @@
+<?php
+declare(strict_types=1);
+namespace app;
+
+use PDO;
+use DomainException;
+
+final class CatalogDraftService
+{
+    private static function q(PDO $db, string $sql, array $args=[]): \PDOStatement
+    {
+        $stmt=$db->prepare($sql);
+        $stmt->execute($args);
+        return $stmt;
+    }
+    private static function fail(string $code): never { throw new DomainException($code); }
+
+    // AuthApi owns the transaction and locks the active platform actor/session.
+    public static function save(PDO $db, string $actor, array $input): array
+    {
+        if (!$db->inTransaction()) throw new \LogicException('Transaction required');
+        $key=$input['idempotency_key'];
+        $hash=hash('sha256',json_encode($input,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+        $merchant=self::q($db,'SELECT CAST(id AS CHAR) FROM merchants WHERE public_id=? AND status=1 FOR UPDATE',[$input['merchant_public_id']])->fetchColumn();
+        if ($merchant===false) self::fail('NOT_FOUND');
+        $prior=self::q($db,'SELECT CAST(merchant_id AS CHAR) AS merchant_id,CAST(draft_id AS CHAR) AS draft_id,CAST(revision AS CHAR) AS revision,request_hash FROM catalog_product_draft_revisions WHERE actor_user_id=? AND request_key=? FOR UPDATE',[$actor,$key])->fetch();
+        if ($prior) {
+            if ($prior['merchant_id']!==$merchant || !hash_equals($prior['request_hash'],$hash)) self::fail('IDEMPOTENCY_CONFLICT');
+            return ['draft_id'=>$prior['draft_id'],'revision'=>$prior['revision'],'replayed'=>true];
+        }
+        $product=$input['product_id'];
+        $draft=$input['draft_id'];
+        if ($draft!==null) {
+            $current=self::q($db,'SELECT CAST(product_id AS CHAR) AS product_id,CAST(revision AS CHAR) AS revision FROM catalog_product_drafts WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$draft])->fetch();
+            if (!$current || $current['product_id']!==$product) self::fail('NOT_FOUND');
+            if ($current['revision']!==$input['expected_version']) self::fail('VERSION_CONFLICT');
+        }
+        if ($product!==null) {
+            if (self::q($db,'SELECT id FROM products WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$product])->fetchColumn()===false) self::fail('NOT_FOUND');
+            if ($draft===null && self::q($db,'SELECT id FROM catalog_product_drafts WHERE merchant_id=? AND product_id=? FOR UPDATE',[$merchant,$product])->fetchColumn()!==false) self::fail('DRAFT_EXISTS');
+        }
+        if (self::q($db,'SELECT id FROM product_categories WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$input['category_id']])->fetchColumn()===false) self::fail('NOT_FOUND');
+        if (self::q($db,'SELECT leaf.id FROM platform_catalog_categories leaf JOIN platform_catalog_categories parent ON parent.id=leaf.parent_id JOIN platform_catalog_categories root ON root.id=parent.parent_id AND root.parent_id IS NULL WHERE leaf.id=? AND NOT EXISTS (SELECT 1 FROM platform_catalog_categories child WHERE child.parent_id=leaf.id) FOR UPDATE',[$input['platform_category_id']])->fetchColumn()===false) self::fail('INVALID_CATEGORY');
+        if ($input['brand_id']!==null && self::q($db,'SELECT id FROM catalog_brands WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$input['brand_id']])->fetchColumn()===false) self::fail('NOT_FOUND');
+        foreach ($input['skus'] as $sku) {
+            if ($sku['id']!==null && self::q($db,'SELECT id FROM product_skus WHERE merchant_id=? AND product_id=? AND id=? FOR UPDATE',[$merchant,$product,$sku['id']])->fetchColumn()===false) self::fail('NOT_FOUND');
+            $existing=self::q($db,'SELECT CAST(id AS CHAR) FROM product_skus WHERE merchant_id=? AND sku_code=? FOR UPDATE',[$merchant,$sku['sku_code']])->fetchColumn();
+            if ($existing!==false && $existing!==$sku['id']) self::fail('SKU_CODE_CONFLICT');
+        }
+        if ($draft===null) {
+            self::q($db,'INSERT INTO catalog_product_drafts(merchant_id,product_id,created_by) VALUES (?,?,?)',[$merchant,$product,$actor]);
+            $draft=$db->lastInsertId();
+            $revision='1';
+        } else {
+            $changed=self::q($db,'UPDATE catalog_product_drafts SET revision=revision+1,updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND id=? AND revision=?',[$merchant,$draft,$input['expected_version']]);
+            if ($changed->rowCount()!==1) self::fail('VERSION_CONFLICT');
+            $revision=self::q($db,'SELECT CAST(revision AS CHAR) FROM catalog_product_drafts WHERE merchant_id=? AND id=?',[$merchant,$draft])->fetchColumn();
+        }
+        $payload=$input;
+        unset($payload['idempotency_key'],$payload['expected_version'],$payload['draft_id']);
+        self::q($db,'INSERT INTO catalog_product_draft_revisions(merchant_id,draft_id,revision,actor_user_id,request_key,request_hash,payload) VALUES (?,?,?,?,?,?,?)',[$merchant,$draft,$revision,$actor,$key,$hash,json_encode($payload,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)]);
+        self::q($db,"INSERT INTO platform_audit_event_records(actor_user_id,event_key,resource_kind,resource_reference,action_code,outcome_code,detail_hash,correlation_key) VALUES (?,?, 'catalog_product_draft',?, 'save_draft','success',?,?)",[$actor,hash('sha256','catalog-draft:'.$actor.':'.$key),$draft.':'.$revision,$hash,$key]);
+        return ['draft_id'=>$draft,'revision'=>$revision,'replayed'=>false];
+    }
+}

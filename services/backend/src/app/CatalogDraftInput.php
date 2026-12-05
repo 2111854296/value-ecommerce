@@ -21,10 +21,12 @@ final class CatalogDraftInput
             self::invalid('body');
         }
         if (!$body instanceof stdClass) self::invalid('body');
-        self::fields($body, ['merchant_public_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','idempotency_key','product_id','expected_version'], 'body');
+        self::fields($body, ['merchant_public_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','idempotency_key','product_id','draft_id','expected_version'], 'body');
         $product = $body->product_id ?? null;
         $version = $body->expected_version ?? null;
-        if (($product === null) !== ($version === null)) self::invalid('expected_version');
+        $draft = $body->draft_id ?? null;
+        if (property_exists($body, 'draft_id') && $draft === null) self::invalid('draft_id');
+        if (($draft === null) !== ($version === null)) self::invalid('expected_version');
         if (property_exists($body, 'product_id') && $product === null) self::invalid('product_id');
         if (property_exists($body, 'expected_version') && $version === null) self::invalid('expected_version');
         $skus = $body->skus ?? null;
@@ -65,6 +67,7 @@ final class CatalogDraftInput
             'skus'=>$normalized,
             'idempotency_key'=>self::ascii($body->idempotency_key ?? null, '/\A[A-Za-z0-9_-]{16,64}\z/D', 'idempotency_key'),
             'product_id'=>$product === null ? null : self::id($product, 'product_id'),
+            'draft_id'=>$draft === null ? null : self::id($draft, 'draft_id'),
             'expected_version'=>$version === null ? null : self::id($version, 'expected_version'),
         ];
     }
