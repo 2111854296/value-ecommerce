@@ -63,8 +63,44 @@ for resource in ['regions','teams']:
         first=request(path+'?page=1&page_size=1',200,token=a)
         second=request(path+'?page=2&page_size=1',200,token=a)
         assert first['total']==second['total']==2 and first['items'][0]['id']!=second['items'][0]['id']
+# Detail lookup must not expand assigned scope through a parent/child relationship.
+for resource in ['region-detail','team-detail']:
+    path='provider/'+resource
+    request(path+'?record_id=401',401)
+    request(path+'?record_id=401',403,token=admin)
+    for token in [a,b]:
+        for value in ['', '0','01','-1','1e2','18446744073709551616','1%20OR%201%3D1']:
+            request(path+'?record_id='+value,422,token=token)
+        request(path,422,token=token)
+        request(path+'?record_id[]=401',422,token=token)
+        for param in ['provider_id=402','region_id=402','team_id=403','merchant_id=102','role=platform-admin']:
+            request(path+'?record_id=401&'+param,422,token=token)
+    request(path+'?record_id=999999',404,token=a)
+    request(path+'?record_id=401',404,token=b)
+    request(path+'?record_id=403',404,token=a)
+    if resource=='region-detail':
+        request(path+'?record_id=402',404,token=a)
+        for token,rid in [(a,'401'),(b,'402')]:
+            d=request(path+'?record_id='+rid,200,token=token)
+            assert set(d)=={'record','children','truncated'} and d['record']['id']==rid
+            assert set(d['record'])=={'id','code','name','level'}
+            assert d['children']==[] and d['truncated'] is False
+    else:
+        root=request(path+'?record_id=401',200,token=a)
+        assert root['record']['name']=='Provider Team A' and root['record']['membership_count']=='2'
+        assert [r['id'] for r in root['children']]==['402'] and root['children'][0]['membership_count']=='1'
+        assert root['truncated'] is False
+        assert all(set(r)=={'id','name','parent_name','membership_count'} for r in [root['record']]+root['children'])
+        child=request(path+'?record_id=402',200,token=a)
+        assert child['record']['parent_name']=='Provider Team A' and child['children']==[]
+        other=request(path+'?record_id=403',200,token=b)
+        assert other['record']['membership_count']=='0' and other['children']==[]
+        request(path+'?record_id=402',404,token=b)
+        request(path+'?record_id=404',404,token=b)
 # A valid merchant session must not gain provider rights.
 merchant=login('provider-test-merchant',portal='merchant',merchant='ci-shop-a')
+request('provider/region-detail?record_id=401',403,token=merchant)
+request('provider/team-detail?record_id=401',403,token=merchant)
 request('provider/overview',403,token=merchant)
 request('provider/regions',403,token=merchant)
 request('provider/teams',403,token=merchant)
@@ -72,15 +108,18 @@ login('provider-test-merchant',403)
 script=str(pathlib.Path(__file__).with_name('seed_provider_auth.php').resolve())
 subprocess.run(['php',script,'disable-b'],check=True)
 request('auth/me',403,token=b)
+request('provider/region-detail?record_id=402',403,token=b)
 request('provider/overview',403,token=b)
 request('provider/regions',403,token=b)
 login('provider-b',403)
 subprocess.run(['php',script,'revoke-a'],check=True)
 request('auth/me',403,token=a)
+request('provider/team-detail?record_id=401',403,token=a)
 request('provider/overview',403,token=a)
 request('provider/teams',403,token=a)
 login('provider-a',403)
 request('auth/logout',200,{},a)
+request('provider/team-detail?record_id=401',401,token=a)
 request('provider/overview',401,token=a)
 request('provider/teams',401,token=a)
 print(f'Provider auth HTTP: {count} checks passed (portal, active role, provider scope, pagination, revocation, logout)')

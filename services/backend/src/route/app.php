@@ -65,6 +65,8 @@ Route::get('api/v1/merchant/reconciliation-drafts', function (\think\Request $re
 Route::get('api/v1/provider/overview', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-overview'); });
 Route::get('api/v1/provider/regions', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-regions'); });
 Route::get('api/v1/provider/teams', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-teams'); });
+Route::get('api/v1/provider/region-detail', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-regions',true); });
+Route::get('api/v1/provider/team-detail', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-teams',true); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

@@ -11,6 +11,8 @@ $db->exec("INSERT INTO roles(id,code,scope) VALUES (401,'provider-owner','provid
 $db->exec("INSERT INTO user_roles(user_id,role_id) VALUES (401,401),(402,401),(403,401),(405,401)");
 $db->exec("INSERT INTO service_providers(id,user_id,status) VALUES (401,401,1),(402,402,1),(403,403,0),(404,404,1)");
 $db->exec("INSERT INTO regions(id,code,name,level) VALUES (401,'CI-PW-A','Provider Region A',1),(402,'CI-PW-B','Provider Region B',1),(403,'CI-PW-C','Provider Region C',1)");
+// Region B is a child of A but assigned only to provider B.
+$db->exec("UPDATE regions SET parent_id=401 WHERE id=402");
 $db->exec("INSERT INTO provider_regions(provider_id,region_id) VALUES (401,401),(402,402),(403,403)");
 $db->exec("INSERT INTO teams(id,provider_id,parent_id,name) VALUES (401,401,NULL,'Provider Team A'),(402,401,401,'Provider Team A Child'),(403,402,NULL,'Provider Team B'),(404,403,NULL,'Provider Team C')");
 $db->exec("INSERT INTO team_members(provider_id,team_id,user_id) VALUES (401,401,401),(401,401,406),(401,402,401),(403,404,403)");

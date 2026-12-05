@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第二十七批最终验收 CI-27
-已验证代码 Commit `8e3d2e50541ddc108ec5dbc90fd1a195050d431c`，[Run 47455317164](https://github.com/2111854296/value-ecommerce/actions/runs/47455317164) completed/success，6/6 Job。provider-build 145467183125：1项菜单单测及Vite生产构建通过；browser-integration 145467183322：原两端86项、服务商18项真实Chromium通过；backend-api 145467183334：387项原HTTP、77项服务商HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险、33项供应链、27项对账专项通过；database-migration 145467183437：48表89外键；merchant-build 145467183350、admin-build 145467183369成功。2026-12-05T00:35:58.2668415Z Provider Chromium login/scope/revocation/logout checks passed: 18。PW-001B独立工作台基础及真实联调通过。
+## 第二十八批最终验收 CI-28
+已验证代码 Commit `7d43e650b6c15b37d651b254ba12d4cf089c0afb`，[Run 47457127780](https://github.com/2111854296/value-ecommerce/actions/runs/47457127780) completed/success，6/6 Job。backend-api 145473302123：387项原HTTP、95项服务商HTTP及原有订单、库存、贡献值、券、职级、任务广告、视频、风险、供应链、对账专项全部通过；browser-integration 145473302284：原两端86项、服务商22项真实Chromium；database-migration 145473302079：48表89外键；merchant-build 145473301968、provider-build 145473302012、admin-build 145473302032成功。2026-12-05T00:51:47.2376481Z Provider Chromium login/scope/revocation/logout checks passed: 22。PW-002A概览及团队汇总通过。
 
 ## 代码分区
 
@@ -30,14 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十八批PW-002A服务商真实概览及团队汇总。实际被测 Commit `7d43e650b6c15b37d651b254ba12d4cf089c0afb`，[Foundation CI Run 47457127780](https://github.com/2111854296/value-ecommerce/actions/runs/47457127780)。以下为交接时观察状态，接续须重新实时查询：
-- merchant-build Job 145473301968: in_progress/pending
-- provider-build Job 145473302012: in_progress/pending
-- admin-build Job 145473302032: in_progress/pending
-- database-migration Job 145473302079: in_progress/pending
-- backend-api Job 145473302123: in_progress/pending
-- browser-integration Job 145473302284: in_progress/pending
-CI尚未最终验收。核对实际代码Commit及全部6个Job和真实日志，失败分析修复重测，全部成功才记录验收并按PW-002及剩余优先级继续，不重复运行。成员关联统计不是独立人数、业绩或收益；正式角色、成员管理权限、业务规则仍待确认。APP最后。
+第二十九批PW-002B服务商区域及团队详情待CI。核对最新非文档Commit的push Foundation CI、6个Job和实际日志；失败修复重测，全部通过才按原计划继续；不重复运行。APP原图及首页规范已归档，保持不变。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -421,3 +414,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## 消费者 APP 原图无损归档
 [查看用户确认的原始设计图](docs/development/consumer-app/design/consumer-home-reference.webp)。107204 字节，WebP 709×1536，SHA-256 `01ea3feb9d7595b52b909d9f0a6bb2a2aa30f86f8eed73dc2425fa4418a92131`，Git Blob SHA `401c52eb0730d7ae1302d44a746f37f0a7791154`。按照用户指定规范使用 Git 二进制补丁恢复、双哈希校验和 Git Blob API 提交原始字节，未重绘、压缩或转码。仅文档/参考图归档，不提前启动 APP 或重复触发 CI。
+
+## 第二十九批 PW-002B 服务商区域及团队详情（待CI）
+新增GET /api/v1/provider/region-detail 与 /api/v1/provider/team-detail，沿用provider-regions/provider-teams授权，record_id为严格正整数十进制字符串（无符号BIGINT边界）；查询与同一会话用户、有效角色和启用服务商绑定，外部或不存在记录统一404，拒绝伪造角色及作用域参数。详情仅展示已授权记录、明确分配区域或本人团队的直接下级（最多100条并返回truncated），不因区域层级扩大授权，不返回成员个人资料。详情和直接下级查询使用同一事务，团队仅统计直接成员关联记录，不是独立人数或收益。React列表新增详情抽屉、加载、空数据、错误和关闭状态，撤权清理会话；新增HTTP及真实Chromium隔离回归。区域B设为A的下级但仅分配给服务商B，用于验证不跨服务商扩权。无新增表，目标仍48表89外键。OpenAPI更新，依赖和完整契约校验仍待完善。暂定只读最小技术功能，正式服务商完整功能矩阵、成员管理、收益/分佣规则仍未确认，未实施写入和生产部署。APP原图及首页需求保持原样，消费者APP最后开发。

@@ -148,6 +148,25 @@ final class AuthApi
                 if(!$row)return self::error('FORBIDDEN',403);
                 return self::ok($row);
             }
+            if ($detail && in_array($kind,['provider-regions','provider-teams'],true)) {
+                $id=$request->get('record_id');
+                if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
+                $guard=" JOIN users u ON u.id=sp.user_id AND u.status=1 JOIN user_roles ur ON ur.user_id=sp.user_id JOIN roles ro ON ro.id=ur.role_id AND ro.scope='provider' AND ro.code='provider-owner' WHERE sp.user_id=? AND sp.status=1";
+                $db->beginTransaction();
+                if($kind==='provider-regions'){
+                    $select="SELECT CAST(r.id AS CHAR) AS id,r.code,r.name,r.level FROM provider_regions pr JOIN service_providers sp ON sp.id=pr.provider_id JOIN regions r ON r.id=pr.region_id".$guard;
+                    $record=self::query($db,$select." AND r.id=CAST(? AS UNSIGNED)",[(int)$s['user_id'],$id])->fetch();
+                    if(!$record){$db->commit();return self::error('NOT_FOUND',404);}
+                    $children=self::query($db,$select." AND r.parent_id=CAST(? AS UNSIGNED) ORDER BY r.id LIMIT 101",[(int)$s['user_id'],$id])->fetchAll();
+                }else{
+                    $select="SELECT CAST(t.id AS CHAR) AS id,t.name,p.name AS parent_name,CAST((SELECT COUNT(*) FROM team_members tm WHERE tm.provider_id=t.provider_id AND tm.team_id=t.id) AS CHAR) AS membership_count FROM teams t JOIN service_providers sp ON sp.id=t.provider_id LEFT JOIN teams p ON p.provider_id=t.provider_id AND p.id=t.parent_id".$guard;
+                    $record=self::query($db,$select." AND t.id=CAST(? AS UNSIGNED)",[(int)$s['user_id'],$id])->fetch();
+                    if(!$record){$db->commit();return self::error('NOT_FOUND',404);}
+                    $children=self::query($db,$select." AND t.parent_id=CAST(? AS UNSIGNED) ORDER BY t.id LIMIT 101",[(int)$s['user_id'],$id])->fetchAll();
+                }
+                $db->commit();
+                return self::ok(['record'=>$record,'children'=>array_slice($children,0,100),'truncated'=>count($children)>100]);
+            }
             if ($detail && $kind==='admin-risk-cases') {
                 $id=$request->get('case_id');
                 if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
