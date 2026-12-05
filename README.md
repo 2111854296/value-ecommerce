@@ -36,7 +36,13 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-AD-PREVIEW-02B1首轮运行时验证因mysqlnd缺失加载失败，已准备扩展加载顺序最小修复。查询最新非文档修复Commit对应Runtime Proof及Acceptance回归实际Run/Job，全部通过后再推进，失败继续修复；不得擅自安装或开放源站，APP最后开发。
+AD-PREVIEW-02B1首轮运行时验证因mysqlnd缺失加载失败，已修复扩展加载顺序。前一并行回归Run 47469985989 两Job已成功，修复后受测Commit `fe018f10784b500c38f1b240429d58f4423b6573`，实际重测：
+- [Run 47470223185](https://github.com/2111854296/value-ecommerce/actions/runs/47470223185)
+  - user-runtime-feasibility Job 145516727990: in_progress/pending
+- [Run 47470223177](https://github.com/2111854296/value-ecommerce/actions/runs/47470223177)
+  - origin-runtime-inventory Job 145516727946: completed/success
+  - isolated-preview Job 145516728141: in_progress/pending
+下一窗口实时查询两个工作流状态和实际日志；失败定位修复重测，仍运行则不重复提交，全部通过再推进源站依赖/安装授权及访问控制、回滚。仅hosted运行时试验，不是源站安装；后台拟定https://b.aikissgo.com/admin/尚未开通。APP原图Blob SHA 401c52eb0730d7ae1302d44a746f37f0a7791154不变，消费者APP最后开发。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
