@@ -25,6 +25,22 @@ for(const path of assets){
  assert.match(r.headers.get('content-type')||'',path.endsWith('.css')?/text\/css/:/javascript/);
  assert.ok((await r.arrayBuffer()).byteLength>0);
 }
+// Playwright visibility alone permits a drawer translated outside the viewport.
+// Wait for the actual slide-in and painted/hit-testable content before recording evidence.
+async function captureMasterDetail(page,name){
+ await page.waitForFunction(()=>{
+  const detail=document.querySelector('[data-testid="master-detail"]');
+  const panel=detail?.closest('.ant-drawer-content-wrapper');
+  if(!panel)return false;
+  const p=panel.getBoundingClientRect(),d=detail.getBoundingClientRect();
+  if(p.width<=0||p.height<=0||p.left< -1||p.right>innerWidth+1||d.width<=0||d.height<=0)return false;
+  if(panel.getAnimations().some(a=>a.playState==='running'||a.pending))return false;
+  const x=d.left+Math.min(40,d.width/2),y=d.top+Math.min(20,d.height/2);
+  return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&detail.contains(document.elementFromPoint(x,y));
+ },{},{timeout:10000});
+ await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+name+'.png'),animations:'allow'});
+ console.log('Master detail fully in viewport and hit-testable: '+name);
+}
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});
@@ -105,7 +121,7 @@ try{
  checks++;
  await page.getByRole('button',{name:'查看用户详情 ci-admin',exact:true}).click();
  await page.getByTestId('master-detail').getByText('关联订单记录数',{exact:true}).waitFor();
- await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-user-detail.png'),animations:'disabled'});
+ await captureMasterDetail(page,'admin-user-detail');
  await page.getByRole('button',{name:'关闭基础详情',exact:true}).click();
  await page.getByTestId('master-detail').waitFor({state:'detached'});checks++;
  for(const [parentKey,childKey,endpoint,cell,detailButton,detailText] of [
@@ -120,7 +136,7 @@ try{
   await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-'+endpoint+'.png'),animations:'disabled'});
   await page.getByRole('button',{name:detailButton,exact:true}).click();
   await page.getByTestId('master-detail').getByText(detailText,{exact:true}).waitFor();
-  await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-'+endpoint+'-detail.png'),animations:'disabled'});
+  await captureMasterDetail(page,'admin-'+endpoint+'-detail');
   await page.getByRole('button',{name:'关闭基础详情',exact:true}).click();
   await page.getByTestId('master-detail').waitFor({state:'detached'});checks++;
  }
