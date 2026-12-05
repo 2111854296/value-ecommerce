@@ -19,3 +19,5 @@
 .catalog-editor .editor-skus{display:grid;gap:12px}
 .catalog-editor .editor-sku{border:1px solid #e8ecf2;border-radius:8px;padding:16px;min-width:0}
 .catalog-editor .editor-sku-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+
+.catalog-editor .editor-values{margin:12px 0}.catalog-editor .editor-sku>p,.catalog-editor .product-detail-note{overflow-wrap:anywhere}

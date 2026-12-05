@@ -142,6 +142,26 @@ try{
   await editor.getByRole('button',{name:'增加 SKU',exact:true}).click();
   await editor.getByLabel('SKU编码 2',{exact:true}).fill('BROWSER-DRAFT-B');
   await editor.getByLabel('目录价格 2',{exact:true}).fill('999999999999.99');
+  await editor.getByRole('button',{name:'填写扩展资料',exact:true}).click();
+  await editor.getByLabel('SPU编码',{exact:true}).fill('BROWSER-SPU-DRAFT');
+  await editor.getByLabel('商品条码',{exact:true}).fill('0012345');
+  await editor.getByRole('button',{name:'增加参数',exact:true}).click();
+  await editor.getByLabel('参数名称 1',{exact:true}).fill('净含量');
+  await editor.getByLabel('参数值 1',{exact:true}).fill('500g');
+  await editor.getByRole('button',{name:'填写规格及物理属性',exact:true}).click();
+  await editor.getByRole('button',{name:'增加规格组',exact:true}).click();
+  await editor.getByLabel('规格组名称 1',{exact:true}).fill('颜色');
+  await editor.getByLabel('规格值 1.1',{exact:true}).fill('红');
+  await editor.getByRole('button',{name:'增加规格值 1',exact:true}).click();
+  await editor.getByLabel('规格值 1.2',{exact:true}).fill('蓝');
+  await editor.getByLabel('SKU条码 1',{exact:true}).fill('000123');
+  await editor.getByLabel('重量（克） 1',{exact:true}).fill('0');
+  await editor.getByLabel('长度（毫米） 1',{exact:true}).fill('4294967295');
+  await editor.getByRole('combobox',{name:'SKU 1 规格组 1',exact:true}).selectOption('0');
+  await editor.getByRole('combobox',{name:'SKU 2 规格组 1',exact:true}).selectOption('0');
+  await editor.getByRole('button',{name:'保存草稿',exact:true}).click();
+  await editor.getByText('SKU规格组合重复，请调整SKU 2',{exact:true}).waitFor();
+  await editor.getByRole('combobox',{name:'SKU 2 规格组 1',exact:true}).selectOption('1');
   if(process.env.VALUE_UI_EVIDENCE_DIR){
    for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
     await admin.setViewportSize({width,height});
@@ -160,6 +180,12 @@ try{
   await editor.getByLabel('商品名称',{exact:true}).waitFor();
   assert.equal(await editor.getByLabel('商品名称',{exact:true}).inputValue(),'Browser draft product');
   assert.equal(await editor.getByLabel('目录价格 2',{exact:true}).inputValue(),'999999999999.99');
+  assert.equal(await editor.getByLabel('商品条码',{exact:true}).inputValue(),'0012345');
+  assert.equal(await editor.getByLabel('参数值 1',{exact:true}).inputValue(),'500g');
+  assert.equal(await editor.getByLabel('SKU条码 1',{exact:true}).inputValue(),'000123');
+  assert.equal(await editor.getByLabel('重量（克） 1',{exact:true}).inputValue(),'0');
+  assert.equal(await editor.getByLabel('长度（毫米） 1',{exact:true}).inputValue(),'4294967295');
+  assert.equal(await editor.getByRole('combobox',{name:'SKU 2 规格组 1',exact:true}).inputValue(),'1');
   await editor.getByLabel('商品名称',{exact:true}).fill('Browser unsaved');
   admin.once('dialog',d=>d.dismiss());
   await editor.getByRole('button',{name:'取消',exact:true}).click();
@@ -173,6 +199,18 @@ try{
   await admin.getByRole('button',{name:'继续编辑草稿 '+created.draft_id,exact:true}).click();
   await editor.getByLabel('商品名称',{exact:true}).waitFor();
   assert.equal(await editor.getByLabel('商品名称',{exact:true}).inputValue(),'Browser draft product');
+  await editor.getByLabel('SKU编码 1',{exact:true}).fill('BROWSER-DRAFT-A-EDIT');
+  await editor.getByLabel('规格值 1.1',{exact:true}).fill('深红');
+  const extendedResponse=admin.waitForResponse(r=>r.url().endsWith('/api/v1/admin/products/v2/drafts/save')&&r.request().method()==='POST');
+  await editor.getByRole('button',{name:'保存草稿',exact:true}).click();
+  const extended=await extendedResponse;assert.equal(extended.status(),200);
+  const sent=extended.request().postDataJSON();
+  assert.equal(sent.attributes.barcode,'0012345');
+  assert.equal(sent.specifications.sku_details[0].sku_code,'BROWSER-DRAFT-A-EDIT');
+  assert.equal(sent.specifications.sku_details[0].selections[0].value_label,'深红');
+  assert.equal(sent.specifications.sku_details[0].length_mm,'4294967295');
+  assert.equal((await extended.json()).data.revision,'2');
+  await editor.getByText('草稿保存成功 · 版本 2，未发布商品',{exact:true}).waitFor();
   await editor.getByRole('button',{name:'返回商品列表',exact:true}).click();
   await admin.getByRole('button',{name:'查看商品详情 101',exact:true}).click();
   await admin.getByRole('button',{name:'编辑商品',exact:true}).click();
@@ -189,7 +227,7 @@ try{
   await editor.getByRole('button',{name:'返回商品列表',exact:true}).click();
   await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
   assert.equal(await admin.getByRole('cell',{name:'Browser draft product',exact:true}).count(),0);
-  checks+=10;
+  checks+=13;
  }else{
   await editor.getByText('商品草稿服务暂不可用（数据库或接口未就绪）',{exact:true}).waitFor();
   assert.equal(await editor.getByRole('button',{name:'保存草稿',exact:true}).count(),0);

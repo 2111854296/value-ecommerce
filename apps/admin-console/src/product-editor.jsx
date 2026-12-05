@@ -1,11 +1,13 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Button,Card,Space,Spin,Table,Tag} from 'antd';
 import {api} from './api.mjs';
+import {blankDetail,hydrateExtensions,serializeExtensions} from './product-extensions.mjs';
+import {ProductAttributes,ProductOptions,SkuExtension} from './product-extension-fields.jsx';
 
 const root='admin/products/v2/drafts';
-const blankSku=()=>({sku_code:'',spec_label:'',price:'',list_price:''});
-const blank=()=>({merchant_public_id:'',category_id:'',platform_category_id:'',brand_id:'',name:'',subtitle:'',summary:'',unit_name:'',skus:[blankSku()]});
-const errorText=e=>e.status===503?'商品草稿服务暂不可用（数据库或接口未就绪）':e.status===404?'记录不存在或不可访问':e.status===403?'没有商品草稿权限':e.status===409?({VERSION_CONFLICT:'草稿版本已变化，请保留输入并重新打开最新草稿',DRAFT_EXISTS:'已有草稿，请从草稿列表重新打开',SKU_CODE_CONFLICT:'SKU编码已存在',IDEMPOTENCY_CONFLICT:'请求编号冲突，请核对草稿列表'}[e.message]||'保存冲突，请核对最新草稿'):e.status===422?'请核对必填字段、分类、规格和金额格式':'请求失败，请重试';
+const blankSku=(options=[])=>({sku_code:'',spec_label:'',price:'',list_price:'',detail:{...blankDetail(),selected:options.map(()=>'')}});
+const blank=()=>({merchant_public_id:'',category_id:'',platform_category_id:'',brand_id:'',name:'',subtitle:'',summary:'',unit_name:'',attributes:null,specEnabled:false,options:[],skus:[blankSku()]});
+const errorText=e=>e.status===503?'商品草稿服务暂不可用（数据库或接口未就绪）':e.status===404?'记录不存在或不可访问':e.status===403?'没有商品草稿权限':e.status===409?({VERSION_CONFLICT:'草稿版本已变化，请保留输入并重新打开最新草稿',DRAFT_EXISTS:'已有草稿，请从草稿列表重新打开',SKU_CODE_CONFLICT:'SKU编码已存在',SPU_CODE_CONFLICT:'SPU编码已存在',ATTRIBUTES_REQUIRED:'已有扩展属性，请重新打开最新草稿',SPECIFICATIONS_REQUIRED:'已有规格配置，请重新打开最新草稿',IDEMPOTENCY_CONFLICT:'请求编号冲突，请核对草稿列表'}[e.message]||'保存冲突，请核对最新草稿'):e.status===422?'请核对必填字段、分类、规格和金额格式':'请求失败，请重试';
 const money=/^(0|[1-9][0-9]{0,11})\.[0-9]{2}$/;
 function query(values){return '?'+new URLSearchParams(values).toString();}
 function Option({label,value,onChange,items,disabled,required}){
@@ -45,7 +47,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
     if(!data.payload||!Array.isArray(data.payload.skus))throw Error('INVALID_DRAFT');
     setRevision(data.revision);setDraft(data.draft_id);
     setBlocked(data.truncated===true);
-    setForm({...blank(),...data.payload,skus:data.payload.skus.length?data.payload.skus:[blankSku()]});
+    setForm({...blank(),...data.payload,...hydrateExtensions(data.payload,data.payload.skus.length?data.payload.skus:[blankSku()])});
    }else setForm(blank());
   })().catch(e=>{if(ctrl.signal.aborted)return;if(e.status===401)onExpired();else setError(errorText(e));});
   return()=>ctrl.abort();
@@ -64,7 +66,8 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
   const selected=(items,v)=>items.some(x=>x.value===v);
   if(!selected(all.merchant,form.merchant_public_id)||!selected(tenant.category,form.category_id)||!selected(all.platform_category,form.platform_category_id)||(form.brand_id&&!selected(tenant.brand,form.brand_id))){setError('请选择当前有效的商家、分类和品牌');return;}
   if(form.skus.some(s=>!money.test(s.price)||(s.list_price&&!money.test(s.list_price)))){setError('SKU金额必须为两位小数，不得四舍五入或使用科学计数法');return;}
-  const body={merchant_public_id:form.merchant_public_id,category_id:form.category_id,platform_category_id:form.platform_category_id,brand_id:form.brand_id||null,name:form.name,subtitle:form.subtitle||null,summary:form.summary||null,unit_name:form.unit_name||null,skus:form.skus.map(s=>({...(s.id?{id:s.id}:{}),sku_code:s.sku_code,spec_label:s.spec_label||null,price:s.price,list_price:s.list_price||null})),...(form.product_id?{product_id:form.product_id}:{}),...(draft?{draft_id:draft,expected_version:revision}:{})};
+  let extensions;try{extensions=serializeExtensions(form);}catch(err){setError(err.message);return;}
+  const body={...extensions,merchant_public_id:form.merchant_public_id,category_id:form.category_id,platform_category_id:form.platform_category_id,brand_id:form.brand_id||null,name:form.name,subtitle:form.subtitle||null,summary:form.summary||null,unit_name:form.unit_name||null,skus:form.skus.map(s=>({...(s.id?{id:s.id}:{}),sku_code:s.sku_code,spec_label:s.spec_label||null,price:s.price,list_price:s.list_price||null})),...(form.product_id?{product_id:form.product_id}:{}),...(draft?{draft_id:draft,expected_version:revision}:{})};
   const fingerprint=JSON.stringify(body);
   try{if(pending.current?.fingerprint!==fingerprint){const bytes=globalThis.crypto.getRandomValues(new Uint8Array(16));pending.current={fingerprint,key:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')};}}catch(err){setError('浏览器安全随机数不可用，无法安全保存草稿');return;}
   saving.current=true;setBusy(true);onDirty(true);setError('');setSuccess('');
@@ -85,11 +88,12 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
  const disabled=busy||blocked||uncertain;
  return <section className="product-detail-page catalog-editor" data-testid="catalog-editor" aria-labelledby="catalog-editor-title">
   <div className="head"><div><h1 id="catalog-editor-title" ref={heading} tabIndex={-1}>{title}</h1><p>商品管理 / {title}</p></div><Space wrap><Tag>仅保存草稿</Tag><Button disabled={busy} onClick={onBack}>返回商品列表</Button></Space></div>
-  <Alert type="info" showIcon message="草稿不会修改现有商品、库存、订单或上架状态。图片、完整规格组合与审核发布待后续验收。"/>
+  <Alert type="info" showIcon message="草稿不会修改现有商品、库存、订单或上架状态。图片与审核发布待后续验收。"/>
   {error&&<Alert type="error" showIcon message={error} action={!form?<Button aria-label="重试" autoInsertSpace={false} onClick={()=>setRetry(n=>n+1)}>重试</Button>:merchant&&!tenantReady?<Button onClick={()=>setTenantRetry(n=>n+1)}>重试选项</Button>:null}/>}
   {(success||savedNotice)&&<Alert type="success" message={success||savedNotice} showIcon/>}
   {!form?!error&&<Card><Spin/> 正在读取商品资料</Card>:<form onSubmit={save}>
    {blocked&&<Alert type="warning" message="SKU记录超过100条，禁止截断保存。"/>}
+   {route.mode==='edit'&&!draft&&<Alert type="warning" message="正式商品扩展资料及规格组尚未自动预填。当前仅基础资料预填，新增扩展仅保存在草稿中，不覆盖正式商品。"/>}
    <Card title="基础资料" extra={<span>{draft?'草稿 '+draft+' · 版本 '+revision:'尚未保存'}</span>}>
     <fieldset disabled={disabled} className="editor-grid">
      <Option label="所属商家" value={merchant} onChange={v=>change({...form,merchant_public_id:v,category_id:'',brand_id:''})} items={all.merchant} disabled={route.mode!=='new'||!!draft} required/>
@@ -100,11 +104,14 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
      <label className="editor-field editor-wide">商品摘要<textarea value={form.summary||''} onChange={e=>field('summary',e.target.value)} rows={3} maxLength={500}/></label>
     </fieldset>
    </Card>
-   <Card title="多规格 SKU" extra={<Button disabled={disabled||form.skus.length>=100} onClick={()=>change({...form,skus:[...form.skus,blankSku()]})}>增加 SKU</Button>}>
+   <ProductAttributes form={form} change={change} disabled={disabled}/>
+   <ProductOptions form={form} change={change} disabled={disabled}/>
+   <Card title="多规格 SKU" extra={<Button disabled={disabled||form.skus.length>=100} onClick={()=>change({...form,skus:[...form.skus,blankSku(form.options)]})}>增加 SKU</Button>}>
     <p>金额必须输入精确两位小数，例如 12.50；目录价格不代表成交价。</p>
     <fieldset disabled={disabled} className="editor-skus">
      {form.skus.map((sku,i)=><div className="editor-sku" key={i}><div className="editor-sku-head"><strong>SKU {i+1}{sku.id?' · 已有编号 '+sku.id:''}</strong><Button disabled={disabled||form.skus.length===1||!!sku.id} onClick={()=>change({...form,skus:form.skus.filter((_,n)=>n!==i)})}>移除 SKU {i+1}</Button></div><div className="editor-grid">
       {[['SKU编码','sku_code',64,true],['规格名称','spec_label',255,false],['目录价格','price',15,true],['标价','list_price',15,false]].map(([label,key,max,required])=><label className="editor-field" key={key}>{label} {i+1}<input value={sku[key]||''} onChange={e=>skuAt(i,key,e.target.value)} maxLength={max} required={required} inputMode={key==='price'||key==='list_price'?'decimal':'text'}/></label>)}
+      {form.specEnabled&&<SkuExtension sku={sku} index={i} options={form.options} onChange={detail=>skuAt(i,'detail',detail)}/>}
      </div></div>)}
     </fieldset>
    </Card>
