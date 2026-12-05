@@ -1,0 +1,979 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "V2 catalog read projection",
+    "version": "0.1.0",
+    "description": "Additive V2 routes reuse existing grants; legacy schema returns 503. Object keys are not served URLs."
+  },
+  "paths": {
+    "/api/v1/admin/products/v2": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "limit",
+                        "page",
+                        "page_size",
+                        "total"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "merchant_public_id",
+                              "merchant_name",
+                              "name",
+                              "status",
+                              "spu_code",
+                              "subtitle",
+                              "summary",
+                              "product_kind",
+                              "unit_name",
+                              "review_status",
+                              "cover_key",
+                              "category_name",
+                              "platform_category_id",
+                              "platform_category_name",
+                              "platform_parent_name",
+                              "platform_root_name",
+                              "catalog_brand_name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "merchant_public_id": {
+                                "type": "string"
+                              },
+                              "merchant_name": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "integer"
+                              },
+                              "spu_code": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "subtitle": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "summary": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "product_kind": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "unit_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "review_status": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "cover_key": {
+                                "type": "string",
+                                "nullable": true,
+                                "pattern": "^demo-products/[a-z0-9-]{1,80}\\.jpg$"
+                              },
+                              "category_name": {
+                                "type": "string"
+                              },
+                              "platform_category_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "platform_category_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "platform_parent_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "platform_root_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "catalog_brand_name": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/v2/detail": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record",
+                        "skus",
+                        "media",
+                        "truncated"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "merchant_public_id",
+                            "merchant_name",
+                            "name",
+                            "status",
+                            "spu_code",
+                            "subtitle",
+                            "summary",
+                            "product_kind",
+                            "unit_name",
+                            "review_status",
+                            "cover_key",
+                            "category_name",
+                            "platform_category_id",
+                            "platform_category_name",
+                            "platform_parent_name",
+                            "platform_root_name",
+                            "catalog_brand_name"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,19}$"
+                            },
+                            "merchant_public_id": {
+                              "type": "string"
+                            },
+                            "merchant_name": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "integer"
+                            },
+                            "spu_code": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "subtitle": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "summary": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "product_kind": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "unit_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "review_status": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "cover_key": {
+                              "type": "string",
+                              "nullable": true,
+                              "pattern": "^demo-products/[a-z0-9-]{1,80}\\.jpg$"
+                            },
+                            "category_name": {
+                              "type": "string"
+                            },
+                            "platform_category_id": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "platform_category_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "platform_parent_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "platform_root_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "catalog_brand_name": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "skus": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "sku_code",
+                              "price",
+                              "spec_label",
+                              "list_price",
+                              "image_key",
+                              "weight_grams",
+                              "sale_status"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "sku_code": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "string"
+                              },
+                              "spec_label": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "list_price": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "image_key": {
+                                "type": "string",
+                                "nullable": true,
+                                "pattern": "^demo-products/[a-z0-9-]{1,80}\\.jpg$"
+                              },
+                              "weight_grams": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "sale_status": {
+                                "type": "integer",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "media": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "media_kind",
+                              "object_key",
+                              "alt_text",
+                              "sort_order"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "media_kind": {
+                                "type": "string",
+                                "enum": [
+                                  "image"
+                                ]
+                              },
+                              "object_key": {
+                                "type": "string",
+                                "nullable": false,
+                                "pattern": "^demo-products/[a-z0-9-]{1,80}\\.jpg$"
+                              },
+                              "alt_text": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "sort_order": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/merchant/products/v2": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "limit",
+                        "page",
+                        "page_size",
+                        "total"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "merchant_public_id",
+                              "merchant_name",
+                              "name",
+                              "status",
+                              "spu_code",
+                              "subtitle",
+                              "summary",
+                              "product_kind",
+                              "unit_name",
+                              "review_status",
+                              "cover_key",
+                              "category_name",
+                              "platform_category_id",
+                              "platform_category_name",
+                              "platform_parent_name",
+                              "platform_root_name",
+                              "catalog_brand_name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "merchant_public_id": {
+                                "type": "string"
+                              },
+                              "merchant_name": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "integer"
+                              },
+                              "spu_code": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "subtitle": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "summary": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "product_kind": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "unit_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "review_status": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "cover_key": {
+                                "type": "string",
+                                "nullable": true,
+                                "pattern": "^demo-products/[a-z0-9-]{1,80}\\.jpg$"
+                              },
+                              "category_name": {
+                                "type": "string"
+                              },
+                              "platform_category_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "platform_category_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "platform_parent_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "platform_root_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "catalog_brand_name": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/merchant/products/v2/detail": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record",
+                        "skus",
+                        "media",
+                        "truncated"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "merchant_public_id",
+                            "merchant_name",
+                            "name",
+                            "status",
+                            "spu_code",
+                            "subtitle",
+                            "summary",
+                            "product_kind",
+                            "unit_name",
+                            "review_status",
+                            "cover_key",
+                            "category_name",
+                            "platform_category_id",
+                            "platform_category_name",
+                            "platform_parent_name",
+                            "platform_root_name",
+                            "catalog_brand_name"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,19}$"
+                            },
+                            "merchant_public_id": {
+                              "type": "string"
+                            },
+                            "merchant_name": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "integer"
+                            },
+                            "spu_code": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "subtitle": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "summary": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "product_kind": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "unit_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "review_status": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "cover_key": {
+                              "type": "string",
+                              "nullable": true,
+                              "pattern": "^demo-products/[a-z0-9-]{1,80}\\.jpg$"
+                            },
+                            "category_name": {
+                              "type": "string"
+                            },
+                            "platform_category_id": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "platform_category_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "platform_parent_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "platform_root_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "catalog_brand_name": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "skus": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "sku_code",
+                              "price",
+                              "spec_label",
+                              "list_price",
+                              "image_key",
+                              "weight_grams",
+                              "sale_status"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "sku_code": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "string"
+                              },
+                              "spec_label": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "list_price": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "image_key": {
+                                "type": "string",
+                                "nullable": true,
+                                "pattern": "^demo-products/[a-z0-9-]{1,80}\\.jpg$"
+                              },
+                              "weight_grams": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "sale_status": {
+                                "type": "integer",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "media": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "media_kind",
+                              "object_key",
+                              "alt_text",
+                              "sort_order"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "media_kind": {
+                                "type": "string",
+                                "enum": [
+                                  "image"
+                                ]
+                              },
+                              "object_key": {
+                                "type": "string",
+                                "nullable": false,
+                                "pattern": "^demo-products/[a-z0-9-]{1,80}\\.jpg$"
+                              },
+                              "alt_text": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "sort_order": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/v2/detail": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "status",
+                            "display_name",
+                            "nickname"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "integer"
+                            },
+                            "display_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "nickname": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

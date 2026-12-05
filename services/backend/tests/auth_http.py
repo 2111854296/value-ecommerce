@@ -316,6 +316,41 @@ for token,suffix,expected in [(a,'a',2),(b,'b',1)]:
 for portal,token in [('admin',admin),('merchant',a)]:
     request(portal+'/'+recon+'?page=0',422,token=token)
     request(portal+'/'+recon+'?page_size=101',422,token=token)
+# Additive V2 reads: legacy routes keep their original projections.
+v2 = os.environ.get('VALUE_CI_USE_V2') == '1'
+vp='admin/products/v2'
+mp='merchant/products/v2'
+up='admin/users/v2/detail?public_id=ci-admin'
+request(vp,401)
+request(vp,403,token=a)
+request(mp,403,token=admin)
+request(up,403,token=a)
+request(vp+'?merchant_id=101',422,token=admin)
+request(mp+'?role=platform-admin',422,token=a)
+if v2:
+    result=request(vp+'?page=1&page_size=1',200,token=admin)
+    assert result['total']==2 and len(result['items'])==1
+    assert result['items'][0]['cover_key']=='demo-products/apple.jpg'
+    assert result['items'][0]['platform_category_name']=='Leaf'
+    assert result['items'][0]['platform_parent_name']=='Parent' and result['items'][0]['platform_root_name']=='Root'
+    assert request(vp+'?page=2&page_size=1',200,token=admin)['items'][0]['cover_key'] is None
+    r=request(vp+'/detail?record_id=101',200,token=admin)
+    assert r['record']['summary']=='Synthetic summary' and r['record']['cover_key']=='demo-products/apple.jpg'
+    assert r['skus'][0]['price']=='12.50' and r['skus'][0]['spec_label']=='Synthetic spec' and 'cost_price' not in r['skus'][0]
+    assert len(r['media'])==1 and r['media'][0]['object_key']=='demo-products/apple.jpg' and not r['truncated']
+    assert request(mp,200,token=a)['total']==1
+    assert request(mp+'/detail?record_id=101',200,token=a)==r
+    request(mp+'/detail?record_id=102',404,token=a)
+    request(mp+'/detail?record_id=101',404,token=b)
+    request(vp+'/detail?record_id=999999',404,token=admin)
+    request(vp+'/detail?record_id=18446744073709551616',422,token=admin)
+    request(vp+'?page_size=101',422,token=admin)
+    assert request(up,200,token=admin)['record']=={'public_id':'ci-admin','status':1,'display_name':'Synthetic Name','nickname':'Synthetic Nick'}
+else:
+    request(vp,503,token=admin)
+    request(mp+'/detail?record_id=101',503,token=a)
+    request(up,503,token=admin)
+print('V2 catalog read projection, legacy isolation and tenant checks passed')
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
 for i in range(5): login('merchant-a','merchant','ci-shop-a',401,'invalid')

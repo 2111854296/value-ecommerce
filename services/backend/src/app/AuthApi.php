@@ -130,7 +130,57 @@ final class AuthApi
         return $row ?: null;
     }
 
-    public static function read(Request $request, string $kind, bool $detail=false): Response
+    // Object keys only, not public URLs. Restrict to the approved demo namespace.
+    private static function catalogImage(?string $key): ?string
+    {
+        return $key!==null && preg_match('/^demo-products\/[a-z0-9-]{1,80}\.jpg$/D',$key) ? $key : null;
+    }
+
+    private static function catalogV2(PDO $db, Request $request, string $kind, ?int $merchant, bool $detail): Response
+    {
+        if ($kind==='admin-users') {
+            $id=$request->get('public_id');
+            if (!$detail||!is_string($id)||!preg_match('/^[A-Za-z0-9_-]{1,36}$/D',$id)||$request->get('record_id')!==null) return self::error('INVALID_REQUEST',422);
+            $row=self::query($db,'SELECT public_id,status,display_name,nickname FROM users WHERE public_id=?',[$id])->fetch();
+            return $row ? self::ok(['record'=>$row]) : self::error('NOT_FOUND',404);
+        }
+        if (!in_array($kind,['admin-products','merchant-products'],true)) return self::error('FORBIDDEN',403);
+        $sql="SELECT CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,p.name,p.status,p.spu_code,p.subtitle,p.summary,p.product_kind,p.unit_name,p.review_status,p.cover_key,c.name AS category_name,CAST(pc.id AS CHAR) AS platform_category_id,pc.category_name AS platform_category_name,parent.category_name AS platform_parent_name,root.category_name AS platform_root_name,b.brand_name AS catalog_brand_name FROM products p JOIN merchants m ON m.id=p.merchant_id JOIN product_categories c ON c.merchant_id=p.merchant_id AND c.id=p.category_id LEFT JOIN product_catalog_links l ON l.merchant_id=p.merchant_id AND l.product_id=p.id LEFT JOIN platform_catalog_categories pc ON pc.id=l.platform_category_id LEFT JOIN platform_catalog_categories parent ON parent.id=pc.parent_id LEFT JOIN platform_catalog_categories root ON root.id=parent.parent_id LEFT JOIN catalog_brands b ON b.merchant_id=p.merchant_id AND b.id=l.brand_id WHERE 1=1";
+        $args=[];
+        if ($kind==='merchant-products') {
+            if ($merchant===null) return self::error('FORBIDDEN',403);
+            $sql.=' AND p.merchant_id=?';$args[]=$merchant;
+        }
+        if ($detail) {
+            $id=$request->get('record_id');
+            if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0)||$request->get('public_id')!==null) return self::error('INVALID_REQUEST',422);
+            $db->beginTransaction();
+            $record=self::query($db,$sql.' AND p.id=CAST(? AS UNSIGNED)',array_merge($args,[$id]))->fetch();
+            if (!$record) {$db->commit();return self::error('NOT_FOUND',404);}
+            $record['cover_key']=self::catalogImage($record['cover_key']);
+            $owner=self::query($db,'SELECT merchant_id FROM products WHERE id=CAST(? AS UNSIGNED)',[$id])->fetchColumn();
+            $skus=self::query($db,"SELECT CAST(id AS CHAR) AS id,sku_code,CAST(price AS CHAR) AS price,spec_label,CAST(list_price AS CHAR) AS list_price,image_key,weight_grams,sale_status FROM product_skus WHERE merchant_id=? AND product_id=CAST(? AS UNSIGNED) ORDER BY id LIMIT 101",[$owner,$id])->fetchAll();
+            foreach($skus as &$sku)$sku['image_key']=self::catalogImage($sku['image_key']);
+            unset($sku);
+            $media=self::query($db,"SELECT CAST(id AS CHAR) AS id,media_kind,object_key,alt_text,sort_order FROM product_media WHERE merchant_id=? AND product_id=CAST(? AS UNSIGNED) AND media_kind='image' ORDER BY sort_order,id LIMIT 101",[$owner,$id])->fetchAll();
+            $truncated=count($media)>100||count($skus)>100;
+            $media=array_values(array_filter(array_slice($media,0,100),fn($r)=>self::catalogImage($r['object_key'])!==null));
+            $db->commit();
+            return self::ok(['record'=>$record,'skus'=>array_slice($skus,0,100),'media'=>$media,'truncated'=>$truncated]);
+        }
+        $p=$request->get('page','1');$n=$request->get('page_size','100');
+        if ((!is_string($p)&&!is_int($p))||(!is_string($n)&&!is_int($n))||!preg_match('/^[1-9][0-9]{0,4}$/D',(string)$p)||!preg_match('/^[1-9][0-9]{0,2}$/D',(string)$n)||(int)$p>10000||(int)$n>100) return self::error('INVALID_REQUEST',422);
+        $page=(int)$p;$size=(int)$n;$offset=($page-1)*$size;
+        $db->beginTransaction();
+        $total=(int)self::query($db,'SELECT COUNT(*) FROM ('.$sql.') AS scoped_catalog',$args)->fetchColumn();
+        $rows=self::query($db,$sql.' ORDER BY p.id LIMIT '.$size.' OFFSET '.$offset,$args)->fetchAll();
+        foreach($rows as &$r)$r['cover_key']=self::catalogImage($r['cover_key']);
+        unset($r);
+        $db->commit();
+        return self::ok(['items'=>$rows,'limit'=>$size,'page'=>$page,'page_size'=>$size,'total'=>$total]);
+    }
+
+    public static function read(Request $request, string $kind, bool $detail=false, bool $v2Catalog=false): Response
     {
         try {
             $db=self::db(); $s=self::session($db,$request);
@@ -143,6 +193,7 @@ final class AuthApi
             // No client-supplied tenant or role may override the session.
             if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
             if ($s['portal']==='provider' && ($request->get('provider_id')!==null || $request->get('region_id')!==null || $request->get('team_id')!==null)) return self::error('INVALID_REQUEST',422);
+            if ($v2Catalog) return self::catalogV2($db,$request,$kind,$merchant,$detail);
             if ($kind==='provider-overview') {
                 $row=self::query($db,"SELECT CAST((SELECT COUNT(*) FROM provider_regions pr WHERE pr.provider_id=sp.id) AS CHAR) AS region_count,CAST((SELECT COUNT(*) FROM teams t WHERE t.provider_id=sp.id) AS CHAR) AS team_count,CAST((SELECT COUNT(*) FROM team_members tm WHERE tm.provider_id=sp.id) AS CHAR) AS membership_count FROM service_providers sp JOIN users u ON u.id=sp.user_id AND u.status=1 JOIN user_roles ur ON ur.user_id=sp.user_id JOIN roles ro ON ro.id=ur.role_id AND ro.scope='provider' AND ro.code='provider-owner' WHERE sp.user_id=? AND sp.status=1",[(int)$s['user_id']])->fetch();
                 if(!$row)return self::error('FORBIDDEN',403);

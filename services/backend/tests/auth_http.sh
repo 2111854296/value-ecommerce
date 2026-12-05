@@ -8,6 +8,17 @@ export VALUE_DB_HOST=127.0.0.1 VALUE_DB_NAME=value_ecommerce_ci VALUE_DB_USER=ci
 export VALUE_DB_PASSWORD="$(openssl rand -hex 24)" VALUE_CI_PASSWORD="$(openssl rand -hex 24)"
 docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIFIED BY '$VALUE_DB_PASSWORD'; GRANT SELECT,INSERT,UPDATE ON value_ecommerce_ci.* TO 'ci_app'@'%';"
 php services/backend/tests/seed_auth.php
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+UPDATE users SET display_name='Synthetic Name',nickname='Synthetic Nick',phone_e164='+0000000000',admin_note='private-note' WHERE id=101;
+UPDATE products SET summary='Synthetic summary',cover_key='demo-products/apple.jpg' WHERE id=101;
+UPDATE products SET cover_key='../private/secret.jpg' WHERE id=102;
+UPDATE product_skus SET image_key='demo-products/apple.jpg',cost_price=1.23,spec_label='Synthetic spec' WHERE id=201;
+INSERT INTO platform_catalog_categories(id,parent_id,category_code,category_name) VALUES (701,NULL,'CI-V2-ROOT','Root'),(702,701,'CI-V2-PARENT','Parent'),(703,702,'CI-V2-LEAF','Leaf');
+INSERT INTO product_catalog_links(merchant_id,product_id,platform_category_id) VALUES(101,101,703);
+INSERT INTO product_media(merchant_id,product_id,media_kind,object_key,alt_text) VALUES(101,101,'image','demo-products/apple.jpg','Synthetic image'),(101,101,'image','../private/secret.jpg','private');
+SQL
+fi
 php services/backend/tests/seed_finance_reads.php
 php services/backend/tests/seed_review_reads.php
 php services/backend/tests/seed_engagement_reads.php

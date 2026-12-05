@@ -6,3 +6,7 @@ AI-MEDIA-01 实际成功：a59fdfd，Run 47495024124 10/10，服务器Job 145596
 
 
 DB-V2-ORIGIN-01-FIX（待复测）：Run [47496144952](https://github.com/2111854296/value-ecommerce/actions/runs/47496144952) failed，package Job 145599582700 2026-12-05T07:51:54.9316739Z awk 路径匹配转义语法错误，exit 1；origin-shadow 145599678664 skipped，无源站操作。PHP语法通过、官方MySQL5.7.44镜像下载成功。修复为substr($3,1,1)=="/"并独立保存ldd清单、校验非空及无缺失依赖；临时用户CREATE/GRANT分离保证授权失败可清理，新增候选账号拒绝访问现有库及图片清单精确匹配测试。保留旧库、原env及路由，仍不执行切换；等新CI实际结果。
+
+DB-V2-ORIGIN-01-FIX 已真实验收：Commit de7e257e8074c8095540594cd7b81823325d824f，[Run 47496484594](https://github.com/2111854296/value-ecommerce/actions/runs/47496484594) 2/2成功；package 145600643769，origin-shadow 145600741386：07:56:43Z 实际服务器备份独立恢复逐字节一致，07:56:49Z V2候选143表1407列279FK、10主图20SKU图10媒体记录；旧库仍V1、原env不变，私有备份保留，未切换。
+
+后续见 [AD-CATALOG-V2-01](DB_V2_CATALOG_READ.md)。

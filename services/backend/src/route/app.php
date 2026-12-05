@@ -73,6 +73,11 @@ Route::get('api/v1/provider/regions', function (\think\Request $request) { retur
 Route::get('api/v1/provider/teams', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-teams'); });
 Route::get('api/v1/provider/region-detail', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-regions',true); });
 Route::get('api/v1/provider/team-detail', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-teams',true); });
+Route::get('api/v1/admin/products/v2', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',false,true); });
+Route::get('api/v1/admin/products/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',true,true); });
+Route::get('api/v1/merchant/products/v2', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',false,true); });
+Route::get('api/v1/merchant/products/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',true,true); });
+Route::get('api/v1/admin/users/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users',true,true); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });
