@@ -21,3 +21,5 @@
 .catalog-editor .editor-sku-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 
 .catalog-editor .editor-values{margin:12px 0}.catalog-editor .editor-sku>p,.catalog-editor .product-detail-note{overflow-wrap:anywhere}
+
+.catalog-editor .catalog-image-preview{width:min(100%,280px);aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border:1px solid #d5dce5;border-radius:8px;background:#f5f7fa;color:#595959;text-align:center;padding:12px;box-sizing:border-box}.catalog-editor .catalog-image-preview img{width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}.catalog-editor input[type=file]{max-width:100%;overflow:hidden}

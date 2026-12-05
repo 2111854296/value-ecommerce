@@ -9,6 +9,7 @@ docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIF
 VALUE_CI_BROWSER_PAGING=1 php services/backend/tests/seed_auth.php
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < services/backend/database/upgrade-candidates/020_catalog_product_drafts.sql
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < services/backend/database/upgrade-candidates/021_catalog_image_assets.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
 UPDATE products SET summary='Browser V2 summary',cover_key='demo-products/apple.jpg' WHERE id=101;
 UPDATE product_skus SET image_key='demo-products/apple.jpg',barcode='000201',weight_grams=0,length_mm=4294967295 WHERE merchant_id=101 AND id=201;
@@ -31,6 +32,11 @@ php services/backend/tests/seed_risk_reads.php
 php services/backend/tests/seed_supply_reads.php
 php services/backend/tests/seed_reconciliation_reads.php
 work=$(mktemp -d)
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  export VALUE_CATALOG_IMAGE_ROOT="$work/catalog-images" VALUE_CI_IMAGE_FIXTURE_DIR="$work/fixtures"
+  mkdir -m 0700 "$VALUE_CATALOG_IMAGE_ROOT" "$VALUE_CI_IMAGE_FIXTURE_DIR"
+  php -r '$d=getenv("VALUE_CI_IMAGE_FIXTURE_DIR");$a=imagecreatetruecolor(32,24);imagefill($a,0,0,imagecolorallocate($a,64,128,192));imagepng($a,$d."/front.png");imagefill($a,0,0,imagecolorallocate($a,192,96,32));imagejpeg($a,$d."/side.jpg",90);imagedestroy($a);'
+fi
 pids=()
 cleanup(){ for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; rm -rf "$work"; }
 trap cleanup EXIT

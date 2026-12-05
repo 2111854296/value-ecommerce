@@ -3,11 +3,13 @@ import {Alert,Button,Card,Space,Spin,Table,Tag} from 'antd';
 import {api} from './api.mjs';
 import {blankDetail,hydrateExtensions,serializeExtensions} from './product-extensions.mjs';
 import {ProductAttributes,ProductOptions,SkuExtension} from './product-extension-fields.jsx';
+import {hydrateMedia,serializeMedia} from './product-media.mjs';
+import {ProductMedia} from './product-media-fields.jsx';
 
 const root='admin/products/v2/drafts';
-const blankSku=(options=[])=>({sku_code:'',spec_label:'',price:'',list_price:'',detail:{...blankDetail(),selected:options.map(()=>'')}});
-const blank=()=>({merchant_public_id:'',category_id:'',platform_category_id:'',brand_id:'',name:'',subtitle:'',summary:'',unit_name:'',attributes:null,specEnabled:false,options:[],skus:[blankSku()]});
-const errorText=e=>e.status===503?'商品草稿服务暂不可用（数据库或接口未就绪）':e.status===404?'记录不存在或不可访问':e.status===403?'没有商品草稿权限':e.status===409?({VERSION_CONFLICT:'草稿版本已变化，请保留输入并重新打开最新草稿',DRAFT_EXISTS:'已有草稿，请从草稿列表重新打开',SKU_CODE_CONFLICT:'SKU编码已存在',SPU_CODE_CONFLICT:'SPU编码已存在',ATTRIBUTES_REQUIRED:'已有扩展属性，请重新打开最新草稿',SPECIFICATIONS_REQUIRED:'已有规格配置，请重新打开最新草稿',PREFILL_INCOMPLETE:'正式商品资料超出编辑上限或规格关联不完整，已阻止保存，请先核对原商品资料',IDEMPOTENCY_CONFLICT:'请求编号冲突，请核对草稿列表'}[e.message]||'保存冲突，请核对最新草稿'):e.status===422?'请核对必填字段、分类、规格和金额格式':'请求失败，请重试';
+const blankSku=(options=[])=>({sku_code:'',spec_label:'',price:'',list_price:'',imageKey:'',detail:{...blankDetail(),selected:options.map(()=>'')}});
+const blank=()=>({merchant_public_id:'',category_id:'',platform_category_id:'',brand_id:'',name:'',subtitle:'',summary:'',unit_name:'',attributes:null,mediaForm:null,specEnabled:false,options:[],skus:[blankSku()]});
+const errorText=e=>e.status===503?'商品草稿服务暂不可用（数据库或接口未就绪）':e.status===404?'记录不存在或不可访问':e.status===403?'没有商品草稿权限':e.status===409?({VERSION_CONFLICT:'草稿版本已变化，请保留输入并重新打开最新草稿',DRAFT_EXISTS:'已有草稿，请从草稿列表重新打开',SKU_CODE_CONFLICT:'SKU编码已存在',SPU_CODE_CONFLICT:'SPU编码已存在',ATTRIBUTES_REQUIRED:'已有扩展属性，请重新打开最新草稿',SPECIFICATIONS_REQUIRED:'已有规格配置，请重新打开最新草稿',MEDIA_REQUIRED:'已有图片关联，请重新打开最新草稿',MEDIA_NOT_AVAILABLE:'图片资源不存在或不属于当前商家，请重新选择',PREFILL_INCOMPLETE:'正式商品资料超出编辑上限或规格关联不完整，已阻止保存，请先核对原商品资料',IDEMPOTENCY_CONFLICT:'请求编号冲突，请核对草稿列表'}[e.message]||'保存冲突，请核对最新草稿'):e.status===422?'请核对必填字段、分类、规格和金额格式':'请求失败，请重试';
 const money=/^(0|[1-9][0-9]{0,11})\.[0-9]{2}$/;
 function query(values){return '?'+new URLSearchParams(values).toString();}
 function Option({label,value,onChange,items,disabled,required}){
@@ -47,7 +49,8 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
     if(!data.payload||!Array.isArray(data.payload.skus))throw Error('INVALID_DRAFT');
     setRevision(data.revision);setDraft(data.draft_id);
     setBlocked(data.truncated===true);
-    setForm({...blank(),...data.payload,...hydrateExtensions(data.payload,data.payload.skus.length?data.payload.skus:[blankSku()])});
+    const extensions=hydrateExtensions(data.payload,data.payload.skus.length?data.payload.skus:[blankSku()]);
+    setForm({...blank(),...data.payload,...extensions,...hydrateMedia(data.payload,extensions.skus)});
    }else setForm(blank());
   })().catch(e=>{if(ctrl.signal.aborted)return;if(e.status===401)onExpired();else setError(errorText(e));});
   return()=>ctrl.abort();
@@ -66,7 +69,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
   const selected=(items,v)=>items.some(x=>x.value===v);
   if(!selected(all.merchant,form.merchant_public_id)||!selected(tenant.category,form.category_id)||!selected(all.platform_category,form.platform_category_id)||(form.brand_id&&!selected(tenant.brand,form.brand_id))){setError('请选择当前有效的商家、分类和品牌');return;}
   if(form.skus.some(s=>!money.test(s.price)||(s.list_price&&!money.test(s.list_price)))){setError('SKU金额必须为两位小数，不得四舍五入或使用科学计数法');return;}
-  let extensions;try{extensions=serializeExtensions(form);}catch(err){setError(err.message);return;}
+  let extensions;try{extensions={...serializeExtensions(form),...serializeMedia(form)};}catch(err){setError(err.message);return;}
   const body={...extensions,merchant_public_id:form.merchant_public_id,category_id:form.category_id,platform_category_id:form.platform_category_id,brand_id:form.brand_id||null,name:form.name,subtitle:form.subtitle||null,summary:form.summary||null,unit_name:form.unit_name||null,skus:form.skus.map(s=>({...(s.id?{id:s.id}:{}),sku_code:s.sku_code,spec_label:s.spec_label||null,price:s.price,list_price:s.list_price||null})),...(form.product_id?{product_id:form.product_id}:{}),...(draft?{draft_id:draft,expected_version:revision}:{})};
   const fingerprint=JSON.stringify(body);
   try{if(pending.current?.fingerprint!==fingerprint){const bytes=globalThis.crypto.getRandomValues(new Uint8Array(16));pending.current={fingerprint,key:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')};}}catch(err){setError('浏览器安全随机数不可用，无法安全保存草稿');return;}
@@ -88,7 +91,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
  const disabled=busy||blocked||uncertain;
  return <section className="product-detail-page catalog-editor" data-testid="catalog-editor" aria-labelledby="catalog-editor-title">
   <div className="head"><div><h1 id="catalog-editor-title" ref={heading} tabIndex={-1}>{title}</h1><p>商品管理 / {title}</p></div><Space wrap><Tag>仅保存草稿</Tag><Button disabled={busy} onClick={onBack}>返回商品列表</Button></Space></div>
-  <Alert type="info" showIcon message="草稿不会修改现有商品、库存、订单或上架状态。图片与审核发布待后续验收。"/>
+  <Alert type="info" showIcon message="草稿不会修改现有商品、库存、订单或上架状态。图片关联仅保存草稿，正式发布待后续验收。"/>
   {error&&<Alert type="error" showIcon message={error} action={!form?<Button aria-label="重试" autoInsertSpace={false} onClick={()=>setRetry(n=>n+1)}>重试</Button>:merchant&&!tenantReady?<Button onClick={()=>setTenantRetry(n=>n+1)}>重试选项</Button>:null}/>}
   {(success||savedNotice)&&<Alert type="success" message={success||savedNotice} showIcon/>}
   {!form?!error&&<Card><Spin/> 正在读取商品资料</Card>:<form onSubmit={save}>
@@ -96,7 +99,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
    {route.mode==='edit'&&!draft&&<Alert type="warning" message="已读取正式商品当前支持的基础资料、扩展属性及规格。图片、发布及其他尚未开放的字段不在本次编辑范围；保存仅生成草稿。"/>}
    <Card title="基础资料" extra={<span>{draft?'草稿 '+draft+' · 版本 '+revision:'尚未保存'}</span>}>
     <fieldset disabled={disabled} className="editor-grid">
-     <Option label="所属商家" value={merchant} onChange={v=>change({...form,merchant_public_id:v,category_id:'',brand_id:''})} items={all.merchant} disabled={route.mode!=='new'||!!draft} required/>
+     <Option label="所属商家" value={merchant} onChange={v=>{if(v===merchant)return;if(form.mediaForm&&!window.confirm('切换商家将清除当前草稿图片关联，已上传文件仍保留在原商家。确认？'))return;change({...form,merchant_public_id:v,category_id:'',brand_id:'',mediaForm:null,skus:form.skus.map(s=>({...s,imageKey:''}))});}} items={all.merchant} disabled={route.mode!=='new'||!!draft} required/>
      <Option label="商家分类" value={form.category_id} onChange={v=>field('category_id',v)} items={tenantReady?tenant.category:[]} disabled={!tenantReady} required/>
      <Option label="平台三级分类" value={form.platform_category_id} onChange={v=>field('platform_category_id',v)} items={all.platform_category} required/>
      <Option label="品牌" value={form.brand_id} onChange={v=>field('brand_id',v)} items={tenantReady?tenant.brand:[]} disabled={!tenantReady}/>
@@ -115,6 +118,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
      </div></div>)}
     </fieldset>
    </Card>
+   <ProductMedia key={merchant||'none'} form={form} change={change} token={token} onExpired={onExpired} disabled={disabled||!tenantReady} canEnable={!form.product_id}/>
    <Card><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button aria-label="取消" autoInsertSpace={false} htmlType="button" disabled={busy} onClick={onBack}>取消</Button></Space></Card>
   </form>}
  </section>;

@@ -162,6 +162,31 @@ try{
   await editor.getByRole('button',{name:'保存草稿',exact:true}).click();
   await editor.getByText('SKU规格组合重复，请调整SKU 2',{exact:true}).waitFor();
   await editor.getByRole('combobox',{name:'SKU 2 规格组 1',exact:true}).selectOption('1');
+  await editor.getByRole('button',{name:'管理商品图片',exact:true}).click();
+  const mediaRoot=editor.getByLabel('选择本地商品图片',{exact:true});
+  const uploadFixture=async name=>{
+   await mediaRoot.setInputFiles(join(process.env.VALUE_CI_IMAGE_FIXTURE_DIR,name));
+   const response=admin.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/admin/products/v2/images/upload')&&r.request().method()==='POST');
+   await editor.getByRole('button',{name:'上传图片',exact:true}).click();
+   const res=await response;assert.equal(res.status(),200);
+   const d=(await res.json()).data;
+   await editor.getByText('图片已上传至商家资源库，请选择关联位置',{exact:true}).waitFor();
+   return d.object_key;
+  };
+  const imageA=await uploadFixture('front.png');
+  const imageB=await uploadFixture('side.jpg');
+  const cover=editor.getByRole('combobox',{name:'商品主图',exact:true});
+  await cover.locator('option[value="'+imageB+'"]').waitFor({state:'attached'});
+  await cover.selectOption(imageA);
+  await editor.getByTestId('catalog-image-preview').waitFor();
+  await editor.getByTestId('catalog-image-preview').evaluate(img=>img.decode());
+  assert.equal(await editor.getByTestId('catalog-image-preview').evaluate(img=>img.naturalWidth),32);
+  await editor.getByRole('combobox',{name:'添加轮播图',exact:true}).selectOption(imageA);
+  await editor.getByRole('combobox',{name:'添加轮播图',exact:true}).selectOption(imageB);
+  await editor.getByRole('button',{name:'上移轮播图 2',exact:true}).click();
+  await editor.getByRole('combobox',{name:'添加详情图',exact:true}).selectOption(imageB);
+  await editor.getByRole('combobox',{name:'SKU 1 图片',exact:true}).selectOption(imageA);
+  await editor.getByLabel('轮播图 1 替代文字',{exact:true}).fill('Side');
   if(process.env.VALUE_UI_EVIDENCE_DIR){
    for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
     await admin.setViewportSize({width,height});
@@ -176,6 +201,8 @@ try{
   const res=await response;assert.equal(res.status(),200);
   const created=(await res.json()).data;
   assert.equal(created.revision,'1');
+  const savedMedia=res.request().postDataJSON().media;
+  assert.deepEqual(savedMedia,{cover_key:imageA,gallery:[{object_key:imageB,alt_text:'Side'},{object_key:imageA,alt_text:null}],detail:[{object_key:imageB,alt_text:null}],sku_images:[{sku_code:'BROWSER-DRAFT-A',object_key:imageA}]});
   await editor.getByRole('heading',{name:'编辑商品草稿',exact:true}).waitFor();
   await editor.getByLabel('商品名称',{exact:true}).waitFor();
   assert.equal(await editor.getByLabel('商品名称',{exact:true}).inputValue(),'Browser draft product');
@@ -186,6 +213,9 @@ try{
   assert.equal(await editor.getByLabel('重量（克） 1',{exact:true}).inputValue(),'0');
   assert.equal(await editor.getByLabel('长度（毫米） 1',{exact:true}).inputValue(),'4294967295');
   assert.equal(await editor.getByRole('combobox',{name:'SKU 2 规格组 1',exact:true}).inputValue(),'1');
+  assert.equal(await editor.getByRole('combobox',{name:'商品主图',exact:true}).inputValue(),imageA);
+  assert.equal(await editor.getByRole('combobox',{name:'轮播图 1资源',exact:true}).inputValue(),imageB);
+  assert.equal(await editor.getByRole('combobox',{name:'SKU 1 图片',exact:true}).inputValue(),imageA);
   await editor.getByLabel('商品名称',{exact:true}).fill('Browser unsaved');
   admin.once('dialog',d=>d.dismiss());
   await editor.getByRole('button',{name:'取消',exact:true}).click();
@@ -209,6 +239,9 @@ try{
   assert.equal(sent.specifications.sku_details[0].sku_code,'BROWSER-DRAFT-A-EDIT');
   assert.equal(sent.specifications.sku_details[0].selections[0].value_label,'深红');
   assert.equal(sent.specifications.sku_details[0].length_mm,'4294967295');
+  assert.equal(sent.media.sku_images[0].sku_code,'BROWSER-DRAFT-A-EDIT');
+  assert.equal(sent.media.sku_images[0].object_key,imageA);
+  assert.deepEqual(sent.media.gallery,savedMedia.gallery);
   assert.equal((await extended.json()).data.revision,'2');
   await editor.getByText('草稿保存成功 · 版本 2，未发布商品',{exact:true}).waitFor();
   await editor.getByRole('button',{name:'返回商品列表',exact:true}).click();
@@ -244,7 +277,7 @@ try{
   await editor.getByRole('button',{name:'返回商品列表',exact:true}).click();
   await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
   assert.equal(await admin.getByRole('cell',{name:'Browser draft product',exact:true}).count(),0);
-  checks+=15;
+  checks+=19;
  }else{
   await editor.getByText('商品草稿服务暂不可用（数据库或接口未就绪）',{exact:true}).waitFor();
   assert.equal(await editor.getByRole('button',{name:'保存草稿',exact:true}).count(),0);
