@@ -21,7 +21,7 @@ final class CatalogDraftInput
             self::invalid('body');
         }
         if (!$body instanceof stdClass) self::invalid('body');
-        self::fields($body, ['merchant_public_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','idempotency_key','product_id','draft_id','expected_version','attributes'], 'body');
+        self::fields($body, ['merchant_public_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','idempotency_key','product_id','draft_id','expected_version','attributes','specifications'], 'body');
         $product = $body->product_id ?? null;
         $version = $body->expected_version ?? null;
         $draft = $body->draft_id ?? null;
@@ -72,6 +72,7 @@ final class CatalogDraftInput
         ];
         // Preserve legacy normalized bytes and idempotency hashes when the extension is absent.
         if (property_exists($body,'attributes')) $result['attributes']=self::attributes($body->attributes);
+        if (property_exists($body,'specifications')) $result['specifications']=self::specifications($body->specifications,$normalized);
         return $result;
     }
 
@@ -101,6 +102,91 @@ final class CatalogDraftInput
             $out['parameters'][]=['parameter_name'=>$name,'parameter_value'=>$v];
         }
         return $out;
+    }
+
+    /**
+     * Draft-local names, never client-supplied database option/value IDs.
+     * Each SKU gets one row and exactly one value from each declared option.
+     * A partial Cartesian matrix is allowed in a draft; publication is separate.
+     */
+    public static function specifications(mixed $value,array $skus): array
+    {
+        if (!$value instanceof stdClass) self::invalid('specifications');
+        self::fields($value,['options','sku_details'],'specifications');
+        $options=$value->options??null;
+        $details=$value->sku_details??null;
+        if (!is_array($options)||count($options)>8) self::invalid('specifications.options');
+        if (!is_array($details)||count($details)!==count($skus)||count($details)>100) self::invalid('specifications.sku_details');
+        $normalizedOptions=[];$allowed=[];$optionNames=[];
+        foreach ($options as $option) {
+            if (!$option instanceof stdClass) self::invalid('specifications.option');
+            self::fields($option,['option_name','values'],'specifications.option');
+            $name=self::plain($option->option_name??null,100,'specifications.option_name');
+            $key='n:'.strtolower($name);
+            if (isset($optionNames[$key])) self::invalid('specifications.option_name');
+            $optionNames[$key]=true;
+            $values=$option->values??null;
+            if (!is_array($values)||count($values)<1||count($values)>50) self::invalid('specifications.values');
+            $seen=[];$labels=[];
+            foreach ($values as $label) {
+                $label=self::plain($label,120,'specifications.value_label');
+                $k='v:'.strtolower($label);
+                if (isset($seen[$k])) self::invalid('specifications.value_label');
+                $seen[$k]=true;$labels[]=$label;
+            }
+            $allowed['n:'.$name]=$labels;
+            $normalizedOptions[]=['option_name'=>$name,'values'=>$labels];
+        }
+        $expected=[];
+        foreach ($skus as $sku) {
+            if (!isset($sku['sku_code'])||!is_string($sku['sku_code'])) self::invalid('specifications.sku_code');
+            $expected['s:'.$sku['sku_code']]=true;
+        }
+        $rows=[];$combinations=[];
+        foreach ($details as $detail) {
+            if (!$detail instanceof stdClass) self::invalid('specifications.sku_detail');
+            self::fields($detail,['sku_code','barcode','weight_grams','length_mm','width_mm','height_mm','selections'],'specifications.sku_detail');
+            $code=self::ascii($detail->sku_code??null,'/\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\z/D','specifications.sku_code');
+            $key='s:'.$code;
+            if (!isset($expected[$key])||isset($rows[$key])) self::invalid('specifications.sku_code');
+            $selections=$detail->selections??null;
+            if (!is_array($selections)||count($selections)!==count($normalizedOptions)) self::invalid('specifications.selections');
+            $chosen=[];
+            foreach ($selections as $selection) {
+                if (!$selection instanceof stdClass) self::invalid('specifications.selection');
+                self::fields($selection,['option_name','value_label'],'specifications.selection');
+                $name=self::plain($selection->option_name??null,100,'specifications.option_name');
+                $label=self::plain($selection->value_label??null,120,'specifications.value_label');
+                $k='n:'.$name;
+                if (!isset($allowed[$k])||isset($chosen[$k])||!in_array($label,$allowed[$k],true)) self::invalid('specifications.selection');
+                $chosen[$k]=$label;
+            }
+            $ordered=[];$combination=[];
+            foreach ($normalizedOptions as $option) {
+                $name=$option['option_name'];$k='n:'.$name;
+                if (!isset($chosen[$k])) self::invalid('specifications.selection');
+                $ordered[]=['option_name'=>$name,'value_label'=>$chosen[$k]];
+                $combination[]=$chosen[$k];
+            }
+            if ($normalizedOptions!==[]) {
+                $signature=json_encode($combination,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+                if (isset($combinations[$signature])) self::invalid('specifications.duplicate_combination');
+                $combinations[$signature]=true;
+            }
+            $row=['sku_code'=>$code,'barcode'=>self::plain($detail->barcode??null,64,'specifications.barcode',true)];
+            foreach (['weight_grams','length_mm','width_mm','height_mm'] as $field) {
+                $v=$detail->$field??null;
+                if ($v!==null) {
+                    $v=self::ascii($v,'/\A(?:0|[1-9][0-9]{0,9})\z/D','specifications.'.$field);
+                    if (strlen($v)===10&&strcmp($v,'4294967295')>0) self::invalid('specifications.'.$field);
+                }
+                $row[$field]=$v;
+            }
+            $row['selections']=$ordered;$rows[$key]=$row;
+        }
+        $orderedRows=[];
+        foreach ($skus as $sku) $orderedRows[]=$rows['s:'.$sku['sku_code']];
+        return ['options'=>$normalizedOptions,'sku_details'=>$orderedRows];
     }
 
     private static function fields(stdClass $object, array $allowed, string $field): void

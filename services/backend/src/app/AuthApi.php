@@ -398,7 +398,7 @@ final class AuthApi
             $status=match($code) {
                 'NOT_FOUND'=>404,
                 'INVALID_CATEGORY'=>422,
-                'IDEMPOTENCY_CONFLICT','VERSION_CONFLICT','DRAFT_EXISTS','SKU_CODE_CONFLICT','ATTRIBUTES_REQUIRED','SPU_CODE_CONFLICT'=>409,
+                'IDEMPOTENCY_CONFLICT','VERSION_CONFLICT','DRAFT_EXISTS','SKU_CODE_CONFLICT','ATTRIBUTES_REQUIRED','SPU_CODE_CONFLICT','SPECIFICATIONS_REQUIRED'=>409,
                 default=>503
             };
             return self::error($status===503?'SERVICE_UNAVAILABLE':$code,$status);

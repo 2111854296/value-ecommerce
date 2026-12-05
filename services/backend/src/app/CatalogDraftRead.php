@@ -84,6 +84,13 @@ final class CatalogDraftRead
                 throw new \RuntimeException('Invalid stored draft attributes',0,$e);
             }
         }
+        if (array_key_exists('specifications',$payload)) {
+            try {
+                $out['specifications']=CatalogDraftInput::specifications(json_decode(json_encode($payload['specifications'],JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR),$out['skus']);
+            } catch (InvalidArgumentException|\JsonException $e) {
+                throw new \RuntimeException('Invalid stored draft specifications',0,$e);
+            }
+        }
         return $out;
     }
 

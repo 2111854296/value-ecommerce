@@ -40,6 +40,7 @@ final class CatalogDraftService
             $previous=json_decode($old,true,16,JSON_THROW_ON_ERROR);
             if (!is_array($previous)) throw new \RuntimeException('Invalid draft revision');
             if (array_key_exists('attributes',$previous)&&!array_key_exists('attributes',$input)) self::fail('ATTRIBUTES_REQUIRED');
+            if (array_key_exists('specifications',$previous)&&!array_key_exists('specifications',$input)) self::fail('SPECIFICATIONS_REQUIRED');
         }
         if ($product!==null) {
             if (self::q($db,'SELECT id FROM products WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$product])->fetchColumn()===false) self::fail('NOT_FOUND');

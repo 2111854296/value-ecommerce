@@ -86,4 +86,44 @@ foreach (['spu_code'=>65,'barcode'=>65,'search_keywords'=>501,'manufacturer_name
 }
 foreach ([null,1,'bad',array_fill(0,51,['parameter_name'=>'x','parameter_value'=>'y']),[['parameter_name'=>'x']], [['parameter_name'=>'x','parameter_value'=>'y','id'=>1]], [['parameter_name'=>'x','parameter_value'=>1]], [['parameter_name'=>'x','parameter_value'=>'y'],['parameter_name'=>'X','parameter_value'=>'z']], [['parameter_name'=>'净含量','parameter_value'=>'a'],['parameter_name'=>'净含量','parameter_value'=>'b']], [['parameter_name'=>str_repeat('字',121),'parameter_value'=>'x']], [['parameter_name'=>'x','parameter_value'=>str_repeat('字',501)]]] as $v) reject($base+['attributes'=>['parameters'=>$v]]);
 $empty=parse($base+['attributes'=>(object)[]]);check($empty['attributes']['parameters']===[]&&$empty['attributes']['spu_code']===null);
+// Draft-local specifications, full SKU coverage and exact unsigned integer strings.
+check(!array_key_exists('specifications',parse($base)));
+$spec=['options'=>[
+    ['option_name'=>'颜色','values'=>['红','蓝']],
+    ['option_name'=>'容量','values'=>['500g','1kg']],
+], 'sku_details'=>[
+    ['sku_code'=>'DRAFT-A','barcode'=>'00123','weight_grams'=>'500','length_mm'=>'4294967295','width_mm'=>'0','height_mm'=>null,'selections'=>[['option_name'=>'颜色','value_label'=>'红'],['option_name'=>'容量','value_label'=>'500g']]],
+    ['sku_code'=>'DRAFT-B','selections'=>[['option_name'=>'颜色','value_label'=>'蓝'],['option_name'=>'容量','value_label'=>'500g']]],
+]];
+$parsed=parse($base+['specifications'=>$spec])['specifications'];
+check($parsed['options']===$spec['options']);
+check($parsed['sku_details'][0]===$spec['sku_details'][0]);
+check($parsed['sku_details'][1]['barcode']===null&&$parsed['sku_details'][1]['weight_grams']===null);
+$reverse=$spec;$reverse['sku_details']=array_reverse($reverse['sku_details']);$reverse['sku_details'][1]['selections']=array_reverse($reverse['sku_details'][1]['selections']);
+check(parse($base+['specifications'=>$reverse])['specifications']===$parsed);
+foreach ([null,[],1,'bad'] as $v) reject($base+['specifications'=>$v]);
+foreach (['weight_grams','length_mm','width_mm','height_mm'] as $field) {
+    foreach ([0,1.5,'-1','01','4294967296','1e3','1.0',' 1'] as $v) {
+        $bad=$spec;$bad['sku_details'][0][$field]=$v;reject($base+['specifications'=>$bad]);
+    }
+}
+$bad=$spec;$bad['sku_details'][0]['barcode']=123;reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['sku_details'][0]['barcode']=str_repeat('x',65);reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['sku_details'][0]['image_key']='fake.jpg';reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['sku_details'][0]['selections'][0]['option_value_id']='1';reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['sku_details'][0]['selections'][0]['value_label']='绿';reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['sku_details'][0]['selections'][1]=$bad['sku_details'][0]['selections'][0];reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['sku_details'][1]['selections']=$bad['sku_details'][0]['selections'];reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['sku_details'][1]['sku_code']='OTHER-SKU';reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['sku_details'][1]['sku_code']='DRAFT-A';reject($base+['specifications'=>$bad]);
+$bad=$spec;array_pop($bad['sku_details']);reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['options'][1]['option_name']='颜色';reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['options'][0]['values']=['Red','red'];reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['options'][0]['values']=[];reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['options'][0]['values']=array_fill(0,51,'x');reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['options']=array_fill(0,9,$spec['options'][0]);reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['options'][0]['option_name']=str_repeat('字',101);reject($base+['specifications'=>$bad]);
+$bad=$spec;$bad['options'][0]['values'][0]=str_repeat('字',121);reject($base+['specifications'=>$bad]);
+$plain=['options'=>[],'sku_details'=>[['sku_code'=>'DRAFT-A','selections'=>[]],['sku_code'=>'DRAFT-B','selections'=>[]]]];
+check(parse($base+['specifications'=>$plain])['specifications']['options']===[]);
 echo "Catalog draft input: $count assertions passed (validation only)\n";

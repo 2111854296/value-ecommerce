@@ -106,7 +106,22 @@ else:
     spu_conflict=save(409,{'idempotency_key':'catalog-ci-spu-conflict-001','attributes':{'spu_code':'CI-LIVE-SPU'}})
     assert spu_conflict['code']=='SPU_CODE_CONFLICT',spu_conflict['code']
     save(422,{'attributes':{'parameters':[{'parameter_name':'size','parameter_value':'S'},{'parameter_name':'SIZE','parameter_value':'M'}]}})
-    update={'draft_id':created['draft_id'],'expected_version':'1','idempotency_key':'catalog-ci-update-001','name':'CI 新版本','attributes':attributes}
+    specifications={'options':[{'option_name':'颜色','values':['红','蓝']},{'option_name':'容量','values':['500g','1kg']}],
+        'sku_details':[{'sku_code':'CI-DRAFT-NEW','barcode':'0012345','weight_grams':'500','length_mm':'4294967295','width_mm':'0','height_mm':None,
+            'selections':[{'option_name':'颜色','value_label':'红'},{'option_name':'容量','value_label':'500g'}]}]}
+    invalid=copy.deepcopy(specifications)
+    invalid['sku_details'][0]['weight_grams']='4294967296'
+    save(422,{'specifications':invalid})
+    invalid=copy.deepcopy(specifications)
+    invalid['sku_details'][0]['selections'][0]['value_label']='绿'
+    save(422,{'specifications':invalid})
+    invalid=copy.deepcopy(specifications)
+    invalid['sku_details'][0]['sku_code']='FOREIGN-SKU'
+    save(422,{'specifications':invalid})
+    invalid=copy.deepcopy(specifications)
+    invalid['sku_details'].append(dict(invalid['sku_details'][0],sku_code='CI-DRAFT-SECOND'))
+    save(422,{'specifications':invalid,'skus':p['skus']+[{'sku_code':'CI-DRAFT-SECOND','price':'1.00'}]})
+    update={'draft_id':created['draft_id'],'expected_version':'1','idempotency_key':'catalog-ci-update-001','name':'CI 新版本','attributes':attributes,'specifications':specifications}
     updated=save(200,update)
     assert updated==dict(created,revision='2')
     detail='/detail'+a+'&draft_id='+created['draft_id']
@@ -115,10 +130,18 @@ else:
     assert latest['payload']['skus'][0]['price']=='12.50'
     assert latest['payload']['skus'][0]['list_price']=='999999999999.99'
     assert set(latest)=={'draft_id','revision','payload','truncated'}
-    assert set(latest['payload'])=={'merchant_public_id','product_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','attributes'}
+    assert set(latest['payload'])=={'merchant_public_id','product_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','attributes','specifications'}
     assert latest['payload']['attributes']==attributes
+    assert latest['payload']['specifications']==specifications
     assert save(409,{'draft_id':created['draft_id'],'expected_version':'2','idempotency_key':'catalog-ci-legacy-001'})['code']=='ATTRIBUTES_REQUIRED'
+    assert save(409,{'draft_id':created['draft_id'],'expected_version':'2','idempotency_key':'catalog-ci-legacy-spec-001','attributes':attributes})['code']=='SPECIFICATIONS_REQUIRED'
     assert read(detail,200)==latest
+    reordered=copy.deepcopy(update)
+    reordered['specifications']['sku_details'][0]['selections'].reverse()
+    assert save(200,reordered)==dict(updated,replayed=True)
+    changed=copy.deepcopy(update)
+    changed['specifications']['sku_details'][0]['weight_grams']='501'
+    assert save(409,changed)['code']=='IDEMPOTENCY_CONFLICT'
     assert save(409,dict(update,attributes=dict(attributes,barcode='0012345678906')))['code']=='IDEMPOTENCY_CONFLICT'
     read('/detail'+b+'&draft_id='+created['draft_id'],404)
     read(detail+'&revision=1',422)
@@ -134,7 +157,7 @@ else:
     existing=read(prepare,200)
     assert existing['draft_id']==saved['draft_id'] and existing['revision']=='1'
     assert existing['payload']['skus'][0]['price']=='15.00'
-    assert 'attributes' not in existing['payload']
+    assert 'attributes' not in existing['payload'] and 'specifications' not in existing['payload']
     assert read('/detail'+a+'&draft_id='+saved['draft_id'],200)==existing
     page1=read(a+'&page_size=1&page=1',200)
     page2=read(a+'&page_size=1&page=2',200)
