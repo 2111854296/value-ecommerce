@@ -21,7 +21,7 @@ final class CatalogDraftInput
             self::invalid('body');
         }
         if (!$body instanceof stdClass) self::invalid('body');
-        self::fields($body, ['merchant_public_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','idempotency_key','product_id','draft_id','expected_version','attributes','specifications'], 'body');
+        self::fields($body, ['merchant_public_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','idempotency_key','product_id','draft_id','expected_version','attributes','specifications','media'], 'body');
         $product = $body->product_id ?? null;
         $version = $body->expected_version ?? null;
         $draft = $body->draft_id ?? null;
@@ -73,6 +73,7 @@ final class CatalogDraftInput
         // Preserve legacy normalized bytes and idempotency hashes when the extension is absent.
         if (property_exists($body,'attributes')) $result['attributes']=self::attributes($body->attributes);
         if (property_exists($body,'specifications')) $result['specifications']=self::specifications($body->specifications,$normalized);
+        if (property_exists($body,'media')) $result['media']=self::media($body->media,$normalized);
         return $result;
     }
 
@@ -187,6 +188,51 @@ final class CatalogDraftInput
         $orderedRows=[];
         foreach ($skus as $sku) $orderedRows[]=$rows['s:'.$sku['sku_code']];
         return ['options'=>$normalizedOptions,'sku_details'=>$orderedRows];
+    }
+
+    // Phase 03A: existing allowlisted catalog image references only.
+    // No URL, upload, filesystem access, file deletion or publication.
+    private static function imageKey(mixed $value): string
+    {
+        return self::ascii($value,'/\Ademo-products\/[a-z0-9-]{1,80}\.jpg\z/D','media.object_key');
+    }
+
+    public static function media(mixed $value,array $skus): array
+    {
+        if (!$value instanceof stdClass) self::invalid('media');
+        self::fields($value,['cover_key','gallery','detail','sku_images'],'media');
+        // Explicit full replacement: omitting any member is not clearing it.
+        foreach (['cover_key','gallery','detail','sku_images'] as $field) {
+            if (!property_exists($value,$field)) self::invalid('media.'.$field);
+        }
+        $out=['cover_key'=>$value->cover_key===null?null:self::imageKey($value->cover_key)];
+        foreach (['gallery'=>20,'detail'=>50] as $kind=>$limit) {
+            $items=$value->$kind;
+            if (!is_array($items)||count($items)>$limit) self::invalid('media.'.$kind);
+            $seen=[];$out[$kind]=[];
+            foreach ($items as $item) {
+                if (!$item instanceof stdClass) self::invalid('media.'.$kind);
+                self::fields($item,['object_key','alt_text'],'media.'.$kind);
+                $key=self::imageKey($item->object_key??null);
+                if (isset($seen[$key])) self::invalid('media.duplicate_image');
+                $seen[$key]=true;
+                $out[$kind][]=['object_key'=>$key,'alt_text'=>self::plain($item->alt_text??null,255,'media.alt_text',true)];
+            }
+        }
+        if (!is_array($value->sku_images)||count($value->sku_images)>count($skus)||count($value->sku_images)>100) self::invalid('media.sku_images');
+        $expected=[];$rows=[];
+        foreach ($skus as $sku) $expected['s:'.$sku['sku_code']]=true;
+        foreach ($value->sku_images as $row) {
+            if (!$row instanceof stdClass) self::invalid('media.sku_image');
+            self::fields($row,['sku_code','object_key'],'media.sku_image');
+            $code=self::ascii($row->sku_code??null,'/\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\z/D','media.sku_code');
+            $k='s:'.$code;
+            if (!isset($expected[$k])||isset($rows[$k])) self::invalid('media.sku_code');
+            $rows[$k]=['sku_code'=>$code,'object_key'=>self::imageKey($row->object_key??null)];
+        }
+        $out['sku_images']=[];
+        foreach ($skus as $sku) if (isset($rows['s:'.$sku['sku_code']])) $out['sku_images'][]=$rows['s:'.$sku['sku_code']];
+        return $out;
     }
 
     private static function fields(stdClass $object, array $allowed, string $field): void

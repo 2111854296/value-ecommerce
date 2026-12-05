@@ -120,6 +120,7 @@ INSERT INTO product_parameters(merchant_id,product_id,parameter_name,parameter_v
 INSERT INTO product_options(id,merchant_id,product_id,option_name,sort_order) VALUES(901,101,101,'Size',1),(902,102,102,'Incomplete option',1);
 INSERT INTO product_option_values(id,merchant_id,product_id,option_id,value_label,sort_order) VALUES(911,101,101,901,'Small',4),(912,101,101,901,'Medium',3),(913,101,101,901,'Large',2),(914,101,101,901,'Extra',1);
 INSERT INTO product_sku_option_values(merchant_id,product_id,sku_id,option_id,option_value_id) VALUES(101,101,101,901,911),(101,101,102,901,912),(101,101,104,901,913),(101,101,201,901,914);
+INSERT INTO product_media(merchant_id,product_id,media_kind,object_key,alt_text,sort_order) VALUES(101,101,'image','demo-products/orange.jpg','Second synthetic image',2),(102,102,'image','demo-products/banana.jpg','Other tenant image',1);
 SQL
 fi
 catalog_snapshot() {
@@ -130,8 +131,8 @@ python3 ../tests/catalog_draft_http.py
 test "$(catalog_snapshot)" = "$catalog_before"
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_drafts')" = 2
-  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_draft_revisions')" = 3
-  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft' AND action_code='save_draft'")" = 3
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_draft_revisions')" = 4
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft' AND action_code='save_draft'")" = 4
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM catalog_product_draft_revisions WHERE JSON_UNQUOTE(JSON_EXTRACT(payload,'$.skus[0].price'))='12.50'")" = 2
-  echo 'Catalog draft persistence: 2 drafts, 3 revision records, 3 audit events; original product, SKU, inventory and order dumps unchanged'
+  echo 'Catalog draft persistence: 2 drafts, 4 revision records, 4 audit events; original product, SKU, inventory, order and media dumps unchanged'
 fi

@@ -169,6 +169,13 @@ else:
     edit['skus'][-1]['price']='15.00'
     edit['attributes']=live_attributes
     edit['specifications']=live_specs
+    media={'cover_key':'demo-products/apple.jpg','gallery':[{'object_key':'demo-products/apple.jpg','alt_text':'Front'},{'object_key':'demo-products/orange.jpg','alt_text':'Side'}],'detail':[{'object_key':'demo-products/orange.jpg','alt_text':None}],'sku_images':[{'sku_code':'SKU-A-DETAIL','object_key':'demo-products/apple.jpg'}]}
+    assert save(409,{'idempotency_key':'catalog-ci-media-new-001','media':dict(media,sku_images=[])})['code']=='MEDIA_NOT_AVAILABLE'
+    for key in ['demo-products/banana.jpg','demo-products/unknown.jpg']:
+        assert save(409,dict(edit,media=dict(media,cover_key=key)))['code']=='MEDIA_NOT_AVAILABLE'
+    save(422,dict(edit,media=dict(media,cover_key='../private/secret.jpg')))
+    save(422,dict(edit,media=dict(media,sku_images=[{'sku_code':'UNKNOWN','object_key':'demo-products/apple.jpg'}])))
+    edit['media']=media
     saved=save(200,edit)
     assert saved['revision']=='1' and saved['draft_id']!=created['draft_id']
     existing=read(prepare,200)
@@ -177,7 +184,25 @@ else:
     assert existing['payload']['attributes']==live_attributes
     assert existing['payload']['specifications']==live_specs
     assert [s['id'] for s in existing['payload']['skus']]==['101','102','104','201']
+    assert existing['payload']['media']==media
     assert read('/detail'+a+'&draft_id='+saved['draft_id'],200)==existing
+    assert save(200,edit)==dict(saved,replayed=True)
+    media_update=dict(edit,draft_id=saved['draft_id'],expected_version='1',idempotency_key='catalog-ci-media-update-001')
+    omitted=dict(media_update);del omitted['media']
+    assert save(409,omitted)['code']=='MEDIA_REQUIRED'
+    reordered_media=copy.deepcopy(media)
+    reordered_media['cover_key']='demo-products/orange.jpg'
+    reordered_media['gallery'].reverse()
+    reordered_media['detail']=[]
+    reordered_media['sku_images']=[]
+    media_update['media']=reordered_media
+    updated_media=save(200,media_update)
+    assert updated_media==dict(saved,revision='2')
+    after_media=read('/detail'+a+'&draft_id='+saved['draft_id'],200)
+    assert after_media['payload']['media']==reordered_media and after_media['revision']=='2'
+    assert after_media['payload']['attributes']==live_attributes and after_media['payload']['specifications']==live_specs
+    assert save(200,media_update)==dict(updated_media,replayed=True)
+    assert save(409,dict(media_update,media=media))['code']=='IDEMPOTENCY_CONFLICT'
     page1=read(a+'&page_size=1&page=1',200)
     page2=read(a+'&page_size=1&page=2',200)
     assert page1['total']==page2['total']==2

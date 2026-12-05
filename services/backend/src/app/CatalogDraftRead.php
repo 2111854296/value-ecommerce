@@ -91,6 +91,13 @@ final class CatalogDraftRead
                 throw new \RuntimeException('Invalid stored draft specifications',0,$e);
             }
         }
+        if (array_key_exists('media',$payload)) {
+            try {
+                $out['media']=CatalogDraftInput::media(json_decode(json_encode($payload['media'],JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR),$out['skus']);
+            } catch (InvalidArgumentException|\JsonException $e) {
+                throw new \RuntimeException('Invalid stored draft media',0,$e);
+            }
+        }
         return $out;
     }
 

@@ -126,4 +126,26 @@ $bad=$spec;$bad['options'][0]['option_name']=str_repeat('字',101);reject($base+
 $bad=$spec;$bad['options'][0]['values'][0]=str_repeat('字',121);reject($base+['specifications'=>$bad]);
 $plain=['options'=>[],'sku_details'=>[['sku_code'=>'DRAFT-A','selections'=>[]],['sku_code'=>'DRAFT-B','selections'=>[]]]];
 check(parse($base+['specifications'=>$plain])['specifications']['options']===[]);
+// Catalog media is optional, but once provided all four sections are explicit.
+check(!array_key_exists('media',parse($base)));
+$media=['cover_key'=>'demo-products/apple.jpg','gallery'=>[['object_key'=>'demo-products/orange.jpg','alt_text'=>'正面'],['object_key'=>'demo-products/apple.jpg','alt_text'=>null]],'detail'=>[['object_key'=>'demo-products/apple.jpg','alt_text'=>'细节']],'sku_images'=>[['sku_code'=>'DRAFT-A','object_key'=>'demo-products/apple.jpg'],['sku_code'=>'DRAFT-B','object_key'=>'demo-products/orange.jpg']]];
+check(parse($base+['media'=>$media])['media']===$media);
+$reverse=$media;$reverse['sku_images']=array_reverse($reverse['sku_images']);check(parse($base+['media'=>$reverse])['media']===$media);
+$reverse=$media;$reverse['gallery']=array_reverse($reverse['gallery']);check(parse($base+['media'=>$reverse])['media']['gallery']===$reverse['gallery']);
+$empty=['cover_key'=>null,'gallery'=>[],'detail'=>[],'sku_images'=>[]];check(parse($base+['media'=>$empty])['media']===$empty);
+foreach ([null,[],1,'bad'] as $v) reject($base+['media'=>$v]);
+foreach (array_keys($media) as $field) {$bad=$media;unset($bad[$field]);reject($base+['media'=>$bad]);}
+foreach (['https://evil.example/a.jpg','/demo-products/apple.jpg','demo-products/../apple.jpg','demo-products/%2e%2e.jpg','demo-products/apple.jpg?x=1','demo-products/APPLE.jpg','demo-products/apple.svg','data:image/jpeg;base64,x','demo-products/'.str_repeat('a',81).'.jpg',1] as $key) {
+    $bad=$media;$bad['cover_key']=$key;reject($base+['media'=>$bad]);
+}
+$bad=$media;$bad['gallery'][]=$bad['gallery'][0];reject($base+['media'=>$bad]);
+$bad=$media;$bad['gallery']=array_fill(0,21,$media['gallery'][0]);reject($base+['media'=>$bad]);
+$bad=$media;$bad['detail']=array_fill(0,51,$media['detail'][0]);reject($base+['media'=>$bad]);
+$bad=$media;$bad['gallery'][0]['alt_text']='<img>';reject($base+['media'=>$bad]);
+$bad=$media;$bad['gallery'][0]['alt_text']=str_repeat('字',256);reject($base+['media'=>$bad]);
+$bad=$media;$bad['gallery'][0]['id']='1';reject($base+['media'=>$bad]);
+$bad=$media;$bad['sku_images'][0]['sku_code']='OTHER';reject($base+['media'=>$bad]);
+$bad=$media;$bad['sku_images'][0]['sku_code']='DRAFT-B';reject($base+['media'=>$bad]);
+$bad=$media;$bad['sku_images'][0]['object_key']=null;reject($base+['media'=>$bad]);
+$bad=$media;$bad['upload_url']='https://example.com';reject($base+['media'=>$bad]);
 echo "Catalog draft input: $count assertions passed (validation only)\n";

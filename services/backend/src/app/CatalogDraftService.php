@@ -15,6 +15,21 @@ final class CatalogDraftService
     }
     private static function fail(string $code): never { throw new DomainException($code); }
 
+    private static function validateMedia(PDO $db,string $merchant,?string $product,array $media): void
+    {
+        $keys=array_merge($media['cover_key']===null?[]:[$media['cover_key']],array_column($media['gallery'],'object_key'),array_column($media['detail'],'object_key'),array_column($media['sku_images'],'object_key'));
+        // A key with safe syntax alone is NOT proof of ownership or file existence.
+        // In this phase, reuse only rows already associated with the same product.
+        foreach (array_unique($keys) as $key) {
+            if ($product===null) self::fail('MEDIA_NOT_AVAILABLE');
+            $args=[$merchant,$product,$key];
+            $found=self::q($db,'SELECT id FROM products WHERE merchant_id=? AND id=? AND BINARY cover_key=? FOR UPDATE',$args)->fetchColumn()!==false
+                ||self::q($db,"SELECT id FROM product_media WHERE merchant_id=? AND product_id=? AND media_kind='image' AND BINARY object_key=? LIMIT 1 FOR UPDATE",$args)->fetchColumn()!==false
+                ||self::q($db,'SELECT id FROM product_skus WHERE merchant_id=? AND product_id=? AND BINARY image_key=? LIMIT 1 FOR UPDATE',$args)->fetchColumn()!==false;
+            if (!$found) self::fail('MEDIA_NOT_AVAILABLE');
+        }
+    }
+
     // AuthApi owns the transaction and locks the active platform actor/session.
     public static function save(PDO $db, string $actor, array $input): array
     {
@@ -41,6 +56,7 @@ final class CatalogDraftService
             if (!is_array($previous)) throw new \RuntimeException('Invalid draft revision');
             if (array_key_exists('attributes',$previous)&&!array_key_exists('attributes',$input)) self::fail('ATTRIBUTES_REQUIRED');
             if (array_key_exists('specifications',$previous)&&!array_key_exists('specifications',$input)) self::fail('SPECIFICATIONS_REQUIRED');
+            if (array_key_exists('media',$previous)&&!array_key_exists('media',$input)) self::fail('MEDIA_REQUIRED');
         }
         if ($product!==null) {
             if (self::q($db,'SELECT id FROM products WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$product])->fetchColumn()===false) self::fail('NOT_FOUND');
@@ -70,6 +86,7 @@ final class CatalogDraftService
                 foreach ($live['skus'] as $sku) if (!in_array($sku['id'],$ids,true)) self::fail('PREFILL_INCOMPLETE');
             }
         }
+        if (array_key_exists('media',$input)) self::validateMedia($db,$merchant,$product,$input['media']);
         if ($draft===null) {
             self::q($db,'INSERT INTO catalog_product_drafts(merchant_id,product_id,created_by) VALUES (?,?,?)',[$merchant,$product,$actor]);
             $draft=$db->lastInsertId();
