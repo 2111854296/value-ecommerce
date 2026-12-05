@@ -37,6 +37,10 @@
 
 ## 当前接续任务
 
+## DB-V2-01 / UI-NAV-01（用户确认，待CI）
+参考CRMEB业务覆盖、自主字段命名。可执行候选 `services/backend/database/upgrade-candidates/016_commerce_master_data.sql`：旧表新增160列、14张新表共110列，目标62表/571字段（源码估算）/113外键。保留原15份正式迁移和数据、既有部署包；Foundation数据库Job执行原迁移测试后验证候选、旧48表投影不变及新增约束；未修改源站、未开放API、未重置账号。详见 docs/development/DB_V2_MASTER_DATA.md。先核对新Run/Job/日志，失败修复；成功后继续逐模块字段差距、正式迁移与4755条合成数据备份恢复、API权限/前端联调。旧AD-CORE-DEPLOY-01A候选暂冻结，禁止重复发布。
+UI-NAV-01：用户要求三后台复杂表单及长详情（特别是商品新增/编辑）走独立完整页面，优先新标签打开，禁止大型抽屉/弹窗；已更新AGENTS、UI Skill、后台参考及UI-12门槛，旧抽屉迁移待开发，APP最后。
+
 ## AD-CORE-01A-VIS 实际验收及联合更新准备（AD-CORE-DEPLOY-01A）
 实际受测 Commit `1ee10906804a1eb2cff4da58e43c8d0cb66d4ef4`，[Admin Preview Acceptance 47486410412](https://github.com/2111854296/value-ecommerce/actions/runs/47486410412) completed/success 2/2，isolated-preview 145568980987、origin-runtime-inventory 145568981174。实际日志05:58:57–05:59:17Z：44文件及5项负向检查、48表89外键恢复、37项真实浏览器/HTTP、15项独立门禁、门禁下37项、5路由回滚及原首页字节不变通过。
 实际下载[截图15918816645](https://github.com/2111854296/value-ecommerce/actions/runs/47486410412/artifacts/15918816645)，8110688字节，SHA256 b6a7dd2f3f1e9b26410b86d249513e0dc58bda49debb2879dd1fa8446fb4b5e8，ZIP CRC通过；人工查看四类无门禁1440×900详情截图总览，用户、商家、门店、商品抽屉均实际可见，商品SKU表可见，修复前的详情截图缺失问题得到验证。未完整验收批准原图、对比度、键盘、200%缩放、真机及门禁截图，不能标记全部UI验收。用户要求截图以URL提供。

@@ -543,3 +543,7 @@ Commit `73974da8a368b875f951d72733f3c28947bf4c7b`，[Run 47363272705](https://gi
 
 ## AD-PREVIEW-02B1 首轮失败与最小修复
 受测Commit `3c877aa9207d89cb75765113ee58c4811349358a`，[Runtime Proof Run 47469986049](https://github.com/2111854296/value-ecommerce/actions/runs/47469986049) completed/failure，Job 145515957102。APT包完整下载及解包成功（PHP8.3.6-0ubuntu0.24.04.14）；2026-12-05T02:52:08.7341481Z，PHP Startup pdo_mysql.so undefined symbol mysqlnd_get_client_info，退出码2。自定义php.ini缺少mysqlnd加载项，尚未进入MySQL原生程序测试。最小修复：检查mysqlnd.so存在，在PDO/MySQL前加载mysqlnd，并显式核验mysqlnd、PDO和pdo_mysql均已加载；不放宽其余数据库/FPM验收断言，不触碰业务或服务器。上次独立部署2/2成功及截图证据有效；本次并行回归Run 47469985989必须另行实时核对。不重复触发仍运行中的回归，修复提交后查询新Run和Job；源站未安装、管理授权未确认，公网后台尚未开通。
+
+## DB-V2-01 / UI-NAV-01（用户确认，待CI）
+参考CRMEB业务覆盖、自主字段命名。可执行候选 `services/backend/database/upgrade-candidates/016_commerce_master_data.sql`：旧表新增160列、14张新表共110列，目标62表/571字段（源码估算）/113外键。保留原15份正式迁移和数据、既有部署包；Foundation数据库Job执行原迁移测试后验证候选、旧48表投影不变及新增约束；未修改源站、未开放API、未重置账号。详见 docs/development/DB_V2_MASTER_DATA.md。先核对新Run/Job/日志，失败修复；成功后继续逐模块字段差距、正式迁移与4755条合成数据备份恢复、API权限/前端联调。旧AD-CORE-DEPLOY-01A候选暂冻结，禁止重复发布。
+UI-NAV-01：用户要求三后台复杂表单及长详情（特别是商品新增/编辑）走独立完整页面，优先新标签打开，禁止大型抽屉/弹窗；已更新AGENTS、UI Skill、后台参考及UI-12门槛，旧抽屉迁移待开发，APP最后。

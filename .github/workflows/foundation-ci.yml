@@ -246,6 +246,10 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.mysql.id }}
         run: bash services/backend/tests/reconciliation_migration.sh
+      - name: DB-V2 isolated additive candidate migration
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: bash services/backend/tests/db_v2_master_data.sh
       - name: Check draft API contract
         run: |
           python3 -m json.tool services/backend/contracts/dashboard.openapi.json > /dev/null
