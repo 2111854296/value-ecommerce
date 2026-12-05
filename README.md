@@ -16,7 +16,14 @@
 
 ## 新窗口接续 Prompt（复制给下一窗口）
 
-> 继续价值电商项目研发。仓库 2111854296/value-ecommerce，授权账户 2111854296，研发分支 dev/initial-homepage。先读取 README.md、docs/development/MASTER_PLAN.md、TECH_STACK.md、DEVELOPMENT_SCHEDULE.md、DATABASE_DESIGN.md、API_DESIGN.md、CI_CD_PLAN.md 和各研发线 STATUS.md / NEXT_TASKS.md。实时查询分支 HEAD、最近实际被测 Commit、CI Run ID、Job ID 及真实日志。当前顺序：优先数据库/API 设计、平台管理后台（按已确认 UI）、商家工作台，再核心业务和服务商，消费者 uni-app 最后开发。管理端 React + Ant Design，服务端 ThinkPHP 8.1，MySQL 5.7，前后端 API 分离。消费者APP首页按 docs/development/consumer-app/HOME_REQUIREMENTS.md 中用户确认红色参考图功能及布局执行；任何 UI 任务必须先读根目录 AGENTS.md、.agents/skills/value-ecommerce-ui/SKILL.md 及相关 references，执行并记录真实视觉验收；严格按客户已确认需求和任务编号推进；不能自行假定业务公式。仅操作本项目，刷新有效授权连接，不重复运行中的任务，不虚报，不把保密方案、凭据或真实客户数据写入公开仓库。CI 失败分析修复重测，CI 成功后保存证据并按计划继续。每次完成任务更新对应 STATUS、NEXT_TASKS、MASTER_PLAN 和进度表，更新本 README 交接入口。窗口不足时先将真实进度、阻塞、下一步落库并核验，再交接；已完成全部研发目标后停止。
+> 继续价值电商项目研发。仓库 2111854296/value-ecommerce，授权账户 2111854296，研发分支 dev/initial-homepage。先读取 README.md、docs/development/MASTER_PLAN.md、TECH_STACK.md、DEVELOPMENT_SCHEDULE.md、DATABASE_DESIGN.md、API_DESIGN.md、CI_CD_PLAN.md 和各研发线 STATUS.md / NEXT_TASKS.md。实时查询分支 HEAD、最近实际被测 Commit、CI Run ID、Job ID 及真实日志。当前顺序：优先数据库/API 设计、平台管理后台（按已确认 UI）、商家工作台，再核心业务和服务商，消费者 uni-app 最后开发。管理端 React + Ant Design，服务端 ThinkPHP 8.1，MySQL 5.7，前后端 API 分离。消费者APP首页按 docs/development/consumer-app/HOME_REQUIREMENTS.md 中用户确认红色参考图功能及布局执行；任何 UI 任务必须先读根目录 AGENTS.md、.agents/skills/value-ecommerce-ui/SKILL.md 及相关 references，执行并记录真实视觉验收；严格按客户已确认需求和任务编号推进；不能自行假定业务公式。仅操作本项目，刷新有效授权连接，不重复运行中的任务，不虚报，不把保密方案、凭据或真实客户数据写入公开仓库。CI 失败分析修复重测，CI 成功后保存证据并按计划继续。 CI 只回传精简文字、Run/Job/Artifact 链接，禁止将图片、Base64、二进制或大型日志带入聊天/模型工具上下文；截图留在 Artifact，真实视觉未验明确待验。每次完成任务更新对应 STATUS、NEXT_TASKS、MASTER_PLAN 和进度表，更新本 README 交接入口。窗口不足时先将真实进度、阻塞、下一步落库并核验，再交接；已完成全部研发目标后停止。
+
+## CI 证据仅以文字和链接回传（用户确认，2026-12-05）
+
+- 所有研发窗口查询 CI 时只回传必要的文字摘要：受测 Commit、Run/Job ID、状态、测试数量、关键错误与修复结果，以及 GitHub Actions / Artifact 普通文字链接。禁止向对话或模型工具上下文返回截图、缩略图、拼图、视频帧、图片 Base64、data URI、二进制转储或整份大型日志/压缩包内容；只提取必要日志行及统计。
+- CI 截图与视觉证据继续按原验收要求生成并保存在 GitHub Actions Artifact；日志只记录文件名、尺寸、摘要/校验值及结果，不内嵌图像。不删除既有证据，不降低测试标准，不为节省窗口而关闭截图采集或跳过验收。
+- 如需检查视觉证据，优先在支持的独立执行环境读取、分析并仅回传文字结果；无法在不回传图像的情况下实际完成视觉检查时，提供 Artifact 链接供用户核查并明确标记人工视觉验收待完成，不得以自动断言或生成截图冒充人工验收。除非用户明确另行要求展示图片，否则不在聊天中展示。
+- 此规则适用于全部研发线及后续接续窗口；保持原 CI 成功/失败/运行中处理及发布门禁不变。
 
 ## 最新已验证研发进度
 
