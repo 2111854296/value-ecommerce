@@ -22,7 +22,7 @@ http {
         location = / { try_files /index.html =404; }
         location = /admin/ { try_files /admin/index.html =404; }
         location ^~ /admin/assets/ { try_files $uri =404; }
-        location ~ ^/api/v1/(health|auth/(login|logout|me)|admin/[a-z-]+(/detail)?)$ {
+        location ~ ^/api/v1/(health|auth/(login|logout|me)|admin/[a-z-]+(/detail)?|admin/products/v2(/detail)?|admin/users/v2/detail)$ {
             fastcgi_pass unix:@WORK@/fpm.sock;
             fastcgi_param SCRIPT_FILENAME @BACKEND@/public/index.php;
             fastcgi_param SCRIPT_NAME /index.php;

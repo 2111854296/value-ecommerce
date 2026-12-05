@@ -1,7 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Button,Card,Descriptions,Empty,Space,Spin,Table,Tag} from 'antd';
 import {api} from './api.mjs';
-import {productRoute} from './product-route.mjs';
 const text=v=>String(v??'—');
 const item=(label,key,row)=>({key,label,children:text(row[key])});
 export function ProductDetailPage({id,page,size,token,onExpired,onBack}){
@@ -28,7 +27,7 @@ export function ProductDetailPage({id,page,size,token,onExpired,onBack}){
  const category=r?[r.platform_root_name,r.platform_parent_name,r.platform_category_name].filter(Boolean).join(' / '):'';
  const skuColumns=[{title:'SKU编号',dataIndex:'sku_code'},{title:'目录价格',dataIndex:'price',render:text},...(!data?.legacy?[{title:'规格',dataIndex:'spec_label',render:text},{title:'标价',dataIndex:'list_price',render:text},{title:'重量（克）',dataIndex:'weight_grams',render:text},{title:'图片关联',dataIndex:'image_key',render:v=>v?'已关联（待资源发布）':'未关联'}]:[])];
  return <section className="product-detail-page" data-testid="master-detail" aria-labelledby="product-detail-title">
-  <div className="head"><div><h1 id="product-detail-title" ref={heading} tabIndex={-1}>商品详情</h1><p>商品管理 / 商品详情 / {id}</p></div><Space wrap><Tag>真实 API · 只读</Tag><Button aria-label="关闭基础详情" href={productRoute(null,page,size)} onClick={e=>{e.preventDefault();onBack();}}>返回商品列表</Button></Space></div>
+  <div className="head"><div><h1 id="product-detail-title" ref={heading} tabIndex={-1}>商品详情</h1><p>商品管理 / 商品详情 / {id}</p></div><Space wrap><Tag>真实 API · 只读</Tag><Button htmlType="button" onClick={onBack}>返回商品列表</Button></Space></div>
   {error?<Alert type="error" showIcon message={error} action={<Button onClick={()=>retry(n=>n+1)}>重试</Button>}/>:!data?<Card><div role="status"><Spin/> 正在读取详情</div></Card>:<>
    {data.legacy&&<Alert type="warning" showIcon message="V2扩展资料暂不可用，当前显示旧版基础资料。"/>}
    <Card title="基础资料">

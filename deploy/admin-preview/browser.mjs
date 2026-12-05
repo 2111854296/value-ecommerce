@@ -12,6 +12,8 @@ async function http(path,status,options={}){
 const health=await http('/api/v1/health',200);
 assert.equal((await health.json()).data.service,'value-ecommerce-api');
 const denied=await http('/api/v1/admin/users',401);
+for(const path of ['/api/v1/admin/products/v2','/api/v1/admin/products/v2/detail?record_id=101','/api/v1/admin/users/v2/detail?public_id=ci-admin']){const r=await http(path,401);assert.equal((await r.json()).code,'UNAUTHENTICATED');}
+for(const path of ['/api/v1/admin/stores/v2','/api/v1/admin/products/v2/unknown','/api/v1/merchant/products/v2'])await http(path,404);
 assert.equal(denied.headers.get('cache-control'),'no-store');
 assert.equal((await denied.json()).code,'UNAUTHENTICATED');
 for(const path of ['/admin/assets/nonexistent.js','/admin/index.html','/index.php','/api/v1/merchant/stores','/api/v1/provider/teams','/.env','/composer.json'])await http(path,404);
@@ -136,8 +138,15 @@ try{
   await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-'+endpoint+'.png'),animations:'disabled'});
   await page.getByRole('button',{name:detailButton,exact:true}).click();
   await page.getByTestId('master-detail').getByText(detailText,{exact:true}).waitFor();
+  if(endpoint==='products'){
+   const v2=await http('/api/v1/admin/products/v2/detail?record_id=101',503,{headers:{Authorization:'Bearer '+token}});
+   assert.equal((await v2.json()).code,'SERVICE_UNAVAILABLE');
+   await page.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();
+   assert.match(page.url(),/#\/products\/101\?page=1&size=10$/);
+   assert.equal(await page.locator('.ant-drawer').count(),0);
+  }
   await captureMasterDetail(page,'admin-'+endpoint+'-detail');
-  await page.getByRole('button',{name:'关闭基础详情',exact:true}).click();
+  await page.getByRole('button',{name:endpoint==='products'?'返回商品列表':'关闭基础详情',exact:true}).click();
   await page.getByTestId('master-detail').waitFor({state:'detached'});checks++;
  }
  const me=await http('/api/v1/auth/me',200,{headers:{Authorization:'Bearer '+token}});

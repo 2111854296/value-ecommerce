@@ -112,8 +112,12 @@ try{
  await isolated.close();
  checks+=5;
  assert.equal(await admin.getByTestId('master-detail').getByRole('cell',{name:'SKU-B-DETAIL',exact:true}).count(),0);
- await admin.getByRole('button',{name:'关闭基础详情',exact:true}).click();
- await admin.getByTestId('master-detail').waitFor({state:'detached'});checks++;
+ const returnButton=admin.getByRole('button',{name:'返回商品列表',exact:true});
+ await returnButton.focus();
+ await returnButton.press('Enter');
+ await admin.getByTestId('master-detail').waitFor({state:'detached'});
+ await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
+ assert.equal(await admin.getByLabel('每页条数',{exact:true}).inputValue(),'20');checks++;
  await list(admin,'商家管理','商家列表','merchants','merchants-2','Shop A');
  assert.equal(await admin.getByRole('cell',{name:'Shop B',exact:true}).count(),1);
  await list(admin,'订单与支付','订单列表','orders','orders-1','CI-ORDER-A');
