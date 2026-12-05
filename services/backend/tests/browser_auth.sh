@@ -8,11 +8,13 @@ export VALUE_DB_PASSWORD="$(openssl rand -hex 24)" VALUE_CI_PASSWORD="$(openssl 
 docker exec -i "$DB_CONTAINER" mysql -uroot -e "CREATE USER 'ci_app'@'%' IDENTIFIED BY '$VALUE_DB_PASSWORD'; GRANT SELECT,INSERT,UPDATE ON value_ecommerce_ci.* TO 'ci_app'@'%';"
 VALUE_CI_BROWSER_PAGING=1 php services/backend/tests/seed_auth.php
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < services/backend/database/upgrade-candidates/020_catalog_product_drafts.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
 UPDATE products SET summary='Browser V2 summary',cover_key='demo-products/apple.jpg' WHERE id=101;
 UPDATE product_skus SET image_key='demo-products/apple.jpg' WHERE id=201;
 INSERT INTO platform_catalog_categories(id,parent_id,category_code,category_name) VALUES (701,NULL,'BROWSER-ROOT','Browser Root'),(702,701,'BROWSER-PARENT','Browser Parent'),(703,702,'BROWSER-LEAF','Browser Leaf');
-INSERT INTO product_catalog_links(merchant_id,product_id,platform_category_id) VALUES(101,101,703);
+INSERT INTO catalog_brands(id,merchant_id,brand_code,brand_name) VALUES(801,101,'BROWSER-BRAND','Browser Brand');
+INSERT INTO product_catalog_links(merchant_id,product_id,platform_category_id,brand_id) VALUES(101,101,703,801);
 INSERT INTO product_media(merchant_id,product_id,media_kind,object_key,alt_text) VALUES(101,101,'image','demo-products/apple.jpg','Browser image');
 SQL
 fi

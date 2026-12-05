@@ -118,6 +118,76 @@ try{
  await admin.getByTestId('master-detail').waitFor({state:'detached'});
  await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
  assert.equal(await admin.getByLabel('每页条数',{exact:true}).inputValue(),'20');checks++;
+ // Independent product editor, using real API and isolated synthetic database.
+ await admin.getByRole('button',{name:'新增商品',exact:true}).click();
+ const editor=admin.getByTestId('catalog-editor');
+ await editor.getByRole('heading',{name:'新增商品',exact:true}).waitFor();
+ assert.equal(await admin.locator('.ant-drawer,.ant-modal').count(),0);
+ if(isV2){
+  await editor.getByLabel('所属商家',{exact:true}).selectOption('ci-shop-a');
+  await editor.getByLabel('商家分类',{exact:true}).selectOption('101');
+  await editor.getByLabel('平台三级分类',{exact:true}).selectOption('703');
+  await editor.getByLabel('品牌',{exact:true}).selectOption('801');
+  await editor.getByLabel('商品名称',{exact:true}).fill('Browser draft product');
+  await editor.getByLabel('SKU编码 1',{exact:true}).fill('BROWSER-DRAFT-A');
+  await editor.getByLabel('目录价格 1',{exact:true}).fill('12.50');
+  await editor.getByRole('button',{name:'增加 SKU',exact:true}).click();
+  await editor.getByLabel('SKU编码 2',{exact:true}).fill('BROWSER-DRAFT-B');
+  await editor.getByLabel('目录价格 2',{exact:true}).fill('999999999999.99');
+  if(process.env.VALUE_UI_EVIDENCE_DIR){
+   for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+    await admin.setViewportSize({width,height});
+    await editor.getByRole('heading',{name:'新增商品',exact:true}).scrollIntoViewIfNeeded();
+    assert.ok(await editor.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),'editor fits viewport');
+    await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-product-editor-'+width+'.png'),animations:'disabled',fullPage:true});
+   }
+   await admin.setViewportSize({width:1280,height:800});
+  }
+  const response=admin.waitForResponse(r=>r.url().endsWith('/api/v1/admin/products/v2/drafts/save')&&r.request().method()==='POST');
+  await editor.getByRole('button',{name:'保存草稿',exact:true}).click();
+  const res=await response;assert.equal(res.status(),200);
+  const created=(await res.json()).data;
+  assert.equal(created.revision,'1');
+  await editor.getByRole('heading',{name:'编辑商品草稿',exact:true}).waitFor();
+  await editor.getByLabel('商品名称',{exact:true}).waitFor();
+  assert.equal(await editor.getByLabel('商品名称',{exact:true}).inputValue(),'Browser draft product');
+  assert.equal(await editor.getByLabel('目录价格 2',{exact:true}).inputValue(),'999999999999.99');
+  await editor.getByLabel('商品名称',{exact:true}).fill('Browser unsaved');
+  admin.once('dialog',d=>d.dismiss());
+  await editor.getByRole('button',{name:'取消',exact:true}).click();
+  assert.equal(await editor.getByLabel('商品名称',{exact:true}).inputValue(),'Browser unsaved');
+  admin.once('dialog',d=>d.accept());
+  await editor.getByRole('button',{name:'取消',exact:true}).click();
+  await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
+  assert.equal(await admin.getByLabel('每页条数',{exact:true}).inputValue(),'20');
+  await admin.getByRole('button',{name:'商品草稿',exact:true}).click();
+  await admin.getByRole('cell',{name:'Browser draft product',exact:true}).waitFor();
+  await admin.getByRole('button',{name:'继续编辑草稿 '+created.draft_id,exact:true}).click();
+  await editor.getByLabel('商品名称',{exact:true}).waitFor();
+  assert.equal(await editor.getByLabel('商品名称',{exact:true}).inputValue(),'Browser draft product');
+  await editor.getByRole('button',{name:'返回商品列表',exact:true}).click();
+  await admin.getByRole('button',{name:'查看商品详情 101',exact:true}).click();
+  await admin.getByRole('button',{name:'编辑商品',exact:true}).click();
+  await editor.getByLabel('商品名称',{exact:true}).waitFor();
+  assert.equal(await editor.getByLabel('商品名称',{exact:true}).inputValue(),'Product A');
+  assert.equal(await editor.getByLabel('SKU编码 1',{exact:true}).inputValue(),'SKU-A-DETAIL');
+  await editor.getByLabel('副标题',{exact:true}).fill('Browser edited draft');
+  const editedResponse=admin.waitForResponse(r=>r.url().endsWith('/api/v1/admin/products/v2/drafts/save')&&r.request().method()==='POST');
+  await editor.getByRole('button',{name:'保存草稿',exact:true}).click();
+  assert.equal((await editedResponse).status(),200);
+  await editor.getByRole('heading',{name:'编辑商品草稿',exact:true}).waitFor();
+  await editor.getByLabel('副标题',{exact:true}).waitFor();
+  assert.equal(await editor.getByLabel('副标题',{exact:true}).inputValue(),'Browser edited draft');
+  await editor.getByRole('button',{name:'返回商品列表',exact:true}).click();
+  await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
+  assert.equal(await admin.getByRole('cell',{name:'Browser draft product',exact:true}).count(),0);
+  checks+=10;
+ }else{
+  await editor.getByText('商品草稿服务暂不可用（数据库或接口未就绪）',{exact:true}).waitFor();
+  assert.equal(await editor.getByRole('button',{name:'保存草稿',exact:true}).count(),0);
+  await editor.getByRole('button',{name:'返回商品列表',exact:true}).click();
+  await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();checks++;
+ }
  await list(admin,'商家管理','商家列表','merchants','merchants-2','Shop A');
  assert.equal(await admin.getByRole('cell',{name:'Shop B',exact:true}).count(),1);
  await list(admin,'订单与支付','订单列表','orders','orders-1','CI-ORDER-A');

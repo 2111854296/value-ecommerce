@@ -3,7 +3,7 @@ import {Alert,Button,Card,Descriptions,Empty,Space,Spin,Table,Tag} from 'antd';
 import {api} from './api.mjs';
 const text=v=>String(v??'—');
 const item=(label,key,row)=>({key,label,children:text(row[key])});
-export function ProductDetailPage({id,page,size,token,onExpired,onBack}){
+export function ProductDetailPage({id,page,size,token,onExpired,onBack,onEdit}){
  const [data,setData]=useState(null),[error,setError]=useState(''),[attempt,retry]=useState(0);
  const heading=useRef(null);
  useEffect(()=>{heading.current?.focus();},[id]);
@@ -27,7 +27,7 @@ export function ProductDetailPage({id,page,size,token,onExpired,onBack}){
  const category=r?[r.platform_root_name,r.platform_parent_name,r.platform_category_name].filter(Boolean).join(' / '):'';
  const skuColumns=[{title:'SKU编号',dataIndex:'sku_code'},{title:'目录价格',dataIndex:'price',render:text},...(!data?.legacy?[{title:'规格',dataIndex:'spec_label',render:text},{title:'标价',dataIndex:'list_price',render:text},{title:'重量（克）',dataIndex:'weight_grams',render:text},{title:'图片关联',dataIndex:'image_key',render:v=>v?'已关联（待资源发布）':'未关联'}]:[])];
  return <section className="product-detail-page" data-testid="master-detail" aria-labelledby="product-detail-title">
-  <div className="head"><div><h1 id="product-detail-title" ref={heading} tabIndex={-1}>商品详情</h1><p>商品管理 / 商品详情 / {id}</p></div><Space wrap><Tag>真实 API · 只读</Tag><Button htmlType="button" onClick={onBack}>返回商品列表</Button></Space></div>
+  <div className="head"><div><h1 id="product-detail-title" ref={heading} tabIndex={-1}>商品详情</h1><p>商品管理 / 商品详情 / {id}</p></div><Space wrap><Tag>真实 API · 只读</Tag>{r&&onEdit&&<Button onClick={()=>onEdit(id,r.merchant_public_id)}>编辑商品</Button>}<Button htmlType="button" onClick={onBack}>返回商品列表</Button></Space></div>
   {error?<Alert type="error" showIcon message={error} action={<Button onClick={()=>retry(n=>n+1)}>重试</Button>}/>:!data?<Card><div role="status"><Spin/> 正在读取详情</div></Card>:<>
    {data.legacy&&<Alert type="warning" showIcon message="V2扩展资料暂不可用，当前显示旧版基础资料。"/>}
    <Card title="基础资料">
@@ -39,7 +39,7 @@ export function ProductDetailPage({id,page,size,token,onExpired,onBack}){
    </Card>
    <Card title="商品 SKU"><Alert type="info" showIcon message="目录价格不代表实际成交价或已上架状态。" style={{marginBottom:12}}/>{data.truncated&&<Alert type="warning" message="部分关联记录未显示（每类最多100条）"/>}<Table size="small" scroll={{x:'max-content'}} pagination={false} rowKey="id" dataSource={data.skus} columns={skuColumns}/></Card>
    {!data.legacy&&<Card title="商品图片与媒体"><Alert type="info" showIcon message="仅显示数据库关联记录；图片访问路径尚未发布，不显示假图或外链。"/><p>主图：{r.cover_key?'已关联（待资源发布）':'未关联'}</p>{data.media.length?<Table size="small" scroll={{x:'max-content'}} rowKey="id" pagination={false} dataSource={data.media} columns={[{title:'图片说明',dataIndex:'alt_text',render:text},{title:'关联状态',render:()=> '已关联（待资源发布）'},{title:'排序',dataIndex:'sort_order'}]}/>:<Empty description="暂无媒体关联"/>}</Card>}
-   <p className="product-detail-note">当前仅开放真实资料查询；商品新增、编辑及保存待写入 API 验收后开放。</p>
+   <p className="product-detail-note">编辑仅保存独立草稿；旧数据库未应用候选迁移时草稿服务不可用。</p>
   </>}
  </section>;
 }
