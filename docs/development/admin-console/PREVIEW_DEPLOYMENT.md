@@ -9,4 +9,7 @@
 ## 边界
 保持React+Ant Design、ThinkPHP8.1、MySQL5.7；不变更已批准视觉方向；不启用真实支付、奖励、结算、外部接口或生产用户数据；不得向无授权外部服务发送凭据。管理员后台预览是APP完成前的明确交付项，不延后至P9。完整权限矩阵、业务规则、第三方授权、生产安全/性能/备份恢复、APP开发仍按原计划进行。
 ## 当前状态
-AD-PREVIEW-01只读预检工作流已编写，待运行；AD-PREVIEW-02–04待实施。尚未发布可访问管理员后台网址。
+AD-PREVIEW-01只读预检已通过；AD-PREVIEW-02–04待实施。运行环境未就绪。尚未发布可访问管理员后台网址。
+
+## AD-PREVIEW-01 环境预检实际结果
+被测Commit `4ed65bcc3b76222774ddd743964527b70ad0430b`，[Run 47467575064](https://github.com/2111854296/value-ecommerce/actions/runs/47467575064) completed/success，2/2 Job。public-homepage 145508080048 日志2026-12-05T02:26:54.4964540Z：公网 https://b.aikissgo.com/ TLS验证、HTTP200、价值电商品牌标记通过；source-readiness 145508080301 日志2026-12-05T02:26:56.0108807Z：已有项目Nginx active、本机8080 HTTP200且与部署文件一致。Runner PATH未检测到node/npm/php/composer/docker/mysql/php-fpm/php-fpm8.3；不是证明整台服务器没有这些软件，不能标记后端环境可用。下一步AD-PREVIEW-02：在GitHub hosted CI构建前端，核对独立受控PHP-FPM及MySQL5.7运行环境安装权限和安全隔离方案；若缺安装/管理授权先报告，不擅自提权。只读检查已完成，不重复运行；后台目标 /admin/ 仍未部署、未通过登录验收。不得将首页公网200等同后台上线。

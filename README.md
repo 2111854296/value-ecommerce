@@ -36,10 +36,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-CI-33全部通过。用户新增管理员后台预览网址交付门槛，优先AD-PREVIEW-01只读环境预检。实际受测Commit `4ed65bcc3b76222774ddd743964527b70ad0430b`，[Admin Preview Preflight Run 47467575064](https://github.com/2111854296/value-ecommerce/actions/runs/47467575064)，交接时实际Job状态：
-- public-homepage 145508080048: completed/success
-- source-readiness 145508080301: completed/success
-下一窗口实时查询Run/Job及真实日志；源站、公网和运行时预检成功后推进隔离测试后台部署，失败先排查；不可重复运行，不覆盖首页或连接生产数据库。拟定网址 https://b.aikissgo.com/admin/ 尚未开通验证。详见docs/development/admin-console/PREVIEW_DEPLOYMENT.md；APP最后开发，原图不变。
+AD-PREVIEW-01预检2/2通过（Run 47467575064，见下文）。优先AD-PREVIEW-02：准备构建物及独立受控后端运行环境，核实安装及外部访问授权；Runner PATH未检测到Node/PHP/Composer/Docker/MySQL/PHP-FPM，不宣称后端环境就绪，不重复预检。用户要求APP完成前交付实际可登录后台网址，拟定https://b.aikissgo.com/admin/尚未开通。现有首页公网HTTPS200已验证。保持现有服务及原图不变，不连接生产数据库。详见docs/development/admin-console/PREVIEW_DEPLOYMENT.md。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -449,3 +446,6 @@ UI Skill v1.0 执行记录：已读取 AGENTS、Skill、设计变量、交互可
 
 ## 2026-12-05 用户确认新增交付门槛：管理员后台预览
 在消费者APP完成之前，优先完成平台管理员后台的独立可访问预览环境及交付网址；不得等APP整体完成才提供。按现有授权范围先做只读部署环境预检，核实此前配置的目标域名 b.aikissgo.com 及隔离Nginx 8080源站；拟定预览路径 https://b.aikissgo.com/admin/（待TLS、路由及实际浏览器验收，非已开通地址）。详细计划见 docs/development/admin-console/PREVIEW_DEPLOYMENT.md。使用独立测试数据库及合成数据，真实API与授权登录，管理员凭据通过安全渠道设置，不在公开仓库/日志/聊天交接文件暴露；禁止公开已知测试口令、生产资金及未授权接口。保留现有首页、站点服务及APP原图，不擅自停止服务、修改其他项目或绕过外部管理授权。暂不发布生产版本；APP仍最后开发。
+
+## AD-PREVIEW-01 环境预检实际结果
+被测Commit `4ed65bcc3b76222774ddd743964527b70ad0430b`，[Run 47467575064](https://github.com/2111854296/value-ecommerce/actions/runs/47467575064) completed/success，2/2 Job。public-homepage 145508080048 日志2026-12-05T02:26:54.4964540Z：公网 https://b.aikissgo.com/ TLS验证、HTTP200、价值电商品牌标记通过；source-readiness 145508080301 日志2026-12-05T02:26:56.0108807Z：已有项目Nginx active、本机8080 HTTP200且与部署文件一致。Runner PATH未检测到node/npm/php/composer/docker/mysql/php-fpm/php-fpm8.3；不是证明整台服务器没有这些软件，不能标记后端环境可用。下一步AD-PREVIEW-02：在GitHub hosted CI构建前端，核对独立受控PHP-FPM及MySQL5.7运行环境安装权限和安全隔离方案；若缺安装/管理授权先报告，不擅自提权。只读检查已完成，不重复运行；后台目标 /admin/ 仍未部署、未通过登录验收。不得将首页公网200等同后台上线。
