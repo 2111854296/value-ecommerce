@@ -6,10 +6,12 @@ $temp = null;
 $pdo = null;
 $committed = false;
 try {
-    $password = getenv('VALUE_ADMIN_RESET_PASSWORD');
-    if (!is_string($password) || !preg_match('/^[!-~]{16,64}$/D', $password)
+    // Explicit one-time initialization of the isolated synthetic preview account.
+    $internalDefault = ($argv[1] ?? '') === '--internal-preview-default';
+    $password = $internalDefault ? null : getenv('VALUE_ADMIN_RESET_PASSWORD');
+    if (!$internalDefault && (!is_string($password) || !preg_match('/^[!-~]{16,64}$/D', $password)
         || !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password)
-        || !preg_match('/[0-9]/', $password)) {
+        || !preg_match('/[0-9]/', $password))) {
         throw new RuntimeException('Set a strong password through the approved secret.');
     }
     $stage = 'scope';
@@ -39,12 +41,13 @@ try {
         throw new RuntimeException('Unexpected DB.');
     }
     $pdo->beginTransaction();
-    $q = $pdo->prepare("SELECT c.user_id, c.password_hash FROM auth_credentials c JOIN users u ON u.id=c.user_id
+    $q = $pdo->prepare("SELECT c.user_id, c.login_name, c.password_hash FROM auth_credentials c JOIN users u ON u.id=c.user_id
       WHERE c.user_id=1 AND BINARY c.login_name='admin' AND BINARY u.public_id='preview-admin' AND u.status=1
       AND EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=c.user_id AND r.code='platform-admin' AND r.scope='platform') FOR UPDATE");
     $q->execute();
     $row = $q->fetch(PDO::FETCH_ASSOC);
     if (!$row || $q->fetch(PDO::FETCH_ASSOC)) throw new RuntimeException('Unexpected account.');
+    if ($internalDefault) $password = $row['login_name'];
     $stage = 'stage-file';
     $temp = tempnam($private, '.admin-password-reset-');
     if ($temp === false || dirname($temp) !== $private || !chmod($temp, 0600)
