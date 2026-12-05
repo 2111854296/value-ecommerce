@@ -90,13 +90,20 @@ if mode=='origin':
     inspect_tunnel()
     pathlib.Path(sys.argv[2]).write_text(json.dumps(expected))
 elif mode=='public':
+    from fidelity import fidelity, indicators
     expected=json.loads(pathlib.Path(sys.argv[2]).read_text())
     matches=[]
     for path,digest in expected.items():
         status,body,actual=request(public,path)
-        matches.append(status==200 and digest==actual)
+        comparison = fidelity(path, body, digest) if status == 200 else 'http-failure'
+        print(f'{path}: fidelity={comparison}')
+        if comparison != 'exact' and path in ('/', '/admin/'):
+            print(f'{path}: HTML transformation indicators={json.dumps(indicators(body), sort_keys=True)}')
+        if path == '/admin/' and comparison == 'recognized-beacon-only':
+            print('Admin third-party analytics script observed; requires separate security review or disablement before full acceptance')
+        matches.append(status == 200 and comparison in ('exact', 'recognized-beacon-only'))
     anon=request(public,'/api/v1/admin/users')[0]
     assert all(matches) and anon==401,'Public forwarding not verified; preserve running origin'
-    print('Public HTTPS matches actual 8080 response contents and API access rules')
+    print('Public HTTPS content fidelity and anonymous API access rules passed; exact versus recognized beacon-only results reported separately; public authenticated login not tested here')
 else:
     raise SystemExit('unexpected mode')

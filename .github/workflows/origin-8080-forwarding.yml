@@ -66,5 +66,7 @@ jobs:
         with:
           name: origin-8080-content-digests
           path: ${{ runner.temp }}/origin-8080-evidence
+      - name: Verify strict HTML fidelity comparator positive and negative cases
+        run: python3 deploy/origin-forwarding/test_fidelity.py
       - name: Compare external HTTPS with actual 8080 content
         run: python3 deploy/origin-forwarding/check.py public "$RUNNER_TEMP/origin-8080-evidence/expected.json"
