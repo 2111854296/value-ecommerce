@@ -103,6 +103,10 @@ jobs:
           mkdir -p "$base"
           touch "$base/.value-ecommerce-managed"
           mkdir -p "$base/site" "$base/logs" "$base/conf" "$base/tmp"
+          command -v flock >/dev/null
+          test ! -L "$base/.publish.lock"
+          exec 9>"$base/.publish.lock"
+          flock -x -w 30 9
           work=$(mktemp -d)
           trap 'rm -rf "$work"' EXIT
           curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 60 "https://raw.githubusercontent.com/2111854296/value-ecommerce/$GITHUB_SHA/site/index.html" -o "$work/index.html"
@@ -140,17 +144,6 @@ jobs:
             }
           }
           CONF
-          cp "$work/nginx.conf" "$base/conf/nginx.conf"
-          "$bin" -p "$base/" -c conf/nginx.conf -t
-          install -m 0644 "$work/index.html" "$base/site/index.html.new"
-          mv -f "$base/site/index.html.new" "$base/site/index.html"
-          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-          test -d "$XDG_RUNTIME_DIR" && test -O "$XDG_RUNTIME_DIR"
-          test -S "$XDG_RUNTIME_DIR/bus"
-          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-          if ! systemctl --user show-environment >/dev/null 2>&1; then echo 'User service manager connection failed'; exit 1; fi
-          if ! test "$(loginctl show-user "$(id -u)" -p Linger --value 2>/dev/null)" = yes; then echo 'Nginx installed; persistent user service not confirmed (linger unavailable); no privilege change made'; exit 1; fi
-          mkdir -p "$(dirname "$unit")"
           cat > "$work/service" <<'UNIT'
           # value-ecommerce managed service
           [Unit]
@@ -163,7 +156,25 @@ jobs:
           [Install]
           WantedBy=default.target
           UNIT
-          install -m 0644 "$work/service" "$unit"
+          curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 30 "https://raw.githubusercontent.com/2111854296/value-ecommerce/$GITHUB_SHA/deploy/homepage/config_guard.py" -o "$work/config-guard.py"
+          mode=$(python3 "$work/config-guard.py" "$base" "$unit" "$work/nginx.conf" "$work/service")
+          if test "$mode" = fresh; then
+            "$bin" -p "$base/" -c "$work/nginx.conf" -t
+            install -m 0644 "$work/nginx.conf" "$base/conf/nginx.conf"
+          else
+            "$bin" -p "$base/" -c conf/nginx.conf -t
+            echo "Preserving existing approved project configuration ($mode)"
+          fi
+          install -m 0644 "$work/index.html" "$base/site/index.html.new"
+          mv -f "$base/site/index.html.new" "$base/site/index.html"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          test -d "$XDG_RUNTIME_DIR" && test -O "$XDG_RUNTIME_DIR"
+          test -S "$XDG_RUNTIME_DIR/bus"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          if ! systemctl --user show-environment >/dev/null 2>&1; then echo 'User service manager connection failed'; exit 1; fi
+          if ! test "$(loginctl show-user "$(id -u)" -p Linger --value 2>/dev/null)" = yes; then echo 'Nginx installed; persistent user service not confirmed (linger unavailable); no privilege change made'; exit 1; fi
+          mkdir -p "$(dirname "$unit")"
+          if test "$mode" = fresh; then install -m 0644 "$work/service" "$unit"; else echo "Preserving existing service unit"; fi
           systemctl --user daemon-reload
           systemctl --user enable --now "$service"
           systemctl --user is-active --quiet "$service"

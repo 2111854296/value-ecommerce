@@ -1,0 +1,83 @@
+name: Origin Configuration Guard
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths:
+      - '.github/workflows/origin-config-guard.yml'
+      - '.github/workflows/homepage-ci.yml'
+      - 'deploy/homepage/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-origin-config-guard
+  cancel-in-progress: false
+jobs:
+  configuration-guard:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test shared homepage guard without touching origin
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          python3 deploy/homepage/test-config-guard.py
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          text=pathlib.Path('.github/workflows/homepage-ci.yml').read_text()
+          section=text.split('      - name: Deploy isolated user Nginx on 8080',1)[1].split('        run: |\n',1)[1]
+          shell='\n'.join(line[10:] for line in section.splitlines())
+          subprocess.run(['bash','-n'],input=shell,text=True,check=True)
+          assert shell.index('mode=$(python3') < shell.index('install -m 0644 "$work/nginx.conf"')
+          assert 'if test "$mode" = fresh; then install -m 0644 "$work/service"' in shell
+          print('Homepage deployment shell syntax and guarded write ordering passed')
+          PY
+  origin-module-inventory:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 4
+    steps:
+      - name: Read-only existing project module capabilities
+        shell: bash
+        run: |
+          set -eu
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3), "Target host address not confirmed"'
+          base="$HOME/.local/share/value-ecommerce-nginx"
+          bin="$base/nginx-1.30.8/sbin/nginx"
+          unit="$HOME/.config/systemd/user/value-ecommerce-nginx.service"
+          test -f "$base/.value-ecommerce-managed"
+          grep -Fxq '# value-ecommerce managed service' "$unit"
+          test -x "$bin"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          sha256sum "$base/conf/nginx.conf" "$unit" "$base/site/index.html" > "$work/before"
+          "$bin" -v
+          flags=$("$bin" -V 2>&1)
+          for option in --with-http_auth_request_module --without-http_rewrite_module --without-http_proxy_module --without-http_fastcgi_module; do
+            if printf '%s\n' "$flags" | grep -q -- "$option"; then echo "$option: present"; else echo "$option: not present"; fi
+          done
+          mkdir "$work/logs"
+          cat > "$work/probe.conf" <<'CONF'
+          events {}
+          http {
+            access_log off;
+            server {
+              listen 127.0.0.1:18779;
+              location / { proxy_pass http://127.0.0.1:18765; }
+              location /auth { internal; proxy_pass http://127.0.0.1:18768; }
+              location /protected { auth_request /auth; proxy_pass http://127.0.0.1:18765; }
+            }
+          }
+          CONF
+          if "$bin" -p "$work/" -c "$work/probe.conf" -t >"$work/probe.log" 2>&1; then
+            echo 'Current binary auth_request and proxy configuration syntax: supported'
+          else
+            echo 'Current binary auth_request and proxy configuration syntax: not verified; deployment blocked'
+          fi
+          curl -fsS --max-time 10 -H 'Host: b.aikissgo.com' http://127.0.0.1:8080/ -o "$work/home"
+          cmp "$work/home" "$base/site/index.html"
+          sha256sum -c "$work/before" >/dev/null
+          echo 'Existing homepage and project configuration unchanged; no service start, reload, or installation'
