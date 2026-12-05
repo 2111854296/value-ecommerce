@@ -81,6 +81,11 @@ Route::get('api/v1/admin/users/v2/detail', function (\think\Request $request) { 
 require_once dirname(__DIR__) . '/app/CatalogDraftInput.php';
 require_once dirname(__DIR__) . '/app/CatalogDraftService.php';
 Route::post('api/v1/admin/products/v2/drafts/save', function (\think\Request $request) { return \app\AuthApi::saveCatalogDraft($request); });
+require_once dirname(__DIR__) . '/app/CatalogDraftRead.php';
+Route::get('api/v1/admin/products/v2/drafts', function (\think\Request $request) { return \app\AuthApi::readCatalogDraft($request,'list'); });
+Route::get('api/v1/admin/products/v2/drafts/detail', function (\think\Request $request) { return \app\AuthApi::readCatalogDraft($request,'detail'); });
+Route::get('api/v1/admin/products/v2/drafts/prepare', function (\think\Request $request) { return \app\AuthApi::readCatalogDraft($request,'prepare'); });
+Route::get('api/v1/admin/products/v2/drafts/options', function (\think\Request $request) { return \app\AuthApi::readCatalogDraft($request,'options'); });
 Route::miss(function () {
     return json(['code' => 'NOT_FOUND', 'message' => 'Route not found'], 404);
 });

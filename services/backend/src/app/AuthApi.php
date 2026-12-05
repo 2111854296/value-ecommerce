@@ -348,6 +348,31 @@ final class AuthApi
     }
 
 
+    public static function readCatalogDraft(Request $request,string $action): Response
+    {
+        try {
+            $db=self::db();
+            $db->beginTransaction();
+            $s=self::session($db,$request);
+            if (!$s) { $db->rollBack(); return self::error('UNAUTHENTICATED',401); }
+            if ($s['portal']!=='admin'||$s['merchant_id']!==null||!self::permitted($db,(int)$s['user_id'],'admin',null)) {
+                $db->rollBack(); return self::error('FORBIDDEN',403);
+            }
+            $result=CatalogDraftRead::read($db,$action,$request->get());
+            $db->commit();
+            return self::ok($result);
+        } catch (\InvalidArgumentException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('INVALID_REQUEST',422);
+        } catch (\DomainException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return $e->getMessage()==='NOT_FOUND'?self::error('NOT_FOUND',404):self::error('SERVICE_UNAVAILABLE',503);
+        } catch (PDOException|\RuntimeException|\JsonException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function saveCatalogDraft(Request $request): Response
     {
         try {

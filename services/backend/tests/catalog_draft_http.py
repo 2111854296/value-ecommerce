@@ -26,12 +26,60 @@ def save(expected,changes=None,token=admin):
     data=copy.deepcopy(p)
     if changes: data.update(changes)
     return request(route,expected,data,token)
+read_count=0
+def read(path,expected,token=admin):
+    global read_count
+    headers={'Accept':'application/json'}
+    if token: headers['Authorization']='Bearer '+token
+    req=urllib.request.Request(base+'admin/products/v2/drafts'+path,headers=headers)
+    try: response=urllib.request.urlopen(req,timeout=10)
+    except urllib.error.HTTPError as e: response=e
+    with response:
+        body=json.load(response)
+        assert response.status==expected,(path,response.status,expected,body.get('code'))
+        assert response.headers.get('Cache-Control')=='no-store'
+    read_count+=1
+    return body.get('data',body)
+a='?merchant_public_id=ci-shop-a'
+b='?merchant_public_id=ci-shop-b'
+prepare='/prepare'+a+'&product_id=101'
+for path in ['', '/detail'+a+'&draft_id=1', prepare, '/options?kind=merchant']:
+    read(path,401,None)
+    read(path,403,merchant)
 save(401,token=None)
 save(403,token=merchant)
 if os.environ.get('VALUE_CI_USE_V2')!='1':
     save(503)
+    for path in ['', '/detail'+a+'&draft_id=1',prepare,'/options?kind=merchant']:
+        read(path,503)
+    print(f'Catalog draft read V1: {read_count} HTTP checks passed')
     print(f'Catalog draft HTTP V1 boundary: {count} checks passed')
 else:
+    assert read('',200)['total']==0
+    assert read(a,200)['items']==[]
+    read('/detail'+a+'&draft_id=99999999',404)
+    read('/prepare'+b+'&product_id=101',404)
+    read('/prepare'+a+'&product_id=0',422)
+    read('/prepare'+a+'&product_id=18446744073709551616',422)
+    read('?page_size=101',422)
+    read('?page=0',422)
+    read('?merchant_id=101',422)
+    read('?role=platform-admin',422)
+    read('?merchant_public_id=unknown',404)
+    read('/options?kind=invalid',422)
+    read('/options?kind=brand',422)
+    read('/options?kind=merchant&merchant_public_id=ci-shop-a',422)
+    assert 'ci-shop-a' in [i['value'] for i in read('/options?kind=merchant',200)['items']]
+    brands=read('/options'+a+'&kind=brand',200)
+    assert brands['items']==[{'value':'801','label':'Brand A'}]
+    assert read('/options'+b+'&kind=brand',200)['items']==[{'value':'802','label':'Brand B'}]
+    assert '101' in [i['value'] for i in read('/options'+a+'&kind=merchant_category',200)['items']]
+    assert read('/options?kind=platform_category',200)['items']==[{'value':'703','label':'Root / Parent / Leaf'}]
+    seed=read(prepare,200)
+    assert seed['draft_id'] is None and seed['revision'] is None and not seed['truncated']
+    assert seed['payload']['product_id']=='101' and seed['payload']['category_id']=='101'
+    assert seed['payload']['skus'][0]['id']=='201'
+    assert set(seed['payload']['skus'][0])=={'id','sku_code','spec_label','price','list_price'}
     save(422,{'status':1})
     save(404,{'merchant_public_id':'missing-shop'})
     save(404,{'category_id':'102'})
@@ -46,6 +94,15 @@ else:
     update={'draft_id':created['draft_id'],'expected_version':'1','idempotency_key':'catalog-ci-update-001','name':'CI 新版本'}
     updated=save(200,update)
     assert updated==dict(created,revision='2')
+    detail='/detail'+a+'&draft_id='+created['draft_id']
+    latest=read(detail,200)
+    assert latest['revision']=='2' and latest['payload']['name']=='CI 新版本'
+    assert latest['payload']['skus'][0]['price']=='12.50'
+    assert latest['payload']['skus'][0]['list_price']=='999999999999.99'
+    assert set(latest)=={'draft_id','revision','payload','truncated'}
+    assert set(latest['payload'])=={'merchant_public_id','product_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus'}
+    read('/detail'+b+'&draft_id='+created['draft_id'],404)
+    read(detail+'&revision=1',422)
     assert save(200,update)==dict(updated,replayed=True)
     assert save(200)==dict(created,replayed=True)
     assert save(409,dict(update,idempotency_key='catalog-ci-stale-001'))['code']=='VERSION_CONFLICT'
@@ -55,6 +112,18 @@ else:
     save(404,dict(edit,skus=[{'id':'202','sku_code':'SKU-B-DETAIL','price':'1.00'}]))
     saved=save(200,edit)
     assert saved['revision']=='1' and saved['draft_id']!=created['draft_id']
+    existing=read(prepare,200)
+    assert existing['draft_id']==saved['draft_id'] and existing['revision']=='1'
+    assert existing['payload']['skus'][0]['price']=='15.00'
+    assert read('/detail'+a+'&draft_id='+saved['draft_id'],200)==existing
+    page1=read(a+'&page_size=1&page=1',200)
+    page2=read(a+'&page_size=1&page=2',200)
+    assert page1['total']==page2['total']==2
+    assert [page1['items'][0]['draft_id'],page2['items'][0]['draft_id']]==[saved['draft_id'],created['draft_id']]
+    assert read(a+'&page_size=1&page=3',200)['items']==[]
+    assert read(b,200)['total']==0
+    assert read('',200)['total']==2
     save(409,dict(edit,idempotency_key='catalog-ci-edit-002'))
     save(422,{'idempotency_key':'catalog-ci-bad-001','skus':[{'sku_code':'BAD','price':1.5}]})
+    print(f'Catalog draft read V2: {read_count} HTTP checks passed (pagination, scoped options, latest revision, existing product prefill)')
     print(f'Catalog draft HTTP V2: {count} checks passed (authorization, ownership, replay, stale revision, existing product draft)')

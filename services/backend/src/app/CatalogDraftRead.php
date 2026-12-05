@@ -1,0 +1,140 @@
+<?php
+declare(strict_types=1);
+namespace app;
+
+use PDO;
+use DomainException;
+use InvalidArgumentException;
+
+final class CatalogDraftRead
+{
+    private static function q(PDO $db,string $sql,array $args=[]): \PDOStatement
+    {
+        $stmt=$db->prepare($sql);
+        $stmt->execute($args);
+        return $stmt;
+    }
+
+    private static function invalid(): never { throw new InvalidArgumentException('INVALID_REQUEST'); }
+    private static function missing(): never { throw new DomainException('NOT_FOUND'); }
+
+    private static function id(mixed $id): string
+    {
+        if (!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0)) self::invalid();
+        return $id;
+    }
+
+    private static function merchant(PDO $db,mixed $public): string
+    {
+        if (!is_string($public)||!preg_match('/^[A-Za-z0-9_-]{1,36}$/D',$public)) self::invalid();
+        $id=self::q($db,'SELECT CAST(id AS CHAR) FROM merchants WHERE public_id=? AND status=1',[$public])->fetchColumn();
+        if ($id===false) self::missing();
+        return $id;
+    }
+
+    private static function fields(array $query,array $allowed): void
+    {
+        if (array_diff(array_keys($query),$allowed)!==[]) self::invalid();
+    }
+
+    private static function page(array $query): array
+    {
+        $p=$query['page']??'1';
+        $s=$query['page_size']??'20';
+        foreach ([$p,$s] as $n) if ((!is_string($n)&&!is_int($n))||!preg_match('/^[1-9][0-9]{0,4}$/D',(string)$n)) self::invalid();
+        $p=(int)$p; $s=(int)$s;
+        if ($p>10000||$s>100) self::invalid();
+        return [$p,$s];
+    }
+
+    private static function paged(PDO $db,string $sql,array $args,string $order,array $query): array
+    {
+        [$page,$size]=self::page($query);
+        $total=(int)self::q($db,'SELECT COUNT(*) FROM ('.$sql.') AS scoped_rows',$args)->fetchColumn();
+        $items=self::q($db,$sql.' ORDER BY '.$order.' LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args)->fetchAll();
+        return ['items'=>$items,'page'=>$page,'page_size'=>$size,'total'=>$total];
+    }
+
+    private static function projection(array $payload): array
+    {
+        // Never return stored audit metadata, internal IDs or unrestricted payload keys.
+        $out=[];
+        foreach (['merchant_public_id','product_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name'] as $key) {
+            $v=$payload[$key]??null;
+            if ($v!==null&&!is_string($v)) throw new \RuntimeException('Invalid stored draft');
+            $out[$key]=$v;
+        }
+        if (!isset($payload['skus'])||!is_array($payload['skus'])||count($payload['skus'])>100) throw new \RuntimeException('Invalid stored draft');
+        $out['skus']=[];
+        foreach ($payload['skus'] as $sku) {
+            if (!is_array($sku)) throw new \RuntimeException('Invalid stored draft');
+            $row=[];
+            foreach (['id','sku_code','spec_label','price','list_price'] as $key) {
+                $v=$sku[$key]??null;
+                if ($v!==null&&!is_string($v)) throw new \RuntimeException('Invalid stored draft');
+                $row[$key]=$v;
+            }
+            $out['skus'][]=$row;
+        }
+        return $out;
+    }
+
+    private const CURRENT_JOIN=' FROM catalog_product_drafts d JOIN catalog_product_draft_revisions r ON r.merchant_id=d.merchant_id AND r.draft_id=d.id AND r.revision=d.revision JOIN merchants m ON m.id=d.merchant_id AND m.status=1';
+
+    private static function detail(PDO $db,string $merchant,string $field,string $id): ?array
+    {
+        // $field is selected by this class, never by the caller.
+        if (!in_array($field,['d.id','d.product_id'],true)) throw new \LogicException('Invalid selector');
+        $row=self::q($db,'SELECT CAST(d.id AS CHAR) AS draft_id,CAST(d.revision AS CHAR) AS revision,CAST(d.product_id AS CHAR) AS product_id,m.public_id AS merchant_public_id,r.payload'.self::CURRENT_JOIN.' WHERE d.merchant_id=? AND '.$field.'=?',[$merchant,$id])->fetch();
+        if (!$row) return null;
+        $payload=json_decode($row['payload'],true,16,JSON_THROW_ON_ERROR);
+        if (!is_array($payload)||($payload['product_id']??null)!==$row['product_id']) throw new \RuntimeException('Invalid stored draft');
+        $payload['merchant_public_id']=$row['merchant_public_id'];
+        return ['draft_id'=>$row['draft_id'],'revision'=>$row['revision'],'payload'=>self::projection($payload),'truncated'=>false];
+    }
+
+    public static function read(PDO $db,string $action,array $query): array
+    {
+        // Require 020 in addition to V2; never offer a write form on an old database.
+        self::q($db,'SELECT id FROM catalog_product_drafts LIMIT 0');
+        if ($action==='list') {
+            self::fields($query,['merchant_public_id','page','page_size']);
+            $sql="SELECT CAST(d.id AS CHAR) AS draft_id,CAST(d.revision AS CHAR) AS revision,CAST(d.product_id AS CHAR) AS product_id,m.public_id AS merchant_public_id,m.name AS merchant_name,JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.name')) AS name,d.updated_at".self::CURRENT_JOIN;
+            $args=[];
+            if (array_key_exists('merchant_public_id',$query)) {
+                $sql.=' WHERE d.merchant_id=?';
+                $args[]=self::merchant($db,$query['merchant_public_id']);
+            }
+            return self::paged($db,$sql,$args,'draft_id+0 DESC',$query);
+        }
+        if ($action==='detail'||$action==='prepare') {
+            $key=$action==='detail'?'draft_id':'product_id';
+            self::fields($query,['merchant_public_id',$key]);
+            $id=self::id($query[$key]??null);
+            $merchant=self::merchant($db,$query['merchant_public_id']??null);
+            $saved=self::detail($db,$merchant,$action==='detail'?'d.id':'d.product_id',$id);
+            if ($saved!==null) return $saved;
+            if ($action==='detail') self::missing();
+            $record=self::q($db,'SELECT m.public_id AS merchant_public_id,CAST(p.id AS CHAR) AS product_id,CAST(p.category_id AS CHAR) AS category_id,CAST(l.platform_category_id AS CHAR) AS platform_category_id,CAST(l.brand_id AS CHAR) AS brand_id,p.name,p.subtitle,p.summary,p.unit_name FROM products p JOIN merchants m ON m.id=p.merchant_id LEFT JOIN product_catalog_links l ON l.merchant_id=p.merchant_id AND l.product_id=p.id WHERE p.merchant_id=? AND p.id=?',[$merchant,$id])->fetch();
+            if (!$record) self::missing();
+            $skus=self::q($db,'SELECT CAST(id AS CHAR) AS id,sku_code,spec_label,CAST(price AS CHAR) AS price,CAST(list_price AS CHAR) AS list_price FROM product_skus WHERE merchant_id=? AND product_id=? ORDER BY id LIMIT 101',[$merchant,$id])->fetchAll();
+            $record['skus']=array_slice($skus,0,100);
+            return ['draft_id'=>null,'revision'=>null,'payload'=>self::projection($record),'truncated'=>count($skus)>100];
+        }
+        if ($action==='options') {
+            $kind=$query['kind']??null;
+            if (!in_array($kind,['merchant','merchant_category','brand','platform_category'],true)) self::invalid();
+            $tenant=in_array($kind,['merchant_category','brand'],true);
+            self::fields($query,$tenant?['kind','merchant_public_id','page','page_size']:['kind','page','page_size']);
+            $merchant=$tenant?self::merchant($db,$query['merchant_public_id']??null):null;
+            [$sql,$args,$order]=match($kind) {
+                'merchant'=>['SELECT public_id AS value,name AS label FROM merchants WHERE status=1',[],'label,value'],
+                'merchant_category'=>['SELECT CAST(id AS CHAR) AS value,name AS label,CAST(parent_id AS CHAR) AS parent_id FROM product_categories WHERE merchant_id=?',[$merchant],'label,value+0'],
+                'brand'=>['SELECT CAST(id AS CHAR) AS value,brand_name AS label FROM catalog_brands WHERE merchant_id=?',[$merchant],'label,value+0'],
+                'platform_category'=>["SELECT CAST(leaf.id AS CHAR) AS value,CONCAT(root.category_name,' / ',parent.category_name,' / ',leaf.category_name) AS label FROM platform_catalog_categories leaf JOIN platform_catalog_categories parent ON parent.id=leaf.parent_id JOIN platform_catalog_categories root ON root.id=parent.parent_id AND root.parent_id IS NULL WHERE NOT EXISTS (SELECT 1 FROM platform_catalog_categories child WHERE child.parent_id=leaf.id)",[],'label,value+0'],
+            };
+            return self::paged($db,$sql,$args,$order,$query);
+        }
+        self::invalid();
+    }
+}
