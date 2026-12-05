@@ -36,15 +36,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十九批PW-002B服务商区域及团队详情。实际被测 Commit `9c41e48a7b9f2b9ffd08b0e4b085b65ebf11e433`，[Foundation CI Run 47458907652](https://github.com/2111854296/value-ecommerce/actions/runs/47458907652)。以下为交接时观察状态，接续须重新实时查询：
-- browser-integration Job 145479262013: in_progress/pending
-- admin-build Job 145479262194: in_progress/pending
-- provider-build Job 145479262200: completed/success
-- backend-api Job 145479262299: in_progress/pending
-- merchant-build Job 145479262335: in_progress/pending
-- database-migration Job 145479262387: in_progress/pending
-CI尚未最终验收。核对实际代码Commit及全部6个Job和真实日志，失败分析修复重测，全部成功才记录验收并按PW-002及剩余优先级继续，不重复运行。只读详情不扩大授权；正式角色、成员管理权限、收益规则待确认。APP原图Git Blob SHA 401c52eb0730d7ae1302d44a746f37f0a7791154已核对保持不变，APP最后开发。
-
+第二十九批PW-002B首轮CI失败，已提交详情抽屉可访问名称及真实API断言修复，待新代码Commit完整Foundation CI重测。先核对实际被测Commit、Run、全部6个Job和真实日志；失败继续修复，通过才按计划推进。不得重复运行。APP原图及专属UI Skill保持不变，消费者APP最后。
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
 
@@ -433,3 +425,8 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## UI 强制设计 Skill（2026-12-05）
 依据用户要求，仓库所有 UI 设计、开发、修复和审查必须先读取根目录 AGENTS.md 与 .agents/skills/value-ecommerce-ui/SKILL.md 及适用 references。消费者 APP 按红色原图与移动尺寸规范，三个后台保留现有深蓝/浅灰/白卡与 React/Ant Design。每次交付记录真实截图、可访问性、设备适配及测试证据；无真实证据不标验收。当前仅提交规范，不启动 APP，不修改应用/CI/生产，不把既有页面标为已符合。具体数值是工程起始值，按实际设备验证。
+
+## CI-29 首轮失败与修复重测
+实际受测 Commit `9c41e48a7b9f2b9ffd08b0e4b085b65ebf11e433`，[Run 47458907652](https://github.com/2111854296/value-ecommerce/actions/runs/47458907652) completed/failure，5/6 Job通过。admin-build 145479262194、provider-build 145479262200、merchant-build 145479262335、database-migration 145479262387、backend-api 145479262299成功；backend-api 真实387项原HTTP、174项服务商HTTP及既有专项通过。browser-integration 145479262013：原两端86项通过，2026-12-05T01:07:01.5096749Z locator.waitFor: Timeout 30000ms exceeded；等待 getByRole('dialog', { name: '区域详情' }).getByText('暂无授权直接下级', { exact: true }) 可见，browser_provider.mjs:48:56。
+源码分析：Ant Design 5.27.6 Drawer 的 title 用于可见头部；rc-drawer 对话框通过 aria 属性提供名称。已查阅 Ant Design 5.27.6 components/drawer/index.tsx（rest 转发）和 rc-drawer v7.3.0 src/DrawerPopup.tsx / DrawerPanel.tsx（aria 转发、role=dialog）。最可能的原因是未显式提供可访问名称，首轮日志未含实际DOM/截图，根因需重测证实。修复：区域/团队 Drawer 可见标题及 aria-label 使用同一值，保持角色、范围、样式与数据逻辑；浏览器 helper 先验证真实详情 GET 200、record.id/name、children.id及truncated，再要求命名dialog和可见详情、原有空状态/隔离/关闭检查；不增加超时、不跳过、不弱化断言，不改后端/数据库/CI配置。通过完整6项CI再进入下一批。
+UI Skill v1.0 执行记录：已读取 AGENTS、Skill、设计变量、交互可访问性、后台及验收规范和服务商源码；UI-01/04：源码保持既有视觉/导航并补齐语义名称，实际可访问性待CI；UI-02/03/05/06/07/08：无主题/媒体/布局/业务变更，旧页面全量适配与视觉证据仍待验收，不能宣称通过；UI-09待完整重测；UI-10实际截图与人工对照未完成；UI-11不适用本次后台修复，消费者APP最后。

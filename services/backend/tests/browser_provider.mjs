@@ -23,6 +23,26 @@ async function list(p,key,want,excluded,total){
  assert.match(await p.getByTestId('page-summary').innerText(),new RegExp('共 '+total+' 条'));
  checks++;
 }
+async function openDetail(p,resource,id,name,childrenIds){
+ const title=resource==='region-detail'?'区域详情':'团队详情';
+ const response=p.waitForResponse(r=>{
+  const u=new URL(r.url());
+  return u.pathname==='/api/v1/provider/'+resource&&u.searchParams.get('record_id')===id&&r.request().method()==='GET';
+ });
+ await p.getByRole('button',{name:'查看详情 '+name,exact:true}).click();
+ const result=await response;
+ assert.equal(result.status(),200,resource+' detail HTTP status');
+ const data=(await result.json()).data;
+ assert.equal(data.record.id,id);
+ assert.equal(data.record.name,name);
+ assert.deepEqual(data.children.map(r=>r.id),childrenIds);
+ assert.equal(data.truncated,false);
+ const dialog=p.getByRole('dialog',{name:title,exact:true});
+ await dialog.waitFor({state:'visible'});
+ await dialog.getByText(name,{exact:true}).first().waitFor({state:'visible'});
+ console.log('Provider detail HTTP and named dialog verified: '+resource+' '+id);
+ return dialog;
+}
 try{
  for(const user of ['admin','staff','provider-disabled','provider-no-role','role-no-provider']){
   const p=await browser.newPage();await login(p,user,403);await p.close();
@@ -43,8 +63,7 @@ try{
  assert.equal(await a.getByTestId('metric-membership_count').innerText(),'3');checks++;
  await list(a,'regions','Provider Region A','Provider Region B',1);
  await list(b,'regions','Provider Region B','Provider Region A',1);
- await a.getByRole('button',{name:'查看详情 Provider Region A',exact:true}).click();
- const regionDrawer=a.getByRole('dialog',{name:'区域详情'});
+ const regionDrawer=await openDetail(a,'region-detail','401','Provider Region A',[]);
  await regionDrawer.getByText('暂无授权直接下级',{exact:true}).waitFor();
  assert.equal(await regionDrawer.getByText('Provider Region B',{exact:true}).count(),0);
  await regionDrawer.getByRole('button',{name:'关闭详情',exact:true}).click();
@@ -56,14 +75,12 @@ try{
  assert.equal(await b.getByRole('row').filter({has:b.getByRole('cell',{name:'Provider Team B',exact:true})}).getByRole('cell',{name:'0',exact:true}).count(),1);checks++;
  assert.equal(await cell(a,'Provider Team A').count(),2);
  assert.equal(await cell(a,'Provider Team C').count(),0);
- await a.getByRole('button',{name:'查看详情 Provider Team A',exact:true}).click();
- const teamDrawer=a.getByRole('dialog',{name:'团队详情'});
+ const teamDrawer=await openDetail(a,'team-detail','401','Provider Team A',['402']);
  await teamDrawer.getByRole('cell',{name:'Provider Team A Child',exact:true}).waitFor();
  assert.equal(await teamDrawer.getByText('Provider Team B',{exact:true}).count(),0);
  await teamDrawer.getByRole('button',{name:'关闭详情',exact:true}).click();
  await teamDrawer.waitFor({state:'hidden'});checks++;
- await b.getByRole('button',{name:'查看详情 Provider Team B',exact:true}).click();
- const otherDrawer=b.getByRole('dialog',{name:'团队详情'});
+ const otherDrawer=await openDetail(b,'team-detail','403','Provider Team B',[]);
  await otherDrawer.getByText('暂无授权直接下级',{exact:true}).waitFor();
  await otherDrawer.getByRole('button',{name:'关闭详情',exact:true}).click();
  await otherDrawer.waitFor({state:'hidden'});checks++;

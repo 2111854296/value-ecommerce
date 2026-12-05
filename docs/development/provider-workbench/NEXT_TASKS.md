@@ -46,3 +46,8 @@ React + Ant Design 管理界面，前后端分离，通过统一 API 对接 Thin
 
 - [x] PW-002A 服务商真实概览与团队汇总，CI-28通过。
 - [ ] PW-002B 区域及团队授权详情，待CI-29。
+
+## CI-29 首轮失败与修复重测
+实际受测 Commit `9c41e48a7b9f2b9ffd08b0e4b085b65ebf11e433`，[Run 47458907652](https://github.com/2111854296/value-ecommerce/actions/runs/47458907652) completed/failure，5/6 Job通过。admin-build 145479262194、provider-build 145479262200、merchant-build 145479262335、database-migration 145479262387、backend-api 145479262299成功；backend-api 真实387项原HTTP、174项服务商HTTP及既有专项通过。browser-integration 145479262013：原两端86项通过，2026-12-05T01:07:01.5096749Z locator.waitFor: Timeout 30000ms exceeded；等待 getByRole('dialog', { name: '区域详情' }).getByText('暂无授权直接下级', { exact: true }) 可见，browser_provider.mjs:48:56。
+源码分析：Ant Design 5.27.6 Drawer 的 title 用于可见头部；rc-drawer 对话框通过 aria 属性提供名称。已查阅 Ant Design 5.27.6 components/drawer/index.tsx（rest 转发）和 rc-drawer v7.3.0 src/DrawerPopup.tsx / DrawerPanel.tsx（aria 转发、role=dialog）。最可能的原因是未显式提供可访问名称，首轮日志未含实际DOM/截图，根因需重测证实。修复：区域/团队 Drawer 可见标题及 aria-label 使用同一值，保持角色、范围、样式与数据逻辑；浏览器 helper 先验证真实详情 GET 200、record.id/name、children.id及truncated，再要求命名dialog和可见详情、原有空状态/隔离/关闭检查；不增加超时、不跳过、不弱化断言，不改后端/数据库/CI配置。通过完整6项CI再进入下一批。
+UI Skill v1.0 执行记录：已读取 AGENTS、Skill、设计变量、交互可访问性、后台及验收规范和服务商源码；UI-01/04：源码保持既有视觉/导航并补齐语义名称，实际可访问性待CI；UI-02/03/05/06/07/08：无主题/媒体/布局/业务变更，旧页面全量适配与视觉证据仍待验收，不能宣称通过；UI-09待完整重测；UI-10实际截图与人工对照未完成；UI-11不适用本次后台修复，消费者APP最后。

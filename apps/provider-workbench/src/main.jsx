@@ -44,7 +44,8 @@ function RecordDetail({entry,id,token,onExpired,onClose}){
   return()=>ctrl.abort();
  },[entry.key,id,token,onExpired]);
  const columns=fields[entry.key].map(([title,dataIndex])=>({title,dataIndex,render:v=>String(v??'—')}));
- return <Drawer title={entry.key==='regions'?'区域详情':'团队详情'} open onClose={onClose} width="min(640px, 100vw)" loading={busy} extra={<Button aria-label="关闭详情" onClick={onClose}>关闭</Button>}>
+ const dialogTitle=entry.key==='regions'?'区域详情':'团队详情';
+ return <Drawer title={dialogTitle} aria-label={dialogTitle} open onClose={onClose} width="min(640px, 100vw)" loading={busy} extra={<Button aria-label="关闭详情" onClick={onClose}>关闭</Button>}>
  <Alert className="provider-notice" type="info" showIcon message="仅显示本人授权记录和授权范围内的直接下级，不包含其他区域、团队或成员个人资料。"/>
  {error&&<Alert role="alert" type="error" message={error}/>}
  {data&&<><Descriptions title="基本信息" column={1} items={fields[entry.key].map(([label,key])=>({key,label,children:String(data.record[key]??'—')}))}/><h3>授权范围内的直接下级</h3><Table rowKey="id" columns={columns} dataSource={data.children} pagination={false} locale={{emptyText:'暂无授权直接下级'}} scroll={{x:'max-content'}}/>{data.truncated&&<Alert type="warning" showIcon message="仅显示前100条授权直接下级记录。"/>}</>}
