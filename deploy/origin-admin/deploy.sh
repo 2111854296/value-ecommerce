@@ -184,7 +184,5 @@ for i in $(seq 1 20); do if curl -fsS --max-time 5 -H 'Host: b.aikissgo.com' htt
 python3 "$release/check.py" http://127.0.0.1:8080 "$base/private/admin-password"
 sha256sum "$outerconf" | cut -d' ' -f1 > "$outer/conf/.admin-preview-approved.sha256"
 chmod 0600 "$outer/conf/.admin-preview-approved.sha256"
-# Public login is checked via TLS with the actual private credential; it is never emitted.
-python3 "$release/check.py" https://b.aikissgo.com "$base/private/admin-password"
 success=1
-echo 'Admin test stack running; HTTPS actual login verified; password stored in private/admin-password (0600)'
+ echo 'Admin test stack and origin proxy running; local real login verified; public HTTPS verification is a separate job'

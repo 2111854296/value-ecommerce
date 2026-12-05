@@ -9,6 +9,10 @@ def req(path, status, data=None, token=None):
             code,body=r.status,r.read()
     except urllib.error.HTTPError as e:
         code,body=e.code,e.read()
+        if code != status:
+            server=e.headers.get('Server','').lower()
+            family='cloudflare' if 'cloudflare' in server else 'nginx' if 'nginx' in server else 'other-or-unknown'
+            print(f'HTTP diagnostic: {path} status={code} server_family={family} cf_ray_present={bool(e.headers.get("CF-Ray"))}')
     assert code==status,(path,code,status)
     return body
 assert b'/admin/assets/' in req('/admin/',200)
