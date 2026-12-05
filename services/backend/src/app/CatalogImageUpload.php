@@ -96,7 +96,7 @@ final class CatalogImageUpload
 
     // Historical demo assets are an independent, explicitly configured namespace.
     // Never expose a public path or infer a file's availability from a DB key.
-    private static function legacyContent(PDO $db,string $merchant,string $product,string $key): array
+    public static function legacyContent(PDO $db,string $merchant,string $product,string $key): array
     {
         if (!preg_match('/\A[1-9][0-9]{0,19}\z/D',$product)||strlen($product)===20&&strcmp($product,'18446744073709551615')>0) self::invalid();
         if (!preg_match('/\Ademo-products\/[a-z0-9-]{1,80}\.jpg\z/D',$key)) self::invalid();

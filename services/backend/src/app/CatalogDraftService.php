@@ -37,6 +37,9 @@ final class CatalogDraftService
                 ||self::q($db,"SELECT id FROM product_media WHERE merchant_id=? AND product_id=? AND media_kind='image' AND BINARY object_key=? LIMIT 1 FOR UPDATE",$args)->fetchColumn()!==false
                 ||self::q($db,'SELECT id FROM product_skus WHERE merchant_id=? AND product_id=? AND BINARY image_key=? LIMIT 1 FOR UPDATE',$args)->fetchColumn()!==false;
             if (!$found) self::fail('MEDIA_NOT_AVAILABLE');
+            // Verify the original legacy bytes as well as the locked association.
+            // An unavailable private directory or corrupt file must not create a new revision.
+            CatalogImageUpload::legacyContent($db,$merchant,$product,$key);
         }
     }
 

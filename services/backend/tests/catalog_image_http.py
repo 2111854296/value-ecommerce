@@ -127,6 +127,27 @@ else:
     finally: legacy_path.write_bytes(original)
     assert read_image(200,key=legacy,product='101')==original
     print('Catalog historical JPEG: original bytes, scope, missing, symlink, corrupt and recovery checks passed')
+    # A fresh revision referencing a legacy image must verify the file, even if
+    # the old revision and the formal association both still exist.
+    legacy_detail=BASE+'admin/products/v2/drafts/prepare?'+urllib.parse.urlencode({'merchant_public_id':'ci-shop-a','product_id':'101'})
+    with urllib.request.urlopen(urllib.request.Request(legacy_detail,headers={'Authorization':'Bearer '+admin,'Accept':'application/json'}),timeout=10) as response:
+        old=json.load(response)['data']
+    assert old['revision']=='2'
+    legacy_body=dict(old['payload'],draft_id=old['draft_id'],expected_version=old['revision'],idempotency_key='catalog-ci-legacy-integrity-001')
+    # Negative probes only: no new revision, no change to existing persistence counts.
+    legacy_body['media']['cover_key']=legacy
+    legacy_path.rename(legacy_root/'apple.backup')
+    try:
+        assert req('admin/products/v2/drafts/save',503,json.dumps(legacy_body).encode(),token=admin)['code']=='SERVICE_UNAVAILABLE'
+    finally: (legacy_root/'apple.backup').rename(legacy_path)
+    legacy_path.write_bytes(b'x'*len(original))
+    try:
+        assert req('admin/products/v2/drafts/save',503,json.dumps(legacy_body).encode(),token=admin)['code']=='SERVICE_UNAVAILABLE'
+    finally: legacy_path.write_bytes(original)
+    with urllib.request.urlopen(urllib.request.Request(legacy_detail,headers={'Authorization':'Bearer '+admin,'Accept':'application/json'}),timeout=10) as response:
+        assert json.load(response)['data']==old
+    assert read_image(200,key=legacy,product='101')==original
+    print('Catalog legacy draft integrity: missing and corrupted bytes rejected without revision change')
     # New product draft references only verified assets of its own merchant.
     body={'merchant_public_id':'ci-shop-a','category_id':'101','platform_category_id':'703','brand_id':'801','name':'CI uploaded image draft','idempotency_key':'catalog-ci-upload-draft-001','skus':[{'sku_code':'CI-UPLOADED-SKU','price':'7.00'}],
           'media':{'cover_key':key,'gallery':[{'object_key':key,'alt_text':'Front'}],'detail':[],'sku_images':[{'sku_code':'CI-UPLOADED-SKU','object_key':key}]}}
