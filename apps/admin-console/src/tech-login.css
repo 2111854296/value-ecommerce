@@ -1,6 +1,6 @@
 .tech-login{
  --tech-cyan:#44e6ff;--tech-ink:#051226;--tech-muted:#b9d0e5;
- position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100svh;
+ position:relative;isolation:isolate;overflow:hidden;overflow:clip;min-height:100vh;min-height:100svh;min-height:100dvh;max-width:100%;
  display:flex;flex-direction:column;color:#f4faff;background:#031024;
  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
 }
@@ -55,6 +55,35 @@
 .tech-footer .anticon{font-size:24px;color:#69e4ff}
 @media(min-width:1600px){.tech-layout{gap:5%}}
 @media(max-width:1000px){.tech-layout{width:93%;gap:2%;grid-template-columns:1fr 1fr}.tech-panel-content{padding-inline:7%}.tech-header>span:last-child{letter-spacing:.15em}.tech-footer>span{padding:0 12px}}
-@media(max-width:760px){.tech-login{overflow:auto}.tech-header{padding:20px 5%;gap:8px}.tech-header strong{font-size:21px}.tech-header-divider{margin:0 3px}.tech-header>span:last-child{font-size:12px;letter-spacing:0}.tech-layout{grid-template-columns:minmax(0,1fr);gap:0;width:min(92%,480px);padding:0 0 24px}.tech-art{max-height:240px;overflow:hidden}.tech-art img{width:100%;max-height:240px;object-fit:contain}.tech-panel-content{padding:36px 7% 40px}.tech-title h1{font-size:32px}.tech-subtitle{font-size:15px;letter-spacing:.16em}.tech-footer{gap:12px;padding:15px 12px 24px}.tech-footer>span{padding:0 6px;border:0;font-size:12px}.tech-footer .anticon{font-size:19px}.tech-options .ant-checkbox-wrapper,.tech-help{min-height:48px}.tech-earth{right:-50%;top:-24%}}
+@media(max-width:760px){.tech-header{padding:20px 5%;gap:8px}.tech-header strong{font-size:21px}.tech-header-divider{margin:0 3px}.tech-header>span:last-child{font-size:12px;letter-spacing:0}.tech-layout{grid-template-columns:minmax(0,1fr);gap:0;width:min(92%,480px);padding:0 0 24px}.tech-art{max-height:240px;overflow:hidden}.tech-art img{width:100%;max-height:240px;object-fit:contain}.tech-panel-content{padding:36px 7% 40px}.tech-title h1{font-size:32px}.tech-subtitle{font-size:15px;letter-spacing:.16em}.tech-footer{gap:12px;padding:15px 12px 24px;margin:0 auto}.tech-footer>span{padding:0 6px;border:0;font-size:12px}.tech-footer .anticon{font-size:19px}.tech-options .ant-checkbox-wrapper,.tech-help{min-height:48px}.tech-earth{right:-50%;top:-24%}}
 @media(max-width:360px){.tech-header>span:last-child,.tech-header-divider{display:none}.tech-title h1{font-size:26px}.tech-title .tech-brand-mark{width:55px}.tech-panel-content{padding-inline:6%}.tech-subtitle{gap:8px}}
 @media(prefers-reduced-motion:reduce){.tech-login *{animation:none!important;transition:none!important}}
+
+/* Phone login is one normal document scroll, never a nested scrollable background.
+   Decorative overflow is clipped; keyboard/error states can grow the document. */
+@media(max-width:480px){
+ .tech-header{padding:max(12px,env(safe-area-inset-top)) 5% 12px;white-space:normal;flex-wrap:wrap}
+ .tech-header .tech-brand-mark{width:42px}
+ .tech-header strong{font-size:20px}
+ .tech-layout{flex:1 0 auto;align-content:center;width:min(94%,420px);margin:0 auto;padding:0 0 12px;gap:8px}
+ .tech-art{max-height:clamp(64px,16dvh,135px)}
+ .tech-art img{max-height:clamp(64px,16dvh,135px)}
+ .tech-panel-content{padding:26px 7% 30px}
+ .tech-title{gap:8px;margin-bottom:8px}
+ .tech-title h1{font-size:clamp(24px,7vw,32px);white-space:normal}
+ .tech-title .tech-brand-mark{width:54px}
+ .tech-subtitle{margin-bottom:18px;gap:8px;font-size:14px;letter-spacing:.08em;white-space:normal}
+ .tech-form .ant-form-item{margin-bottom:14px}
+ .tech-form .ant-input-affix-wrapper{padding-inline:12px;min-height:48px}
+ .tech-form .ant-input-prefix{margin-inline-end:10px}
+ .tech-options{gap:6px;margin-bottom:14px}
+ .tech-options .ant-checkbox-wrapper,.tech-help{min-height:48px}
+ .tech-submit.ant-btn{min-height:52px}
+ .tech-footer{width:100%;gap:8px 6px;padding:8px 10px max(12px,env(safe-area-inset-bottom))}
+ .tech-footer>span{gap:4px;padding:0 4px}
+ .tech-footer .anticon{font-size:16px}
+}
+@media(max-height:650px) and (max-width:760px){
+ .tech-art{display:none}
+ .tech-layout{padding-top:8px}
+}

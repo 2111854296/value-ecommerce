@@ -40,6 +40,12 @@ async function detail(page,own,other){
 try{
  const admin=await browser.newPage();
  await login(admin,18762,'admin');
+ await admin.getByTestId('dashboard-progress').filter({hasText:'已读取 8 / 8 项指标'}).waitFor();
+ assert.equal(await admin.getByTestId('metric-value-users-1').innerText(),'13');
+ await admin.getByRole('button',{name:'进入用户列表',exact:true}).click();
+ await admin.getByRole('cell',{name:'ci-admin',exact:true}).waitFor();checks++;
+ await admin.getByTestId('nav-dashboard').click();
+ await admin.getByTestId('dashboard-progress').filter({hasText:'已读取 8 / 8 项指标'}).waitFor();
  await list(admin,'用户管理','用户列表','users','users-1','ci-admin');
  const next=admin.getByRole('button',{name:'下一页',exact:true});
  await next.click();

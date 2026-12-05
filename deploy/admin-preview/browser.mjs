@@ -43,12 +43,38 @@ try{
  await page.getByRole('button',{name:'忘记密码？',exact:true}).click();
  await page.getByText('请联系平台管理员重置密码。',{exact:true}).waitFor();
  await page.getByRole('button',{name:'忘记密码？',exact:true}).click();
- await page.setViewportSize({width:640,height:900});
+ for(const [width,height] of [[320,568],[360,640],[375,667],[390,844],[414,896],[430,932],[640,900],[740,400]]){
+  await page.setViewportSize({width,height});
+  assert.ok(await submit.isVisible());
+  const layout=await page.evaluate(()=>{
+   const root=document.querySelector('.tech-login'),footer=document.querySelector('.tech-footer');
+   const button=document.querySelector('.tech-submit'),inputs=[...document.querySelectorAll('.tech-form input:not([type=checkbox])')];
+   const b=button.getBoundingClientRect(),f=footer.getBoundingClientRect();
+   return {documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,
+    documentHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,
+    rootBottom:root.getBoundingClientRect().bottom,footerBottom:f.bottom,
+    overflow:getComputedStyle(root).overflowY,buttonHeight:b.height,
+    buttonLeft:b.left,buttonRight:b.right,inputsFit:inputs.every(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1})};
+  });
+  assert.ok(layout.documentWidth<=width+1 && layout.buttonLeft>=0 && layout.buttonRight<=width+1 && layout.inputsFit,'phone horizontal overflow '+JSON.stringify(layout));
+  assert.notEqual(layout.overflow,'auto','nested scrolling');
+  assert.ok(layout.documentHeight<=Math.max(height,Math.ceil(layout.rootBottom))+2,'unexpected page bottom overflow');
+  assert.ok(layout.rootBottom-layout.footerBottom<=2,'blank block after footer');
+  assert.ok(layout.buttonHeight>=48,'touch target');
+  await submit.scrollIntoViewIfNeeded();
+  assert.ok(await submit.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-login-'+width+'x'+height+'.png'),animations:'disabled',fullPage:true});
+  console.log('Login viewport '+width+'x'+height+' verified');checks++;
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'忘记密码？',exact:true}).click();
+ await page.getByText('请联系平台管理员重置密码。',{exact:true}).waitFor();
+ await submit.scrollIntoViewIfNeeded();
  assert.ok(await submit.isVisible());
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-login-narrow.png'),animations:'disabled',fullPage:true});
+ await page.getByRole('button',{name:'忘记密码？',exact:true}).click();
  await page.setViewportSize({width:1440,height:900});
- checks++;
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-login.png'),animations:'disabled'});
  await page.getByLabel('账号',{exact:true}).fill('admin');
  await page.getByLabel('密码',{exact:true}).fill(process.env.VALUE_CI_PASSWORD);
@@ -57,7 +83,17 @@ try{
  const token=(await result.json()).data.access_token;
  assert.match(token,/^[a-f0-9]{64}$/);
  await page.getByRole('button',{name:'退出登录',exact:true}).waitFor();
- await page.getByText('演示数据 · 非真实业务',{exact:true}).waitFor();
+ await page.getByText('真实接口数据',{exact:true}).waitFor();
+ await page.getByTestId('dashboard-progress').filter({hasText:'已读取 8 / 8 项指标'}).waitFor();
+ for(const [key,path] of [['users-1','users'],['merchants-2','merchants'],['providers-1','providers'],['orders-1','orders'],['products-2','inventory'],['contribution-1','contribution-accounts'],['vouchers-1','voucher-accounts'],['risk-1','risk-cases']]){
+  const response=await http('/api/v1/admin/'+path+'?page=1&page_size=1',200,{headers:{Authorization:'Bearer '+token}});
+  const total=(await response.json()).data.total;
+  assert.equal(await page.getByTestId('metric-value-'+key).innerText(),total.toLocaleString('zh-CN'));
+ }
+ await page.getByRole('button',{name:'刷新总览',exact:true}).click();
+ await page.getByTestId('dashboard-progress').filter({hasText:'已读取 8 / 8 项指标'}).waitFor();
+ assert.equal(await page.getByText('演示数据 · 非真实业务',{exact:true}).count(),0);
+ console.log('Dashboard 8 exact authenticated API totals and refresh verified');
  checks++;await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-dashboard.png'),animations:'disabled'});
  const parent=page.getByTestId('nav-users');
  const child=page.getByTestId('nav-users-1');
