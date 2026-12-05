@@ -1,5 +1,5 @@
 # Real HTTP with locally constructed synthetic PNG; never print image bytes.
-import os, json, urllib.request, urllib.error, urllib.parse, struct, zlib, hashlib, pathlib, stat
+import copy, os, json, urllib.request, urllib.error, urllib.parse, struct, zlib, hashlib, pathlib, stat
 BASE='http://127.0.0.1:18761/api/v1/'
 count=0
 def req(path, expected, data, mime='application/json', token=None):
@@ -133,7 +133,8 @@ else:
     with urllib.request.urlopen(urllib.request.Request(legacy_detail,headers={'Authorization':'Bearer '+admin,'Accept':'application/json'}),timeout=10) as response:
         old=json.load(response)['data']
     assert old['revision']=='2'
-    legacy_body=dict(old['payload'],draft_id=old['draft_id'],expected_version=old['revision'],idempotency_key='catalog-ci-legacy-integrity-001')
+    # Preserve the independent read-back baseline, including nested media.
+    legacy_body=dict(copy.deepcopy(old['payload']),draft_id=old['draft_id'],expected_version=old['revision'],idempotency_key='catalog-ci-legacy-integrity-001')
     # Negative probes only: no new revision, no change to existing persistence counts.
     legacy_body['media']['cover_key']=legacy
     legacy_path.rename(legacy_root/'apple.backup')
