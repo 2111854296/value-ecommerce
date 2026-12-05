@@ -1,0 +1,74 @@
+import json, os, urllib.request, urllib.error, pathlib, subprocess
+base='http://127.0.0.1:18761/api/v1/'
+password=os.environ['VALUE_CI_PASSWORD']
+count=0
+def request(path, expected, data=None, token=None):
+    global count
+    headers={'Accept':'application/json'}
+    if token: headers['Authorization']='Bearer '+token
+    if data is not None: headers['Content-Type']='application/json'
+    req=urllib.request.Request(base+path,data=None if data is None else json.dumps(data).encode(),headers=headers)
+    try: response=urllib.request.urlopen(req,timeout=10)
+    except urllib.error.HTTPError as exc: response=exc
+    with response:
+        body=json.load(response)
+        assert response.status==expected,(path,response.status,expected,body.get('code'))
+        assert response.headers.get('Cache-Control')=='no-store',path
+    count+=1
+    return body.get('data',body)
+def login(user, expected=200, portal='provider', **extra):
+    data={'login':user,'password':password,'portal':portal,**extra}
+    return request('auth/login',expected,data).get('access_token')
+for user in ['provider-disabled','provider-no-role','role-no-provider','admin','staff']:
+    login(user,403)
+login('provider-a',403,portal='admin')
+login('provider-a',403,portal='merchant',merchant='ci-shop-a')
+login('provider-a',422,provider_id=402)
+login('provider-a',422,role='platform-admin')
+login('provider-a',422,merchant='ci-shop-a')
+a=login('provider-a')
+b=login('provider-b')
+admin=login('admin',portal='admin')
+for token,name in [(a,'ci-provider-a'),(b,'ci-provider-b')]:
+    assert request('auth/me',200,token=token)=={'user':name,'portal':'provider','permissions':['provider-regions','provider-teams']}
+    for path in ['admin/users','admin/providers','merchant/stores','merchant/reconciliation-drafts']:
+        request(path,403,token=token)
+for resource in ['regions','teams']:
+    path='provider/'+resource
+    request(path,401)
+    request(path,403,token=admin)
+    for token,suffix in [(a,'A'),(b,'B')]:
+        result=request(path,200,token=token)
+        if resource=='regions':
+            assert result['total']==1 and [r['name'] for r in result['items']]==['Provider Region '+suffix]
+            assert all(set(r)=={'id','code','name','level'} for r in result['items'])
+        else:
+            names=['Provider Team A','Provider Team A Child'] if suffix=='A' else ['Provider Team B']
+            assert result['total']==len(names) and [r['name'] for r in result['items']]==names
+            assert all(set(r)=={'id','name','parent_name'} for r in result['items'])
+            if suffix=='A': assert result['items'][1]['parent_name']=='Provider Team A'
+        assert all(isinstance(r['id'],str) for r in result['items'])
+        assert request(path+'?page=4&page_size=1',200,token=token)['items']==[]
+        for param in ['provider_id=402','region_id=402','team_id=403','merchant_id=102','role=platform-admin','page=0','page_size=101']:
+            request(path+'?'+param,422,token=token)
+    if resource=='teams':
+        first=request(path+'?page=1&page_size=1',200,token=a)
+        second=request(path+'?page=2&page_size=1',200,token=a)
+        assert first['total']==second['total']==2 and first['items'][0]['id']!=second['items'][0]['id']
+# A valid merchant session must not gain provider rights.
+merchant=login('provider-test-merchant',portal='merchant',merchant='ci-shop-a')
+request('provider/regions',403,token=merchant)
+request('provider/teams',403,token=merchant)
+login('provider-test-merchant',403)
+script=str(pathlib.Path(__file__).with_name('seed_provider_auth.php').resolve())
+subprocess.run(['php',script,'disable-b'],check=True)
+request('auth/me',403,token=b)
+request('provider/regions',403,token=b)
+login('provider-b',403)
+subprocess.run(['php',script,'revoke-a'],check=True)
+request('auth/me',403,token=a)
+request('provider/teams',403,token=a)
+login('provider-a',403)
+request('auth/logout',200,{},a)
+request('provider/teams',401,token=a)
+print(f'Provider auth HTTP: {count} checks passed (portal, active role, provider scope, pagination, revocation, logout)')

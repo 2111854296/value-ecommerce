@@ -90,3 +90,7 @@ php ../tests/supply_drafts.php
 # Remove dedicated synthetic reconciliation read fixtures in CI only.
 docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "DELETE FROM reconciliation_drafts WHERE request_key IN ('ci-recon-read-a','ci-recon-read-zero','ci-recon-read-b')"
 php ../tests/reconciliation_drafts.php
+
+# Separate provider fixtures run after all existing regression assertions.
+php ../tests/seed_provider_auth.php
+python3 ../tests/provider_auth.py || { cat "$work/server.log"; exit 1; }

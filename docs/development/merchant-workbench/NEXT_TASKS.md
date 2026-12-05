@@ -221,3 +221,8 @@ Job 145148299550 成功；继续 lockfile、浏览器验收、分包及实际认
 
 - [x] DB-18A（暂定）内部对账草稿基础，CI-24修复后通过。
 - [ ] DB-18B（暂定）对账草稿只读联调，待CI-25。
+
+## 第二十五批最终验收 CI-25
+已验证 Commit `e1f47c3f44d59d1f83320bc1756f0461d4ed251a`，[Run 47452524605](https://github.com/2111854296/value-ecommerce/actions/runs/47452524605) completed/success，5/5 Job。backend-api 145457670744：387项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险、33项供应链、27项对账专项通过；browser-integration 145457670789：86项真实Chromium；database-migration 145457670697：48表89外键；admin-build 145457670452、merchant-build 145457670751 成功。2026-12-05T00:12:53.2796062Z Real Chromium login/list/logout/tenant checks passed: 86。DB-18B对账草稿两端只读联调通过。
+
+- [x] DB-18B 对账草稿两端只读联调，CI-25通过。
