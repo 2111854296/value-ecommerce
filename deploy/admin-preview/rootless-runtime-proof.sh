@@ -29,9 +29,10 @@ mkdir -p "$work/debs" "$work/php" "$work/mysql/bin" "$work/mysql/lib" "$work/dat
 php="$work/php/usr/bin/php8.3"
 fpm="$work/php/usr/sbin/php-fpm8.3"
 ext=$(find "$work/php/usr/lib/php" -type f -name pdo_mysql.so -printf '%h\n')
-test -n "$ext" && test -f "$ext/pdo.so"
+test -n "$ext" && test -f "$ext/pdo.so" && test -f "$ext/mysqlnd.so"
 cat > "$work/php.ini" <<INI
 extension_dir="$ext"
+extension=mysqlnd
 extension=pdo
 extension=pdo_mysql
 extension=mbstring
@@ -44,7 +45,7 @@ log_errors=On
 INI
 php_run(){ PHP_INI_SCAN_DIR= LD_LIBRARY_PATH="$work/php/usr/lib/x86_64-linux-gnu" "$php" -c "$work/php.ini" "$@"; }
 fpm_run(){ PHP_INI_SCAN_DIR= LD_LIBRARY_PATH="$work/php/usr/lib/x86_64-linux-gnu" "$fpm" -c "$work/php.ini" "$@"; }
-php_run -r 'if(PHP_MAJOR_VERSION!==8||PHP_MINOR_VERSION!==3)exit(1);foreach(["pdo_mysql","mbstring","openssl","json"] as $m)if(!extension_loaded($m))exit(2);echo "Extracted PHP ".PHP_VERSION." required extensions available\n";'
+php_run -r 'if(PHP_MAJOR_VERSION!==8||PHP_MINOR_VERSION!==3)exit(1);foreach(["mysqlnd","PDO","pdo_mysql","mbstring","openssl","json"] as $m)if(!extension_loaded($m))exit(2);echo "Extracted PHP ".PHP_VERSION." required extensions available\n";'
 # Docker is only a package-source tool on the disposable hosted runner.
 # The tested database server below is the extracted native executable, not a container.
 docker pull mysql:5.7.44

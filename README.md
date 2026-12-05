@@ -36,13 +36,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-AD-PREVIEW-02A隔离部署2/2通过，17项真实检查及构建物/截图已复核。AD-PREVIEW-02B1用户级独立运行时可行性验证实际受测Commit `3c877aa9207d89cb75765113ee58c4811349358a`。交接实际状态：
-- [Run 47469986049](https://github.com/2111854296/value-ecommerce/actions/runs/47469986049)
-  - user-runtime-feasibility Job 145515957102: completed/failure
-- [Run 47469985989](https://github.com/2111854296/value-ecommerce/actions/runs/47469985989)
-  - origin-runtime-inventory Job 145515952326: completed/success
-  - isolated-preview Job 145515952494: in_progress/pending
-下次先实时核对两个工作流及真实日志，失败修复重测，全部通过才推进源站授权、依赖与访问控制、回滚方案。运行时试验仅hosted临时Runner，不证明源站就绪；禁止重复提交、擅自安装或开放公网。APP最后开发，原图Blob SHA 401c52eb0730d7ae1302d44a746f37f0a7791154不变。拟定https://b.aikissgo.com/admin/尚未开通。
+AD-PREVIEW-02B1首轮运行时验证因mysqlnd缺失加载失败，已准备扩展加载顺序最小修复。查询最新非文档修复Commit对应Runtime Proof及Acceptance回归实际Run/Job，全部通过后再推进，失败继续修复；不得擅自安装或开放源站，APP最后开发。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -464,3 +458,6 @@ UI Skill v1.0 执行记录：已读取 AGENTS、Skill、设计变量、交互可
 
 ## AD-PREVIEW-02B1 用户级独立运行时可行性验证（待CI）
 在明确未确认sudo安装策略的情况下，先验证无需在项目源站执行系统级安装的备选方案；只在一次性GitHub hosted Ubuntu24.04 x86_64进行，不是规避管理权限，不部署源站。新增独立Admin Preview Runtime Proof：使用签名APT索引下载并解包PHP8.3 CLI/FPM/common/mysql/mbstring及libonig5包，不在源站安装；使用已用于既有CI的MySQL5.7.44 Docker镜像作为测试Runner内的文件来源，记录镜像digest，抽取原生mysqld/mysql及所需非glibc库、share/plugin，以非root用户和私有目录测试。首次数据库只开放Unix socket，设置随机凭据、最小应用权限后再绑定127.0.0.1:18766，执行全部既有迁移、48表校验、PDO查询、DDL拒绝及FPM私有socket真实FastCGI测试。使用私有临时目录并清理进程；无真实数据，无外部端口，无部署凭据输出。此试验只验证hosted环境可行性，不证明源站依赖兼容/授权、软件再分发或安全发布条件满足，不产出可直接安装的正式包；MySQL5.7已结束常规维护，维持用户指定版本仅隔离测试，生产安全风险仍待处理。新脚本处于deploy/admin-preview路径，既有Admin Preview Acceptance工作流可能同时正常触发回归；只检查实际Run，不额外重跑。无业务/UI/数据库迁移或APP原图改动；实际源站安装或用户级部署仍须核验管理授权和安全访问门禁。若可行性失败先修复，成功后才评估目标机依赖清点、受控构建物及访问控制/管理员凭据交付、回滚；未完成不得对外开放。目标https://b.aikissgo.com/admin/尚未开通。
+
+## AD-PREVIEW-02B1 首轮失败与最小修复
+受测Commit `3c877aa9207d89cb75765113ee58c4811349358a`，[Runtime Proof Run 47469986049](https://github.com/2111854296/value-ecommerce/actions/runs/47469986049) completed/failure，Job 145515957102。APT包完整下载及解包成功（PHP8.3.6-0ubuntu0.24.04.14）；2026-12-05T02:52:08.7341481Z，PHP Startup pdo_mysql.so undefined symbol mysqlnd_get_client_info，退出码2。自定义php.ini缺少mysqlnd加载项，尚未进入MySQL原生程序测试。最小修复：检查mysqlnd.so存在，在PDO/MySQL前加载mysqlnd，并显式核验mysqlnd、PDO和pdo_mysql均已加载；不放宽其余数据库/FPM验收断言，不触碰业务或服务器。上次独立部署2/2成功及截图证据有效；本次并行回归Run 47469985989必须另行实时核对。不重复触发仍运行中的回归，修复提交后查询新Run和Job；源站未安装、管理授权未确认，公网后台尚未开通。
