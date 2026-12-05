@@ -25,6 +25,22 @@ jobs:
           path: ${{ runner.temp }}/pinned-admin
       - name: Verify exact accepted artifact
         run: python3 deploy/admin-static-update/release.py verify "$RUNNER_TEMP/pinned-admin"
+      - name: Package revision-bound verified release script
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          work="$RUNNER_TEMP/pinned-admin-script"
+          mkdir "$work"
+          cp deploy/admin-static-update/release.py "$work/release.py"
+          printf '%s\n' "$GITHUB_SHA" > "$work/REVISION"
+          (cd "$work" && sha256sum release.py REVISION > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-admin-release-script
+          path: ${{ runner.temp }}/pinned-admin-script/
+          retention-days: 1
+          if-no-files-found: error
   origin-static-update:
     needs: verify-package
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
@@ -45,13 +61,20 @@ jobs:
           run-id: 47479880903
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/admin-static-${{ github.run_id }}/package
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-admin-release-script
+          path: ${{ runner.temp }}/admin-static-${{ github.run_id }}/script
       - name: Update only verified static preview files under project lock
         shell: bash
         run: |
           set -euo pipefail
           umask 077
           work="$RUNNER_TEMP/admin-static-$GITHUB_RUN_ID"
-          curl -fsS --connect-timeout 10 --max-time 30 "https://raw.githubusercontent.com/2111854296/value-ecommerce/$GITHUB_SHA/deploy/admin-static-update/release.py" -o "$work/release.py"
+          test "$(cat "$work/script/REVISION")" = "$GITHUB_SHA"
+          (cd "$work/script" && sha256sum -c SHA256SUMS)
+          test -f "$work/script/release.py" && test ! -L "$work/script/release.py"
+          echo 'Same-run revision-bound release script verified'
           outer="$HOME/.local/share/value-ecommerce-nginx"
           test ! -L "$outer/.publish.lock"
           exec 9>"$outer/.publish.lock"
@@ -59,7 +82,7 @@ jobs:
           export XDG_RUNTIME_DIR="/run/user/$(id -u)"
           test -O "$XDG_RUNTIME_DIR" && test -S "$XDG_RUNTIME_DIR/bus"
           export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-          python3 "$work/release.py" origin "$work/package"
+          python3 "$work/script/release.py" origin "$work/package"
       - name: Clean temporary artifact files
         if: always()
         run: rm -rf "$RUNNER_TEMP/admin-static-$GITHUB_RUN_ID"
