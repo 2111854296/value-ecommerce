@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+set -euo pipefail
+test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+test "$(id -u)" != 0
+umask 077
+work="${1:?}"
+test -d "$work/site/admin"
+authpid=
+gatepid=
+cleanup(){
+ for p in "$gatepid" "$authpid"; do
+  if test -n "$p"; then kill "$p" 2>/dev/null || true; wait "$p" 2>/dev/null || true; fi
+ done
+}
+trap cleanup EXIT
+mkdir -p "$work"/gate-{client,proxy,fastcgi,uwsgi,scgi}
+sed "s|@WORK@|$work|g" deploy/admin-preview/nginx.gate.ci.conf.in > "$work/gate-nginx.conf"
+export VALUE_PREVIEW_GATE_COOKIE="$(openssl rand -hex 32)"
+# Synthetic identity verifier ONLY. No public login, token issuance or real user data.
+python3 - <<'PY' &
+import hmac, os
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.cookies import SimpleCookie, CookieError
+secret = os.environ['VALUE_PREVIEW_GATE_COOKIE']
+class Auth(BaseHTTPRequestHandler):
+    def log_message(self, *args): pass
+    def do_GET(self):
+        cookie = SimpleCookie()
+        try:
+            cookie.load(self.headers.get('Cookie', ''))
+            value = cookie['ve_preview'].value if 've_preview' in cookie else ''
+        except CookieError:
+            value = ''
+        allowed = self.path == '/check' and hmac.compare_digest(value.encode(), secret.encode())
+        self.send_response(204 if allowed else 403)
+        self.end_headers()
+HTTPServer(('127.0.0.1', 18768), Auth).serve_forever()
+PY
+authpid=$!
+/usr/sbin/nginx -p "$work/" -c "$work/gate-nginx.conf" -t
+/usr/sbin/nginx -p "$work/" -c "$work/gate-nginx.conf" -g 'daemon off;' >"$work/gate-start.log" 2>&1 &
+gatepid=$!
+for i in $(seq 1 20); do
+ if test "$(curl -s --max-time 2 -o /dev/null -w '%{http_code}' http://127.0.0.1:18767/admin/ || true)" = 403; then break; fi
+ sleep 1
+done
+python3 - <<'PY'
+import urllib.request, urllib.error, pathlib, os
+base='http://127.0.0.1:18767'
+checks=0
+def req(path, expected, headers=None, data=None):
+    global checks
+    try:
+        with urllib.request.urlopen(urllib.request.Request(base+path, headers=headers or {}, data=data), timeout=5) as r:
+            status,body=r.status,r.read()
+    except urllib.error.HTTPError as e:
+        status,body=e.code,e.read()
+    assert status==expected, (path,status,expected)
+    checks+=1
+    return body
+assert req('/',200)==pathlib.Path('site/index.html').read_bytes()
+for path in ['/admin/','/admin/assets/unknown.js','/api/v1/health','/api/v1/admin/users']:
+    req(path,403)
+req('/api/v1/auth/login',403,{'Content-Type':'application/json'},b'{}')
+req('/admin/',403,{'X-Forwarded-User':'admin','X-Preview-Identity':'admin','Authorization':'Bearer forged'})
+req('/admin/',403,{'Cookie':'ve_preview=invalid'})
+req('/_preview_auth',404)
+req('/admin',404)
+req('/.env',404)
+cookie={'Cookie':'ve_preview='+os.environ['VALUE_PREVIEW_GATE_COOKIE']}
+req('/admin/',200,cookie)
+req('/api/v1/admin/users',401,cookie)
+req('/api/v1/merchant/stores',404,cookie)
+req('/api/v1/provider/teams',404,cookie)
+print(f'Outer preview gate negative and independent app auth checks passed: {checks}')
+PY
+# Reuse existing 17 real browser and HTTP assertions, through the outer gate.
+node deploy/admin-preview/browser.mjs
+kill "$authpid"; wait "$authpid" || true; authpid=
+python3 - <<'PY'
+import urllib.request, urllib.error, pathlib, os
+base='http://127.0.0.1:18767'
+for path in ['/admin/','/api/v1/health','/api/v1/admin/users']:
+    try:
+        with urllib.request.urlopen(urllib.request.Request(base+path,headers={'Cookie':'ve_preview='+os.environ['VALUE_PREVIEW_GATE_COOKIE']}),timeout=5) as r:
+            raise AssertionError((path,r.status))
+    except urllib.error.HTTPError as e:
+        assert e.code==500,(path,e.code)
+with urllib.request.urlopen(base+'/',timeout=5) as r:
+    assert r.read()==pathlib.Path('site/index.html').read_bytes()
+print('Outer gate fail-closed after verifier stop: 3 protected requests blocked; homepage unchanged')
+PY
+echo 'Hosted gate proof finished; no public identity service or origin deployment'

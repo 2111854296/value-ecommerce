@@ -38,4 +38,5 @@ curl -fsS --max-time 5 http://127.0.0.1:18765/ -o "$work/home.html"
 cmp "$work/home.html" site/index.html
 echo 'Existing homepage bytes unchanged in acceptance instance'
 node deploy/admin-preview/browser.mjs
+bash deploy/admin-preview/verify-gate.sh "$work"
 echo 'Isolated Nginx/FPM/MySQL admin subpath acceptance finished'

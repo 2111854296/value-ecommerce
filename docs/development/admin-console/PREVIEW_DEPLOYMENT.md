@@ -9,7 +9,7 @@
 ## 边界
 保持React+Ant Design、ThinkPHP8.1、MySQL5.7；不变更已批准视觉方向；不启用真实支付、奖励、结算、外部接口或生产用户数据；不得向无授权外部服务发送凭据。管理员后台预览是APP完成前的明确交付项，不延后至P9。完整权限矩阵、业务规则、第三方授权、生产安全/性能/备份恢复、APP开发仍按原计划进行。
 ## 当前状态
-AD-PREVIEW-01和02A隔离验收已通过；AD-PREVIEW-02B1用户级运行时可行性待CI，02B后续及03–04待实施。源站运行环境未就绪。尚未发布可访问管理员后台网址。
+AD-PREVIEW-01、02A及02B1隔离验收已通过；02B2门禁和依赖预检待CI，03–04待实施。源站运行环境未就绪。尚未发布可访问管理员后台网址。
 
 ## AD-PREVIEW-01 环境预检实际结果
 被测Commit `4ed65bcc3b76222774ddd743964527b70ad0430b`，[Run 47467575064](https://github.com/2111854296/value-ecommerce/actions/runs/47467575064) completed/success，2/2 Job。public-homepage 145508080048 日志2026-12-05T02:26:54.4964540Z：公网 https://b.aikissgo.com/ TLS验证、HTTP200、价值电商品牌标记通过；source-readiness 145508080301 日志2026-12-05T02:26:56.0108807Z：已有项目Nginx active、本机8080 HTTP200且与部署文件一致。Runner PATH未检测到node/npm/php/composer/docker/mysql/php-fpm/php-fpm8.3；不是证明整台服务器没有这些软件，不能标记后端环境可用。下一步AD-PREVIEW-02：在GitHub hosted CI构建前端，核对独立受控PHP-FPM及MySQL5.7运行环境安装权限和安全隔离方案；若缺安装/管理授权先报告，不擅自提权。只读检查已完成，不重复运行；后台目标 /admin/ 仍未部署、未通过登录验收。不得将首页公网200等同后台上线。
@@ -25,3 +25,6 @@ AD-PREVIEW-01和02A隔离验收已通过；AD-PREVIEW-02B1用户级运行时可�
 
 ## AD-PREVIEW-02B1 首轮失败与最小修复
 受测Commit `3c877aa9207d89cb75765113ee58c4811349358a`，[Runtime Proof Run 47469986049](https://github.com/2111854296/value-ecommerce/actions/runs/47469986049) completed/failure，Job 145515957102。APT包完整下载及解包成功（PHP8.3.6-0ubuntu0.24.04.14）；2026-12-05T02:52:08.7341481Z，PHP Startup pdo_mysql.so undefined symbol mysqlnd_get_client_info，退出码2。自定义php.ini缺少mysqlnd加载项，尚未进入MySQL原生程序测试。最小修复：检查mysqlnd.so存在，在PDO/MySQL前加载mysqlnd，并显式核验mysqlnd、PDO和pdo_mysql均已加载；不放宽其余数据库/FPM验收断言，不触碰业务或服务器。上次独立部署2/2成功及截图证据有效；本次并行回归Run 47469985989必须另行实时核对。不重复触发仍运行中的回归，修复提交后查询新Run和Job；源站未安装、管理授权未确认，公网后台尚未开通。
+
+## AD-PREVIEW-02B1 最终验收 / 02B2 门禁与源站依赖预检（待CI）
+实际受测Commit `fe018f10784b500c38f1b240429d58f4423b6573`，[Runtime Proof 47470223185](https://github.com/2111854296/value-ecommerce/actions/runs/47470223185) completed/success，Job 145516727990 日志2026-12-05T02:54:56Z：原生MySQL5.7.44、48表迁移、PDO回环连接、私有FastCGI通过。[Acceptance 47470223177](https://github.com/2111854296/value-ecommerce/actions/runs/47470223177) completed/success，origin-runtime-inventory 145516727946、isolated-preview 145516728141；后者真实17项检查通过（02:55:41Z）。源站非交互apt授权仍未确认，常见PHP/MySQL/Docker路径未检测到，未安装或连接源站数据库。B1仅hosted可行性完成。B2新增hosted回环外层Nginx auth_request门禁试验，独立一次性随机cookie仅供合成授权服务测试（不是正式凭据签发服务）；保护/admin/、资源与/api/v1/，保留应用Bearer验证，未授权/伪造身份、授权服务停止时拒绝、首页字节不变，复用原真实浏览器登录/列表/退出测试。新增源站只读常见共享库与工具清点，不安装、不启动运行时、不修改服务器、不打印敏感路径或凭据。正式身份提供方、运行时依赖完整性、源站管理授权及安全凭据交付仍待确认；未部署公网。回滚原则：先关闭外层预览路由/授权，核对原首页，再仅停止独立预览进程、恢复经校验的项目配置与独立测试数据快照；不得停止现有站点或触碰其他数据库。实际回滚演练仍待。消费者APP最后开发，原图不变。B2需真实CI验证，不标完成。

@@ -282,7 +282,11 @@ Job 145148300037 成功；继续 lockfile、浏览器验收、分包及实际认
 ## AD-PREVIEW-02B1 用户级独立运行时可行性验证（待CI）
 在明确未确认sudo安装策略的情况下，先验证无需在项目源站执行系统级安装的备选方案；只在一次性GitHub hosted Ubuntu24.04 x86_64进行，不是规避管理权限，不部署源站。新增独立Admin Preview Runtime Proof：使用签名APT索引下载并解包PHP8.3 CLI/FPM/common/mysql/mbstring及libonig5包，不在源站安装；使用已用于既有CI的MySQL5.7.44 Docker镜像作为测试Runner内的文件来源，记录镜像digest，抽取原生mysqld/mysql及所需非glibc库、share/plugin，以非root用户和私有目录测试。首次数据库只开放Unix socket，设置随机凭据、最小应用权限后再绑定127.0.0.1:18766，执行全部既有迁移、48表校验、PDO查询、DDL拒绝及FPM私有socket真实FastCGI测试。使用私有临时目录并清理进程；无真实数据，无外部端口，无部署凭据输出。此试验只验证hosted环境可行性，不证明源站依赖兼容/授权、软件再分发或安全发布条件满足，不产出可直接安装的正式包；MySQL5.7已结束常规维护，维持用户指定版本仅隔离测试，生产安全风险仍待处理。新脚本处于deploy/admin-preview路径，既有Admin Preview Acceptance工作流可能同时正常触发回归；只检查实际Run，不额外重跑。无业务/UI/数据库迁移或APP原图改动；实际源站安装或用户级部署仍须核验管理授权和安全访问门禁。若可行性失败先修复，成功后才评估目标机依赖清点、受控构建物及访问控制/管理员凭据交付、回滚；未完成不得对外开放。目标https://b.aikissgo.com/admin/尚未开通。
 
-- [ ] AD-PREVIEW-02B1：hosted环境用户级运行时可行性、48表迁移及私有FastCGI测试。
+- [x] AD-PREVIEW-02B1：hosted环境用户级运行时可行性、48表迁移及私有FastCGI测试（实际CI成功）。
+- [ ] AD-PREVIEW-02B2：独立门禁故障关闭、真实应用联调及源站依赖只读预检。
 
 ## AD-PREVIEW-02B1 首轮失败与最小修复
 受测Commit `3c877aa9207d89cb75765113ee58c4811349358a`，[Runtime Proof Run 47469986049](https://github.com/2111854296/value-ecommerce/actions/runs/47469986049) completed/failure，Job 145515957102。APT包完整下载及解包成功（PHP8.3.6-0ubuntu0.24.04.14）；2026-12-05T02:52:08.7341481Z，PHP Startup pdo_mysql.so undefined symbol mysqlnd_get_client_info，退出码2。自定义php.ini缺少mysqlnd加载项，尚未进入MySQL原生程序测试。最小修复：检查mysqlnd.so存在，在PDO/MySQL前加载mysqlnd，并显式核验mysqlnd、PDO和pdo_mysql均已加载；不放宽其余数据库/FPM验收断言，不触碰业务或服务器。上次独立部署2/2成功及截图证据有效；本次并行回归Run 47469985989必须另行实时核对。不重复触发仍运行中的回归，修复提交后查询新Run和Job；源站未安装、管理授权未确认，公网后台尚未开通。
+
+## AD-PREVIEW-02B1 最终验收 / 02B2 门禁与源站依赖预检（待CI）
+实际受测Commit `fe018f10784b500c38f1b240429d58f4423b6573`，[Runtime Proof 47470223185](https://github.com/2111854296/value-ecommerce/actions/runs/47470223185) completed/success，Job 145516727990 日志2026-12-05T02:54:56Z：原生MySQL5.7.44、48表迁移、PDO回环连接、私有FastCGI通过。[Acceptance 47470223177](https://github.com/2111854296/value-ecommerce/actions/runs/47470223177) completed/success，origin-runtime-inventory 145516727946、isolated-preview 145516728141；后者真实17项检查通过（02:55:41Z）。源站非交互apt授权仍未确认，常见PHP/MySQL/Docker路径未检测到，未安装或连接源站数据库。B1仅hosted可行性完成。B2新增hosted回环外层Nginx auth_request门禁试验，独立一次性随机cookie仅供合成授权服务测试（不是正式凭据签发服务）；保护/admin/、资源与/api/v1/，保留应用Bearer验证，未授权/伪造身份、授权服务停止时拒绝、首页字节不变，复用原真实浏览器登录/列表/退出测试。新增源站只读常见共享库与工具清点，不安装、不启动运行时、不修改服务器、不打印敏感路径或凭据。正式身份提供方、运行时依赖完整性、源站管理授权及安全凭据交付仍待确认；未部署公网。回滚原则：先关闭外层预览路由/授权，核对原首页，再仅停止独立预览进程、恢复经校验的项目配置与独立测试数据快照；不得停止现有站点或触碰其他数据库。实际回滚演练仍待。消费者APP最后开发，原图不变。B2需真实CI验证，不标完成。

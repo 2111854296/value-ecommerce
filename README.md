@@ -36,13 +36,9 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-AD-PREVIEW-02B1首轮运行时验证因mysqlnd缺失加载失败，已修复扩展加载顺序。前一并行回归Run 47469985989 两Job已成功，修复后受测Commit `fe018f10784b500c38f1b240429d58f4423b6573`，实际重测：
-- [Run 47470223185](https://github.com/2111854296/value-ecommerce/actions/runs/47470223185)
-  - user-runtime-feasibility Job 145516727990: in_progress/pending
-- [Run 47470223177](https://github.com/2111854296/value-ecommerce/actions/runs/47470223177)
-  - origin-runtime-inventory Job 145516727946: completed/success
-  - isolated-preview Job 145516728141: in_progress/pending
-下一窗口实时查询两个工作流状态和实际日志；失败定位修复重测，仍运行则不重复提交，全部通过再推进源站依赖/安装授权及访问控制、回滚。仅hosted运行时试验，不是源站安装；后台拟定https://b.aikissgo.com/admin/尚未开通。APP原图Blob SHA 401c52eb0730d7ae1302d44a746f37f0a7791154不变，消费者APP最后开发。
+## AD-PREVIEW-02B1 最终验收 / 02B2 门禁与源站依赖预检（待CI）
+实际受测Commit `fe018f10784b500c38f1b240429d58f4423b6573`，[Runtime Proof 47470223185](https://github.com/2111854296/value-ecommerce/actions/runs/47470223185) completed/success，Job 145516727990 日志2026-12-05T02:54:56Z：原生MySQL5.7.44、48表迁移、PDO回环连接、私有FastCGI通过。[Acceptance 47470223177](https://github.com/2111854296/value-ecommerce/actions/runs/47470223177) completed/success，origin-runtime-inventory 145516727946、isolated-preview 145516728141；后者真实17项检查通过（02:55:41Z）。源站非交互apt授权仍未确认，常见PHP/MySQL/Docker路径未检测到，未安装或连接源站数据库。B1仅hosted可行性完成。B2新增hosted回环外层Nginx auth_request门禁试验，独立一次性随机cookie仅供合成授权服务测试（不是正式凭据签发服务）；保护/admin/、资源与/api/v1/，保留应用Bearer验证，未授权/伪造身份、授权服务停止时拒绝、首页字节不变，复用原真实浏览器登录/列表/退出测试。新增源站只读常见共享库与工具清点，不安装、不启动运行时、不修改服务器、不打印敏感路径或凭据。正式身份提供方、运行时依赖完整性、源站管理授权及安全凭据交付仍待确认；未部署公网。回滚原则：先关闭外层预览路由/授权，核对原首页，再仅停止独立预览进程、恢复经校验的项目配置与独立测试数据快照；不得停止现有站点或触碰其他数据库。实际回滚演练仍待。消费者APP最后开发，原图不变。B2需真实CI验证，不标完成。
+接续先查最新实际代码Commit的 Admin Preview Acceptance Run/Job及日志，失败修复重测、运行中勿重复，成功后核对正式授权服务与源站管理授权、运行时包及回滚。目标 https://b.aikissgo.com/admin/ 未开通。APP原图Blob SHA 401c52eb0730d7ae1302d44a746f37f0a7791154不变。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
