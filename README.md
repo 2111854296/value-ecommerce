@@ -44,6 +44,10 @@
 
 ## 当前接续任务
 
+## AD-CATALOG-WRITE-01A（已启动，待CI）
+用户确认开始下一阶段。本批新增商品草稿请求校验及专项单测，接入原V1/V2 API CI；详见 docs/development/admin-console/CATALOG_WRITE_01.md。只做输入白名单、商品/SKU字段类型与长度、精确金额、幂等键和编辑版本格式校验，不注册写路由，不修改现有商品、数据库、源站、审核/库存/资金规则或APP。CI未验证，先核对本批真实Run/Job及日志；成功后继续01B独立草稿事务、授权、归属、幂等/版本/审计与真实HTTP负向测试，再独立编辑页面。截图只给链接，不回传图像。
+
+
 ## AD-CATALOG-PAGE-01-FIX 实际验收与接续（2026-12-05）
 实际受测Commit 0e781d17bb4361f8b5cd70dd177cd678d73418eb；Foundation CI [47499027795](https://github.com/2111854296/value-ecommerce/actions/runs/47499027795) completed/success 9/9，专用origin-ai-photo-stage按条件skipped；Admin Preview Acceptance [47499027814](https://github.com/2111854296/value-ecommerce/actions/runs/47499027814) completed/success 2/2。原版browser-integration 145608606363、V2 145608606278 各99项Chromium及68项服务商Chromium通过；V2 backend-api 145608606273 466认证HTTP、174服务商HTTP、144契约及既有10项事务专项通过；db-v2-upgrade-proof 145608606381 确认143表1407列279FK、原4755行合成数据及管理员、48旧表数据完整保留、143表备份恢复逐字节一致、30真实API列表/详情、源库未改、12/24/60三级分类、120商品、240虚构姓名、24商家48门店、10主图20SKU图片关联。isolated-preview 145608606110：44文件/5负向、48表89FK备份恢复、44项真实Nginx/FPM浏览器和HTTP、15项外层门禁、门禁下44项复测通过；origin-runtime-inventory 145608605906成功。原三个浏览器失败已全部修复复测通过。
 实际下载V2[截图证据15923573435](https://github.com/2111854296/value-ecommerce/actions/runs/47499027795/artifacts/15923573435)，1481074字节，SHA256 0ce9c6c430053427a88bf5c0e9371783715f83e6e8a0d333507c3e8a52ee9574，ZIP CRC成功；人工查看1280×800、1440×900、1920×1080 viewport的三张全页商品详情截图（实际PNG 1280×1073、1440×1073、1920×1080），独立工作区、菜单选中、基础资料、三级分类、SKU、图片关联状态、返回列表按钮均可见；无大型Drawer、未见横向截断。图为隔离合成数据，并非当前公开服务器页面。旧版截图包[15923646921](https://github.com/2111854296/value-ecommerce/actions/runs/47499027795/artifacts/15923646921)及[预览截图15923931535](https://github.com/2111854296/value-ecommerce/actions/runs/47499027814/artifacts/15923931535)仅确认存在，本次未下载复核。UI-01规范/源码已读，批准图直接对照未完成；UI-02桌面样本可见、UI-03仅关联提示无实际图片HTTP、UI-04返回键盘Enter已验证但完整键盘/触控未验、UI-05完整对比度/200%缩放/深色未验、UI-06窄屏及完整重排未验、UI-07正常/旧库回退已验证但全部异常状态未验、UI-08真实只读权限回归通过、UI-09实际CI通过、UI-10三张V2桌面截图人工检查完成但批准图对照未验、UI-11 N/A后台、UI-12只读商品独立路由/前进后退/分页/独立登录/刷新及键盘返回通过，新增编辑/保存/取消/长表单及未保存提醒未实现。不得宣称全部UI通过。

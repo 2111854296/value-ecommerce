@@ -302,6 +302,8 @@ jobs:
           composer check-platform-reqs
           composer audit
           find public route config app -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Catalog draft input validation
+        run: php services/backend/tests/catalog_draft_input.php
       - name: Real HTTP smoke test
         run: bash services/backend/tests/http_smoke.sh
       - name: Real authenticated API and tenant isolation
@@ -393,6 +395,8 @@ jobs:
           composer check-platform-reqs
           composer audit
           find public route config app -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Catalog draft input validation
+        run: php services/backend/tests/catalog_draft_input.php
       - name: Real HTTP smoke test
         run: bash services/backend/tests/http_smoke.sh
       - name: Real authenticated API and tenant isolation
