@@ -30,16 +30,43 @@ mkdir "$base"
 touch "$base/.value-ecommerce-managed"
 release="$base/release"
 work="$base/run"
-mkdir -p "$release" "$work" "$base/private" "$base/data"
+mkdir -p "$release" "$work/tmp" "$base/private" "$base/data"
 dbpid=
 route_changed=0
 unit_created=0
 success=0
+diagnose_db(){
+ python3 - "$work/mysql.log" "$work/db-start.log" "$work/mysql-start.log" <<'PY'
+import pathlib,re,sys
+patterns={
+ 'secure_file_priv':r'secure.file.priv|secure.file.priv.*directory',
+ 'socket_or_bind':r'bind|socket|address already in use',
+ 'permission':r'permission denied|errno: 13|not permitted',
+ 'file_path':r'no such file|cannot find|can.t open|does not exist',
+ 'aio_or_filesystem':r'native aio|io_setup|aio|filesystem|error number 22',
+ 'memory':r'out of memory|cannot allocate|buffer pool',
+ 'plugin':r'plugin|shared library',
+ 'mysql_system_tables':r'mysql\.(user|plugin|db)|system table',
+ 'invalid_option':r'unknown variable|unknown option',
+ 'innodb':r'innodb',
+}
+found=set()
+for name in sys.argv[1:]:
+ p=pathlib.Path(name)
+ if not p.is_file(): continue
+ for line in p.read_text(errors='replace').splitlines():
+  if not re.search(r'error|fatal|abort|denied|fail|signal',line,re.I): continue
+  for category,pattern in patterns.items():
+   if re.search(pattern,line,re.I): found.add(category)
+print('MySQL failure categories: '+(', '.join(sorted(found)) if found else 'no classified error; inspect private service logs'))
+PY
+}
 cleanup(){
  rc=$?
  if test -n "$dbpid"; then kill "$dbpid" 2>/dev/null || true; wait "$dbpid" 2>/dev/null || true; fi
  if test "$success" != 1; then
    echo "Deployment did not complete (exit $rc); reverting only new project service and routes"
+   diagnose_db || true
    if test "$route_changed" = 1; then
      cp "$base/private/original-nginx.conf" "$outerconf.rollback"
      mv "$outerconf.rollback" "$outerconf"
@@ -75,10 +102,10 @@ php_run(){ PHP_INI_SCAN_DIR= LD_LIBRARY_PATH="$release/php-lib" "$release/bin/ph
 php_run -r 'foreach(["mysqlnd","PDO","pdo_mysql","mbstring","openssl","json"] as $m)if(!extension_loaded($m))exit(1);echo "Native PHP extensions available\n";'
 db_run(){ LD_LIBRARY_PATH="$release/mysql/lib" "$release/mysql/bin/mysqld" --no-defaults "$@"; }
 client(){ LD_LIBRARY_PATH="$release/mysql/lib" "$release/mysql/bin/mysql" --no-defaults --protocol=SOCKET --socket="$work/mysql.sock" "$@"; }
-db_args=(--basedir="$release/mysql" --datadir="$base/data" --lc-messages-dir="$release/mysql/share" --plugin-dir="$release/mysql/plugin" --socket="$work/mysql.sock" --pid-file="$work/mysql.pid" --log-error="$work/mysql.log")
+db_args=(--basedir="$release/mysql" --datadir="$base/data" --lc-messages-dir="$release/mysql/share" --plugin-dir="$release/mysql/plugin" --socket="$work/mysql.sock" --pid-file="$work/mysql.pid" --log-error="$work/mysql.log" --secure-file-priv=NULL --tmpdir="$work/tmp" --innodb-use-native-aio=0 --skip-name-resolve --performance-schema=OFF --innodb-buffer-pool-size=64M --max-connections=20)
 db_run "${db_args[@]}" --initialize-insecure
 LD_LIBRARY_PATH="$release/mysql/lib" "$release/mysql/bin/mysqld" --no-defaults "${db_args[@]}" --skip-networking >"$work/db-start.log" 2>&1 & dbpid=$!
-for i in $(seq 1 40); do if client -uroot -e 'SELECT 1' >/dev/null 2>&1; then break; fi; sleep 1; done
+for i in $(seq 1 40); do if client -uroot -e 'SELECT 1' >/dev/null 2>&1; then break; fi; if ! kill -0 "$dbpid" 2>/dev/null; then echo "MySQL startup process exited"; exit 1; fi; sleep 1; done
 client -uroot -e 'SELECT 1' >/dev/null
 rootpass=$(openssl rand -hex 24)
 apppass=$(openssl rand -hex 24)
