@@ -113,7 +113,14 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test "$(docker inspect -f '{{.Config.Image}}' "$DB_CONTAINER")" = mysql:5.7.44
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/020_catalog_product_drafts.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "INSERT INTO catalog_brands(id,merchant_id,brand_code,brand_name) VALUES(801,101,'ci-brand-a','Brand A'),(802,102,'ci-brand-b','Brand B')"
-  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE products SET spu_code='CI-LIVE-SPU' WHERE merchant_id=101 AND id=101"
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+UPDATE products SET spu_code='CI-LIVE-SPU',barcode='00012345',manufacturer_name='Synthetic manufacturer',origin_country_code='CN',search_keywords='Synthetic keywords',warranty_summary='Synthetic warranty' WHERE merchant_id=101 AND id=101;
+UPDATE product_skus SET barcode='000201',weight_grams=0,length_mm=4294967295,width_mm=12 WHERE merchant_id=101 AND id=201;
+INSERT INTO product_parameters(merchant_id,product_id,parameter_name,parameter_value,sort_order) VALUES(101,101,'Capacity','500g',2),(101,101,'Storage','Cool',1),(102,102,'Other tenant','Not A',1);
+INSERT INTO product_options(id,merchant_id,product_id,option_name,sort_order) VALUES(901,101,101,'Size',1),(902,102,102,'Incomplete option',1);
+INSERT INTO product_option_values(id,merchant_id,product_id,option_id,value_label,sort_order) VALUES(911,101,101,901,'Small',4),(912,101,101,901,'Medium',3),(913,101,101,901,'Large',2),(914,101,101,901,'Extra',1);
+INSERT INTO product_sku_option_values(merchant_id,product_id,sku_id,option_id,option_value_id) VALUES(101,101,101,901,911),(101,101,102,901,912),(101,101,104,901,913),(101,101,201,901,914);
+SQL
 fi
 catalog_snapshot() {
   docker exec -i "$DB_CONTAINER" mysqldump -uroot --compact --skip-lock-tables --no-create-info value_ecommerce_ci products product_skus inventory orders order_items $(if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then printf '%s' 'product_parameters product_options product_option_values product_sku_option_values product_media'; fi) | sha256sum

@@ -7,7 +7,7 @@ import {ProductAttributes,ProductOptions,SkuExtension} from './product-extension
 const root='admin/products/v2/drafts';
 const blankSku=(options=[])=>({sku_code:'',spec_label:'',price:'',list_price:'',detail:{...blankDetail(),selected:options.map(()=>'')}});
 const blank=()=>({merchant_public_id:'',category_id:'',platform_category_id:'',brand_id:'',name:'',subtitle:'',summary:'',unit_name:'',attributes:null,specEnabled:false,options:[],skus:[blankSku()]});
-const errorText=e=>e.status===503?'商品草稿服务暂不可用（数据库或接口未就绪）':e.status===404?'记录不存在或不可访问':e.status===403?'没有商品草稿权限':e.status===409?({VERSION_CONFLICT:'草稿版本已变化，请保留输入并重新打开最新草稿',DRAFT_EXISTS:'已有草稿，请从草稿列表重新打开',SKU_CODE_CONFLICT:'SKU编码已存在',SPU_CODE_CONFLICT:'SPU编码已存在',ATTRIBUTES_REQUIRED:'已有扩展属性，请重新打开最新草稿',SPECIFICATIONS_REQUIRED:'已有规格配置，请重新打开最新草稿',IDEMPOTENCY_CONFLICT:'请求编号冲突，请核对草稿列表'}[e.message]||'保存冲突，请核对最新草稿'):e.status===422?'请核对必填字段、分类、规格和金额格式':'请求失败，请重试';
+const errorText=e=>e.status===503?'商品草稿服务暂不可用（数据库或接口未就绪）':e.status===404?'记录不存在或不可访问':e.status===403?'没有商品草稿权限':e.status===409?({VERSION_CONFLICT:'草稿版本已变化，请保留输入并重新打开最新草稿',DRAFT_EXISTS:'已有草稿，请从草稿列表重新打开',SKU_CODE_CONFLICT:'SKU编码已存在',SPU_CODE_CONFLICT:'SPU编码已存在',ATTRIBUTES_REQUIRED:'已有扩展属性，请重新打开最新草稿',SPECIFICATIONS_REQUIRED:'已有规格配置，请重新打开最新草稿',PREFILL_INCOMPLETE:'正式商品资料超出编辑上限或规格关联不完整，已阻止保存，请先核对原商品资料',IDEMPOTENCY_CONFLICT:'请求编号冲突，请核对草稿列表'}[e.message]||'保存冲突，请核对最新草稿'):e.status===422?'请核对必填字段、分类、规格和金额格式':'请求失败，请重试';
 const money=/^(0|[1-9][0-9]{0,11})\.[0-9]{2}$/;
 function query(values){return '?'+new URLSearchParams(values).toString();}
 function Option({label,value,onChange,items,disabled,required}){
@@ -93,7 +93,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
   {(success||savedNotice)&&<Alert type="success" message={success||savedNotice} showIcon/>}
   {!form?!error&&<Card><Spin/> 正在读取商品资料</Card>:<form onSubmit={save}>
    {blocked&&<Alert type="warning" message="SKU记录超过100条，禁止截断保存。"/>}
-   {route.mode==='edit'&&!draft&&<Alert type="warning" message="正式商品扩展资料及规格组尚未自动预填。当前仅基础资料预填，新增扩展仅保存在草稿中，不覆盖正式商品。"/>}
+   {route.mode==='edit'&&!draft&&<Alert type="warning" message="已读取正式商品当前支持的基础资料、扩展属性及规格。图片、发布及其他尚未开放的字段不在本次编辑范围；保存仅生成草稿。"/>}
    <Card title="基础资料" extra={<span>{draft?'草稿 '+draft+' · 版本 '+revision:'尚未保存'}</span>}>
     <fieldset disabled={disabled} className="editor-grid">
      <Option label="所属商家" value={merchant} onChange={v=>change({...form,merchant_public_id:v,category_id:'',brand_id:''})} items={all.merchant} disabled={route.mode!=='new'||!!draft} required/>

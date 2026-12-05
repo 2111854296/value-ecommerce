@@ -108,6 +108,65 @@ final class CatalogDraftRead
         return ['draft_id'=>$row['draft_id'],'revision'=>$row['revision'],'payload'=>self::projection($payload),'truncated'=>false];
     }
 
+    /**
+     * Scoped snapshot of supported live catalog fields, not a publication payload.
+     * Never discard oversized or inconsistent extended data and then offer a writable form.
+     */
+    public static function prepareProduct(PDO $db,string $merchant,string $id): array
+    {
+        $args=[$merchant,$id];
+        $record=self::q($db,'SELECT m.public_id AS merchant_public_id,CAST(p.id AS CHAR) AS product_id,CAST(p.category_id AS CHAR) AS category_id,CAST(l.platform_category_id AS CHAR) AS platform_category_id,CAST(l.brand_id AS CHAR) AS brand_id,p.name,p.subtitle,p.summary,p.unit_name,p.spu_code,p.barcode,p.search_keywords,p.manufacturer_name,p.origin_country_code,p.warranty_summary FROM products p JOIN merchants m ON m.id=p.merchant_id LEFT JOIN product_catalog_links l ON l.merchant_id=p.merchant_id AND l.product_id=p.id WHERE p.merchant_id=? AND p.id=?',$args)->fetch();
+        if (!$record) self::missing();
+        $skus=self::q($db,'SELECT CAST(id AS CHAR) AS id,sku_code,spec_label,CAST(price AS CHAR) AS price,CAST(list_price AS CHAR) AS list_price,barcode,CAST(weight_grams AS CHAR) AS weight_grams,CAST(length_mm AS CHAR) AS length_mm,CAST(width_mm AS CHAR) AS width_mm,CAST(height_mm AS CHAR) AS height_mm FROM product_skus WHERE merchant_id=? AND product_id=? ORDER BY id LIMIT 101',$args)->fetchAll();
+        $record['skus']=array_slice($skus,0,100);
+        if (count($skus)>100) return ['draft_id'=>null,'revision'=>null,'payload'=>self::projection($record),'truncated'=>true];
+        $attributes=[];
+        foreach (['spu_code','barcode','search_keywords','manufacturer_name','origin_country_code','warranty_summary'] as $field) $attributes[$field]=$record[$field];
+        $attributes['parameters']=self::q($db,'SELECT parameter_name,parameter_value FROM product_parameters WHERE merchant_id=? AND product_id=? ORDER BY sort_order,id LIMIT 51',$args)->fetchAll();
+        if (array_filter($attributes,static fn($v)=>$v!==null&&$v!==[])!==[]) $record['attributes']=$attributes;
+        $groups=self::q($db,'SELECT CAST(id AS CHAR) AS id,option_name FROM product_options WHERE merchant_id=? AND product_id=? ORDER BY sort_order,id LIMIT 9',$args)->fetchAll();
+        if (count($groups)>8||count($attributes['parameters'])>50) throw new DomainException('PREFILL_INCOMPLETE');
+        $options=[];$valueIndex=[];
+        foreach ($groups as $g) {
+            $rows=self::q($db,'SELECT CAST(id AS CHAR) AS id,value_label FROM product_option_values WHERE merchant_id=? AND product_id=? AND option_id=? ORDER BY sort_order,id LIMIT 51',[$merchant,$id,$g['id']])->fetchAll();
+            if (count($rows)<1||count($rows)>50) throw new DomainException('PREFILL_INCOMPLETE');
+            $labels=[];
+            foreach ($rows as $row) {
+                $labels[]=$row['value_label'];
+                $valueIndex['v:'.$row['id']]=['group'=>$g['id'],'option_name'=>$g['option_name'],'value_label'=>$row['value_label']];
+            }
+            $options[]=['option_name'=>$g['option_name'],'values'=>$labels];
+        }
+        if ($options!==[]&&$skus===[]) throw new DomainException('PREFILL_INCOMPLETE');
+        $links=self::q($db,'SELECT CAST(sku_id AS CHAR) AS sku_id,CAST(option_id AS CHAR) AS option_id,CAST(option_value_id AS CHAR) AS option_value_id FROM product_sku_option_values WHERE merchant_id=? AND product_id=? ORDER BY sku_id,option_id LIMIT 801',$args)->fetchAll();
+        if (count($links)>800) throw new DomainException('PREFILL_INCOMPLETE');
+        $selected=[];
+        foreach ($links as $link) {
+            $v=$valueIndex['v:'.$link['option_value_id']]??null;
+            if ($v===null||$v['group']!==$link['option_id']) throw new DomainException('PREFILL_INCOMPLETE');
+            $selected['s:'.$link['sku_id']][]=['option_name'=>$v['option_name'],'value_label'=>$v['value_label']];
+        }
+        $details=[];$hasPhysical=false;
+        foreach ($skus as $sku) {
+            $detail=['sku_code'=>$sku['sku_code']];
+            foreach (['barcode','weight_grams','length_mm','width_mm','height_mm'] as $field) {
+                $detail[$field]=$sku[$field];
+                if ($sku[$field]!==null) $hasPhysical=true;
+            }
+            $detail['selections']=$selected['s:'.$sku['id']]??[];
+            $details[]=$detail;
+        }
+        if ($options!==[]||$hasPhysical||$links!==[]) $record['specifications']=['options'=>$options,'sku_details'=>$details];
+        try {
+            $payload=self::projection($record);
+        } catch (\RuntimeException $e) {
+            throw new DomainException('PREFILL_INCOMPLETE',0,$e);
+        }
+        // Leave room for request metadata under the existing 64 KiB input limit.
+        if (strlen(json_encode($payload,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))>60000) throw new DomainException('PREFILL_INCOMPLETE');
+        return ['draft_id'=>null,'revision'=>null,'payload'=>$payload,'truncated'=>false];
+    }
+
     public static function read(PDO $db,string $action,array $query): array
     {
         // Require 020 in addition to V2; never offer a write form on an old database.
@@ -130,11 +189,7 @@ final class CatalogDraftRead
             $saved=self::detail($db,$merchant,$action==='detail'?'d.id':'d.product_id',$id);
             if ($saved!==null) return $saved;
             if ($action==='detail') self::missing();
-            $record=self::q($db,'SELECT m.public_id AS merchant_public_id,CAST(p.id AS CHAR) AS product_id,CAST(p.category_id AS CHAR) AS category_id,CAST(l.platform_category_id AS CHAR) AS platform_category_id,CAST(l.brand_id AS CHAR) AS brand_id,p.name,p.subtitle,p.summary,p.unit_name FROM products p JOIN merchants m ON m.id=p.merchant_id LEFT JOIN product_catalog_links l ON l.merchant_id=p.merchant_id AND l.product_id=p.id WHERE p.merchant_id=? AND p.id=?',[$merchant,$id])->fetch();
-            if (!$record) self::missing();
-            $skus=self::q($db,'SELECT CAST(id AS CHAR) AS id,sku_code,spec_label,CAST(price AS CHAR) AS price,CAST(list_price AS CHAR) AS list_price FROM product_skus WHERE merchant_id=? AND product_id=? ORDER BY id LIMIT 101',[$merchant,$id])->fetchAll();
-            $record['skus']=array_slice($skus,0,100);
-            return ['draft_id'=>null,'revision'=>null,'payload'=>self::projection($record),'truncated'=>count($skus)>100];
+            return self::prepareProduct($db,$merchant,$id);
         }
         if ($action==='options') {
             $kind=$query['kind']??null;

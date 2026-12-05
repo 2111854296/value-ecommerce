@@ -58,6 +58,18 @@ final class CatalogDraftService
             $existing=self::q($db,'SELECT CAST(id AS CHAR) FROM product_skus WHERE merchant_id=? AND sku_code=? FOR UPDATE',[$merchant,$sku['sku_code']])->fetchColumn();
             if ($existing!==false && $existing!==$sku['id']) self::fail('SKU_CODE_CONFLICT');
         }
+        if ($draft===null&&$product!==null) {
+            $source=CatalogDraftRead::prepareProduct($db,$merchant,$product);
+            if ($source['truncated']) self::fail('PREFILL_INCOMPLETE');
+            $live=$source['payload'];
+            foreach (['attributes'=>'ATTRIBUTES_REQUIRED','specifications'=>'SPECIFICATIONS_REQUIRED'] as $field=>$error) {
+                if (array_key_exists($field,$live)&&!array_key_exists($field,$input)) self::fail($error);
+            }
+            if (isset($live['attributes'])||isset($live['specifications'])) {
+                $ids=array_column($input['skus'],'id');
+                foreach ($live['skus'] as $sku) if (!in_array($sku['id'],$ids,true)) self::fail('PREFILL_INCOMPLETE');
+            }
+        }
         if ($draft===null) {
             self::q($db,'INSERT INTO catalog_product_drafts(merchant_id,product_id,created_by) VALUES (?,?,?)',[$merchant,$product,$actor]);
             $draft=$db->lastInsertId();

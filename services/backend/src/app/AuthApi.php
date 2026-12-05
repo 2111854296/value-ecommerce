@@ -366,7 +366,11 @@ final class AuthApi
             return self::error('INVALID_REQUEST',422);
         } catch (\DomainException $e) {
             if (isset($db)&&$db->inTransaction()) $db->rollBack();
-            return $e->getMessage()==='NOT_FOUND'?self::error('NOT_FOUND',404):self::error('SERVICE_UNAVAILABLE',503);
+            return match($e->getMessage()) {
+                'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'PREFILL_INCOMPLETE'=>self::error('PREFILL_INCOMPLETE',409),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
         } catch (PDOException|\RuntimeException|\JsonException $e) {
             if (isset($db)&&$db->inTransaction()) $db->rollBack();
             return self::error('SERVICE_UNAVAILABLE',503);
@@ -398,7 +402,7 @@ final class AuthApi
             $status=match($code) {
                 'NOT_FOUND'=>404,
                 'INVALID_CATEGORY'=>422,
-                'IDEMPOTENCY_CONFLICT','VERSION_CONFLICT','DRAFT_EXISTS','SKU_CODE_CONFLICT','ATTRIBUTES_REQUIRED','SPU_CODE_CONFLICT','SPECIFICATIONS_REQUIRED'=>409,
+                'IDEMPOTENCY_CONFLICT','VERSION_CONFLICT','DRAFT_EXISTS','SKU_CODE_CONFLICT','ATTRIBUTES_REQUIRED','SPU_CODE_CONFLICT','SPECIFICATIONS_REQUIRED','PREFILL_INCOMPLETE'=>409,
                 default=>503
             };
             return self::error($status===503?'SERVICE_UNAVAILABLE':$code,$status);

@@ -11,7 +11,12 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < services/backend/database/upgrade-candidates/020_catalog_product_drafts.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
 UPDATE products SET summary='Browser V2 summary',cover_key='demo-products/apple.jpg' WHERE id=101;
-UPDATE product_skus SET image_key='demo-products/apple.jpg' WHERE id=201;
+UPDATE product_skus SET image_key='demo-products/apple.jpg',barcode='000201',weight_grams=0,length_mm=4294967295 WHERE merchant_id=101 AND id=201;
+UPDATE products SET spu_code='BROWSER-LIVE-SPU',barcode='00012345',manufacturer_name='Browser manufacturer' WHERE merchant_id=101 AND id=101;
+INSERT INTO product_parameters(merchant_id,product_id,parameter_name,parameter_value) VALUES(101,101,'Capacity','500g');
+INSERT INTO product_options(id,merchant_id,product_id,option_name) VALUES(901,101,101,'Size'),(902,102,102,'Incomplete option');
+INSERT INTO product_option_values(id,merchant_id,product_id,option_id,value_label) VALUES(911,101,101,901,'Small'),(912,101,101,901,'Large');
+INSERT INTO product_sku_option_values(merchant_id,product_id,sku_id,option_id,option_value_id) VALUES(101,101,201,901,911);
 INSERT INTO platform_catalog_categories(id,parent_id,category_code,category_name) VALUES (701,NULL,'BROWSER-ROOT','Browser Root'),(702,701,'BROWSER-PARENT','Browser Parent'),(703,702,'BROWSER-LEAF','Browser Leaf');
 INSERT INTO catalog_brands(id,merchant_id,brand_code,brand_name) VALUES(801,101,'BROWSER-BRAND','Browser Brand');
 INSERT INTO product_catalog_links(merchant_id,product_id,platform_category_id,brand_id) VALUES(101,101,703,801);

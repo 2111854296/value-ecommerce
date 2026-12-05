@@ -87,6 +87,14 @@ else:
         ('ci-sku-a','20.00'),('ci-sku-b','0.10'),
         ('ci-expensive','999999999999.99'),('SKU-A-DETAIL','12.50')]
     assert skus[-1]['spec_label']=='Synthetic spec'
+    live_attributes=seed['payload']['attributes']
+    assert live_attributes=={'spu_code':'CI-LIVE-SPU','barcode':'00012345','manufacturer_name':'Synthetic manufacturer','origin_country_code':'CN','search_keywords':'Synthetic keywords','warranty_summary':'Synthetic warranty','parameters':[{'parameter_name':'Storage','parameter_value':'Cool'},{'parameter_name':'Capacity','parameter_value':'500g'}]}
+    live_specs=seed['payload']['specifications']
+    assert live_specs['options']==[{'option_name':'Size','values':['Extra','Large','Medium','Small']}]
+    assert [s['sku_code'] for s in live_specs['sku_details']]==[s['sku_code'] for s in skus]
+    assert [s['selections'][0]['value_label'] for s in live_specs['sku_details']]==['Small','Medium','Large','Extra']
+    assert live_specs['sku_details'][-1]=={'sku_code':'SKU-A-DETAIL','barcode':'000201','weight_grams':'0','length_mm':'4294967295','width_mm':'12','height_mm':None,'selections':[{'option_name':'Size','value_label':'Extra'}]}
+    assert read('/prepare'+b+'&product_id=102',409)['code']=='PREFILL_INCOMPLETE'
     save(422,{'status':1})
     save(404,{'merchant_public_id':'missing-shop'})
     save(404,{'category_id':'102'})
@@ -152,12 +160,23 @@ else:
     edit={'product_id':'101','idempotency_key':'catalog-ci-edit-001','skus':[{'id':'201','sku_code':'SKU-A-DETAIL','price':'15.00'}]}
     save(404,dict(edit,product_id='102'))
     save(404,dict(edit,skus=[{'id':'202','sku_code':'SKU-B-DETAIL','price':'1.00'}]))
+    assert save(409,edit)['code']=='ATTRIBUTES_REQUIRED'
+    assert save(409,dict(edit,attributes=live_attributes))['code']=='SPECIFICATIONS_REQUIRED'
+    partial_specs=copy.deepcopy(live_specs)
+    partial_specs['sku_details']=partial_specs['sku_details'][-1:]
+    assert save(409,dict(edit,attributes=live_attributes,specifications=partial_specs))['code']=='PREFILL_INCOMPLETE'
+    edit['skus']=copy.deepcopy(skus)
+    edit['skus'][-1]['price']='15.00'
+    edit['attributes']=live_attributes
+    edit['specifications']=live_specs
     saved=save(200,edit)
     assert saved['revision']=='1' and saved['draft_id']!=created['draft_id']
     existing=read(prepare,200)
     assert existing['draft_id']==saved['draft_id'] and existing['revision']=='1'
-    assert existing['payload']['skus'][0]['price']=='15.00'
-    assert 'attributes' not in existing['payload'] and 'specifications' not in existing['payload']
+    assert existing['payload']['skus'][-1]['price']=='15.00'
+    assert existing['payload']['attributes']==live_attributes
+    assert existing['payload']['specifications']==live_specs
+    assert [s['id'] for s in existing['payload']['skus']]==['101','102','104','201']
     assert read('/detail'+a+'&draft_id='+saved['draft_id'],200)==existing
     page1=read(a+'&page_size=1&page=1',200)
     page2=read(a+'&page_size=1&page=2',200)
