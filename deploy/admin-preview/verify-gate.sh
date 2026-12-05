@@ -90,4 +90,42 @@ with urllib.request.urlopen(base+'/',timeout=5) as r:
     assert r.read()==pathlib.Path('site/index.html').read_bytes()
 print('Outer gate fail-closed after verifier stop: 3 protected requests blocked; homepage unchanged')
 PY
+# Simulate rollback by closing only the preview route at the outer gateway.
+# Existing homepage and inner service remain running. No origin configuration involved.
+python3 - "$work" <<'PY'
+import pathlib,sys,os
+work=pathlib.Path(sys.argv[1])
+config=work/'gate-nginx.conf'
+old=config.read_text()
+start=old.index('        location = /_preview_auth')
+end=old.index('        location / { return 404; }')
+closed=old[:start]+old[end:]
+temp=work/'gate-nginx.closed'
+temp.write_text(closed)
+os.replace(temp,config)
+PY
+/usr/sbin/nginx -p "$work/" -c "$work/gate-nginx.conf" -t
+kill -HUP "$gatepid"
+python3 - <<'PY'
+import urllib.request,urllib.error,pathlib,time,os
+base='http://127.0.0.1:18767'
+cookie={'Cookie':'ve_preview='+os.environ['VALUE_PREVIEW_GATE_COOKIE']}
+def status(path):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(base+path,headers=cookie),timeout=5) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+for _ in range(20):
+    if status('/admin/')==404:
+        break
+    time.sleep(.25)
+for path in ['/admin/','/admin/assets/unknown.js','/api/v1/health','/api/v1/auth/login','/api/v1/admin/users']:
+    assert status(path)==404,path
+with urllib.request.urlopen(base+'/',timeout=5) as r:
+    assert r.read()==pathlib.Path('site/index.html').read_bytes()
+with urllib.request.urlopen('http://127.0.0.1:18765/api/v1/health',timeout=5) as r:
+    assert r.status==200
+print('Hosted route rollback proof: 5 routes closed; homepage bytes unchanged; inner service still healthy')
+PY
 echo 'Hosted gate proof finished; no public identity service or origin deployment'

@@ -51,11 +51,29 @@ jobs:
           (cd services/backend/src && composer install --no-interaction --prefer-dist --no-progress && composer check-platform-reqs)
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
           npx playwright install --with-deps chromium
-      - name: Verify real isolated Nginx and PHP-FPM stack
+      - name: Prepare and verify revision-bound preview candidate
+        run: |
+          set -eu
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          umask 077
+          bundle="$RUNNER_TEMP/admin-preview-candidate"
+          stage="$RUNNER_TEMP/admin-preview-stage"
+          mkdir "$bundle"
+          git archive "$GITHUB_SHA" services/backend/src services/backend/database/migrations | tar -x -C "$bundle"
+          cp -a apps/admin-console/dist "$bundle/admin"
+          cp apps/admin-console/package-lock.json "$bundle/package-lock.json"
+          cp services/backend/src/composer.lock "$bundle/services/backend/src/composer.lock"
+          printf '%s\n' "$GITHUB_SHA" > "$bundle/REVISION"
+          python3 deploy/admin-preview/package-proof.py "$bundle"
+          cp -a "$bundle" "$stage"
+          (cd "$stage/services/backend/src" && composer install --no-dev --no-interaction --prefer-dist --no-progress --no-scripts && composer check-platform-reqs --no-dev)
+          cmp "$bundle/services/backend/src/composer.lock" "$stage/services/backend/src/composer.lock"
+      - name: Verify real isolated Nginx and PHP-FPM stack from staged candidate
         env:
           DB_CONTAINER: ${{ job.services.mysql.id }}
           VALUE_DB_PORT: ${{ job.services.mysql.ports[3306] }}
           VALUE_PREVIEW_EVIDENCE: ${{ runner.temp }}/admin-preview-evidence
+          VALUE_PREVIEW_STAGE: ${{ runner.temp }}/admin-preview-stage
         run: bash deploy/admin-preview/verify.sh
       - name: Package verified frontend and resolved dependency metadata
         if: success()
@@ -71,6 +89,13 @@ jobs:
         with:
           name: admin-preview-verified-build
           path: ${{ runner.temp }}/admin-preview-package/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: admin-preview-candidate
+          path: ${{ runner.temp }}/admin-preview-candidate/
+          include-hidden-files: true
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
