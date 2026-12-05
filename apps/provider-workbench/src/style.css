@@ -3,3 +3,12 @@
 .login-wrap{min-height:100vh;display:grid;place-items:center;background:#edf2fa;padding:24px}.login-card{width:min(420px,100%);padding:16px}.login-card h1{color:#142b4d;margin:0;font-size:26px}.login-card p{margin:10px 0 20px}.login-card .ant-alert{margin-bottom:16px}
 
 .provider-notice{margin-bottom:16px}.provider-content{min-width:0}.provider-shell .ant-layout{min-width:0}@media(max-width:600px){.provider-shell .topbar{height:auto!important;min-height:56px;flex-wrap:wrap;gap:8px;padding:8px 12px!important}.provider-shell .brand b{font-size:15px}}
+
+/* Scoped provider accessibility adjustments; keep the existing brand and layout. */
+.login-card .ant-btn-primary:not(:disabled),.provider-shell .ant-menu-dark .ant-menu-item-selected{background-color:#0958d9;color:#fff}
+.login-card .ant-btn-primary:not(:disabled):hover{background-color:#0849b5;color:#fff}
+.provider-shell .ant-btn-link:not(:disabled){color:#0958d9}
+.provider-shell .ant-btn-link:not(:disabled):hover{color:#0849b5}
+.login-card .muted,.provider-content .ant-statistic-title,.provider-detail-drawer .ant-descriptions-item-label,.provider-detail-drawer .ant-empty-normal,.provider-detail-drawer .ant-empty-description{color:#595959}
+.provider-shell .ant-btn:focus-visible,.provider-detail-drawer .ant-btn:focus-visible,.login-card .ant-btn:focus-visible{outline:2px solid #0958d9;outline-offset:2px}
+@media(max-width:991px){.provider-shell .topbar{height:auto!important;min-height:56px;line-height:normal;flex-wrap:wrap;gap:8px;padding:8px 12px!important}.provider-shell .ant-card-head-wrapper{flex-wrap:wrap;gap:8px}.provider-shell .ant-card-extra{margin-inline-start:0}.provider-shell .brand{padding-inline:12px}}
