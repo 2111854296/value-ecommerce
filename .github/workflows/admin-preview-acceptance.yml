@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/admin-preview-acceptance.yml'
       - 'deploy/admin-preview/**'
+      - 'apps/admin-console/**'
   workflow_dispatch:
 permissions:
   contents: read

@@ -2,11 +2,8 @@ import React,{useState,useEffect} from 'react';
 import {Card,Form,Input,Button,Alert,Table,Tag,Space,Drawer,Descriptions,Spin} from 'antd';
 import {api,portal,livePages} from './api.mjs';
 const messageFor=e=>e.status===401?'登录凭据错误或会话已失效':e.status===403?'没有访问权限':e.status===422?'请核对输入信息':'服务暂不可用，请稍后重试';
-export function Login({title,onLogin}){
- const [busy,setBusy]=useState(false),[error,setError]=useState('');
- async function submit(values){setBusy(true);setError('');let token;try{const data=await api('auth/login',{body:{...values,portal}});token=data.access_token;if(typeof token!=='string'||! /^[a-f0-9]{64}$/.test(token))throw new Error('INVALID_TOKEN');const me=await api('auth/me',{token});if(me.portal!==portal)throw new Error('WRONG_PORTAL');onLogin({token,me});}catch(e){if(token)await api('auth/logout',{token,body:{}}).catch(()=>{});setError(messageFor(e));}finally{setBusy(false);}}
- return <main className="login-wrap"><Card className="login-card"><h1>价值电商平台</h1><p>{title} · 账户登录</p>{error&&<Alert type="error" showIcon message={error} role="alert"/>}<Form layout="vertical" onFinish={submit} requiredMark={false}><Form.Item label="账号" name="login" rules={[{required:true}]}><Input autoComplete="username" maxLength={100}/></Form.Item><Form.Item label="密码" name="password" rules={[{required:true}]}><Input.Password autoComplete="current-password" maxLength={72}/></Form.Item>{portal==='merchant'&&<Form.Item label="商家编号" name="merchant" rules={[{required:true}]}><Input maxLength={36}/></Form.Item>}<Button type="primary" htmlType="submit" aria-label="登录" autoInsertSpace={false} block loading={busy}>登录</Button></Form><p className="muted">使用已授权的账户。当前仪表盘指标仍为演示。</p></Card></main>;
-}
+export {Login} from './tech-login.jsx';
+
 const stateLabel=s=>({draft:'草稿',reserved:'已预占',cancelled:'已取消',expired:'已过期'}[s]??String(s??'—'));
 function OrderDetail({id,token,onClose,onExpired}){
  const [data,setData]=useState(null),[error,setError]=useState('');
