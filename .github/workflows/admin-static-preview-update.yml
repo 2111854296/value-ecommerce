@@ -1,0 +1,97 @@
+name: Admin Static Preview Update
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths: ['.github/workflows/admin-static-preview-update.yml','deploy/admin-static-update/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: value-ecommerce-admin-static-preview
+  cancel-in-progress: false
+jobs:
+  verify-package:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-preview-verified-build
+          run-id: 47479880903
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/pinned-admin
+      - name: Verify exact accepted artifact
+        run: python3 deploy/admin-static-update/release.py verify "$RUNNER_TEMP/pinned-admin"
+  origin-static-update:
+    needs: verify-package
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    steps:
+      - name: Confirm authorized project runner
+        run: |
+          set -eu
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3)'
+          test -f "$HOME/.local/share/value-ecommerce-admin-preview/.value-ecommerce-managed"
+          test -f "$HOME/.local/share/value-ecommerce-nginx/.value-ecommerce-managed"
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-preview-verified-build
+          run-id: 47479880903
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/admin-static-${{ github.run_id }}/package
+      - name: Update only verified static preview files under project lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/admin-static-$GITHUB_RUN_ID"
+          curl -fsS --connect-timeout 10 --max-time 30 "https://raw.githubusercontent.com/2111854296/value-ecommerce/$GITHUB_SHA/deploy/admin-static-update/release.py" -o "$work/release.py"
+          outer="$HOME/.local/share/value-ecommerce-nginx"
+          test ! -L "$outer/.publish.lock"
+          exec 9>"$outer/.publish.lock"
+          flock -x -w 30 9
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          test -O "$XDG_RUNTIME_DIR" && test -S "$XDG_RUNTIME_DIR/bus"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          python3 "$work/release.py" origin "$work/package"
+      - name: Clean temporary artifact files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/admin-static-$GITHUB_RUN_ID"
+  public-fidelity:
+    needs: origin-static-update
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 deploy/admin-static-update/release.py public
+  public-browser:
+    needs: origin-static-update
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Verify public login rendering without credentials
+        env:
+          EVIDENCE: ${{ runner.temp }}/new-admin-public-evidence
+        run: node deploy/origin-forwarding/public-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: new-admin-public-evidence
+          path: ${{ runner.temp }}/new-admin-public-evidence/
+          retention-days: 3
+          if-no-files-found: warn
