@@ -1,0 +1,26 @@
+name: Admin Preview Runtime Proof
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths:
+      - '.github/workflows/admin-preview-runtime-proof.yml'
+      - 'deploy/admin-preview/rootless-runtime-proof.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-admin-preview-runtime-proof
+  cancel-in-progress: false
+jobs:
+  user-runtime-feasibility:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh authenticated package indexes on disposable runner
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo apt-get update -q
+      - name: Native extracted runtime, private FPM socket and synthetic MySQL migration proof
+        run: bash deploy/admin-preview/rootless-runtime-proof.sh
