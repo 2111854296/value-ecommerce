@@ -21,7 +21,7 @@ final class CatalogDraftInput
             self::invalid('body');
         }
         if (!$body instanceof stdClass) self::invalid('body');
-        self::fields($body, ['merchant_public_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','idempotency_key','product_id','draft_id','expected_version'], 'body');
+        self::fields($body, ['merchant_public_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','idempotency_key','product_id','draft_id','expected_version','attributes'], 'body');
         $product = $body->product_id ?? null;
         $version = $body->expected_version ?? null;
         $draft = $body->draft_id ?? null;
@@ -55,7 +55,7 @@ final class CatalogDraftInput
                 'list_price'=>isset($sku->list_price) ? self::money($sku->list_price, 'list_price') : null,
             ];
         }
-        return [
+        $result = [
             'merchant_public_id'=>self::ascii($body->merchant_public_id ?? null, '/\A[A-Za-z0-9_-]{1,36}\z/D', 'merchant_public_id'),
             'category_id'=>self::id($body->category_id ?? null, 'category_id'),
             'platform_category_id'=>self::id($body->platform_category_id ?? null, 'platform_category_id'),
@@ -70,6 +70,37 @@ final class CatalogDraftInput
             'draft_id'=>$draft === null ? null : self::id($draft, 'draft_id'),
             'expected_version'=>$version === null ? null : self::id($version, 'expected_version'),
         ];
+        // Preserve legacy normalized bytes and idempotency hashes when the extension is absent.
+        if (property_exists($body,'attributes')) $result['attributes']=self::attributes($body->attributes);
+        return $result;
+    }
+
+    public static function attributes(mixed $value): array
+    {
+        if (!$value instanceof stdClass) self::invalid('attributes');
+        self::fields($value,['spu_code','barcode','search_keywords','manufacturer_name','origin_country_code','warranty_summary','parameters'],'attributes');
+        $out=[];
+        foreach (['spu_code'=>64,'barcode'=>64,'search_keywords'=>500,'manufacturer_name'=>160,'warranty_summary'=>500] as $key=>$limit) {
+            $out[$key]=self::plain($value->$key??null,$limit,'attributes.'.$key,true);
+        }
+        $out['origin_country_code']=isset($value->origin_country_code)?self::ascii($value->origin_country_code,'/\A[A-Z]{2}\z/D','attributes.origin_country_code'):null;
+        $parameters=property_exists($value,'parameters')?$value->parameters:[];
+        if (!is_array($parameters)||count($parameters)>50) self::invalid('attributes.parameters');
+        $out['parameters']=[];
+        $names=[];
+        foreach ($parameters as $p) {
+            if (!$p instanceof stdClass) self::invalid('attributes.parameter');
+            self::fields($p,['parameter_name','parameter_value'],'attributes.parameter');
+            $name=self::plain($p->parameter_name??null,120,'attributes.parameter_name');
+            $v=self::plain($p->parameter_value??null,500,'attributes.parameter_value');
+            // Exact Unicode and ASCII case-insensitive duplicates are rejected.
+            // Final database collation uniqueness must also be validated before publication.
+            $key=strtolower($name);
+            if (isset($names[$key])) self::invalid('attributes.parameter_name');
+            $names[$key]=true;
+            $out['parameters'][]=['parameter_name'=>$name,'parameter_value'=>$v];
+        }
+        return $out;
     }
 
     private static function fields(stdClass $object, array $allowed, string $field): void

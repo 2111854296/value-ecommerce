@@ -34,6 +34,12 @@ final class CatalogDraftService
             $current=self::q($db,'SELECT CAST(product_id AS CHAR) AS product_id,CAST(revision AS CHAR) AS revision FROM catalog_product_drafts WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$draft])->fetch();
             if (!$current || $current['product_id']!==$product) self::fail('NOT_FOUND');
             if ($current['revision']!==$input['expected_version']) self::fail('VERSION_CONFLICT');
+            // A legacy editor must not silently overwrite extension fields with an older shape.
+            $old=self::q($db,'SELECT payload FROM catalog_product_draft_revisions WHERE merchant_id=? AND draft_id=? AND revision=? FOR UPDATE',[$merchant,$draft,$current['revision']])->fetchColumn();
+            if ($old===false) throw new \RuntimeException('Missing draft revision');
+            $previous=json_decode($old,true,16,JSON_THROW_ON_ERROR);
+            if (!is_array($previous)) throw new \RuntimeException('Invalid draft revision');
+            if (array_key_exists('attributes',$previous)&&!array_key_exists('attributes',$input)) self::fail('ATTRIBUTES_REQUIRED');
         }
         if ($product!==null) {
             if (self::q($db,'SELECT id FROM products WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$product])->fetchColumn()===false) self::fail('NOT_FOUND');
@@ -42,6 +48,10 @@ final class CatalogDraftService
         if (self::q($db,'SELECT id FROM product_categories WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$input['category_id']])->fetchColumn()===false) self::fail('NOT_FOUND');
         if (self::q($db,'SELECT leaf.id FROM platform_catalog_categories leaf JOIN platform_catalog_categories parent ON parent.id=leaf.parent_id JOIN platform_catalog_categories root ON root.id=parent.parent_id AND root.parent_id IS NULL WHERE leaf.id=? AND NOT EXISTS (SELECT 1 FROM platform_catalog_categories child WHERE child.parent_id=leaf.id) FOR UPDATE',[$input['platform_category_id']])->fetchColumn()===false) self::fail('INVALID_CATEGORY');
         if ($input['brand_id']!==null && self::q($db,'SELECT id FROM catalog_brands WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$input['brand_id']])->fetchColumn()===false) self::fail('NOT_FOUND');
+        if (isset($input['attributes']['spu_code'])) {
+            $existing=self::q($db,'SELECT CAST(id AS CHAR) FROM products WHERE merchant_id=? AND spu_code=? FOR UPDATE',[$merchant,$input['attributes']['spu_code']])->fetchColumn();
+            if ($existing!==false && $existing!==$product) self::fail('SPU_CODE_CONFLICT');
+        }
         foreach ($input['skus'] as $sku) {
             if ($sku['id']!==null && self::q($db,'SELECT id FROM product_skus WHERE merchant_id=? AND product_id=? AND id=? FOR UPDATE',[$merchant,$product,$sku['id']])->fetchColumn()===false) self::fail('NOT_FOUND');
             $existing=self::q($db,'SELECT CAST(id AS CHAR) FROM product_skus WHERE merchant_id=? AND sku_code=? FOR UPDATE',[$merchant,$sku['sku_code']])->fetchColumn();

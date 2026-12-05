@@ -76,6 +76,14 @@ final class CatalogDraftRead
             }
             $out['skus'][]=$row;
         }
+        if (array_key_exists('attributes',$payload)) {
+            try {
+                // Revalidate stored metadata; do not expose unexpected keys or malformed data.
+                $out['attributes']=CatalogDraftInput::attributes(json_decode(json_encode($payload['attributes'],JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR));
+            } catch (InvalidArgumentException|\JsonException $e) {
+                throw new \RuntimeException('Invalid stored draft attributes',0,$e);
+            }
+        }
         return $out;
     }
 

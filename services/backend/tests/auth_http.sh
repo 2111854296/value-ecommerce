@@ -113,9 +113,10 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test "$(docker inspect -f '{{.Config.Image}}' "$DB_CONTAINER")" = mysql:5.7.44
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/020_catalog_product_drafts.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "INSERT INTO catalog_brands(id,merchant_id,brand_code,brand_name) VALUES(801,101,'ci-brand-a','Brand A'),(802,102,'ci-brand-b','Brand B')"
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE products SET spu_code='CI-LIVE-SPU' WHERE merchant_id=101 AND id=101"
 fi
 catalog_snapshot() {
-  docker exec -i "$DB_CONTAINER" mysqldump -uroot --compact --skip-lock-tables --no-create-info value_ecommerce_ci products product_skus inventory orders order_items | sha256sum
+  docker exec -i "$DB_CONTAINER" mysqldump -uroot --compact --skip-lock-tables --no-create-info value_ecommerce_ci products product_skus inventory orders order_items $(if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then printf '%s' 'product_parameters product_options product_option_values product_sku_option_values product_media'; fi) | sha256sum
 }
 catalog_before="$(catalog_snapshot)"
 python3 ../tests/catalog_draft_http.py

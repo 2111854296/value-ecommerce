@@ -98,7 +98,11 @@ else:
     assert created['revision']=='1' and created['replayed'] is False
     assert save(200)==dict(created,replayed=True)
     assert save(409,{'name':'不同请求'})['code']=='IDEMPOTENCY_CONFLICT'
-    update={'draft_id':created['draft_id'],'expected_version':'1','idempotency_key':'catalog-ci-update-001','name':'CI 新版本'}
+    attributes={'spu_code':'CI-SPU-DRAFT','barcode':'0012345678905','search_keywords':'测试 商品','manufacturer_name':'CI 生产商','origin_country_code':'CN','warranty_summary':'CI 保障','parameters':[{'parameter_name':'净含量','parameter_value':'500g'},{'parameter_name':'储存方式','parameter_value':'阴凉处'}]}
+    save(422,{'attributes':{'cost_price':'0.01'}})
+    assert save(409,{'attributes':{'spu_code':'CI-LIVE-SPU'}})['code']=='SPU_CODE_CONFLICT'
+    save(422,{'attributes':{'parameters':[{'parameter_name':'size','parameter_value':'S'},{'parameter_name':'SIZE','parameter_value':'M'}]}})
+    update={'draft_id':created['draft_id'],'expected_version':'1','idempotency_key':'catalog-ci-update-001','name':'CI 新版本','attributes':attributes}
     updated=save(200,update)
     assert updated==dict(created,revision='2')
     detail='/detail'+a+'&draft_id='+created['draft_id']
@@ -107,7 +111,11 @@ else:
     assert latest['payload']['skus'][0]['price']=='12.50'
     assert latest['payload']['skus'][0]['list_price']=='999999999999.99'
     assert set(latest)=={'draft_id','revision','payload','truncated'}
-    assert set(latest['payload'])=={'merchant_public_id','product_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus'}
+    assert set(latest['payload'])=={'merchant_public_id','product_id','category_id','platform_category_id','brand_id','name','subtitle','summary','unit_name','skus','attributes'}
+    assert latest['payload']['attributes']==attributes
+    assert save(409,{'draft_id':created['draft_id'],'expected_version':'2','idempotency_key':'catalog-ci-legacy-001'})['code']=='ATTRIBUTES_REQUIRED'
+    assert read(detail,200)==latest
+    assert save(409,dict(update,attributes=dict(attributes,barcode='0012345678906')))['code']=='IDEMPOTENCY_CONFLICT'
     read('/detail'+b+'&draft_id='+created['draft_id'],404)
     read(detail+'&revision=1',422)
     assert save(200,update)==dict(updated,replayed=True)
@@ -122,6 +130,7 @@ else:
     existing=read(prepare,200)
     assert existing['draft_id']==saved['draft_id'] and existing['revision']=='1'
     assert existing['payload']['skus'][0]['price']=='15.00'
+    assert 'attributes' not in existing['payload']
     assert read('/detail'+a+'&draft_id='+saved['draft_id'],200)==existing
     page1=read(a+'&page_size=1&page=1',200)
     page2=read(a+'&page_size=1&page=2',200)

@@ -67,4 +67,17 @@ reject($base+['expected_version'=>'1']);
 reject($base+['product_id'=>null,'expected_version'=>null]);
 rejectRaw('[]'); rejectRaw('null'); rejectRaw('{'); rejectRaw(str_repeat(' ',65537));
 $max=$base; $max['name']=str_repeat('字',200); check(parse($max)['name']===$max['name']);
+// Extension is opt-in; old request hashes and normalized shape are unchanged.
+check(!array_key_exists('attributes',parse($base)));
+$attrs=['spu_code'=>'SPU-001','barcode'=>'0012345678905','search_keywords'=>'苹果 水果','manufacturer_name'=>'合成生产商','origin_country_code'=>'CN','warranty_summary'=>'合成保障摘要','parameters'=>[['parameter_name'=>'净含量','parameter_value'=>'500g'],['parameter_name'=>'储存方式','parameter_value'=>'阴凉处']]];
+check(parse($base+['attributes'=>$attrs])['attributes']===$attrs);
+foreach ([null,[],1,'bad'] as $v) reject($base+['attributes'=>$v]);
+foreach (['cost_price','status','review_status','cover_key','merchant_id','inventory','description_html'] as $key) reject($base+['attributes'=>[$key=>'x']]);
+foreach (['cn','CHN','1A',' CN',1] as $v) reject($base+['attributes'=>['origin_country_code'=>$v]]);
+foreach (['spu_code'=>65,'barcode'=>65,'search_keywords'=>501,'manufacturer_name'=>161,'warranty_summary'=>501] as $key=>$n) {
+    reject($base+['attributes'=>[$key=>str_repeat('字',$n)]]);
+    reject($base+['attributes'=>[$key=>'<script>']]);
+}
+foreach ([null,1,'bad',array_fill(0,51,['parameter_name'=>'x','parameter_value'=>'y']),[['parameter_name'=>'x']], [['parameter_name'=>'x','parameter_value'=>'y','id'=>1]], [['parameter_name'=>'x','parameter_value'=>1]], [['parameter_name'=>'x','parameter_value'=>'y'],['parameter_name'=>'X','parameter_value'=>'z']], [['parameter_name'=>'净含量','parameter_value'=>'a'],['parameter_name'=>'净含量','parameter_value'=>'b']], [['parameter_name'=>str_repeat('字',121),'parameter_value'=>'x']], [['parameter_name'=>'x','parameter_value'=>str_repeat('字',501)]]] as $v) reject($base+['attributes'=>['parameters'=>$v]]);
+$empty=parse($base+['attributes'=>(object)[]]);check($empty['attributes']['parameters']===[]&&$empty['attributes']['spu_code']===null);
 echo "Catalog draft input: $count assertions passed (validation only)\n";
