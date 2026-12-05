@@ -134,13 +134,13 @@ python3 ../tests/catalog_draft_http.py
 python3 ../tests/catalog_image_http.py
 test "$(catalog_snapshot)" = "$catalog_before"
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
-  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_drafts')" = 2
-  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_draft_revisions')" = 4
-  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft' AND action_code='save_draft'")" = 4
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_drafts')" = 3
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_product_draft_revisions')" = 5
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft' AND action_code='save_draft'")" = 5
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM catalog_product_draft_revisions WHERE JSON_UNQUOTE(JSON_EXTRACT(payload,'$.skus[0].price'))='12.50'")" = 2
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e 'SELECT COUNT(*) FROM catalog_image_assets')" = 2
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='value_ecommerce_ci' AND TABLE_NAME='catalog_image_assets' AND DATA_TYPE IN ('blob','tinyblob','mediumblob','longblob','binary','varbinary')")" = 0
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_image_asset' AND action_code='upload_image'")" = 2
   echo 'Catalog upload persistence: 2 tenant-scoped path/metadata records, 2 audit events, zero binary DB columns'
-  echo 'Catalog draft persistence: 2 drafts, 4 revision records, 4 audit events; original product, SKU, inventory, order and media dumps unchanged'
+  echo 'Catalog draft persistence: 3 drafts, 5 revision records, 5 audit events; original product, SKU, inventory, order and media dumps unchanged'
 fi

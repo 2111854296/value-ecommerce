@@ -194,7 +194,7 @@ final class CatalogDraftInput
     // No URL, upload, filesystem access, file deletion or publication.
     private static function imageKey(mixed $value): string
     {
-        return self::ascii($value,'/\Ademo-products\/[a-z0-9-]{1,80}\.jpg\z/D','media.object_key');
+        return self::ascii($value,'/\A(?:demo-products\/[a-z0-9-]{1,80}\.jpg|catalog-images\/[0-9a-f]{32}\.(?:jpg|png))\z/D','media.object_key');
     }
 
     public static function media(mixed $value,array $skus): array

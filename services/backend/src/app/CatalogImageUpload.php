@@ -67,6 +67,54 @@ final class CatalogImageUpload
         if (is_link($path)||!is_file($path)||filesize($path)!==(int)$row['byte_size']||hash_file('sha256',$path)!==$row['content_sha256']) throw new \RuntimeException('Image file unavailable or corrupt');
     }
 
+    /**
+     * Bounded read, verified against the registry before use or delivery.
+     * Never resolve a client-supplied absolute path or remote URL.
+     */
+    public static function checkedBytes(array $row): string
+    {
+        $mime=$row['mime_type'];
+        $size=(int)$row['byte_size'];
+        $key=$row['object_key'];
+        if ($size<1||$size>self::MAX_BYTES||!in_array($mime,['image/jpeg','image/png'],true)
+            ||!str_ends_with($key,$mime==='image/png'?'.png':'.jpg')) throw new \RuntimeException('Invalid stored image metadata');
+        $path=self::path(self::root(),$key);
+        clearstatcache(true,$path);
+        if (is_link($path)||!is_file($path)) throw new \RuntimeException('Image unavailable');
+        $bytes=@file_get_contents($path,false,null,0,self::MAX_BYTES+1);
+        if ($bytes===false||strlen($bytes)!==$size||!hash_equals($row['content_sha256'],hash('sha256',$bytes))) throw new \RuntimeException('Image unavailable or corrupt');
+        return $bytes;
+    }
+
+    public static function registered(PDO $db,string $merchant,string $key,bool $lock=false): array
+    {
+        if (!preg_match('/\Acatalog-images\/[0-9a-f]{32}\.(?:jpg|png)\z/D',$key)) self::invalid();
+        $row=self::q($db,'SELECT object_key,mime_type,width_px,height_px,byte_size,content_sha256 FROM catalog_image_assets WHERE merchant_id=? AND object_key=?'.($lock?' FOR UPDATE':''),[$merchant,$key])->fetch();
+        if (!$row) throw new DomainException('NOT_FOUND');
+        return $row;
+    }
+
+    public static function read(PDO $db,array $query,bool $content): array
+    {
+        $allowed=$content?['merchant_public_id','object_key']:['merchant_public_id'];
+        if (array_diff(array_keys($query),$allowed)!==[]||!isset($query['merchant_public_id'])||!is_string($query['merchant_public_id'])||!preg_match('/\A[A-Za-z0-9_-]{1,36}\z/D',$query['merchant_public_id'])) self::invalid();
+        self::q($db,'SELECT id FROM catalog_image_assets LIMIT 0');
+        $merchant=self::q($db,'SELECT CAST(id AS CHAR) FROM merchants WHERE public_id=? AND status=1',[$query['merchant_public_id']])->fetchColumn();
+        if ($merchant===false) throw new DomainException('NOT_FOUND');
+        if ($content) {
+            if (!isset($query['object_key'])||!is_string($query['object_key'])) self::invalid();
+            $row=self::registered($db,$merchant,$query['object_key']);
+            return ['mime_type'=>$row['mime_type'],'bytes'=>self::checkedBytes($row)];
+        }
+        // Metadata only. File availability is established on authorized content read.
+        $items=self::q($db,'SELECT object_key,mime_type,width_px,height_px,byte_size,content_sha256 FROM catalog_image_assets WHERE merchant_id=? ORDER BY id DESC LIMIT 101',[$merchant])->fetchAll();
+        $truncated=count($items)>100;
+        $items=array_slice($items,0,100);
+        foreach ($items as &$row) foreach (['width_px','height_px','byte_size'] as $field) $row[$field]=(int)$row[$field];
+        unset($row);
+        return ['items'=>$items,'truncated'=>$truncated];
+    }
+
     private static function write(string $path,string $bytes): void
     {
         // Exclusive creation; no original filename, path from user or overwrite.

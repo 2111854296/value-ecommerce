@@ -148,4 +148,10 @@ $bad=$media;$bad['sku_images'][0]['sku_code']='OTHER';reject($base+['media'=>$ba
 $bad=$media;$bad['sku_images'][0]['sku_code']='DRAFT-B';reject($base+['media'=>$bad]);
 $bad=$media;$bad['sku_images'][0]['object_key']=null;reject($base+['media'=>$bad]);
 $bad=$media;$bad['upload_url']='https://example.com';reject($base+['media'=>$bad]);
+$uploaded='catalog-images/'.str_repeat('a',32).'.png';
+$next=$media;$next['cover_key']=$uploaded;$next['gallery'][0]['object_key']=$uploaded;
+check(parse($base+['media'=>$next])['media']===$next);
+foreach (['catalog-images/../x.png','catalog-images/'.str_repeat('a',31).'.png','catalog-images/'.str_repeat('A',32).'.png','catalog-images/'.str_repeat('a',32).'.svg','catalog-images/'.str_repeat('a',32).'.jpg?x=1'] as $key) {
+    $bad=$media;$bad['cover_key']=$key;reject($base+['media'=>$bad]);
+}
 echo "Catalog draft input: $count assertions passed (validation only)\n";

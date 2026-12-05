@@ -19,8 +19,18 @@ final class CatalogDraftService
     {
         $keys=array_merge($media['cover_key']===null?[]:[$media['cover_key']],array_column($media['gallery'],'object_key'),array_column($media['detail'],'object_key'),array_column($media['sku_images'],'object_key'));
         // A key with safe syntax alone is NOT proof of ownership or file existence.
-        // In this phase, reuse only rows already associated with the same product.
+        // Uploaded assets must belong to the same merchant and have intact bytes.
+        // Legacy demo keys remain scoped to existing associations of this product.
         foreach (array_unique($keys) as $key) {
+            if (str_starts_with($key,'catalog-images/')) {
+                try {
+                    $asset=CatalogImageUpload::registered($db,$merchant,$key,true);
+                    CatalogImageUpload::checkedBytes($asset);
+                } catch (DomainException $e) {
+                    self::fail('MEDIA_NOT_AVAILABLE');
+                }
+                continue;
+            }
             if ($product===null) self::fail('MEDIA_NOT_AVAILABLE');
             $args=[$merchant,$product,$key];
             $found=self::q($db,'SELECT id FROM products WHERE merchant_id=? AND id=? AND BINARY cover_key=? FOR UPDATE',$args)->fetchColumn()!==false

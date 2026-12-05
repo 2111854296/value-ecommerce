@@ -92,3 +92,6 @@ Route::miss(function () {
 
 require_once dirname(__DIR__) . '/app/CatalogImageUpload.php';
 Route::post('api/v1/admin/products/v2/images/upload', function (\think\Request $request) { return \app\AuthApi::uploadCatalogImage($request); });
+
+Route::get('api/v1/admin/products/v2/images', function (\think\Request $request) { return \app\AuthApi::readCatalogImage($request,false); });
+Route::get('api/v1/admin/products/v2/images/content', function (\think\Request $request) { return \app\AuthApi::readCatalogImage($request,true); });
