@@ -36,7 +36,10 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-CI-33全部通过。用户新增管理员后台预览网址交付门槛，优先AD-PREVIEW-01只读环境预检。查询Admin Preview Preflight的实际Run/Job和日志，核实公网、源站及工具，失败先排查阻塞；预检并非部署。详见docs/development/admin-console/PREVIEW_DEPLOYMENT.md；APP最后开发，原图不变。
+CI-33全部通过。用户新增管理员后台预览网址交付门槛，优先AD-PREVIEW-01只读环境预检。实际受测Commit `4ed65bcc3b76222774ddd743964527b70ad0430b`，[Admin Preview Preflight Run 47467575064](https://github.com/2111854296/value-ecommerce/actions/runs/47467575064)，交接时实际Job状态：
+- public-homepage 145508080048: completed/success
+- source-readiness 145508080301: completed/success
+下一窗口实时查询Run/Job及真实日志；源站、公网和运行时预检成功后推进隔离测试后台部署，失败先排查；不可重复运行，不覆盖首页或连接生产数据库。拟定网址 https://b.aikissgo.com/admin/ 尚未开通验证。详见docs/development/admin-console/PREVIEW_DEPLOYMENT.md；APP最后开发，原图不变。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
