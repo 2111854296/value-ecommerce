@@ -1,0 +1,90 @@
+name: Origin Admin Test Deployment
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths:
+      - '.github/workflows/origin-admin-test-deployment.yml'
+      - 'deploy/origin-admin/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-origin-admin-test-deployment
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - name: Build runtime and admin application
+        id: package
+        run: |
+          sudo apt-get update -q
+          bash deploy/origin-admin/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: origin-admin-runtime
+          path: ${{ runner.temp }}/origin-admin.tar.gz
+          retention-days: 1
+  deploy:
+    needs: build
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 12
+    steps:
+      - name: Confirm intended origin runner
+        run: test "$RUNNER_NAME" = value-ecommerce-linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: origin-admin-runtime
+          path: ${{ runner.temp }}/origin-admin-${{ github.run_id }}
+      - name: Deploy actual isolated admin test stack
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          set -eu
+          work="$RUNNER_TEMP/origin-admin-$GITHUB_RUN_ID"
+          trap 'rm -rf "$work"' EXIT
+          archive="$work/origin-admin.tar.gz"
+          test "$(sha256sum "$archive" | cut -d' ' -f1)" = "$DIGEST"
+          tar -xOzf "$archive" ./deploy.sh > "$work/deploy.sh"
+          bash "$work/deploy.sh" "$archive" "$DIGEST"
+  public:
+    needs: deploy
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: External HTTPS admin acceptance
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, re
+          base='https://b.aikissgo.com'
+          with urllib.request.urlopen(base+'/admin/',timeout=15) as r:
+              assert r.status==200
+              html=r.read().decode()
+          assets=re.findall(r'(?:src|href)="(/admin/assets/[^"]+)"',html)
+          assert assets
+          for path in assets:
+              with urllib.request.urlopen(base+path,timeout=15) as r:
+                  assert r.status==200 and r.read()
+          try:
+              urllib.request.urlopen(base+'/api/v1/admin/users',timeout=15)
+              raise AssertionError('Anonymous admin API access')
+          except urllib.error.HTTPError as e:
+              assert e.code==401
+          print('Public HTTPS admin page, static assets and anonymous API 401 verified')
+          PY
