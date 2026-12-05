@@ -35,4 +35,4 @@ B2 首四页及 B3 组合稿方向经用户确认；应用户要求改为六张�
 | 订单详情 | [B3-05](b3-05-order-detail-hd-v01.png) | 1584079 | `24c25ec234519d588727a5337e84c9c5f906c3556abf7c49c99cde1026cfe682` | `421f30c10bee28db4543f0666fdbfb278132db66` |
 | 申请售后 | [B3-06](b3-06-after-sales-hd-v01.png) | 1612438 | `b4e486335fcc778c0f95ca94329289cdd52f44fb8b91875cf7f6a3c8c3271fc0` | `468c187b5834e9cad32dc34f593df9cb951e47eb` |
 
-传输：本地原图生成 Git binary patch，独立仓库 git apply --check / git apply 后逐字节比较一致；恢复原始字节 Base64 文本分段中转、Git Blob API 创建匹配。提交后回读校验另记。未重新生成、压缩、裁切或转码。下一批 B4 贡献值及代金券，采用独立高清页面。
+传输：本地原图生成 Git binary patch，独立仓库 git apply --check / git apply 后逐字节比较一致；恢复原始字节 Base64 文本分段中转、Git Blob API 创建匹配。提交后以归档 Commit `8088decfcbadbafe0e5caff602714474c2e26840` 对六张文件逐个 fetch_file(base64)，完整解码后复算 SHA-256、核对字节数和 Git Blob SHA，6/6 一致（PASS）。未重新生成、压缩、裁切或转码。下一批 B4 贡献值及代金券，采用独立高清页面。
