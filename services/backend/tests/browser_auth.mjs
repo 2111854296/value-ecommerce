@@ -119,15 +119,23 @@ try{
  await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
  assert.equal(await admin.getByLabel('每页条数',{exact:true}).inputValue(),'20');checks++;
  // Independent product editor, using real API and isolated synthetic database.
+ const merchantOptions=admin.waitForResponse(r=>{const u=new URL(r.url());return u.pathname.endsWith('/admin/products/v2/drafts/options')&&u.searchParams.get('kind')==='merchant';});
  await admin.getByRole('button',{name:'新增商品',exact:true}).click();
+ const merchantOptionsResponse=await merchantOptions;
+ assert.equal(merchantOptionsResponse.status(),isV2?200:503,'merchant options HTTP status');
+ if(isV2){const d=(await merchantOptionsResponse.json()).data;assert.ok(d.items.some(i=>i.value==='ci-shop-a'),'merchant options contain the expected tenant');}
  const editor=admin.getByTestId('catalog-editor');
  await editor.getByRole('heading',{name:'新增商品',exact:true}).waitFor();
  assert.equal(await admin.locator('.ant-drawer,.ant-modal').count(),0);
  if(isV2){
-  await editor.getByLabel('所属商家',{exact:true}).selectOption('ci-shop-a');
-  await editor.getByLabel('商家分类',{exact:true}).selectOption('101');
-  await editor.getByLabel('平台三级分类',{exact:true}).selectOption('703');
-  await editor.getByLabel('品牌',{exact:true}).selectOption('801');
+  const tenantCategories=admin.waitForResponse(r=>{const u=new URL(r.url());return u.pathname.endsWith('/admin/products/v2/drafts/options')&&u.searchParams.get('kind')==='merchant_category'&&u.searchParams.get('merchant_public_id')==='ci-shop-a';});
+  const tenantBrands=admin.waitForResponse(r=>{const u=new URL(r.url());return u.pathname.endsWith('/admin/products/v2/drafts/options')&&u.searchParams.get('kind')==='brand'&&u.searchParams.get('merchant_public_id')==='ci-shop-a';});
+  await editor.getByRole('combobox',{name:'所属商家',exact:true}).selectOption('ci-shop-a');
+  assert.equal((await tenantCategories).status(),200,'tenant category options HTTP status');
+  assert.equal((await tenantBrands).status(),200,'tenant brand options HTTP status');
+  await editor.getByRole('combobox',{name:'商家分类',exact:true}).selectOption('101');
+  await editor.getByRole('combobox',{name:'平台三级分类',exact:true}).selectOption('703');
+  await editor.getByRole('combobox',{name:'品牌',exact:true}).selectOption('801');
   await editor.getByLabel('商品名称',{exact:true}).fill('Browser draft product');
   await editor.getByLabel('SKU编码 1',{exact:true}).fill('BROWSER-DRAFT-A');
   await editor.getByLabel('目录价格 1',{exact:true}).fill('12.50');

@@ -9,7 +9,7 @@ const errorText=e=>e.status===503?'商品草稿服务暂不可用（数据库或
 const money=/^(0|[1-9][0-9]{0,11})\.[0-9]{2}$/;
 function query(values){return '?'+new URLSearchParams(values).toString();}
 function Option({label,value,onChange,items,disabled,required}){
- return <label className="editor-field">{label}<select value={value||''} onChange={e=>onChange(e.target.value)} disabled={disabled} required={required}><option value="">请选择</option>{value&&!items.some(i=>i.value===value)&&<option value={value} disabled>当前值 {value}（未在可选范围）</option>}{items.map(i=><option key={i.value} value={i.value}>{i.label}</option>)}</select></label>;
+ return <label className="editor-field">{label}<select aria-label={label} value={value||''} onChange={e=>onChange(e.target.value)} disabled={disabled} required={required}><option value="">请选择</option>{value&&!items.some(i=>i.value===value)&&<option value={value} disabled>当前值 {value}（未在可选范围）</option>}{items.map(i=><option key={i.value} value={i.value}>{i.label}</option>)}</select></label>;
 }
 async function options(kind,merchant,token,signal){
  const items=[];
