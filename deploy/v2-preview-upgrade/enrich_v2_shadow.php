@@ -1,14 +1,17 @@
 <?php
-// Only a fresh, isolated GitHub-hosted synthetic V2 database. No credential or finance changes.
+// Only the dedicated origin runner's independent synthetic V2 candidate. Never the live schema.
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'||getenv('RUNNER_NAME')!=='value-ecommerce-linux'||getenv('VALUE_DB_NAME')!=='value_ecommerce_preview_v2_candidate'||getenv('VALUE_DB_USER')!=='ve_v2_candidate_seed'||getenv('VALUE_DB_PORT')!=='18766')exit(1);
 $catalog=json_decode((string)file_get_contents(__DIR__.'/fixtures/demo_catalog_v2.json'),true,512,JSON_THROW_ON_ERROR);
 $assets=json_decode((string)file_get_contents($argv[1].'/SOURCES.json'),true,512,JSON_THROW_ON_ERROR);
 function must(bool $v):void{if(!$v)throw new RuntimeException('Synthetic fixture verification failed');}
 function q(PDO $db,string $sql,array $args=[]):PDOStatement{$s=$db->prepare($sql);$s->execute($args);return $s;}
-must(count($catalog['groups'])===12&&count($assets)===10);
+must(count($catalog['groups'])===12&&count($assets)===10&&$assets===$catalog['photos']);
 foreach($assets as $asset){$file=$argv[1].'/'.$asset['file'];$size=getimagesize($file);must($size!==false&&$size[0]===800&&$size[1]===800&&$size[2]===IMAGETYPE_JPEG&&hash_file('sha256',$file)===$asset['sha256']);}
 $db=new PDO('mysql:host=127.0.0.1;port='.getenv('VALUE_DB_PORT').';dbname=value_ecommerce_preview_v2_candidate;charset=utf8mb4','ve_v2_candidate_seed',(string)getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
+must($db->query('SELECT DATABASE()')->fetchColumn()==='value_ecommerce_preview_v2_candidate');
+try{$db->query('SELECT COUNT(*) FROM value_ecommerce_preview.users');throw new RuntimeException('Candidate account can read live schema');}catch(PDOException $e){must(in_array($e->errorInfo[1]??0,[1044,1142],true));}
+echo "Candidate account live schema access denied\n";
 must((int)$db->query('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()')->fetchColumn()===143);
 must((int)$db->query("SELECT COUNT(*) FROM users WHERE id BETWEEN 600001 AND 600240 AND public_id LIKE 'DEMO-U-%' AND display_name IS NULL")->fetchColumn()===240);
 must((int)$db->query('SELECT COUNT(*) FROM platform_catalog_categories')->fetchColumn()===0);

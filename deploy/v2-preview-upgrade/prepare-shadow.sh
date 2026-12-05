@@ -93,8 +93,10 @@ candidate_user=ve_v2_candidate_seed
 test "$(client -NB -e "SELECT COUNT(*) FROM mysql.user WHERE User='$candidate_user'")" = 0
 pass=$(openssl rand -hex 32)
 printf '::add-mask::%s\n' "$pass"
-client -e "CREATE USER '$candidate_user'@'127.0.0.1' IDENTIFIED BY '$pass'; GRANT SELECT,INSERT,UPDATE ON $target.* TO '$candidate_user'@'127.0.0.1'"
+client -e "CREATE USER '$candidate_user'@'127.0.0.1' IDENTIFIED BY '$pass'"
 seed_user_created=1
+client -e "GRANT SELECT,INSERT,UPDATE ON $target.* TO '$candidate_user'@'127.0.0.1'"
+echo 'Temporary seed account scoped to independent candidate'
 VALUE_DB_NAME="$target" VALUE_DB_USER="$candidate_user" VALUE_DB_PASSWORD="$pass" VALUE_DB_PORT=18766 PHP_INI_SCAN_DIR= LD_LIBRARY_PATH="$base/release/php-lib" "$base/release/bin/php" -c "$base/run/php.ini" -d display_errors=0 "$bundle/enrich_v2_shadow.php" "$media"
 client -e "DROP USER '$candidate_user'@'127.0.0.1'"
 seed_user_created=0

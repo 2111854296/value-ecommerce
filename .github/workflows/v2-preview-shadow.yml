@@ -33,11 +33,18 @@ jobs:
           trap 'docker rm "$cid" >/dev/null' EXIT
           bin=$(docker run --rm --entrypoint sh mysql:5.7.44 -c 'command -v mysqldump')
           docker cp -L "$cid:$bin" "$d/mysqldump"
-          docker run --rm --entrypoint sh mysql:5.7.44 -c "ldd '$bin'" | awk '$2=="=>" && $3 ~ /^\\// {print $1,$3}' | while read -r n f; do
+          # Use substr instead of slash-escaped regex; verify the extracted dependency list.
+          docker run --rm --entrypoint sh mysql:5.7.44 -c "ldd '$bin'" > "$d/client.ldd"
+          awk '$2=="=>" && substr($3,1,1)=="/" {print $1,$3}' "$d/client.ldd" > "$d/client-libs.txt"
+          test -s "$d/client-libs.txt"
+          while read -r n f; do
             case "$n" in libc.so.*|libm.so.*|libpthread.so.*|libdl.so.*|librt.so.*|libresolv.so.*|libnss_*|ld-linux*) continue;; esac
             docker cp -L "$cid:$f" "$d/mysql-lib/$n"
-          done
+          done < "$d/client-libs.txt"
+          rm "$d/client.ldd" "$d/client-libs.txt"
           chmod +x "$d/mysqldump"
+          LD_LIBRARY_PATH="$d/mysql-lib" ldd "$d/mysqldump" > "$RUNNER_TEMP/v2-client-ldd.txt"
+          if grep -q "not found" "$RUNNER_TEMP/v2-client-ldd.txt"; then echo "Native backup client has unresolved dependencies"; exit 1; fi
           LD_LIBRARY_PATH="$d/mysql-lib" "$d/mysqldump" --version
           cp deploy/v2-preview-upgrade/{prepare-shadow.sh,enrich_v2_shadow.php} "$d/"
           cp services/backend/database/upgrade-candidates/{016_commerce_master_data,017_commerce_operations,018_core_business_drafts,019_platform_operations_drafts}.sql "$d/migrations/"
