@@ -36,7 +36,13 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-AD-PREVIEW-02A隔离部署2/2通过，17项真实检查及构建物/截图已复核。AD-PREVIEW-02B1用户级独立运行时可行性验证待CI；核对最新Admin Preview Runtime Proof及可能触发的Admin Preview Acceptance全部实际Run/Job和日志，失败修复重测，成功后核对源站授权/依赖/访问控制与回滚方案。不得擅自安装、修改现有站点或开放公网。APP最后开发，原图不变。
+AD-PREVIEW-02A隔离部署2/2通过，17项真实检查及构建物/截图已复核。AD-PREVIEW-02B1用户级独立运行时可行性验证实际受测Commit `3c877aa9207d89cb75765113ee58c4811349358a`。交接实际状态：
+- [Run 47469986049](https://github.com/2111854296/value-ecommerce/actions/runs/47469986049)
+  - user-runtime-feasibility Job 145515957102: completed/failure
+- [Run 47469985989](https://github.com/2111854296/value-ecommerce/actions/runs/47469985989)
+  - origin-runtime-inventory Job 145515952326: completed/success
+  - isolated-preview Job 145515952494: in_progress/pending
+下次先实时核对两个工作流及真实日志，失败修复重测，全部通过才推进源站授权、依赖与访问控制、回滚方案。运行时试验仅hosted临时Runner，不证明源站就绪；禁止重复提交、擅自安装或开放公网。APP最后开发，原图Blob SHA 401c52eb0730d7ae1302d44a746f37f0a7791154不变。拟定https://b.aikissgo.com/admin/尚未开通。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
