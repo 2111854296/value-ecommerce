@@ -315,6 +315,7 @@ try{
   await editor.getByRole('button',{name:'保存草稿',exact:true}).click();
   const liveSaved=await editedResponse;assert.equal(liveSaved.status(),200);
   const liveSent=liveSaved.request().postDataJSON();
+  assert.deepEqual(liveSent.media,{cover_key:'demo-products/apple.jpg',gallery:[{object_key:'demo-products/apple.jpg',alt_text:'Browser image'}],detail:[],sku_images:[{sku_code:'SKU-A-DETAIL',object_key:'demo-products/apple.jpg'}]});
   assert.equal(liveSent.attributes.barcode,'00012345');
   assert.equal(liveSent.specifications.sku_details[0].barcode,'000201');
   assert.equal(liveSent.specifications.sku_details[0].selections[0].value_label,'Small');

@@ -635,3 +635,7 @@ UI Skill v1.0 执行记录：已读取 AGENTS、Skill、设计变量、交互可
 
 ## AD-PREVIEW-02B1 首轮失败与最小修复
 受测Commit `3c877aa9207d89cb75765113ee58c4811349358a`，[Runtime Proof Run 47469986049](https://github.com/2111854296/value-ecommerce/actions/runs/47469986049) completed/failure，Job 145515957102。APT包完整下载及解包成功（PHP8.3.6-0ubuntu0.24.04.14）；2026-12-05T02:52:08.7341481Z，PHP Startup pdo_mysql.so undefined symbol mysqlnd_get_client_info，退出码2。自定义php.ini缺少mysqlnd加载项，尚未进入MySQL原生程序测试。最小修复：检查mysqlnd.so存在，在PDO/MySQL前加载mysqlnd，并显式核验mysqlnd、PDO和pdo_mysql均已加载；不放宽其余数据库/FPM验收断言，不触碰业务或服务器。上次独立部署2/2成功及截图证据有效；本次并行回归Run 47469985989必须另行实时核对。不重复触发仍运行中的回归，修复提交后查询新Run和Job；源站未安装、管理授权未确认，公网后台尚未开通。
+
+
+## AD-CATALOG-WRITE-03C-2A 正式商品图片关联预填（提交后待CI）
+03C-1-FIX-02实际受测927d52ecfffff4bac50003610a13486bfc8f42ff，Foundation [47528713430](https://github.com/2111854296/value-ecommerce/actions/runs/47528713430) completed/success，9成功1条件跳过；V2 browser 145700909150 118+68，V2 backend 145700909193 215输入、41草稿读、50草稿写、37图片HTTP、466认证、174服务商、144契约，2路径2审计零二进制DB字段。03C-2A首次正式商品预填按商家+商品读取cover、通用image按sort_order,id稳定顺序映射gallery、SKU image按原SKU码映射；现有表无详情图分类，不假定detail，非image媒体不在本次草稿范围。采用既有媒体校验器，非法路径、重复、超限及未登记/损坏上传文件拒绝PREFILL_INCOMPLETE；demo历史键仅证明归属关联，不证明文件可访问。首次草稿不能省略已有media（MEDIA_REQUIRED），原正式表不变。现有编辑器复用hydrateMedia并更新提示；新增HTTP非法历史行拒绝探针（保留原负向读测试后才清理专用合成夹具）、合法预填、旧客户端保护及浏览器真实保存请求断言。未完成旧草稿补齐、历史demo真实预览、详情图历史分类、并发发布校验、人工视觉和生产发布。UI-01已读规范及源码，批准图未直接查看；UI-02至10及12待验、UI-11 N/A。CI待实际Run/Job，不宣称通过，APP最后，源站不改，CI仅文字链接。

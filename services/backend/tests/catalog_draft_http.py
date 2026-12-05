@@ -43,6 +43,10 @@ def read(path,expected,token=admin):
 a='?merchant_public_id=ci-shop-a'
 b='?merchant_public_id=ci-shop-b'
 prepare='/prepare'+a+'&product_id=101'
+if os.environ.get('VALUE_CI_PREFILL_INVALID_PROBE')=='1':
+    assert read(prepare,409)['code']=='PREFILL_INCOMPLETE'
+    print('Catalog historical invalid image prefill: rejected')
+    raise SystemExit(0)
 for path in ['', '/detail'+a+'&draft_id=1', prepare, '/options?kind=merchant']:
     read(path,401,None)
     read(path,403,merchant)
@@ -87,6 +91,7 @@ else:
         ('ci-sku-a','20.00'),('ci-sku-b','0.10'),
         ('ci-expensive','999999999999.99'),('SKU-A-DETAIL','12.50')]
     assert skus[-1]['spec_label']=='Synthetic spec'
+    assert seed['payload']['media']=={'cover_key':'demo-products/apple.jpg','gallery':[{'object_key':'demo-products/apple.jpg','alt_text':'Synthetic image'},{'object_key':'demo-products/orange.jpg','alt_text':'Second synthetic image'}],'detail':[],'sku_images':[{'sku_code':'SKU-A-DETAIL','object_key':'demo-products/apple.jpg'}]}
     live_attributes=seed['payload']['attributes']
     assert live_attributes=={'spu_code':'CI-LIVE-SPU','barcode':'00012345','manufacturer_name':'Synthetic manufacturer','origin_country_code':'CN','search_keywords':'Synthetic keywords','warranty_summary':'Synthetic warranty','parameters':[{'parameter_name':'Storage','parameter_value':'Cool'},{'parameter_name':'Capacity','parameter_value':'500g'}]}
     live_specs=seed['payload']['specifications']
@@ -169,6 +174,7 @@ else:
     edit['skus'][-1]['price']='15.00'
     edit['attributes']=live_attributes
     edit['specifications']=live_specs
+    assert save(409,edit)['code']=='MEDIA_REQUIRED'
     media={'cover_key':'demo-products/apple.jpg','gallery':[{'object_key':'demo-products/apple.jpg','alt_text':'Front'},{'object_key':'demo-products/orange.jpg','alt_text':'Side'}],'detail':[{'object_key':'demo-products/orange.jpg','alt_text':None}],'sku_images':[{'sku_code':'SKU-A-DETAIL','object_key':'demo-products/apple.jpg'}]}
     assert save(409,{'idempotency_key':'catalog-ci-media-new-001','media':dict(media,sku_images=[])})['code']=='MEDIA_NOT_AVAILABLE'
     for key in ['demo-products/banana.jpg','demo-products/unknown.jpg']:

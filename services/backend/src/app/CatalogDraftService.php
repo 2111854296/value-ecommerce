@@ -95,6 +95,7 @@ final class CatalogDraftService
                 $ids=array_column($input['skus'],'id');
                 foreach ($live['skus'] as $sku) if (!in_array($sku['id'],$ids,true)) self::fail('PREFILL_INCOMPLETE');
             }
+            if (array_key_exists('media',$live)&&!array_key_exists('media',$input)) self::fail('MEDIA_REQUIRED');
         }
         if (array_key_exists('media',$input)) self::validateMedia($db,$merchant,$product,$input['media']);
         if ($draft===null) {

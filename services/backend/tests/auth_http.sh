@@ -129,6 +129,12 @@ fi
 catalog_snapshot() {
   docker exec -i "$DB_CONTAINER" mysqldump -uroot --compact --skip-lock-tables --no-create-info value_ecommerce_ci products product_skus inventory orders order_items $(if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then printf '%s' 'product_parameters product_options product_option_values product_sku_option_values product_media'; fi) | sha256sum
 }
+# Keep the original malicious fixture through all original read regressions.
+# Verify draft preparation fails closed before removing only that synthetic row.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  VALUE_CI_PREFILL_INVALID_PROBE=1 python3 ../tests/catalog_draft_http.py
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "DELETE FROM product_media WHERE merchant_id=101 AND product_id=101 AND media_kind='image' AND object_key='../private/secret.jpg' AND alt_text='private'"
+fi
 catalog_before="$(catalog_snapshot)"
 python3 ../tests/catalog_draft_http.py
 python3 ../tests/catalog_image_http.py

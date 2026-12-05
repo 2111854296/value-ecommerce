@@ -122,9 +122,9 @@ final class CatalogDraftRead
     public static function prepareProduct(PDO $db,string $merchant,string $id): array
     {
         $args=[$merchant,$id];
-        $record=self::q($db,'SELECT m.public_id AS merchant_public_id,CAST(p.id AS CHAR) AS product_id,CAST(p.category_id AS CHAR) AS category_id,CAST(l.platform_category_id AS CHAR) AS platform_category_id,CAST(l.brand_id AS CHAR) AS brand_id,p.name,p.subtitle,p.summary,p.unit_name,p.spu_code,p.barcode,p.search_keywords,p.manufacturer_name,p.origin_country_code,p.warranty_summary FROM products p JOIN merchants m ON m.id=p.merchant_id LEFT JOIN product_catalog_links l ON l.merchant_id=p.merchant_id AND l.product_id=p.id WHERE p.merchant_id=? AND p.id=?',$args)->fetch();
+        $record=self::q($db,'SELECT m.public_id AS merchant_public_id,CAST(p.id AS CHAR) AS product_id,CAST(p.category_id AS CHAR) AS category_id,CAST(l.platform_category_id AS CHAR) AS platform_category_id,CAST(l.brand_id AS CHAR) AS brand_id,p.name,p.subtitle,p.summary,p.unit_name,p.cover_key,p.spu_code,p.barcode,p.search_keywords,p.manufacturer_name,p.origin_country_code,p.warranty_summary FROM products p JOIN merchants m ON m.id=p.merchant_id LEFT JOIN product_catalog_links l ON l.merchant_id=p.merchant_id AND l.product_id=p.id WHERE p.merchant_id=? AND p.id=?',$args)->fetch();
         if (!$record) self::missing();
-        $skus=self::q($db,'SELECT CAST(id AS CHAR) AS id,sku_code,spec_label,CAST(price AS CHAR) AS price,CAST(list_price AS CHAR) AS list_price,barcode,CAST(weight_grams AS CHAR) AS weight_grams,CAST(length_mm AS CHAR) AS length_mm,CAST(width_mm AS CHAR) AS width_mm,CAST(height_mm AS CHAR) AS height_mm FROM product_skus WHERE merchant_id=? AND product_id=? ORDER BY id LIMIT 101',$args)->fetchAll();
+        $skus=self::q($db,'SELECT CAST(id AS CHAR) AS id,sku_code,spec_label,CAST(price AS CHAR) AS price,CAST(list_price AS CHAR) AS list_price,image_key,barcode,CAST(weight_grams AS CHAR) AS weight_grams,CAST(length_mm AS CHAR) AS length_mm,CAST(width_mm AS CHAR) AS width_mm,CAST(height_mm AS CHAR) AS height_mm FROM product_skus WHERE merchant_id=? AND product_id=? ORDER BY id LIMIT 101',$args)->fetchAll();
         $record['skus']=array_slice($skus,0,100);
         if (count($skus)>100) return ['draft_id'=>null,'revision'=>null,'payload'=>self::projection($record),'truncated'=>true];
         $attributes=[];
@@ -164,6 +164,28 @@ final class CatalogDraftRead
             $details[]=$detail;
         }
         if ($options!==[]||$hasPhysical||$links!==[]) $record['specifications']=['options'=>$options,'sku_details'=>$details];
+        // Legacy image rows have no gallery/detail discriminator. Preserve their
+        // stable order in gallery; never invent detail associations or truncate.
+        $rows=self::q($db,"SELECT object_key,alt_text FROM product_media WHERE merchant_id=? AND product_id=? AND media_kind='image' ORDER BY sort_order,id LIMIT 21",$args)->fetchAll();
+        $media=['cover_key'=>$record['cover_key'],'gallery'=>$rows,'detail'=>[],'sku_images'=>[]];
+        foreach ($skus as $sku) {
+            if ($sku['image_key']!==null) $media['sku_images'][]=['sku_code'=>$sku['sku_code'],'object_key'=>$sku['image_key']];
+        }
+        if ($media['cover_key']!==null||$rows!==[]||$media['sku_images']!==[]) {
+            try {
+                $media=CatalogDraftInput::media(json_decode(json_encode($media,JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR),$record['skus']);
+                $keys=array_merge($media['cover_key']===null?[]:[$media['cover_key']],array_column($media['gallery'],'object_key'),array_column($media['sku_images'],'object_key'));
+                foreach (array_unique($keys) as $key) {
+                    // Demo references are only associations, never proof of bytes.
+                    if (str_starts_with($key,'catalog-images/')) {
+                        CatalogImageUpload::checkedBytes(CatalogImageUpload::registered($db,$merchant,$key));
+                    }
+                }
+            } catch (\InvalidArgumentException|\DomainException|\RuntimeException|\JsonException $e) {
+                throw new DomainException('PREFILL_INCOMPLETE',0,$e);
+            }
+            $record['media']=$media;
+        }
         try {
             $payload=self::projection($record);
         } catch (\RuntimeException $e) {
