@@ -14,8 +14,8 @@
 
 ## 最新已验证研发进度
 
-## 第二十五批最终验收 CI-25
-已验证 Commit `e1f47c3f44d59d1f83320bc1756f0461d4ed251a`，[Run 47452524605](https://github.com/2111854296/value-ecommerce/actions/runs/47452524605) completed/success，5/5 Job。backend-api 145457670744：387项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险、33项供应链、27项对账专项通过；browser-integration 145457670789：86项真实Chromium；database-migration 145457670697：48表89外键；admin-build 145457670452、merchant-build 145457670751 成功。2026-12-05T00:12:53.2796062Z Real Chromium login/list/logout/tenant checks passed: 86。DB-18B对账草稿两端只读联调通过。
+## 第二十六批最终验收 CI-26
+已验证代码 Commit `3ddd321728e7e86654aef9fd638cb94f6828e0c9`，[Run 47453492513](https://github.com/2111854296/value-ecommerce/actions/runs/47453492513) completed/success，5/5 Job。backend-api 145460970884：387项HTTP、77项服务商认证HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险、33项供应链、27项对账专项通过；browser-integration 145460971239：86项原两端真实Chromium；database-migration 145460971235：48表89外键；admin-build 145460971344、merchant-build 145460971275 成功。2026-12-05T00:19:57.7029070Z Provider auth HTTP: 77 checks passed (portal, active role, provider scope, pagination, revocation, logout)。PW-001A认证及明确区域团队范围基础验收通过。
 
 ## 代码分区
 
@@ -30,13 +30,7 @@
 本仓库当前公开，保密需求在受控渠道核对。研发状态以最新真实测试证据为准，不能将原型当作正式功能。
 
 ## 当前接续任务
-第二十六批PW-001A服务商认证及区域团队只读范围基础。实际被测 Commit `3ddd321728e7e86654aef9fd638cb94f6828e0c9`，[Foundation CI Run 47453492513](https://github.com/2111854296/value-ecommerce/actions/runs/47453492513)。以下为交接时观察状态，接续须重新实时查询：
-- backend-api Job 145460970884: in_progress/pending
-- database-migration Job 145460971235: in_progress/pending
-- browser-integration Job 145460971239: in_progress/pending
-- merchant-build Job 145460971275: in_progress/pending
-- admin-build Job 145460971344: in_progress/pending
-CI尚未最终验收。接续核对实际代码Commit及Run/Job日志，失败分析修复重测，全部成功才记录验收并推进PW-001B服务商独立React/Ant Design工作台初始化及真实登录联调，不重复运行。服务商角色暂定最小权限，仅本人明确分配区域与团队；生产角色、收益、成员权限、正式功能矩阵待确认。P1–P4尚未完整验收，APP最后。
+第二十七批PW-001B服务商独立工作台及真实联调待CI。查询最新非文档Commit的push Foundation CI，核对Run、Job及实际日志；失败修复重测，成功继续原计划；禁止重复运行。
 
 ## 第四批 AD/MW-002A（待 CI）
 两个 React 管理端新增真实登录、退出、同源 API 客户端及内存会话；平台用户/商家列表与商家门店/商品列表接入已验证 API。列表只读，最多100条；其他菜单仍占位，仪表盘仍明确演示。新增 Chromium 与真实 ThinkPHP/MySQL 集成测试，覆盖双商家隔离、登录退出和刷新后内存令牌清除。新增 browser-integration Job。Vite proxy 仅开发/CI 使用，不修改生产 Nginx；依赖锁定和细粒度 RBAC 待后续。未通过 CI 前不得标完成。
@@ -408,3 +402,6 @@ Run [47368689431](https://github.com/2111854296/value-ecommerce/actions/runs/473
 
 ## 第二十六批 PW-001A 服务商认证和数据范围基础（待CI）
 进入P5前置任务，P1–P4尚未完整验收。暂定最小权限角色 provider-owner/scope provider，服务商独立portal=provider，必须同时有当前有效角色及启用的service_providers记录，复用哈希会话但不绑定商家、不接受客户端provider_id或role。新增GET /api/v1/provider/regions、/provider/teams，查询由会话用户ID、当前有效服务商记录和角色约束，仅明确分配区域及该服务商自身团队，不自动扩大至区域下级、其他团队或成员个人资料。分页、禁用、角色撤销、跨portal、越权参数、退出测试独立夹具，原两端回归不降低。无新表，仍48表89外键；未为真实用户授予新角色，生产角色配置、正式角色矩阵、UI页面及收益权限仍待确认，不执行奖励、结算或真实第三方调用。服务商React+Ant Design工程下一批初始化并联调；消费者APP最后。
+
+## 第二十七批 PW-001B 服务商独立工作台与真实联调（待CI）
+新增apps/provider-workbench React 18.3.1 + Ant Design 5.27.6 + Vite 6.4.1独立工程，复用既有管理端视觉方向、独立登录portal=provider、内存令牌、退出、授权菜单、区域团队只读分页和错误状态。仅三项初始菜单（概览、区域、团队），为暂定功能最小集，不是客户完整确认的正式菜单；不展示虚构指标、不开放收益、成员资料、写入、奖励、支付或部署。新增provider-build独立Job与双服务商Chromium专项；原两端浏览器测试先运行以保留原数据断言，再加载独立服务商夹具。数据库仍48表89外键；直接依赖版本与既有端一致，传递依赖锁文件尚未固化。正式UI/功能矩阵、收益及角色审批、成员权限、完整业务规则待确认，P1–P4仍有未完成项。CI通过后按PW-002及剩余优先级继续，不提前消费者APP或正式生产发布。

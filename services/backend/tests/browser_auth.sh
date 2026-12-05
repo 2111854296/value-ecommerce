@@ -20,8 +20,13 @@ trap cleanup EXIT
 (cd services/backend/src && exec php -S 127.0.0.1:18761 -t public ../tests/router.php) >"$work/api.log" 2>&1 & pids+=("$!")
 (cd apps/admin-console && exec node node_modules/vite/bin/vite.js preview --port 18762 --strictPort) >"$work/admin.log" 2>&1 & pids+=("$!")
 (cd apps/merchant-workbench && exec node node_modules/vite/bin/vite.js preview --port 18763 --strictPort) >"$work/merchant.log" 2>&1 & pids+=("$!")
-for url in http://127.0.0.1:18761/api/v1/health http://127.0.0.1:18762 http://127.0.0.1:18763; do
+(cd apps/provider-workbench && exec node node_modules/vite/bin/vite.js preview --port 18764 --strictPort) >"$work/provider.log" 2>&1 & pids+=("$!")
+for url in http://127.0.0.1:18761/api/v1/health http://127.0.0.1:18762 http://127.0.0.1:18763 http://127.0.0.1:18764; do
  for i in $(seq 1 20); do if curl -fsS "$url" >/dev/null 2>&1; then break; fi; sleep 1; done
  curl -fsS "$url" >/dev/null
 done
 node services/backend/tests/browser_auth.mjs || { cat "$work/"*.log; exit 1; }
+
+# Preserve original browser fixtures and counts, then add isolated provider fixtures.
+php services/backend/tests/seed_provider_auth.php
+node services/backend/tests/browser_provider.mjs || { cat "$work/"*.log; exit 1; }
