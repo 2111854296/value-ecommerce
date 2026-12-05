@@ -497,3 +497,7 @@ API-02A：密码哈希登录、随机 bearer token 哈希存储、服务端平�
 ## DB-V2-01 / UI-NAV-01（用户确认，待CI）
 参考CRMEB业务覆盖、自主字段命名。可执行候选 `services/backend/database/upgrade-candidates/016_commerce_master_data.sql`：旧表新增160列、14张新表共110列，目标62表/571字段（源码估算）/113外键。保留原15份正式迁移和数据、既有部署包；Foundation数据库Job执行原迁移测试后验证候选、旧48表投影不变及新增约束；未修改源站、未开放API、未重置账号。详见 docs/development/DB_V2_MASTER_DATA.md。先核对新Run/Job/日志，失败修复；成功后继续逐模块字段差距、正式迁移与4755条合成数据备份恢复、API权限/前端联调。旧AD-CORE-DEPLOY-01A候选暂冻结，禁止重复发布。
 UI-NAV-01：用户要求三后台复杂表单及长详情（特别是商品新增/编辑）走独立完整页面，优先新标签打开，禁止大型抽屉/弹窗；已更新AGENTS、UI Skill、后台参考及UI-12门槛，旧抽屉迁移待开发，APP最后。
+
+## DB-V2-02（待CI）
+DB-V2-01 已真实验收：Commit 8ae5a43c5ea11c078a3c2b2139b6def007b99e0e，Foundation CI [47489589694](https://github.com/2111854296/value-ecommerce/actions/runs/47489589694) completed/success 6/6。database-migration 145579027672 日志 2026-12-05T06:34:36.1320067Z：301→571字段、62表113外键、原48表投影完全一致、10项非法约束拒绝及合成写入通过。backend-api 145579027729：449项认证HTTP、174项服务商HTTP、144项契约检查、原订单库存/账本/审计专项通过；browser-integration 145579027378：94+68项真实Chromium通过；三端构建成功。注意API与浏览器仍使用原15份正式迁移，不是扩展结构联调，未修改源站。
+本批新增29张运营/会员/评价收藏/仓储物流/支付退款/发票候选表，302列、56外键，目标91表873列169外键（源码统计，待实际验证）。文件 services/backend/database/upgrade-candidates/017_commerce_operations.sql；详细字段字典 docs/development/DB_V2_COMMERCE_OPERATIONS.md。真实数据库Job在016后测试全部62表历史数据迁移及新草稿写入前后不变、20项非法关联拒绝；现有API/浏览器仍用旧15份迁移。无自动支付、退款、开票、会员授予或库存扣减，无源站修改。核验新Run/Job和日志后再继续DB-V2-03；正式迁移/4755条合成数据备份恢复/新API及UI独立页联调仍待完成，旧联合发布冻结。APP最后。
