@@ -1,0 +1,137 @@
+name: Admin Demo Data
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths:
+      - '.github/workflows/admin-demo-data.yml'
+      - 'deploy/admin-demo-data/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-admin-demo-data
+  cancel-in-progress: false
+jobs:
+  verify-fixtures:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: value_ecommerce_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql
+          coverage: none
+      - name: Validate real MySQL schema, rollback and repeatability
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+          VALUE_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          php -l deploy/admin-demo-data/seed.php
+          python3 -m py_compile deploy/admin-demo-data/verify.py
+          db() { docker exec -i "$DB_CONTAINER" mysql -uroot -N -B --default-character-set=utf8mb4 value_ecommerce_ci "$@"; }
+          for migration in services/backend/database/migrations/*.sql; do db < "$migration"; done
+          pass="$(openssl rand -hex 32)"
+          echo "::add-mask::$pass"
+          printf "CREATE USER 'preview_app'@'%%' IDENTIFIED BY '%s'; GRANT SELECT,INSERT ON value_ecommerce_ci.* TO 'preview_app'@'%%';\n" "$pass" | db
+          db -e "INSERT INTO users(id,public_id) VALUES (1,'preview-admin'),(2,'DEMO-U-0240'); INSERT INTO roles(id,code,scope) VALUES (1,'platform-admin','platform'); INSERT INTO user_roles(user_id,role_id) VALUES (1,1); INSERT INTO auth_credentials(user_id,login_name,password_hash) VALUES (1,'admin','isolated-ci-placeholder');"
+          export VALUE_DB_HOST=127.0.0.1 VALUE_DB_NAME=value_ecommerce_ci VALUE_DB_USER=preview_app VALUE_DB_PASSWORD="$pass"
+          if php deploy/admin-demo-data/seed.php --ci; then echo 'Expected late unique conflict to fail'; exit 1; fi
+          test "$(db -e 'SELECT COUNT(*) FROM users WHERE id BETWEEN 600001 AND 600240')" = 0
+          test "$(db -e 'SELECT COUNT(*) FROM merchants')" = 0
+          db -e 'DELETE FROM users WHERE id=2'
+          php deploy/admin-demo-data/seed.php --ci
+          php deploy/admin-demo-data/seed.php --ci | tee "$RUNNER_TEMP/seed-repeat.log"
+          grep -F 'Existing fixture verified; no rows inserted' "$RUNNER_TEMP/seed-repeat.log"
+          test "$(db -e 'SELECT COUNT(*) FROM users')" = 241
+          test "$(db -e 'SELECT COUNT(*) FROM auth_credentials')" = 1
+          test "$(db -e 'SELECT COUNT(*) FROM user_roles')" = 1
+          test "$(db -e 'SELECT COUNT(*) FROM inventory')" = 480
+          test "$(db -e 'SELECT COUNT(*) FROM orders')" = 360
+          test "$(db -e 'SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema="value_ecommerce_ci"')" = 89
+          echo 'Synthetic schema, transaction rollback, idempotence and existing credential preservation verified'
+          unset VALUE_DB_PASSWORD pass
+      - name: Package only verified seed and local API verifier
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/verified-demo-data"
+          mkdir "$work"
+          cp deploy/admin-demo-data/seed.php deploy/admin-demo-data/verify.py "$work/"
+          printf '%s\n' "$GITHUB_SHA" > "$work/REVISION"
+          (cd "$work" && sha256sum seed.php verify.py REVISION > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-admin-demo-data
+          path: ${{ runner.temp }}/verified-demo-data/
+          retention-days: 2
+          if-no-files-found: error
+  populate-preview:
+    needs: verify-fixtures
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 8
+    steps:
+      - name: Confirm exact isolated project runner before any write
+        shell: bash
+        run: |
+          set -eu
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3)'
+          base="$HOME/.local/share/value-ecommerce-admin-preview"
+          test -f "$base/.value-ecommerce-managed"
+          test "$(cat "$base/release/REVISION")" = 2f8c532b2d8d82d502b2d9cb8e78329d250c81a8
+          test -f "$HOME/.local/share/value-ecommerce-nginx/.value-ecommerce-managed"
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-admin-demo-data
+          path: ${{ runner.temp }}/admin-demo-data-${{ github.run_id }}
+      - name: Populate only the existing synthetic preview database
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          base="$HOME/.local/share/value-ecommerce-admin-preview"
+          outer="$HOME/.local/share/value-ecommerce-nginx"
+          work="$RUNNER_TEMP/admin-demo-data-$GITHUB_RUN_ID"
+          test "$(cat "$work/REVISION")" = "$GITHUB_SHA"
+          (cd "$work" && sha256sum -c SHA256SUMS)
+          test ! -L "$outer/.publish.lock"
+          exec 9>"$outer/.publish.lock"
+          flock -x -w 30 9
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          test -O "$XDG_RUNTIME_DIR" && test -S "$XDG_RUNTIME_DIR/bus"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          systemctl --user is-active --quiet value-ecommerce-admin-preview.service
+          test -f "$base/private/env" && test ! -L "$base/private/env" && test -O "$base/private/env"
+          test "$(stat -c '%a' "$base/private/env")" = 600
+          test -f "$base/private/admin-password" && test ! -L "$base/private/admin-password"
+          test "$(stat -c '%a' "$base/private/admin-password")" = 600
+          python3 "$base/release/check.py" http://127.0.0.1:8080 "$base/private/admin-password"
+          source "$base/private/env"
+          export VALUE_DB_HOST VALUE_DB_PORT VALUE_DB_NAME VALUE_DB_USER VALUE_DB_PASSWORD
+          unset DB_ROOT_PASSWORD
+          PHP_INI_SCAN_DIR= LD_LIBRARY_PATH="$base/release/php-lib" "$base/release/bin/php" -c "$base/run/php.ini" -d display_errors=0 -d log_errors=0 "$work/seed.php"
+          unset VALUE_DB_PASSWORD
+          python3 "$work/verify.py" "$base/private/admin-password"
+      - name: Remove temporary scripts
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/admin-demo-data-$GITHUB_RUN_ID"
