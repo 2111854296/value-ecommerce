@@ -6,8 +6,8 @@ $catalog=json_decode((string)file_get_contents(__DIR__.'/fixtures/demo_catalog_v
 $assets=json_decode((string)file_get_contents($argv[1].'/SOURCES.json'),true,512,JSON_THROW_ON_ERROR);
 function must(bool $v):void{if(!$v)throw new RuntimeException('Synthetic fixture verification failed');}
 function q(PDO $db,string $sql,array $args=[]):PDOStatement{$s=$db->prepare($sql);$s->execute($args);return $s;}
-must(count($catalog['groups'])===12&&count($assets)===3);
-foreach($assets as $asset){$file=$argv[1].'/'.$asset['file'];$size=getimagesize($file);must($size!==false&&$size[0]>=300&&$size[1]>=300&&$size[2]===IMAGETYPE_JPEG&&hash_file('sha256',$file)===$asset['sha256']);}
+must(count($catalog['groups'])===12&&count($assets)===10);
+foreach($assets as $asset){$file=$argv[1].'/'.$asset['file'];$size=getimagesize($file);must($size!==false&&$size[0]===800&&$size[1]===800&&$size[2]===IMAGETYPE_JPEG&&hash_file('sha256',$file)===$asset['sha256']);}
 $db=new PDO('mysql:host=127.0.0.1;port='.getenv('VALUE_DB_PORT').';dbname=value_ecommerce_ci;charset=utf8mb4','preview_app',(string)getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
 must((int)$db->query('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()')->fetchColumn()===143);
 must((int)$db->query("SELECT COUNT(*) FROM users WHERE id BETWEEN 600001 AND 600240 AND public_id LIKE 'DEMO-U-%' AND display_name IS NULL")->fetchColumn()===240);
@@ -52,7 +52,7 @@ foreach($catalog['groups'] as $g=>$group){
  }
 }
 foreach($assets as $asset){
- $pid=(int)$asset['product_id'];$mid=(int)$asset['merchant_id'];$object='demo-products/'.$asset['file'];
+ $pid=(int)$asset['product_id'];$mid=(int)$asset['merchant_id'];$object='demo-products/'.$asset['file'];must($asset['source']==='AI-generated'&&$asset['object_key']===$object);
  must(q($db,'UPDATE products SET cover_key=? WHERE merchant_id=? AND id=? AND name=? AND cover_key IS NULL',[$object,$mid,$pid,$asset['title']])->rowCount()===1);
  q($db,"INSERT INTO product_media(merchant_id,product_id,media_kind,object_key,alt_text) VALUES(?,?,'image',?,?)",[$mid,$pid,$object,$asset['title']]);
  must(q($db,'UPDATE product_skus SET image_key=? WHERE merchant_id=? AND product_id=? AND image_key IS NULL',[$object,$mid,$pid])->rowCount()===2);
@@ -64,8 +64,13 @@ must((int)$db->query('SELECT COUNT(*) FROM platform_catalog_categories p JOIN pl
 must((int)$db->query('SELECT COUNT(*) FROM product_catalog_links')->fetchColumn()===120);
 must((int)$db->query('SELECT COUNT(*) FROM (SELECT platform_category_id,COUNT(*) n FROM product_catalog_links GROUP BY platform_category_id HAVING n=2) x')->fetchColumn()===60);
 must((int)$db->query('SELECT COUNT(DISTINCT display_name) FROM users WHERE id BETWEEN 600001 AND 600240')->fetchColumn()===240);
-must((int)$db->query('SELECT COUNT(*) FROM product_media')->fetchColumn()===3);
-must((int)$db->query('SELECT COUNT(*) FROM product_skus WHERE image_key IS NOT NULL')->fetchColumn()===6);
+must((int)$db->query('SELECT COUNT(*) FROM product_media')->fetchColumn()===10);
+must((int)$db->query('SELECT COUNT(*) FROM product_skus WHERE image_key IS NOT NULL')->fetchColumn()===20);
+foreach($assets as $asset){
+ $object=$asset['object_key'];$pid=(int)$asset['product_id'];$mid=(int)$asset['merchant_id'];
+ must((int)q($db,"SELECT COUNT(*) FROM products p JOIN product_media pm ON pm.merchant_id=p.merchant_id AND pm.product_id=p.id WHERE p.id=? AND p.merchant_id=? AND p.name=? AND p.cover_key=? AND pm.object_key=? AND pm.media_kind='image'",[$pid,$mid,$asset['title'],$object,$object])->fetchColumn()===1);
+ must((int)q($db,'SELECT COUNT(*) FROM product_skus WHERE merchant_id=? AND product_id=? AND image_key=?',[$mid,$pid,$object])->fetchColumn()===2);
+}
 $db->commit();
-echo "Demo catalog: 12 primary, 24 secondary, 60 leaf categories; all 60 leaves covered by 120 products; 240 fictional names, 24 merchants, 48 stores, 3 verified photo bindings, 6 SKU images\n";
+echo "Demo catalog: 12 primary, 24 secondary, 60 leaf categories; all 60 leaves covered by 120 products; 240 fictional names, 24 merchants, 48 stores, 10 generated photo bindings, 20 SKU images\n";
 }catch(Throwable $e){if($db->inTransaction())$db->rollBack();fwrite(STDERR,"Synthetic enrichment failed: ".$e->getMessage()."\n");exit(1);}

@@ -26,3 +26,7 @@ DB-V2-04 已真实验收：Commit 4693459fa9dfdb8beea593ad90a0a268905f49fb，Fou
 - 新鲜甜橙：[Kuttykrishnan Photos](https://commons.wikimedia.org/wiki/File:Orange_fruit_(Citrus_%C3%97_sinensis).jpg)，CC0-1.0，SHA1 283d5f725e16fb19e3648d37d5a23274c9fe8a76
 - 香甜香蕉：[ZooFari](https://commons.wikimedia.org/wiki/File:Banana_Fruit.JPG)，Public domain (author release)，SHA1 6167a37c17f8611b0bb055918df27fcc8c2b6163
 原图通过HTTPS下载、大小/MIME/JPEG及固定SHA1校验，本地保存并计算SHA256，PHP复核图像尺寸与哈希后绑定；下载失败则CI失败，不伪造图片。CI artifact仅包含公开图片和来源，不包含数据库备份、凭据或个人资料。商品名、商家名为合成，订单历史快照及金额保持原值，不当作真实交易。后续逐类补真正对应的授权/生成图、规格和价格样例，平台API最小投影、页面展示与独立编辑页UI-12验收。当前没有正式迁移或源站发布权限扩展。
+
+DB-V2-05 已真实验收：Commit 8d656cebaac1eb044a9c4c17ab3981184b1a5350，Foundation CI [47493587755](https://github.com/2111854296/value-ecommerce/actions/runs/47493587755) completed/success 9/9；db-v2-upgrade-proof 145591574929，07:21:40.7156043Z 4755条与原管理员、48旧表投影完整保留，143表恢复dump逐字节一致；恢复库账号拒绝访问源库，30个真实API列表/详情/登录退出通过，源库dump不变；07:21:43.7216892Z 12一级/24二级/60末级/120商品、240虚构姓名/24商家/48门店/3图6SKU已验证。backend-api-v2 145591575094：449+174 HTTP、144契约通过；browser-integration-v2 145591575019：94+68真实Chromium通过；原6Job全部通过。上次图片为历史外部素材，用户本次明确改为AI生成，不继续采集。
+
+生成图片后续见 [AI-MEDIA-01](DB_V2_AI_DEMO_MEDIA.md)。

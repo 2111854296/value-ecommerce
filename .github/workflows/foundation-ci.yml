@@ -499,3 +499,101 @@ jobs:
           path: ${{ runner.temp }}/demo-products/
           if-no-files-found: error
           retention-days: 7
+
+  origin-ai-photo-stage:
+    needs: [admin-build, merchant-build, provider-build, database-migration, backend-api, browser-integration, backend-api-v2, browser-integration-v2, db-v2-upgrade-proof]
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage' && github.event_name == 'push' && github.event.head_commit.message == 'feat(media): stage ten generated demo product photos and verify V2 bindings'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 6
+    steps:
+      - name: Confirm dedicated project host before any asset write
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3)'
+          base="$HOME/.local/share/value-ecommerce-admin-preview"
+          outer="$HOME/.local/share/value-ecommerce-nginx"
+          test -d "$base" && test ! -L "$base" && test -O "$base"
+          test -f "$base/.value-ecommerce-managed" && test ! -L "$base/.value-ecommerce-managed"
+          test -d "$outer" && test ! -L "$outer" && test -O "$outer"
+          test -f "$outer/.value-ecommerce-managed"
+          test "$(cat "$base/release/REVISION")" = 2f8c532b2d8d82d502b2d9cb8e78329d250c81a8
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-v2-demo-product-photos
+          path: ${{ runner.temp }}/ai-demo-photos-${{ github.run_id }}
+      - name: Stage verified AI JPEGs on preview host, inspect current schema without writing database
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          base="$HOME/.local/share/value-ecommerce-admin-preview"
+          outer="$HOME/.local/share/value-ecommerce-nginx"
+          work="$RUNNER_TEMP/ai-demo-photos-$GITHUB_RUN_ID"
+          test ! -L "$outer/.publish.lock"
+          exec 9>"$outer/.publish.lock"
+          flock -x -w 30 9
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          test -O "$XDG_RUNTIME_DIR" && test -S "$XDG_RUNTIME_DIR/bus"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          systemctl --user is-active --quiet value-ecommerce-admin-preview.service
+          test -f "$base/private/env" && test ! -L "$base/private/env" && test -O "$base/private/env"
+          test "$(stat -c '%a' "$base/private/env")" = 600
+          test "$(cat "$base/release/REVISION")" = 2f8c532b2d8d82d502b2d9cb8e78329d250c81a8
+          python3 - "$work" "$GITHUB_SHA" <<'PY'
+          import sys,pathlib,json,hashlib
+          p=pathlib.Path(sys.argv[1]); rev=sys.argv[2]
+          expected={"apple.jpg":"36909760fbdc645ec2f932b6e140910254548965222427248f670e8c895307ff","orange.jpg":"ebf099d2ecfd9d21367a9146240cb3476666b2b6da035dc932c84d7fd8107895","banana.jpg":"aa82634d6caab78115a5247694addf1f8cc687b4c1fcdbcf2a3ed3dcde575ba7","phone-case.jpg":"f1ffdec1997841599c2b17f315d07670ce4000d685596dc6fe2b7c5b867f13d9","mouse.jpg":"272a96bb5201727dcdf10e963896fc68c04120e89242efd343db3efc6217e946","rice-cooker.jpg":"b6b7c76ce9a576ee1aa386ad222605945713404558a54ca0f03057a31154b329","shirt.jpg":"900bf37adcbbe2ec56899a516edd27c44eb57ff81774fa95e3037c8e3b0be90c","backpack.jpg":"737dcac7074acab97d0569266f13ba86f1823f1557a26b0f0993f318351b57e6","pillow.jpg":"816084f7d1b6c4eaae34734939d512a420c1a8a4c9f4570fd772e63ff767c0ab","yoga-mat.jpg":"88550182421f5a02aaefd54f621edb4592d63fae7d60661b0087b11c72f1901c"}
+          assert (p/'REVISION').read_text().strip()==rev
+          assert sorted(x.name for x in p.iterdir())==sorted([*expected,'REVISION','SOURCES.json'])
+          items=json.loads((p/'SOURCES.json').read_text())
+          assert len(items)==10 and {a['file']:a['sha256'] for a in items}==expected
+          for item in items:
+              f=p/item['file']; assert f.is_file() and not f.is_symlink()
+              b=f.read_bytes(); assert b[:2]==b'\xff\xd8' and b[-2:]==b'\xff\xd9'
+              assert len(b)==item['bytes'] and hashlib.sha256(b).hexdigest()==expected[f.name]
+              assert item['source']=='AI-generated' and item['object_key']=='demo-products/'+f.name
+          print('All ten generated asset bytes match reviewed SHA256')
+          PY
+          parent="$base/media-staging"
+          if test -e "$parent"; then test -d "$parent" && test ! -L "$parent" && test -O "$parent"; else mkdir -m 700 "$parent"; fi
+          test "$GITHUB_SHA" = "$(cat "$work/REVISION")"
+          target="$parent/$GITHUB_SHA"
+          if test -e "$target"; then
+            test -d "$target" && test ! -L "$target" && test -O "$target"
+            test -d "$target/demo-products" && test ! -L "$target/demo-products"
+            for f in "$work"/*; do test -f "$target/demo-products/$(basename "$f")" && test ! -L "$target/demo-products/$(basename "$f")" && cmp "$f" "$target/demo-products/$(basename "$f")"; done
+          else
+            tmp=$(mktemp -d "$parent/.stage.XXXXXX")
+            trap 'rm -rf "$tmp"' EXIT
+            mkdir -m 700 "$tmp/demo-products"
+            for f in "$work"/*; do install -m 600 "$f" "$tmp/demo-products/$(basename "$f")"; cmp "$f" "$tmp/demo-products/$(basename "$f")"; done
+            mv -T "$tmp" "$target"
+            trap - EXIT
+          fi
+          echo "Origin AI media staging succeeded: 10 byte-verified JPEGs, revision $GITHUB_SHA; not yet served"
+          source "$base/private/env"
+          export VALUE_DB_HOST VALUE_DB_PORT VALUE_DB_NAME VALUE_DB_USER VALUE_DB_PASSWORD
+          unset DB_ROOT_PASSWORD
+          test "$VALUE_DB_HOST" = 127.0.0.1 && test "$VALUE_DB_PORT" = 18766 && test "$VALUE_DB_NAME" = value_ecommerce_preview && test "$VALUE_DB_USER" = preview_app
+          PHP_INI_SCAN_DIR= LD_LIBRARY_PATH="$base/release/php-lib" "$base/release/bin/php" -c "$base/run/php.ini" -d display_errors=0 -d log_errors=0 -r '
+          try {
+            $d=new PDO("mysql:host=127.0.0.1;port=".getenv("VALUE_DB_PORT").";dbname=value_ecommerce_preview;charset=utf8mb4","preview_app",getenv("VALUE_DB_PASSWORD"),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+            if($d->query("SELECT DATABASE()")->fetchColumn()!=="value_ecommerce_preview")exit(1);
+            $n=(int)$d->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()")->fetchColumn();
+            $c=(int)$d->query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE()")->fetchColumn();
+            $f=(int)$d->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema=DATABASE()")->fetchColumn();
+            $p=(int)$d->query("SELECT COUNT(*) FROM products WHERE id BETWEEN 600001 AND 600120")->fetchColumn();
+            echo "Origin read-only schema: ".$n." tables, ".$c." columns, ".$f." foreign keys; ".$p." synthetic products\n";
+            if($n===48&&$c===301&&$f===89)echo "Database binding BLOCKED: origin is still V1; no migration or binding performed\n";
+            elseif($n===143&&$c===1407&&$f===279)echo "Database binding not executed: origin V2 requires explicit transactional binding and served-path proof\n";
+            else {echo "Unrecognized schema; no database binding\n";exit(2);}
+          }catch(Throwable $e){fwrite(STDERR,"Read-only origin schema check failed\n");exit(1);}
+          '
+          unset VALUE_DB_PASSWORD
+          echo 'No credentials reset, database writes, service restart, or public site changes performed'
+      - name: Remove temporary artifact copy
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ai-demo-photos-$GITHUB_RUN_ID"
