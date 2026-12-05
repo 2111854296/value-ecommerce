@@ -571,3 +571,7 @@ AD-CATALOG-V2-01 实际验收：Commit 4e95b7b7e5db03a1d0c08b4297e81174bd05033f�
 
 ## AD-CATALOG-WRITE-02A-FIX（已提交，待CI）
 真实受测 acfca3ad65dd99487b0dc0a2fe702d7313c2984d，Foundation 47515257633：7成功/2失败/1条件跳过，V1 backend-api 145659242830及V2 backend-api-v2 145659242708 均在Catalog draft input validation阶段，catalog_draft_input.php:73严格数组相等断言失败，尚未运行本轮HTTP专项；其余构建、迁移、两套浏览器Job成功。源码确认PHP数组===同时要求键顺序：测试输入origin_country_code在warranty_summary前，规范化输出相反；属性值与类型断言应独立于调用者键顺序。仅修正专项测试：保留每个字段严格值/类型、精确字段数量，独立断言固定规范化键序，并验证逆序输入生成完全相同结果（幂等hash稳定）；不改业务解析、接口、权限或数据库，不跳过旧测试。待真实CI通过再继续02B；人工视觉验收仍待，源站不动，仅文字链接。
+
+
+## AD-CATALOG-WRITE-02A-FIX-02（已提交，待CI）
+真实受测0689289b73d71ed92db3b6f933084378f6a11d05，Foundation 47516234390 8成功/1失败/1条件跳过。V1 backend-api 145662292327 117输入断言、458认证、12草稿读及5写边界通过；V2 backend-api-v2 145662292330 117输入、466认证、174服务商HTTP及144契约通过，真实草稿HTTP在catalog_draft_http.py:103 SPU_CODE_CONFLICT断言失败。源码确认测试在成功创建后继续复用catalog-ci-create-001，服务按原设计先返回IDEMPOTENCY_CONFLICT而非正式商品SPU冲突。保留并明确测试该优先级，再用未使用的独立幂等键验证SPU_CODE_CONFLICT；失败响应不新增草稿版本审计，原持久化检查保持。仅修正HTTP测试及研发记录，不改变业务、鉴权、幂等顺序或数据库。未完成本轮后续HTTP及快照断言，必须等实际CI成功再继续02B。人工视觉验收仍待，源站不改，仅文字及链接。

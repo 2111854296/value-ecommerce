@@ -100,7 +100,11 @@ else:
     assert save(409,{'name':'不同请求'})['code']=='IDEMPOTENCY_CONFLICT'
     attributes={'spu_code':'CI-SPU-DRAFT','barcode':'0012345678905','search_keywords':'测试 商品','manufacturer_name':'CI 生产商','origin_country_code':'CN','warranty_summary':'CI 保障','parameters':[{'parameter_name':'净含量','parameter_value':'500g'},{'parameter_name':'储存方式','parameter_value':'阴凉处'}]}
     save(422,{'attributes':{'cost_price':'0.01'}})
-    assert save(409,{'attributes':{'spu_code':'CI-LIVE-SPU'}})['code']=='SPU_CODE_CONFLICT'
+    # Reusing the successful creation key must reject a changed request before
+    # resource validation. A fresh key isolates the actual live SPU conflict.
+    assert save(409,{'attributes':{'spu_code':'CI-LIVE-SPU'}})['code']=='IDEMPOTENCY_CONFLICT'
+    spu_conflict=save(409,{'idempotency_key':'catalog-ci-spu-conflict-001','attributes':{'spu_code':'CI-LIVE-SPU'}})
+    assert spu_conflict['code']=='SPU_CODE_CONFLICT',spu_conflict['code']
     save(422,{'attributes':{'parameters':[{'parameter_name':'size','parameter_value':'S'},{'parameter_name':'SIZE','parameter_value':'M'}]}})
     update={'draft_id':created['draft_id'],'expected_version':'1','idempotency_key':'catalog-ci-update-001','name':'CI 新版本','attributes':attributes}
     updated=save(200,update)
