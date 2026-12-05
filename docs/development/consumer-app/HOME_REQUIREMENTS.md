@@ -3,8 +3,11 @@
 
 ## 原图存档
 原始附件名称：1000006284.jpg；实际编码 WebP；709×1536 像素；107204 字节；SHA-256：01ea3feb9d7595b52b909d9f0a6bb2a2aa30f86f8eed73dc2425fa4418a92131。
-计划原图路径：docs/development/consumer-app/design/consumer-home-reference.webp。
-当前状态：原图二进制尚未写入 GitHub（聊天附件与 GitHub 接口之间无直接字节传输能力）；原图保留于用户对话。不得把文本规范误标为原图上传成功，不得用重绘或占位图替代原图。后续用户上传上述文件后核验原图哈希并补充 Markdown 图片引用。
+原图归档路径：docs/development/consumer-app/design/consumer-home-reference.webp。
+Git Blob SHA（SHA-1）：401c52eb0730d7ae1302d44a746f37f0a7791154。
+依据用户指定的 [GitHub 原始二进制文件无损上传规范](https://github.com/trade3403/browseai/blob/github-binary-upload/GITHUB-BINARY-UPLOAD.md)，采用 Git binary patch 中转：原始字节复制、独立仓库 git apply 恢复、完整分段读取、Git Base85/zlib 解码、SHA-256/Git Blob SHA 校验后 create_blob(base64)。GitHub 返回的 Blob SHA 与原图一致，本次提交保存真实 WebP 二进制。无压缩、缩放、转码、重绘或占位。图中所有示例数据仍不是业务规则。归档验收不代表 APP 已开发或通过像素验收。
+
+![用户确认的消费者 APP 原始首页设计图](design/consumer-home-reference.webp)
 
 ## 首页布局（从上到下）
 1. 红色品牌顶栏：白色购物袋标识、价值电商、标语“消费创造价值·让生活更美好”，扫码、消息铃铛、个人头像。
