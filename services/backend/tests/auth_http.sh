@@ -170,4 +170,7 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   echo 'Catalog draft persistence: 3 drafts, 7 revision records, 7 audit events; original product, SKU, inventory, order and media dumps unchanged'
   php ../tests/catalog_media_role_candidate.php
   test "$(catalog_snapshot)" = "$catalog_before"
+  # 023 commit proof follows all original rollback-only snapshot assertions.
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/023_catalog_media_role_operations.sql
+  php ../tests/catalog_media_role_operation.php
 fi

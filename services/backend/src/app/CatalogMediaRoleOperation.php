@@ -1,0 +1,54 @@
+<?php
+declare(strict_types=1);
+namespace app;
+
+use PDO;
+use DomainException;
+
+// Internal classification-only candidate. No HTTP route, session issuance,
+// general product publication or deployment. Caller must authenticate the
+// actor and obtain approval before invoking; a role alone is not approval.
+final class CatalogMediaRoleOperation
+{
+    private static function q(PDO $db,string $sql,array $args=[]): \PDOStatement
+    {
+        $s=$db->prepare($sql);$s->execute($args);return $s;
+    }
+    private static function fail(string $code): never {throw new DomainException($code);}
+    private static function id(string $value): void
+    {
+        if (!preg_match('/\A[1-9][0-9]{0,19}\z/D',$value)||strlen($value)===20&&strcmp($value,'18446744073709551615')>0) self::fail('INVALID_REQUEST');
+    }
+
+    public static function execute(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key): array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Operation owns transaction');
+        foreach ([$actor,$merchant,$product,$draft,$revision] as $id) self::id($id);
+        if (!preg_match('/\A[0-9a-f]{64}\z/D',$expected)||!preg_match('/\A[A-Za-z0-9_-]{16,64}\z/D',$key)) self::fail('INVALID_REQUEST');
+        $hash=hash('sha256',json_encode(['media-role-v1',$actor,$merchant,$product,$draft,$revision,$expected],JSON_THROW_ON_ERROR));
+        $db->beginTransaction();
+        try {
+            // Serialize actor requests, recheck active platform role before replay.
+            if (self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn()===false
+                ||self::q($db,"SELECT r.id FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.scope='platform' AND r.code='platform-admin' FOR UPDATE",[$actor])->fetchColumn()===false) self::fail('FORBIDDEN');
+            if (self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()===false) self::fail('NOT_FOUND');
+            $prior=self::q($db,'SELECT CAST(id AS CHAR) AS operation_id,request_hash,after_fingerprint FROM catalog_media_role_operations WHERE actor_user_id=? AND request_key=? FOR UPDATE',[$actor,$key])->fetch();
+            if ($prior) {
+                if (!hash_equals($prior['request_hash'],$hash)) self::fail('IDEMPOTENCY_CONFLICT');
+                $result=['operation_id'=>$prior['operation_id'],'after_fingerprint'=>$prior['after_fingerprint'],'replayed'=>true];
+                $db->commit();
+                return $result;
+            }
+            $after=CatalogMediaRoleCandidate::applyDraft($db,$merchant,$product,$draft,$revision,$expected);
+            $fingerprint=$after['fingerprint'];
+            self::q($db,'INSERT INTO catalog_media_role_operations(merchant_id,product_id,draft_id,revision,actor_user_id,request_key,request_hash,before_fingerprint,after_fingerprint) VALUES (?,?,?,?,?,?,?,?,?)',[$merchant,$product,$draft,$revision,$actor,$key,$hash,$expected,$fingerprint]);
+            $operation=$db->lastInsertId();
+            self::q($db,"INSERT INTO platform_audit_event_records(actor_user_id,event_key,resource_kind,resource_reference,action_code,outcome_code,detail_hash,correlation_key) VALUES (?,?,'catalog_media_role_operation',?,'apply_roles','success',?,?)",[$actor,hash('sha256','catalog-media-role:'.$actor.':'.$key),$operation,$hash,$key]);
+            $db->commit();
+            return ['operation_id'=>$operation,'after_fingerprint'=>$fingerprint,'replayed'=>false];
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            throw $e;
+        }
+    }
+}
