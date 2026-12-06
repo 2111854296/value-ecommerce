@@ -61,6 +61,12 @@ final class CatalogDraftService
         if ($draft!==null) {
             $current=self::q($db,'SELECT CAST(product_id AS CHAR) AS product_id,CAST(revision AS CHAR) AS revision FROM catalog_product_drafts WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$draft])->fetch();
             if (!$current || $current['product_id']!==$product) self::fail('NOT_FOUND');
+            // Preserve historical exact idempotent replay above, but never
+            // append another revision to a successfully consumed creation draft.
+            // The optional candidate is absent on older supported schemas.
+            if ($product===null&&(int)self::q($db,"SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='catalog_product_creation_links'")->fetchColumn()===1
+                &&self::q($db,'SELECT product_id FROM catalog_product_creation_links WHERE merchant_id=? AND draft_id=? FOR UPDATE',[$merchant,$draft])->fetchColumn()!==false) self::fail('CATALOG_ALREADY_CREATED');
+
             if ($current['revision']!==$input['expected_version']) self::fail('VERSION_CONFLICT');
             // A legacy editor must not silently overwrite extension fields with an older shape.
             $old=self::q($db,'SELECT payload FROM catalog_product_draft_revisions WHERE merchant_id=? AND draft_id=? AND revision=? FOR UPDATE',[$merchant,$draft,$current['revision']])->fetchColumn();

@@ -183,6 +183,8 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/catalog_publication_scope.php
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/025_catalog_publication_receipts.sql
   php ../tests/catalog_publication_operation.php
+  VALUE_CI_PUBLICATION_OLD_SCHEMA=1 python3 ../tests/catalog_publication_http.py
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/026_catalog_product_creation.sql
   php ../tests/catalog_product_creation.php
+  python3 ../tests/catalog_publication_http.py
 fi
