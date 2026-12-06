@@ -555,6 +555,60 @@ final class AuthApi
         }
     }
 
+    // Independent merchant image candidate. Session and ownership are server-derived.
+    // Same tenant registry as catalog drafts; no public static URL, delete or publication.
+    public static function merchantCatalogImage(Request $request,string $action): Response
+    {
+        try {
+            $db=self::db();$db->beginTransaction();
+            $s=self::session($db,$request);
+            if (!$s) {$db->rollBack();return self::error('UNAUTHENTICATED',401);}
+            if ($s['portal']!=='merchant'||$s['merchant_id']===null) {$db->rollBack();return self::error('FORBIDDEN',403);}
+            $actor=self::query($db,"SELECT CAST(u.id AS CHAR) FROM auth_sessions s JOIN users u ON u.id=s.user_id AND u.status=1 JOIN merchant_members mm ON mm.user_id=u.id AND mm.merchant_id=s.merchant_id JOIN roles r ON r.id=mm.role_id AND r.scope='merchant' AND r.code='merchant-owner' JOIN merchants m ON m.id=mm.merchant_id AND m.status=1 WHERE s.token_hash=? AND s.portal='merchant' AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",[$s['token_hash']])->fetchColumn();
+            if ($actor===false) {$db->rollBack();return self::error('FORBIDDEN',403);}
+            if (getenv('VALUE_CI_MERCHANT_IMAGES')!=='1'||getenv('VALUE_CI_MERCHANT_DRAFTS')!=='1'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('VALUE_CI_USE_V2')!=='1') {$db->rollBack();return self::error('MERCHANT_IMAGES_DISABLED',503);}
+            $merchant=(string)$s['merchant_id'];
+            $public=self::query($db,'SELECT public_id FROM merchants WHERE id=? AND status=1',[$merchant])->fetchColumn();
+            if (!is_string($public)) throw new \DomainException('NOT_FOUND');
+            $query=$request->get();
+            if ($action==='upload'||$action==='list') {
+                if ($query!==[]) throw new \InvalidArgumentException('INVALID_IMAGE');
+            } elseif ($action==='content') {
+                if (array_diff(array_keys($query),['object_key','product_id'])!==[]||!isset($query['object_key'])||!is_string($query['object_key'])) throw new \InvalidArgumentException('INVALID_IMAGE');
+            } else throw new \InvalidArgumentException('INVALID_IMAGE');
+            $query=['merchant_public_id'=>$public]+$query;
+            if ($action==='upload') {
+                $mime=(string)$request->header('content-type','');
+                $length=$request->header('content-length','');
+                if ($length!==''&&(!ctype_digit((string)$length)||(float)$length>CatalogImageUpload::MAX_BYTES)) throw new \InvalidArgumentException('INVALID_IMAGE');
+                $data=CatalogImageUpload::store($db,(string)$actor,$query,$mime,$request->getContent(),$merchant);
+            } else $data=CatalogImageUpload::read($db,$query,$action==='content');
+            $db->commit();
+            if ($action!=='content') return self::ok($data);
+            return Response::create($data['bytes'],'html',200)->header([
+                'Content-Type'=>$data['mime_type'],
+                'Content-Length'=>(string)strlen($data['bytes']),
+                'Cache-Control'=>'no-store',
+                'X-Content-Type-Options'=>'nosniff',
+                'Content-Disposition'=>'inline',
+                'Cross-Origin-Resource-Policy'=>'same-origin'
+            ]);
+        } catch (\InvalidArgumentException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('INVALID_IMAGE',422);
+        } catch (\DomainException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return match($e->getMessage()) {
+                'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'MEDIA_QUOTA_EXCEEDED'=>self::error('MEDIA_QUOTA_EXCEEDED',409),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
+        } catch (\Throwable $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function saveCatalogDraft(Request $request): Response
     {
         try {

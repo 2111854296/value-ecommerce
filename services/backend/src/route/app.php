@@ -113,3 +113,6 @@ Route::get('api/v1/merchant/products/v2/drafts', function (\think\Request $reque
 Route::get('api/v1/merchant/products/v2/drafts/detail', function (\think\Request $request) { return \app\AuthApi::merchantCatalogDraft($request,'detail'); });
 Route::get('api/v1/merchant/products/v2/drafts/prepare', function (\think\Request $request) { return \app\AuthApi::merchantCatalogDraft($request,'prepare'); });
 Route::get('api/v1/merchant/products/v2/drafts/options', function (\think\Request $request) { return \app\AuthApi::merchantCatalogDraft($request,'options'); });
+Route::post('api/v1/merchant/products/v2/images/upload', function (\think\Request $request) { return \app\AuthApi::merchantCatalogImage($request,'upload'); });
+Route::get('api/v1/merchant/products/v2/images', function (\think\Request $request) { return \app\AuthApi::merchantCatalogImage($request,'list'); });
+Route::get('api/v1/merchant/products/v2/images/content', function (\think\Request $request) { return \app\AuthApi::merchantCatalogImage($request,'content'); });

@@ -189,9 +189,10 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   python3 ../tests/catalog_publication_http.py
   python3 ../tests/catalog_publication_execute_http.py
   python3 ../tests/merchant_catalog_draft_http.py
+  python3 ../tests/merchant_catalog_image_http.py
   kill "$pid"
   wait "$pid" || true
-  export VALUE_CI_CATALOG_EXECUTE=1 VALUE_CI_MERCHANT_DRAFTS=1
+  export VALUE_CI_CATALOG_EXECUTE=1 VALUE_CI_MERCHANT_DRAFTS=1 VALUE_CI_MERCHANT_IMAGES=1
   php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
   pid=$!
   for i in {1..40}; do
@@ -205,5 +206,14 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   merchant_formal_before="$(catalog_snapshot)"
   python3 ../tests/merchant_catalog_draft_http.py
   test "$(catalog_snapshot)" = "$merchant_formal_before"
-  unset VALUE_CI_CATALOG_EXECUTE VALUE_CI_MERCHANT_DRAFTS
+  # After the prior regression, exercise independent tenant image upload and draft association.
+  image_platform_before="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_image_asset' AND action_code='upload_image'")"
+  image_assets_before="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM catalog_image_assets")"
+  python3 ../tests/merchant_catalog_image_http.py
+  test "$(catalog_snapshot)" = "$merchant_formal_before"
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM catalog_image_assets")" = "$((image_assets_before+2))"
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_image_asset' AND action_code='upload_image'")" = "$image_platform_before"
+  test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM merchant_audit_event_records WHERE resource_kind='catalog_image_asset' AND action_code='upload_image'")" = 2
+  echo 'Merchant image persistence: two tenant-scoped metadata records and two merchant audits; formal catalog unchanged'
+  unset VALUE_CI_CATALOG_EXECUTE VALUE_CI_MERCHANT_DRAFTS VALUE_CI_MERCHANT_IMAGES
 fi

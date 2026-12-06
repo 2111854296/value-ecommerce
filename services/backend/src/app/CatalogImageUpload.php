@@ -189,14 +189,14 @@ final class CatalogImageUpload
         $stmt=$db->prepare($sql);$stmt->execute($args);return $stmt;
     }
 
-    public static function store(PDO $db,string $actor,array $query,string $mime,string $bytes): array
+    public static function store(PDO $db,string $actor,array $query,string $mime,string $bytes,?string $merchantScope=null): array
     {
         if (!$db->inTransaction()) throw new \LogicException('Transaction required');
         if (array_keys($query)!==['merchant_public_id']||!is_string($query['merchant_public_id'])||!preg_match('/\A[A-Za-z0-9_-]{1,36}\z/D',$query['merchant_public_id'])) self::invalid();
         self::q($db,'SELECT id FROM catalog_image_assets LIMIT 0');
         $root=self::root();
         $merchant=self::q($db,'SELECT CAST(id AS CHAR) FROM merchants WHERE public_id=? AND status=1 FOR UPDATE',[$query['merchant_public_id']])->fetchColumn();
-        if ($merchant===false) throw new DomainException('NOT_FOUND');
+        if ($merchant===false||($merchantScope!==null&&(string)$merchant!==$merchantScope)) throw new DomainException('NOT_FOUND');
         $image=self::normalize($bytes,$mime);
         $hash=$image['content_sha256'];
         $prior=self::q($db,'SELECT object_key,mime_type,width_px,height_px,byte_size,content_sha256 FROM catalog_image_assets WHERE merchant_id=? AND content_sha256=? FOR UPDATE',[$merchant,$hash])->fetch();
@@ -215,7 +215,11 @@ final class CatalogImageUpload
         try {
             self::verify($root,$row);
             self::q($db,'INSERT INTO catalog_image_assets(merchant_id,object_key,content_sha256,mime_type,width_px,height_px,byte_size,created_by) VALUES (?,?,?,?,?,?,?,?)',[$merchant,$key,$hash,$mime,$image['width_px'],$image['height_px'],$image['byte_size'],$actor]);
+            if ($merchantScope===null) {
             self::q($db,"INSERT INTO platform_audit_event_records(actor_user_id,event_key,resource_kind,resource_reference,action_code,outcome_code,detail_hash,correlation_key) VALUES (?,?,'catalog_image_asset',?,'upload_image','success',?,?)",[$actor,hash('sha256','catalog-image:'.$key),$key,$hash,substr(hash('sha256',$key),0,32)]);
+            } else {
+                self::q($db,"INSERT INTO merchant_audit_event_records(merchant_id,actor_user_id,event_key,resource_kind,resource_reference,action_code,outcome_code,detail_hash,correlation_key) VALUES (?,?,?,'catalog_image_asset',?,'upload_image','success',?,?)",[$merchant,$actor,hash('sha256','merchant-catalog-image:'.$key),$key,$hash,substr(hash('sha256',$key),0,32)]);
+            }
         } catch (\Throwable $e) {
             // This transaction has not been committed; the path was exclusively created here.
             @unlink($path);
