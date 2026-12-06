@@ -376,12 +376,16 @@ def ensure_mime_route(base: pathlib.Path, uid: int, begin_marker: str, end_marke
         if updated != config:
             atomic_write(config_path, original, stat.S_IMODE(config_path.lstat().st_mode))
         fail("Nginx rejected the managed MIME route")
+    if updated == config:
+        print(f"Nginx MIME route already configured for {route}; no reload needed")
+        return
     reload_result = subprocess.run([str(nginx), "-p", prefix, "-c", "conf/nginx.conf", "-s", "reload"], capture_output=True, text=True)
     if reload_result.returncode:
         if updated != config:
             atomic_write(config_path, original, stat.S_IMODE(config_path.lstat().st_mode))
             subprocess.run([str(nginx), "-p", prefix, "-c", "conf/nginx.conf", "-s", "reload"], capture_output=True, text=True)
         fail("Nginx could not reload the managed MIME route")
+    time.sleep(0.25)
     print(f"Nginx image MIME route active for {route}; other routes and server configuration preserved")
 
 
@@ -404,6 +408,17 @@ def request(url: str, host: str = "b.aikissgo.com") -> tuple[int, bytes, str]:
             return response.status, response.read(), response.headers.get_content_type()
     except urllib.error.HTTPError as error:
         return error.code, error.read(), error.headers.get_content_type()
+
+
+def request_until_match(url: str, expected: bytes, mime: str | None, attempts: int = 6) -> tuple[int, bytes, str]:
+    status, actual, content_type = 0, b"", ""
+    for attempt in range(attempts):
+        status, actual, content_type = request(url)
+        if status == 200 and actual == expected and (not mime or content_type == mime):
+            break
+        if attempt + 1 < attempts:
+            time.sleep(0.25)
+    return status, actual, content_type
 
 
 def install(root: pathlib.Path, revision: str, base: pathlib.Path) -> None:
@@ -483,8 +498,8 @@ def install(root: pathlib.Path, revision: str, base: pathlib.Path) -> None:
         atomic_write(old_index, files["index.html"])
         for rel, expected in files.items():
             local_path = H5_BASE + ("" if rel == "index.html" else urllib.parse.quote(rel, safe="/._-"))
-            status, actual, content_type = request("http://127.0.0.1:8080" + local_path)
             mime = expected_mime(rel)
+            status, actual, content_type = request_until_match("http://127.0.0.1:8080" + local_path, expected, mime)
             if status != 200 or actual != expected or (mime and content_type != mime):
                 print(f"Origin mismatch {rel}: HTTP {status}; content_type={content_type}; expected_mime={mime}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
                 fail("origin content check failed for " + rel)
@@ -586,8 +601,8 @@ def install_root(root: pathlib.Path, revision: str, base: pathlib.Path) -> None:
         atomic_write(old_index, files["index.html"])
         for rel, expected in files.items():
             local_path = "/" if rel == "index.html" else "/" + urllib.parse.quote(rel, safe="/._-")
-            status, actual, content_type = request("http://127.0.0.1:8080" + local_path)
             mime = expected_mime(rel)
+            status, actual, content_type = request_until_match("http://127.0.0.1:8080" + local_path, expected, mime)
             if status != 200 or actual != expected or (mime and content_type != mime):
                 print(f"Origin mismatch {rel}: HTTP {status}; content_type={content_type}; expected_mime={mime}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
                 fail("root consumer origin content check failed for " + rel)
