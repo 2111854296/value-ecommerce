@@ -41,4 +41,6 @@ expect("/api/app/v1/auth/register", 503, "CAPABILITY_DISABLED", method="POST", b
 expect("/api/app/v1/auth/login", 503, "CAPABILITY_DISABLED", method="POST", body={"login": "disabled", "password": "StrongPass!42"})
 expect("/api/app/v1/auth/me", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/addresses", 503, "CAPABILITY_DISABLED")
+expect("/api/app/v1/orders", 503, "CAPABILITY_DISABLED")
+expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001", 503, "CAPABILITY_DISABLED")
 print(f"C-01B default-off auth gate passed ({http_requests} requests)")

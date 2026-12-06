@@ -10,6 +10,8 @@ require_once dirname(__DIR__) . '/app/consumer/ConsumerAuthService.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerAuthController.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerAddressService.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerAddressController.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerOrderService.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerOrderController.php';
 
 Route::get('api/app/v1/health', static function (\think\Request $request) {
     return \app\consumer\HealthController::show($request);
@@ -23,3 +25,5 @@ Route::post('api/app/v1/addresses', static fn (\think\Request $request) => \app\
 Route::patch('api/app/v1/addresses/:id', static fn (\think\Request $request) => \app\consumer\ConsumerAddressController::update($request));
 Route::delete('api/app/v1/addresses/:id', static fn (\think\Request $request) => \app\consumer\ConsumerAddressController::archive($request));
 Route::post('api/app/v1/addresses/:id/default', static fn (\think\Request $request) => \app\consumer\ConsumerAddressController::makeDefault($request));
+Route::get('api/app/v1/orders', static fn (\think\Request $request) => \app\consumer\ConsumerOrderController::listing($request));
+Route::get('api/app/v1/orders/:id', static fn (\think\Request $request) => \app\consumer\ConsumerOrderController::detail($request));

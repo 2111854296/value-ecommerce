@@ -27,17 +27,14 @@
       <template v-else-if="mode === 'profile'">
         <view class="profile-hero">
           <view class="avatar"><HomeIcon name="user-muted" /></view>
-          <text>当前为未登录状态</text>
+          <text>{{ profileLoading ? '正在验证登录状态…' : profileAuthenticated ? '消费者账号已登录' : '当前为未登录状态' }}</text>
+          <text v-if="profileAuthenticated" class="public-id">账号编号：{{ profilePublicId }}</text>
+          <HomeButton v-if="!profileLoading && !profileAuthenticated" class="profile-login" @click="goAccount">注册 / 登录</HomeButton>
         </view>
-        <view class="list-card">
-          <view v-for="item in profileItems" :key="item.title" class="list-row">
-            <view class="row-icon"><HomeIcon :name="item.icon" /></view>
-            <text class="row-title">{{ item.title }}</text>
-            <text class="row-value">{{ item.value }}</text>
-            <HomeIcon class="chevron" name="next" />
-          </view>
+        <view v-if="profileAuthenticated" class="list-card">
+          <HomeButton class="list-row order-link" @click="goOrders"><view class="row-icon"><HomeIcon name="bag" /></view><text class="row-title">我的订单</text><text class="row-value">查看本人订单</text><HomeIcon class="chevron" name="next" /></HomeButton>
         </view>
-        <view class="hint"><HomeIcon name="bell" /><text>账户资料需完成登录并获得授权后查看。</text></view>
+        <view class="hint"><HomeIcon name="bell" /><text>{{ profileMessage }}</text></view>
       </template>
 
       <template v-else>
@@ -68,12 +65,13 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
-import { isConsumerApiConfigured } from '../api/client.js'
+import { getConsumerToken, isConsumerApiConfigured } from '../api/client.js'
 
-defineProps({ mode: { type: String, required: true } })
+const props = defineProps({ mode: { type: String, required: true } })
 const titles = { account: '注册账号', profile: '个人资料', settings: '设置' }
 const accountMode = ref('register')
 const account = ref('')
@@ -90,12 +88,10 @@ watch(accountMode, mode => {
     ? '登录将通过独立消费者 API 验证。'
     : '服务协议与隐私政策尚未配置，注册暂不可提交。'
 })
-const profileItems = [
-  { title: '头像', value: '登录后查看', icon: 'user-muted' },
-  { title: '昵称', value: '登录后查看', icon: 'user' },
-  { title: '联系方式', value: '登录后查看', icon: 'bell' },
-  { title: '账户信息', value: '待授权', icon: 'coin' },
-]
+const profileLoading = ref(false)
+const profileAuthenticated = ref(false)
+const profilePublicId = ref('')
+const profileMessage = ref('登录后可查看个人资料和本人订单。')
 const settingItems = [
   { title: '账号与安全', status: '认证服务待接入', icon: 'user' },
   { title: '通知偏好', status: '设置项待配置', icon: 'bell' },
@@ -113,6 +109,30 @@ const tabs = [
 function back() {
   uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/mine/index' }) })
 }
+
+async function refreshProfile() {
+  profileLoading.value = true
+  profileAuthenticated.value = false
+  profilePublicId.value = ''
+  if (!getConsumerToken()) {
+    profileMessage.value = '登录后可查看个人资料和本人订单。'
+    profileLoading.value = false
+    return
+  }
+  try {
+    const identity = await consumerApi.auth.me()
+    profilePublicId.value = identity.public_id
+    profileAuthenticated.value = true
+    profileMessage.value = '个人姓名、头像等资料接口尚未提供。'
+  } catch (error) {
+    profileMessage.value = error?.message || '消费者服务当前无法验证登录状态。'
+  } finally {
+    profileLoading.value = false
+  }
+}
+
+function goAccount() { uni.navigateTo({ url: '/pages/account/index' }) }
+function goOrders() { uni.navigateTo({ url: '/pages/orders/index' }) }
 
 async function submitAccount() {
   if (!canSubmit.value) {
@@ -138,6 +158,8 @@ function selectTab(tab) {
   if (tab.path === 'home') return uni.reLaunch({ url: '/pages/home/index' })
   uni.redirectTo({ url: '/pages/' + tab.path + '/index' })
 }
+
+onShow(() => { if (props.mode === 'profile') refreshProfile() })
 </script>
 
 <style scoped>
@@ -163,6 +185,9 @@ function selectTab(tab) {
 .submit[disabled] { opacity: .58; }
 .form-note { display: block; margin-top: 10px; color: #595959; text-align: center; font-size: 13px; }
 .profile-hero { min-height: 196px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 14px; color: #fff; background: linear-gradient(145deg, #f4ad91, #ea7057); font-size: 16px; font-weight: 700; }
+.profile-hero .public-id { font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.profile-login { min-height: 48px; padding: 0 18px; border-radius: 24px; color: var(--brand); background: #fff; }
+.order-link { width: 100%; text-align: left; }
 .avatar { width: 80px; height: 80px; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #fff; }
 .avatar .home-icon { width: 48px; height: 48px; }
 .list-card { overflow: hidden; margin-top: 12px; padding: 0 12px; border-radius: 12px; background: #fff; }

@@ -28,8 +28,8 @@
       </template>
       <template v-else>
         <view class="profile"><view class="avatar"><HomeIcon name="user-white" /></view><view class="profile-copy"><text class="pname">{{ authLoggedIn ? '消费者账号已登录' : '登录后享受更多服务' }}</text><text>{{ authMessage }}</text></view><HomeButton class="outline" @click="authLoggedIn ? logout() : goAccount()">{{ authLoggedIn ? '退出登录' : '注册 / 登录' }}</HomeButton></view>
-        <view class="account-cards"><HomeButton @click="uni.navigateTo({url:'/pages/contribution/index'})"><HomeIcon name="coin" /><text>我的贡献值</text><text class="muted">登录后查看</text></HomeButton><HomeButton @click="uni.navigateTo({url:'/pages/coupons/index'})"><HomeIcon name="ticket" /><text>可用代金券</text><text class="muted">登录后查看</text></HomeButton></view>
-        <view class="panel"><view class="heading"><text>我的订单</text><HomeButton @click="toast('订单服务尚未接入')">全部订单 ›</HomeButton></view><view class="orders"><HomeButton v-for="o in ['待付款','待发货','待收货','待评价','退款/售后']" :key="o" @click="uni.navigateTo({url:'/pages/orders/index'})"><HomeIcon name="bag" /><text>{{ o }}</text></HomeButton></view></view>
+        <view class="account-cards"><HomeButton @click="openAccountFeature('我的贡献值')"><HomeIcon name="coin" /><text>我的贡献值</text><text class="muted">服务尚未接入</text></HomeButton><HomeButton @click="openAccountFeature('可用代金券')"><HomeIcon name="ticket" /><text>可用代金券</text><text class="muted">服务尚未接入</text></HomeButton></view>
+        <view class="panel"><view class="heading"><text>我的订单</text></view><view class="orders"><HomeButton class="orders-link" @click="goOrders"><HomeIcon name="bag" /><text>{{ authLoggedIn ? '查看本人订单' : '登录后查看本人订单' }}</text><HomeIcon name="next" /></HomeButton></view></view>
         <view class="panel"><HomeButton v-for="o in ['个人资料','设置','我的收藏','浏览记录','收货地址','客服中心','帮助与反馈']" :key="o" class="list-row" @click="openMineItem(o)"><text>{{ o }}</text><HomeIcon name="next" /></HomeButton></view>
       </template>
     </scroll-view>
@@ -75,6 +75,8 @@ function selectCategory(value){category.value=value;if(props.mode==='mall')refre
 function openProduct(item){if(typeof item?.id==='string')go('detail',item.id)}
 function select(tab){if(tab.key==='home'){goHome();return}uni.redirectTo({url:'/pages/'+tab.key+'/index'})}
 function goAccount(){uni.navigateTo({url:'/pages/account/index'})}
+function goOrders(){if(!authLoggedIn.value){goAccount();return}uni.navigateTo({url:'/pages/orders/index'})}
+function openAccountFeature(label){if(!authLoggedIn.value){goAccount();return}toast(label+'服务尚未接入')}
 async function refreshAuth(){
   if(!getConsumerToken()){
     authLoggedIn.value=false
@@ -102,6 +104,7 @@ async function logout(){
   }
 }
 function openMineItem(label){
+  if(label==='个人资料'&&!authLoggedIn.value){goAccount();return}
   const routes={'个人资料':'/pages/profile/index','设置':'/pages/settings/index','客服中心':'/pages/support/index'}
   if(routes[label]){uni.navigateTo({url:routes[label]});return}
   toast(label+'服务尚未接入')
@@ -129,7 +132,7 @@ onShow(() => { if (props.mode === 'mine') refreshAuth();if(props.mode==='mall')r
 .video-poster{height:auto;aspect-ratio:16/9;display:grid;place-content:center;justify-items:center;color:#fff;background:linear-gradient(140deg,#8d281e,#f0ad80);position:relative}.poster-1{background:linear-gradient(140deg,#876445,#d9ab72)}.poster-2{background:linear-gradient(140deg,#8b697e,#e7c5cd)}.duration{position:absolute;right:10px;bottom:8px}
 .video-info{display:flex;align-items:center;gap:8px;padding:8px}.video-info image{width:44px;height:44px;border-radius:6px}.video-info>view{flex:1;min-width:0}.outline{border:1px solid var(--brand);border-radius:22px;color:var(--brand);padding:8px 10px;min-height:40px}
 .task-hero{min-height:130px;justify-content:center}.task-hero .muted{color:#fff}.segmented{display:grid;grid-template-columns:1fr 1fr;background:#fff;margin:12px 0;border-radius:24px}.segmented button{min-height:48px}.task-row{display:flex;align-items:center;gap:10px;padding:10px}.task-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:#fff0e8;color:var(--brand);font-size:22px}.task-copy{flex:1;min-width:0}.task-copy .muted{display:block}.profile{display:flex;align-items:center;gap:10px;padding:18px 12px;color:#fff;background:linear-gradient(120deg,#a71916,#e95039);border-radius:12px}.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#ffffff44}.profile-copy{flex:1;min-width:0}.profile-copy text{display:block}.account-cards{display:grid;grid-template-columns:1fr 1fr;padding:12px}.account-cards button{display:grid;grid-template-columns:28px 1fr;align-items:center;text-align:left;gap:4px;min-height:60px}.account-cards .muted{grid-column:2}
-.panel{padding:4px 12px}.orders{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.orders button{min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px}.list-row{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
+.panel{padding:4px 12px}.orders{display:block}.orders-link{display:flex;width:100%;min-height:54px;align-items:center;gap:10px;text-align:left}.orders-link .home-icon:last-child{width:14px;height:14px;margin-left:auto}.list-row{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
 .tab-region{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e0de;padding-bottom:env(safe-area-inset-bottom,0px)}.tabs{display:grid;max-width:600px;margin:auto;grid-template-columns:repeat(5,1fr)}.tab{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:#595959}.tab.current{color:var(--brand);font-weight:700}
-@media(max-width:360px){.page-scroll{padding:10px}.product .muted{font-size:12px}.orders button{font-size:11px}}
+@media(max-width:360px){.page-scroll{padding:10px}.product .muted{font-size:12px}}
 </style>

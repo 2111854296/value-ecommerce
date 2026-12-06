@@ -33,4 +33,8 @@ export const consumerApi = {
     archive: id => consumerRequest(`/addresses/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     makeDefault: id => consumerRequest(`/addresses/${encodeURIComponent(id)}/default`, { method: 'POST' }),
   },
+  orders: {
+    list: () => consumerRequest('/orders'),
+    detail: id => consumerRequest(`/orders/${encodeURIComponent(id)}`),
+  },
 }

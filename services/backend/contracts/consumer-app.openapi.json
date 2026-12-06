@@ -148,12 +148,43 @@
           "503": { "$ref": "#/components/responses/Unavailable" }
         }
       }
+    },
+    "/api/app/v1/orders": {
+      "get": {
+        "operationId": "listConsumerOrders",
+        "summary": "List orders owned by the authenticated consumer",
+        "description": "Returns at most 100 order summaries using the authenticated consumer session. Query parameters are rejected. No order state is changed.",
+        "security": [{ "consumerBearer": [] }],
+        "responses": {
+          "200": { "description": "The consumer's order summaries.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderListResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/app/v1/orders/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/OrderId" }],
+      "get": {
+        "operationId": "getConsumerOrder",
+        "summary": "Read an order owned by the authenticated consumer",
+        "description": "Returns order and item snapshots only when the authenticated consumer owns the order. Other users' orders return 404. Query parameters are rejected.",
+        "security": [{ "consumerBearer": [] }],
+        "responses": {
+          "200": { "description": "The consumer's order detail.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderDetailResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "404": { "$ref": "#/components/responses/OrderNotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
     }
   },
   "components": {
     "securitySchemes": { "consumerBearer": { "type": "http", "scheme": "bearer" } },
     "parameters": {
-      "AddressId": { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[1-9][0-9]{0,19}$", "maxLength": 20 } }
+      "AddressId": { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[1-9][0-9]{0,19}$", "maxLength": 20 } },
+      "OrderId": { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
     },
     "schemas": {
       "Credentials": {
@@ -272,6 +303,56 @@
         "required": ["data"],
         "properties": { "data": { "type": "object", "required": ["archived"], "properties": { "archived": { "type": "boolean", "enum": [true] } }, "additionalProperties": false } },
         "additionalProperties": false
+      },
+      "OrderSummary": {
+        "type": "object",
+        "required": ["public_id", "status", "total_amount", "created_at", "merchant_name", "store_name", "item_count"],
+        "properties": {
+          "public_id": { "type": "string", "format": "uuid" },
+          "status": { "type": "string", "maxLength": 24 },
+          "total_amount": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{2}$" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "merchant_name": { "type": "string" },
+          "store_name": { "type": "string" },
+          "item_count": { "type": "string", "pattern": "^[0-9]+$" }
+        },
+        "additionalProperties": false
+      },
+      "OrderItemSnapshot": {
+        "type": "object",
+        "required": ["sku_name_snapshot", "quantity", "unit_price"],
+        "properties": {
+          "sku_name_snapshot": { "type": "string" },
+          "quantity": { "type": "string", "pattern": "^[0-9]+$" },
+          "unit_price": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{2}$" }
+        },
+        "additionalProperties": false
+      },
+      "OrderRecord": {
+        "type": "object",
+        "required": ["public_id", "status", "total_amount", "created_at", "merchant_name", "store_name", "items"],
+        "properties": {
+          "public_id": { "type": "string", "format": "uuid" },
+          "status": { "type": "string", "maxLength": 24 },
+          "total_amount": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{2}$" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "merchant_name": { "type": "string" },
+          "store_name": { "type": "string" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/OrderItemSnapshot" } }
+        },
+        "additionalProperties": false
+      },
+      "OrderListResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["items", "truncated"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/OrderSummary" } }, "truncated": { "type": "boolean" } }, "additionalProperties": false } },
+        "additionalProperties": false
+      },
+      "OrderDetailResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["record"], "properties": { "record": { "$ref": "#/components/schemas/OrderRecord" } }, "additionalProperties": false } },
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -282,6 +363,7 @@
       "InvalidCredentials": { "description": "Login is invalid, inactive or locked.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "INVALID_CREDENTIALS", "message": "INVALID_CREDENTIALS" } } } },
       "Unauthenticated": { "description": "Missing, invalid, expired, revoked or non-consumer bearer token.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "UNAUTHENTICATED", "message": "UNAUTHENTICATED" } } } },
       "NotFound": { "description": "Address does not exist for the authenticated consumer.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "NOT_FOUND", "message": "NOT_FOUND" } } } },
+      "OrderNotFound": { "description": "Order does not exist for the authenticated consumer.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "NOT_FOUND", "message": "NOT_FOUND" } } } },
       "Unavailable": { "description": "Consumer auth is disabled or the required database schema/capability is unavailable.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "CAPABILITY_DISABLED", "message": "CAPABILITY_DISABLED" } } } }
     }
   }

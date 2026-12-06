@@ -28,4 +28,21 @@ foreach ($fixtures as $i => [$publicId, $portal, $token, $expiry]) {
     $credential->execute([$id, $publicId, password_hash('KnownPassword!42', PASSWORD_DEFAULT)]);
     $session->execute([hash('sha256', $token), $id, $portal, gmdate('Y-m-d H:i:s', strtotime($expiry)), $i === 4 ? gmdate('Y-m-d H:i:s') : null]);
 }
+
+// Isolated, synthetic order fixtures exercise buyer ownership in the C HTTP suite.
+$orderUsers = $pdo->prepare('INSERT INTO users (public_id) VALUES (?)');
+$orderCredentials = $pdo->prepare('INSERT INTO auth_credentials (user_id,login_name,password_hash) VALUES (?,?,?)');
+foreach (['ci-order-owner', 'ci-order-other'] as $login) {
+    $orderUsers->execute([$login]);
+    $userId = (int) $pdo->lastInsertId();
+    $orderCredentials->execute([$userId, $login, password_hash('KnownPassword!42', PASSWORD_DEFAULT)]);
+}
+$pdo->exec("INSERT INTO merchants (id,public_id,name) VALUES (901,'ci-order-merchant','CI Order Merchant')");
+$pdo->exec("INSERT INTO stores (id,merchant_id,name) VALUES (901,901,'CI Order Store')");
+$pdo->exec("INSERT INTO product_categories (id,merchant_id,name) VALUES (901,901,'CI Order Category')");
+$pdo->exec("INSERT INTO products (id,merchant_id,category_id,name) VALUES (901,901,901,'CI Order Product')");
+$pdo->exec("INSERT INTO product_skus (id,merchant_id,product_id,sku_code,price) VALUES (901,901,901,'CI-ORDER-SKU',12.50)");
+$pdo->exec("INSERT INTO orders (id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) SELECT 901,901,901,id,'70000000-0000-4000-8000-000000000001','ci-order-owner','reserved',25.00 FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO orders (id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) SELECT 902,901,901,id,'70000000-0000-4000-8000-000000000002','ci-order-other','draft',12.50 FROM users WHERE public_id='ci-order-other'");
+$pdo->exec("INSERT INTO order_items (merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price) VALUES (901,901,901,'CI Snapshot Item',2,12.50)");
 echo "Seeded isolated portal-token fixtures\n";

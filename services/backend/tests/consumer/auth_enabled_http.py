@@ -68,6 +68,20 @@ token_a_concurrent = expect(login, 200, method="POST", body={"login": "ci-consum
 assert token_a_concurrent != token_a
 expect(me, 200, token=token_a_concurrent)
 
+orders = "/api/app/v1/orders"
+expect(orders, 401, "UNAUTHENTICATED")
+owner_token = expect(login, 200, method="POST", body={"login": "ci-order-owner", "password": "KnownPassword!42"})["data"]["access_token"]
+other_token = expect(login, 200, method="POST", body={"login": "ci-order-other", "password": "KnownPassword!42"})["data"]["access_token"]
+owner_orders = expect(orders, 200, token=owner_token)["data"]
+assert len(owner_orders["items"]) == 1 and owner_orders["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000001", owner_orders
+assert owner_orders["items"][0]["item_count"] == "1" and owner_orders["items"][0]["total_amount"] == "25.00", owner_orders
+expect(orders + "?user_id=2", 422, "INVALID_REQUEST", token=owner_token)
+assert expect(orders, 200, token=other_token)["data"]["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000002"
+owned_detail = expect(orders + "/70000000-0000-4000-8000-000000000001", 200, token=owner_token)["data"]["record"]
+assert owned_detail["items"] == [{"sku_name_snapshot": "CI Snapshot Item", "quantity": "2", "unit_price": "12.50"}], owned_detail
+expect(orders + "/70000000-0000-4000-8000-000000000001", 404, "NOT_FOUND", token=other_token)
+expect(orders + "/not-a-uuid", 404, "NOT_FOUND", token=owner_token)
+
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

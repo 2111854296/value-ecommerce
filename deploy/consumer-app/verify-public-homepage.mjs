@@ -49,6 +49,21 @@ try {
     }));
     assert.ok(layout.document <= layout.viewport + 1, `horizontal overflow at ${label}: ${JSON.stringify(layout)}`);
     assert.ok(layout.iconCount > 0 && layout.visibleIcons === layout.iconCount, `app icons are not visible at ${label}: ${JSON.stringify(layout)}`);
+    const masthead = await page.evaluate(async () => {
+      const element = document.querySelector('.masthead');
+      if (!element) return null;
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      const result = { position: style.position, top: rect.top, backgroundImage: style.backgroundImage };
+      window.scrollTo(0, 0);
+      return result;
+    });
+    assert.ok(masthead, 'brand masthead must be present');
+    assert.equal(masthead.position, 'sticky', `brand masthead must stay fixed during scroll: ${JSON.stringify(masthead)}`);
+    assert.ok(Math.abs(masthead.top) <= 1, `brand masthead must remain at the top during scroll: ${JSON.stringify(masthead)}`);
+    assert.match(masthead.backgroundImage, /linear-gradient/i, `brand masthead must retain its red gradient: ${JSON.stringify(masthead)}`);
     await page.screenshot({ path: join(evidence, `${label}-homepage.png`), animations: 'disabled', timeout: 15000 });
 
     if (label === 'mobile') {
