@@ -79,6 +79,8 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   (cd services/backend/src && exec php -S 127.0.0.1:18761 -t public ../tests/router.php) >"$work/api-merchant-drafts.log" 2>&1 & pids+=("$!")
   for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:18761/api/v1/health >/dev/null 2>&1; then break; fi; sleep 1; done
   curl -fsS http://127.0.0.1:18761/api/v1/health >/dev/null
+  # Dedicated synthetic image differs from earlier platform uploads.
+  php -r '$d=getenv("VALUE_CI_IMAGE_FIXTURE_DIR");$im=imagecreatetruecolor(37,29);imagefill($im,0,0,imagecolorallocate($im,41,139,79));imagepng($im,$d."/merchant-front.png");imagedestroy($im);'
   node services/backend/tests/browser_merchant_drafts.mjs
   unset VALUE_CI_MERCHANT_DRAFTS VALUE_CI_MERCHANT_IMAGES
 fi

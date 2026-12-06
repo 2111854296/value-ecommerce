@@ -41,11 +41,19 @@ try{
  const requests=[];
  page.on('request',r=>{if(r.url().includes('/products/v2/images'))requests.push(r.url());});
  await panel.getByRole('button',{name:'管理商品图片',exact:true}).click();
- await panel.getByLabel('选择本地商品图片',{exact:true}).setInputFiles(join(process.env.VALUE_CI_IMAGE_FIXTURE_DIR,'front.png'));
+ const fixtureRows=" FROM catalog_image_assets WHERE merchant_id=101 AND width_px=37 AND height_px=29 AND mime_type='image/png'";
+ assert.equal(sql('SELECT COUNT(*)'+fixtureRows),'0');
+ await panel.getByLabel('选择本地商品图片',{exact:true}).setInputFiles(join(process.env.VALUE_CI_IMAGE_FIXTURE_DIR,'merchant-front.png'));
  const upload=page.waitForResponse(r=>r.url().endsWith('/merchant/products/v2/images/upload')&&r.request().method()==='POST');
  await panel.getByRole('button',{name:'上传图片',exact:true}).click();
  const response=await upload;assert.equal(response.status(),200);
- const image=(await response.json()).data;
+ // Chromium can evict a no-store response body before the test reads it.
+ // Verify the real HTTP status, app-parsed success notice and committed record instead.
+ await panel.getByText('图片已上传至商家资源库，请选择关联位置',{exact:true}).waitFor();
+ assert.equal(sql('SELECT COUNT(*)'+fixtureRows),'1');
+ const image={object_key:sql('SELECT object_key'+fixtureRows)};
+ assert.match(image.object_key,/^catalog-images\/[0-9a-f]{32}\.png$/);
+ assert.equal(sql("SELECT COUNT(*) FROM merchant_audit_event_records WHERE merchant_id=101 AND resource_kind='catalog_image_asset' AND action_code='upload_image' AND resource_reference='"+image.object_key+"'"),'1');
  assert.match(image.object_key,/^catalog-images\/[0-9a-f]{32}\.png$/);
  await panel.getByLabel('商品主图',{exact:true}).selectOption(image.object_key);
  await panel.getByLabel('添加轮播图',{exact:true}).selectOption(image.object_key);
@@ -53,7 +61,8 @@ try{
  await panel.getByLabel('SKU 1 图片',{exact:true}).selectOption(image.object_key);
  await panel.getByTestId('catalog-image-preview').waitFor();
  await panel.getByTestId('catalog-image-preview').evaluate(img=>img.decode());
- assert.equal(await panel.getByTestId('catalog-image-preview').evaluate(img=>img.naturalWidth),32);
+ assert.equal(await panel.getByTestId('catalog-image-preview').evaluate(img=>img.naturalWidth),37);
+ assert.equal(await panel.getByTestId('catalog-image-preview').evaluate(img=>img.naturalHeight),29);
  assert.ok(requests.every(u=>u.includes('/merchant/products/v2/images')&&!u.includes('merchant_public_id=')));
  await save(page);
  const draft=sql("SELECT CAST(id AS CHAR) FROM merchant_catalog_drafts WHERE merchant_id=101");
