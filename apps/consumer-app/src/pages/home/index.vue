@@ -194,7 +194,9 @@ async function loadProducts() {
     products.value = result.items.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string')
   } catch (error) {
     products.value = []
-    catalogError.value = error?.message || '商品目录服务暂不可用。'
+    catalogError.value = error?.status === 404
+      ? '正式商品目录接口尚未开放，等待 A 线确认公开规则。'
+      : error?.message || '商品目录服务暂不可用。'
   } finally {
     catalogLoading.value = false
   }

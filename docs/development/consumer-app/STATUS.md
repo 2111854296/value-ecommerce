@@ -6,7 +6,7 @@
 
 首页、商城、分类、搜索、详情页面已连消费者商品目录客户端。商品公开路由未实现；按用户“等 A 线正式规则”的决定，页面不读草稿或猜售卖状态，显示待接入信息。购物车、订单、视频和其他业务暂未连正式 API。
 
-本地验证：Node API client tests 6/6 通过，uni-app H5 build 成功。GitHub CI 待本次变更提交触发。未完成真机/多尺寸视觉验收、登录环境联调或部署。详情见 [C 线路 STATUS](../app-api/STATUS.md)。
+本地验证：Node API client tests 6/6 通过，uni-app H5 build 成功。提交 `b33a321bb3e6fca58c7161d44cbaba4de941033c` 的 [GitHub CI Run 47636924594 / APP Job 146042160602](https://github.com/2111854296/value-ecommerce/actions/runs/47636924594/job/146042160602) 通过；真实服务端登录、真机/多尺寸视觉验收和部署未做。详情见 [C 线路 STATUS](../app-api/STATUS.md)。
 
 更新：2026-12-04（UTC）。
 
