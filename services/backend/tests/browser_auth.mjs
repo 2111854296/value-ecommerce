@@ -394,6 +394,20 @@ try{
  for(const [user,merchant,own,other] of [['merchant-a','ci-shop-a','A','B'],['merchant-b','ci-shop-b','B','A']]){
  const page=await browser.newPage();
  await login(page,18763,user,merchant);
+ await page.getByTestId('dashboard-progress').filter({hasText:'已读取 8 / 8 项指标'}).waitFor();
+ assert.equal(await page.getByTestId('metric-value-orders-1').innerText(),'1');
+ assert.equal(await page.getByTestId('metric-value-shop-2').innerText(),'1');
+ assert.equal(await page.getByTestId('metric-value-products-1').innerText(),'1');
+ assert.equal(await page.getByTestId('metric-value-products-2').innerText(),'1');
+ if(own==='A'&&process.env.VALUE_UI_EVIDENCE_DIR){
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await page.setViewportSize({width,height});
+   await page.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'merchant-real-dashboard-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await page.setViewportSize({width:1280,height:800});
+ }
+ checks+=4;
+
  await list(page,'店铺管理','门店管理','shop','shop-2','Store '+own,'Store '+other);
  await list(page,'商品管理','商品列表','products','products-1','Product '+own,'Product '+other);
  const productId=own==='A'?'101':'102',foreignId=own==='A'?'102':'101';
@@ -429,7 +443,16 @@ try{
  checks+=4;
 
  await list(page,'订单管理','订单列表','orders','orders-1','CI-ORDER-'+own,'CI-ORDER-'+other);
+ await page.getByLabel('每页条数',{exact:true}).selectOption('20');
+ await page.getByRole('cell',{name:'CI-ORDER-'+own,exact:true}).waitFor();
  await detail(page,own,other);
+ assert.equal(await page.getByLabel('每页条数',{exact:true}).inputValue(),'20');
+ await page.evaluate(other=>{location.hash='#/orders/CI-ORDER-'+other+'?size=20';},other);
+ await page.getByTestId('order-detail').getByText('订单不存在或不可访问',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ await page.getByRole('cell',{name:'CI-ORDER-'+own,exact:true}).waitFor();
+ assert.equal(await page.locator('.ant-drawer-open').count(),0);
+ checks+=3;
  await list(page,'商品管理','分类库存','products','products-2','SKU-'+own+'-DETAIL','SKU-'+other+'-DETAIL');
  await list(page,'商品管理','供应商档案','products','products-4','CI Supply '+own,'CI Supply '+other);
  await list(page,'商品管理','供应链商品映射','products','products-5','ci-external-'+own.toLowerCase(),'ci-external-'+other.toLowerCase());
@@ -463,6 +486,9 @@ try{
  }
  const staff=await browser.newPage();
  await login(staff,18763,'staff','ci-shop-a');
+ await staff.getByTestId('dashboard-progress').filter({hasText:'已读取 2 / 2 项指标'}).waitFor();
+ assert.equal(await staff.getByTestId('metric-value-orders-1').count(),0);
+ checks++;
  await staff.getByTestId('nav-orders').click();
  assert.equal(await staff.getByTestId('nav-orders-1').count(),0);
  await staff.getByTestId('nav-products').click();

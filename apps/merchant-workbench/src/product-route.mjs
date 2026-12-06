@@ -14,3 +14,17 @@ export function productRoute(id=null,page=1,size=10){
  if(id!==null&&!validId(String(id)))throw Error('INVALID_PRODUCT_ID');
  return '#/products'+(id===null?'':'/'+id)+'?page='+pageNum(page)+'&size='+pageSize(size);
 }
+
+const validOrder=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,36}$/.test(v);
+export function parseOrderRoute(hash){
+ const [path,query='']=String(hash).split('?');
+ if(path!=='#/orders'&&!path.startsWith('#/orders/'))return null;
+ const params=new URLSearchParams(query),page=pageNum(params.get('page')),size=pageSize(params.get('size'));
+ if(path==='#/orders')return {kind:'orders',id:null,page,size};
+ const id=path.slice('#/orders/'.length);
+ return {kind:'orders',id:validOrder(id)?id:null,page,size,invalid:!validOrder(id)};
+}
+export function orderRoute(id=null,page=1,size=10){
+ if(id!==null&&!validOrder(id))throw Error('INVALID_ORDER_ID');
+ return '#/orders'+(id===null?'':'/'+id)+'?page='+pageNum(page)+'&size='+pageSize(size);
+}
