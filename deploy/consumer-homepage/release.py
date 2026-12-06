@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import html.parser
+import json
 import os
 import pathlib
 import re
@@ -17,6 +18,9 @@ import urllib.parse
 import urllib.request
 
 H5_BASE = "/h5/"
+CF_BEACON_TAG = re.compile(rb"<script\b[^>]*>\s*</script\s*>", re.IGNORECASE)
+CF_BEACON_SRC = re.compile(r"https://static\.cloudflareinsights\.com/beacon\.min\.js(?:/v[a-zA-Z0-9._-]+)?")
+CF_BEACON_INTEGRITY = re.compile(r"sha(?:256|384|512)-[A-Za-z0-9+/]+={0,2}")
 
 
 def fail(message: str) -> None:
@@ -25,6 +29,61 @@ def fail(message: str) -> None:
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def is_cloudflare_beacon(tag: bytes) -> bool:
+    class BeaconParser(html.parser.HTMLParser):
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=True)
+            self.events: list[tuple[str, list[tuple[str, str | None]] | None]] = []
+
+        def handle_starttag(self, name: str, attrs: list[tuple[str, str | None]]) -> None:
+            self.events.append((name, attrs))
+
+        def handle_endtag(self, name: str) -> None:
+            self.events.append((name, None))
+
+    try:
+        parser = BeaconParser()
+        parser.feed(tag.decode("utf-8"))
+        parser.close()
+        if len(parser.events) != 2 or parser.events[0][0] != "script" or parser.events[1] != ("script", None):
+            return False
+        attrs = parser.events[0][1]
+        if attrs is None:
+            return False
+        values = dict(attrs)
+        if len(values) != len(attrs) or values.get("crossorigin") != "anonymous":
+            return False
+        common = {"src", "integrity", "data-cf-beacon", "crossorigin"}
+        if set(values) not in (common | {"type"}, common | {"defer"}):
+            return False
+        if values.get("type") not in (None, "module") or values.get("defer") not in (None, "", "defer"):
+            return False
+        if not CF_BEACON_SRC.fullmatch(values.get("src") or ""):
+            return False
+        if not CF_BEACON_INTEGRITY.fullmatch(values.get("integrity") or ""):
+            return False
+        return isinstance(json.loads(values.get("data-cf-beacon") or ""), dict)
+    except (ValueError, TypeError, UnicodeError):
+        return False
+
+
+def strip_cloudflare_beacon(actual: bytes, expected_sha: str) -> bytes | None:
+    matches = [match for match in CF_BEACON_TAG.finditer(actual) if is_cloudflare_beacon(match.group())]
+    if len(matches) != 1:
+        return None
+    match = matches[0]
+    candidates = [actual[:match.start()] + actual[match.end():]]
+    for separator in (b"\r\n", b"\n"):
+        if actual[:match.start()].endswith(separator):
+            candidates.append(actual[:match.start() - len(separator)] + actual[match.end():])
+        if actual[match.end():].startswith(separator):
+            candidates.append(actual[:match.start()] + actual[match.end() + len(separator):])
+    for candidate in candidates:
+        if sha(candidate) == expected_sha:
+            return candidate
+    return None
 
 
 def collect(root: pathlib.Path) -> dict[str, bytes]:
@@ -107,7 +166,7 @@ def atomic_write(path: pathlib.Path, data: bytes, mode: int = 0o644) -> None:
 
 
 def request(url: str, host: str = "b.aikissgo.com") -> tuple[int, bytes]:
-    req = urllib.request.Request(url, headers={"Host": host, "User-Agent": "value-ecommerce-release-check/1"})
+    req = urllib.request.Request(url, headers={"Host": host, "User-Agent": "value-ecommerce-release-check/1", "Cache-Control": "no-cache", "Pragma": "no-cache", "Accept-Encoding": "identity"})
     try:
         with urllib.request.urlopen(req, timeout=15) as response:
             return response.status, response.read()
@@ -254,16 +313,21 @@ def public(root: pathlib.Path, index_sha: str) -> None:
     for rel, expected in files.items():
         path = "" if rel == "index.html" else urllib.parse.quote(rel, safe="/._-")
         url = "https://b.aikissgo.com" + H5_BASE + path
+        if rel == "index.html":
+            url += "?__consumer_h5_release=" + index_sha[:16]
         status, actual = 0, b""
         for attempt in range(6):
             status, actual = request(url)
-            if status == 200 and actual == expected:
+            if status == 200 and (actual == expected or (rel == "index.html" and strip_cloudflare_beacon(actual, index_sha) is not None)):
                 break
             if attempt < 5:
                 time.sleep(5)
         if status != 200 or actual != expected:
-            print(f"Public mismatch {rel}: HTTP {status}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
-            fail("public HTTPS content check failed for " + rel)
+            if rel == "index.html" and status == 200 and strip_cloudflare_beacon(actual, index_sha) is not None:
+                print(f"Public index.html includes only a recognized Cloudflare beacon; underlying H5 index SHA256 {index_sha}")
+            else:
+                print(f"Public mismatch {rel}: HTTP {status}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
+                fail("public HTTPS content check failed for " + rel)
     print(f"Public HTTPS /h5/ and {len(files) - 1} built resources match artifact; index SHA256 {index_sha}")
 
 
