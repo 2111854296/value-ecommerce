@@ -1,0 +1,36 @@
+name: Read-only Runner Database Inventory
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 3
+    steps:
+      - name: Read table names from the local preview database
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          base="$HOME/.local/share/value-ecommerce-admin-preview"
+          test -f "$base/.value-ecommerce-managed"
+          test -f "$base/private/env" && test ! -L "$base/private/env"
+          test -x "$base/release/mysql/bin/mysql"
+          source "$base/private/env"
+          test "$VALUE_DB_HOST" = 127.0.0.1
+          test "$VALUE_DB_PORT" = 18766
+          test "$VALUE_DB_NAME" = value_ecommerce_preview
+          test "$VALUE_DB_USER" = preview_app
+          export MYSQL_PWD="$VALUE_DB_PASSWORD"
+          mysql="$base/release/mysql/bin/mysql"
+          common=(--no-defaults --protocol=TCP --host=127.0.0.1 --port=18766 --user=preview_app --batch --skip-column-names --database=value_ecommerce_preview)
+          printf 'Database: '
+          "$mysql" "${common[@]}" -e 'SELECT DATABASE()'
+          printf 'Base tables: '
+          "$mysql" "${common[@]}" -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'"
+          printf 'Table names:\n'
+          "$mysql" "${common[@]}" -e "SELECT table_name FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE' ORDER BY table_name"
