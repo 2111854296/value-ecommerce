@@ -105,3 +105,5 @@ require_once dirname(__DIR__) . '/app/CatalogMediaRoleCandidate.php';
 require_once dirname(__DIR__) . '/app/CatalogPublicationOperation.php';
 require_once dirname(__DIR__) . '/app/CatalogPublicationExecute.php';
 Route::post('api/v1/admin/products/v2/publication/execute', function (\think\Request $request) { return \app\AuthApi::executeCatalogPublication($request); });
+
+Route::get('api/v1/merchant/products/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',true); });

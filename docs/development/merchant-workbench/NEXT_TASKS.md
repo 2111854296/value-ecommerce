@@ -226,3 +226,8 @@ Job 145148299550 成功；继续 lockfile、浏览器验收、分包及实际认
 已验证 Commit `e1f47c3f44d59d1f83320bc1756f0461d4ed251a`，[Run 47452524605](https://github.com/2111854296/value-ecommerce/actions/runs/47452524605) completed/success，5/5 Job。backend-api 145457670744：387项HTTP、18项订单、30项库存、26项贡献值、30项券、30项职级、32项任务广告、30项视频、26项风险、33项供应链、27项对账专项通过；browser-integration 145457670789：86项真实Chromium；database-migration 145457670697：48表89外键；admin-build 145457670452、merchant-build 145457670751 成功。2026-12-05T00:12:53.2796062Z Real Chromium login/list/logout/tenant checks passed: 86。DB-18B对账草稿两端只读联调通过。
 
 - [x] DB-18B 对账草稿两端只读联调，CI-25通过。
+
+
+## MW-CATALOG-01 商家商品列表与独立详情（提交后待CI）
+03C-5F实际受测 `3df7957f20738c695c79ee38ff09a9f671319989`，[Foundation 47606758232](https://github.com/2111854296/value-ecommerce/actions/runs/47606758232) 9成功1条件跳过，[Admin Preview 47606758197](https://github.com/2111854296/value-ecommerce/actions/runs/47606758197) 2成功；browser-integration-v2 145947010410：120平台商家Chromium、68服务商Chromium及商品真实预检、取消确认、审批回执创建、未上架、已创建草稿保护专项通过。平台生产审批政策、上下架、既有SKU变更及人工视觉仍未验收，不擅自开放执行或宣称完整上线。
+按计划集中转商家工作台：保留14一级菜单、深蓝侧栏及白卡；商家列表接入V2分类/SPU/品牌，旧库503才回退基础列表；独立商品详情hash路由、返回保留页码/每页数量，真实SKU精确金额及受支持历史图片关联说明。新增GET /api/v1/merchant/products/detail?record_id=，从会话限定租户，固定字段及最多100条SKU，不返回成本等敏感数据；V2失败503回退，404/403不绕过；不新增写权限。新增真实HTTP双租户及权限、路由单测、真实Chromium双商家、越权深链、分页、独立页与三尺寸截图检查。UI-01读取AGENTS、UI Skill v1.1.0及后台/设计/交互/视觉门禁、当前商家页面和平台商品页档案；批准图直接对照待验，UI-02–10/12尚待真实验收，UI-11 N/A。截图仅留Artifact；人工视觉、窄屏/200%/触屏、完整键盘及刷新深链仍待验。未改生产、B线或消费者端。下一步真实CI成功后集中推进商家经营管理、订单独立详情与商家商品草稿权限设计；不得擅自赋予平台审批权限。

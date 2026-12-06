@@ -218,6 +218,19 @@ final class AuthApi
                 $db->commit();
                 return self::ok(['record'=>$record,'children'=>array_slice($children,0,100),'truncated'=>count($children)>100]);
             }
+            // Legacy merchant detail is separately tenant-scoped; V2 may
+            // be unavailable. Never fall through to platform or order detail.
+            if ($detail && $kind==='merchant-products') {
+                if ($merchant===null) return self::error('FORBIDDEN',403);
+                $id=$request->get('record_id');
+                if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0)||$request->get('public_id')!==null) return self::error('INVALID_REQUEST',422);
+                $db->beginTransaction();
+                $record=self::query($db,"SELECT CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,p.name,c.name AS category_name,p.status,CAST((SELECT COUNT(*) FROM product_skus k WHERE k.merchant_id=p.merchant_id AND k.product_id=p.id) AS CHAR) AS sku_count FROM products p JOIN merchants m ON m.id=p.merchant_id JOIN product_categories c ON c.merchant_id=p.merchant_id AND c.id=p.category_id WHERE p.merchant_id=? AND p.id=CAST(? AS UNSIGNED)",[$merchant,$id])->fetch();
+                if (!$record) {$db->commit();return self::error('NOT_FOUND',404);}
+                $skus=self::query($db,"SELECT CAST(id AS CHAR) AS id,sku_code,CAST(price AS CHAR) AS price FROM product_skus WHERE merchant_id=? AND product_id=CAST(? AS UNSIGNED) ORDER BY id LIMIT 101",[$merchant,$id])->fetchAll();
+                $db->commit();
+                return self::ok(['record'=>$record,'skus'=>array_slice($skus,0,100),'truncated'=>count($skus)>100]);
+            }
             // Platform master data detail is a fixed, whitelisted projection.
             if ($detail && in_array($kind,['admin-users','admin-merchants','admin-stores','admin-products'],true)) {
                 $publicKind=in_array($kind,['admin-users','admin-merchants'],true);

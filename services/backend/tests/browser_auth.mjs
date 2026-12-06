@@ -396,6 +396,38 @@ try{
  await login(page,18763,user,merchant);
  await list(page,'店铺管理','门店管理','shop','shop-2','Store '+own,'Store '+other);
  await list(page,'商品管理','商品列表','products','products-1','Product '+own,'Product '+other);
+ const productId=own==='A'?'101':'102',foreignId=own==='A'?'102':'101';
+ await page.getByLabel('每页条数',{exact:true}).selectOption('20');
+ await page.getByRole('cell',{name:'Product '+own,exact:true}).waitFor();
+ const productResponse=page.waitForResponse(r=>r.url().includes('/api/v1/merchant/products/v2/detail?'));
+ await page.getByRole('button',{name:'查看商品详情 '+productId,exact:true}).click();
+ assert.equal((await productResponse).status(),process.env.VALUE_CI_USE_V2==='1'?200:503);
+ const productPanel=page.getByTestId('merchant-product-detail');
+ await productPanel.getByText('Product '+own,{exact:true}).waitFor();
+ await productPanel.getByRole('cell',{name:'SKU-'+own+'-DETAIL',exact:true}).waitFor();
+ assert.equal(await productPanel.getByText('Product '+other,{exact:true}).count(),0);
+ assert.equal(await page.locator('.ant-drawer-open').count(),0);
+ if(process.env.VALUE_CI_USE_V2==='1'&&own==='A'){
+  await productPanel.getByText('Browser Root / Browser Parent / Browser Leaf',{exact:true}).waitFor();
+  if(process.env.VALUE_UI_EVIDENCE_DIR){
+   for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+    await page.setViewportSize({width,height});
+    assert.ok(await productPanel.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}));
+    await page.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'merchant-product-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+   }
+   await page.setViewportSize({width:1280,height:800});
+  }
+ }
+ await productPanel.getByRole('button',{name:'返回商品列表',exact:true}).click();
+ await page.getByRole('cell',{name:'Product '+own,exact:true}).waitFor();
+ assert.equal(await page.getByLabel('每页条数',{exact:true}).inputValue(),'20');
+ await page.evaluate(id=>{location.hash='#/products/'+id+'?page=1&size=20';},foreignId);
+ await productPanel.getByText('记录不存在或已不可见',{exact:true}).waitFor();
+ assert.equal(await productPanel.getByText('Product '+other,{exact:true}).count(),0);
+ await productPanel.getByRole('button',{name:'返回商品列表',exact:true}).click();
+ await page.getByRole('cell',{name:'Product '+own,exact:true}).waitFor();
+ checks+=4;
+
  await list(page,'订单管理','订单列表','orders','orders-1','CI-ORDER-'+own,'CI-ORDER-'+other);
  await detail(page,own,other);
  await list(page,'商品管理','分类库存','products','products-2','SKU-'+own+'-DETAIL','SKU-'+other+'-DETAIL');

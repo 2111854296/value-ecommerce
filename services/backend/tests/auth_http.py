@@ -350,6 +350,18 @@ else:
     request(vp,503,token=admin)
     request(mp+'/detail?record_id=101',503,token=a)
     request(up,503,token=admin)
+legacy='merchant/products/detail?record_id='
+request(legacy+'101',401)
+request(legacy+'101',403,token=admin)
+request(legacy+'102',404,token=a)
+request(legacy+'101',404,token=b)
+request(legacy+'101&merchant_id=102',422,token=a)
+request(legacy+'18446744073709551616',422,token=a)
+r=request(legacy+'101',200,token=a)
+assert r['record']['merchant_public_id']=='ci-shop-a' and r['record']['name']=='Product A'
+assert r['skus'][0]['sku_code']=='SKU-A-DETAIL' and isinstance(r['skus'][0]['price'],str)
+assert 'cost_price' not in r['skus'][0] and not r['truncated']
+assert request(legacy+'102',200,token=b)['record']['name']=='Product B'
 print('V2 catalog read projection, legacy isolation and tenant checks passed')
 request('auth/logout',200,{},a)
 request('auth/me',401,token=a)
