@@ -1,7 +1,7 @@
 # 三线路同步、冲突处理与 CI
 
 ## 当前固定同步点
-A 737ede27fed9fd70b77e67e37c73ef0f66aca66a：Foundation Run 47612344016 completed/success；backend-api-v2 Job 145964623336，browser-integration-v2 145964623331（143 项两后台、68 项服务商及平台商品隔离创建专项）；browser-integration 145964623398（123 项两后台、68 项服务商）；db-v2-upgrade-proof 145964623048（143 表/1407 列/279 外键，恢复库30个列表/详情和登录，源快照不变）；9 成功 1 条件跳过。仅 A 基线证据，不是 C CI。B 8a4bb80c781f27b3dee273e4c2584a3489424223：设计与预览源码，归档 README 记录部分 H5 build，真机/完整视觉/真实 API 未验。C 本次只同步文档，无代码和 CI。
+A 最近成功验证基线 737ede27fed9fd70b77e67e37c73ef0f66aca66a：Foundation Run 47612344016 completed/success；backend-api-v2 Job 145964623336，browser-integration-v2 145964623331，browser-integration 145964623398，db-v2-upgrade-proof 145964623048（143 表/1407 列/279 外键）；9 成功、1 条件跳过。A 当前 HEAD ca3b896 尚无可核实的成功 Foundation CI，本轮未同步该未验证提交；C-01A 不改 A 公共服务或路由。B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223，仍作为 UI 需求参考，不导入预览源码。C 提交 8a3e840918857ead7bfb5fceac2f0a77a26c1448 的 Consumer API CI Run 47629027439 / Job 146017029543 成功：PHP 8.3、ThinkPHP 8.1.4、MySQL 5.7.44、OpenAPI JSON、健康接口 query validation 与实际 C/A HTTP 边界检查通过。
 
 ## 每次 Codex 启动
 1. 只使用 2111854296/value-ecommerce 的 dev/c-app-api。确认授权身份、git status、三线远程 HEAD、运行中的 CI；不重复提交；不使用历史授权连接或误操作别的仓库。

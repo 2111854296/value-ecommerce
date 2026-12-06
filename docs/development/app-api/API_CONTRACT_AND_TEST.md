@@ -1,6 +1,6 @@
 # 独立 APP API 规范、联调及 CI 验收
 
-设计约定（待 Codex 实现并真实测试），与 A 现有响应格式一致：成功 JSON {"data": ...}；失败 {"code":"STABLE_CODE","message":"STABLE_CODE"}；真实 A AuthApi 源码如此返回，并使用 Cache-Control: no-store。C 需要更详细字段时先确定 OpenAPI，不暗改 A 契约。接口前缀固定 /api/app/v1/；不要使用 /api/v1/auth、/admin、/merchant、/provider 给 APP。提供 C 专属健康接口 GET /api/app/v1/health，不暴露配置。
+当前已实现并真实验证的 C 契约只有 GET /api/app/v1/health。成功返回 {"data":{"status":"ok","service":"consumer-api"}} 并带 Cache-Control: no-store；不接受查询参数，额外参数返回 HTTP 422 {"code":"VALIDATION_ERROR","message":"VALIDATION_ERROR"}。未知/未开放路径由现有 miss 返回 HTTP 404 {"code":"NOT_FOUND","message":"Route not found"}。实现见 services/backend/contracts/consumer-app.openapi.json。A 的 /api/v1/health 只用于旧路由回归，不属于 C API。后续接口必须按下文约定逐项落入 OpenAPI 和真实 HTTP 测试，不暗改 A 契约。
 
 ## 1. HTTP 与字段
 - 公开 GET 仅健康、已批准首页/商品/内容；其他默认需要 consumer token。HTTPS Authorization: Bearer <token>，不在 URL 或日志传递；token 高熵、仅 hash 存储、有效期与撤销、重新查询当前用户及消费者权限。管理员/商家/服务商会话在 C 一律拒绝，C token 在 A 也拒绝。登录、注册、找回密码、敏感变更限流/防枚举；安全哈希与密码策略核实 A 技术规范。验证码/外部身份、账户规则未批准时关闭对应功能；不自动创建特权角色。
@@ -12,7 +12,7 @@
 每个接口提供 method/path、匿名/认证、参数与 body schema、返回字段/示例、枚举、错误码、分页、所需表/最小迁移、服务调用与授权、幂等、未完成门禁、实际测试编号。OpenAPI 真实响应逐条校验，不能只做 JSON 语法。用合成用户 A/B 与不同商家、门店、SKU、订单、过期/撤销会话构造测试；不上传客户数据或凭据。B/APP 通过公开契约及环境配置对接，不直接读数据库，不借管理员登录；未完成按钮明确不可用。禁止把 UI 预览/静态图当联调成功。
 
 ## 3. 最小 CI 门禁
-独立 C workflow（建议 .github/workflows/consumer-api.yml，明确分支与 paths，避免自触发重复；运行前核对现有 workflows）。安装项目锁定依赖，PHP lint、OpenAPI schema/实际 HTTP、真实 MySQL 5.7.44（隔离库）；001–015 老库 fail-closed、016–019 V2 基础及所需额外候选；不修改 A 原 9 个回归 Job，不在 C 调用源站 runner、生产部署/密钥。对任何共同挂载文件变化运行 A 既有回归或等价隔离测试并在合并前完整 A CI。不能以测试夹具虚假 HTTP 或模拟数据库冒充真实集成。
+已建立独立 C workflow .github/workflows/consumer-api.yml，仅触发 C 分支与 API 相关路径。C-01A 在隔离 MySQL 5.7.44 服务环境中核验服务器版本；健康路由本身不连 DB、不声称迁移集成已测。PHP lint、Composer 平台检查、OpenAPI JSON、ThinkPHP 真实 HTTP 路由/响应验证通过：Run 47629027439 / Job 146017029543。后续涉及 schema 或业务访问时，增加独立 DB 初始化与对应真实数据隔离测试；001–015 老库 fail-closed、016–019 V2 基础及所需额外候选仍未由 C-01A 覆盖。不修改 A 原回归 Job，不在 C 调用源站 runner、生产部署/密钥。
 - 鉴权：双消费者、跨 portal token、未登录、错误密码、过期/退出、撤权、限流、并发会话、请求体角色注入。
 - 资源与商品：匿名合法读取、未上架/草稿拒绝、跨租户/跨用户、分页、参数边界、精确金额、大 ID、图片路径、空态/503。
 - 写入：地址默认、购物车/收藏唯一性、重放与冲突、独立 DB 连接并发、回滚前后快照；订单库存/支付/账本门禁不得绕过；其他用户和 A 数据不受影响。支付、奖励、真实第三方默认关闭；测试只用隔离合成回执/数据，不假造正式审批。
