@@ -11,6 +11,7 @@ import shutil
 import stat
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -196,8 +197,15 @@ def public(root: pathlib.Path, index_sha: str) -> None:
     for rel, expected in files.items():
         path = "" if rel == "index.html" else urllib.parse.quote(rel, safe="/._-")
         url = "https://b.aikissgo.com/" + path
-        status, actual = request(url)
+        status, actual = 0, b""
+        for attempt in range(6):
+            status, actual = request(url)
+            if status == 200 and actual == expected:
+                break
+            if attempt < 5:
+                time.sleep(5)
         if status != 200 or actual != expected:
+            print(f"Public mismatch {rel}: HTTP {status}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
             fail("public HTTPS content check failed for " + rel)
     print(f"Public HTTPS homepage and {len(files) - 1} built resources match artifact; index SHA256 {index_sha}")
 
