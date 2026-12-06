@@ -233,7 +233,7 @@ INSERT INTO membership_tiers(tier_code,tier_name,actor_user_id,status) VALUES('C
 INSERT INTO membership_records(user_id,tier_id,record_key,source_kind,status,actor_user_id) SELECT 104,id,CONCAT('test-',tier_code),'synthetic','draft',101 FROM membership_tiers WHERE tier_code IN ('CI-OLD-TIER','CI-DRAFT-TIER') ORDER BY FIELD(tier_code,'CI-OLD-TIER','CI-DRAFT-TIER');
 INSERT INTO customer_labels(label_code,label_name,actor_user_id) VALUES('CI-LABEL','CI Label',101);
 INSERT INTO customer_label_links(user_id,label_id,actor_user_id) SELECT 104,id,101 FROM customer_labels WHERE label_code='CI-LABEL';
-INSERT INTO account_security_events(user_id,event_key,event_kind,outcome,reason_code) VALUES(104,'private-event-key','synthetic_login','success','private-security-reason');
+INSERT INTO account_security_events(user_id,event_key,event_kind,outcome,channel,reason_code,created_at) VALUES(104,'private-event-key','synthetic_login','success','synthetic','private-security-reason','2026-01-02 03:04:05');
 SQL
   export VALUE_CI_ADMIN_USER_ORDER_COUNT="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM orders o JOIN users u ON u.id=o.buyer_id WHERE u.public_id='ci-no-role'")"
   test "$VALUE_CI_ADMIN_USER_ORDER_COUNT" -gt 2

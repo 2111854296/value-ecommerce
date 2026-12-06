@@ -65,7 +65,12 @@ d=req(profile,200,a)
 assert d['record']==u and len(d['membership_records'])==2 and len(d['labels'])==1 and len(d['security_events'])==1 and not d['truncated']
 assert d['membership_records'][0]['tier_name']=='CI Draft Tier'
 assert d['labels'][0]['label_name']=='CI Label'
-assert d['security_events'][0]['event_kind']=='synthetic_login'
+assert d['security_events']==[{'event_kind':'synthetic_login','outcome':'success','channel':'synthetic','created_at':'2026-01-02 03:04:05'}]
+assert d['record']['created_at']!=d['security_events'][0]['created_at']
+# A user without relations must still have a valid profile, not a SQL error.
+empty_profile=req(root+'/profile?public_id=ci-staff',200,a)
+assert empty_profile['record']['public_id']=='ci-staff'
+assert empty_profile['membership_records']==[] and empty_profile['labels']==[] and empty_profile['security_events']==[] and not empty_profile['truncated']
 serialized=json.dumps(d)
 for s in ['+10000000123','secret@example.invalid','private-note','private/avatar.png','private-security-reason','private-event-key','actor_user_id','record_key','password_hash','token_hash','birth_date','admin_note','avatar_key','phone_e164']:
     assert s not in serialized

@@ -781,3 +781,7 @@ MW-CATALOG-02 实际受测 `737ede27fed9fd70b77e67e37c73ef0f66aca66a`，[Foundat
 
 ### AD-COMPLETE-01A-R1 修复用户读接口专项测试（待重测）
 受测 `c2e8083db561b6704bbe6f069aac9d3f574f45de`，[Foundation 47640065107](https://github.com/2111854296/value-ecommerce/actions/runs/47640065107) backend-api-v2 [146052180415](https://github.com/2111854296/value-ecommerce/actions/runs/47640065107/job/146052180415) 失败，真实日志 admin_user_read_http.py:45 AssertionError，先前字段与脱敏断言已通过，原提审39项HTTP通过。第45行为订单/会员/标签联合断言，日志未分别打印值；源码确认旧订单夹具两条之后order_draft.php及order_stock.php以同一buyer_id=104创建更多持久记录，固定订单2条预期不成立。本次仅修正专项测试：独立MySQL查询该测试买家实际订单数量，要求大于2且精确匹配API，会员2条及标签1条断言分别保留并提供非敏感诊断；原权限/隐私/分页/历史/旧库回归均不删减。不改业务API、SQL、UI、B/C分支及生产。新CI未验证，先确认完整成功再进入01B用户独立页面，人工视觉仍待验。
+
+
+### AD-COMPLETE-01A-R2 用户详情SQL修复（提交后待CI）
+实际受测 `fa28b55b28e5e24cc097b0ce4e4dc339e4ca3c9c`，[Foundation 47640455880](https://github.com/2111854296/value-ecommerce/actions/runs/47640455880) completed/failure，8成功1失败1条件跳过。backend-api-v2 [146053411925](https://github.com/2111854296/value-ecommerce/actions/runs/47640455880/job/146053411925) 实际日志：admin_user_read_http.py:64 GET admin/users/v2/profile?public_id=ci-no-role 返回503 SERVICE_UNAVAILABLE，前序订单真实计数、会员标签、搜索与分页断言均已通过；原商家提审39项也通过。源码与001/017 SQL核对：AdminUserRead安全事件JOIN两表均有created_at却未限定，构成MySQL列歧义；服务端实际SQL异常未在日志公开，根因以源码确认，待CI实证。修复查询全部事件字段使用e.限定，新增固定合成事件时间、完整事件投影、用户注册时间不混入、空关联用户详情真实HTTP断言；保留原测试、权限、隐私、合同及数据库计数。未改表结构、其它业务、B/C、生产；无UI变更，人工视觉待验。新CI成功才进入01B独立用户列表/详情页面，不提前叠加。

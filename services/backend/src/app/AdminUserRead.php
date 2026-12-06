@@ -60,7 +60,7 @@ final class AdminUserRead
         if (!$record) throw new DomainException('NOT_FOUND');
         $members=self::q($db,"SELECT CAST(mr.id AS CHAR) AS id,mt.tier_code,mt.tier_name,mt.status AS tier_status,mr.source_kind,mr.status,mr.starts_at,mr.ends_at,mr.reviewed_at,mr.created_at FROM membership_records mr JOIN users u ON u.id=mr.user_id JOIN membership_tiers mt ON mt.id=mr.tier_id WHERE u.public_id=? ORDER BY mr.id DESC LIMIT 101",[$id])->fetchAll();
         $labels=self::q($db,"SELECT CAST(l.id AS CHAR) AS id,l.label_code,l.label_name,l.status,cl.created_at FROM customer_label_links cl JOIN users u ON u.id=cl.user_id JOIN customer_labels l ON l.id=cl.label_id WHERE u.public_id=? ORDER BY l.id LIMIT 101",[$id])->fetchAll();
-        $security=self::q($db,"SELECT event_kind,outcome,channel,created_at FROM account_security_events e JOIN users u ON u.id=e.user_id WHERE u.public_id=? ORDER BY e.id DESC LIMIT 101",[$id])->fetchAll();
+        $security=self::q($db,"SELECT e.event_kind,e.outcome,e.channel,e.created_at FROM account_security_events e JOIN users u ON u.id=e.user_id WHERE u.public_id=? ORDER BY e.id DESC LIMIT 101",[$id])->fetchAll();
         return ['record'=>$record,'membership_records'=>array_slice($members,0,100),'labels'=>array_slice($labels,0,100),'security_events'=>array_slice($security,0,100),'truncated'=>count($members)>100||count($labels)>100||count($security)>100];
     }
 }
