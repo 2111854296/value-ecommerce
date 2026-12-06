@@ -1,0 +1,87 @@
+<template>
+  <view class="screen">
+    <view class="top">
+      <HomeButton class="top-icon" aria-label="返回首页" @click="goHome"><HomeIcon name="next" /></HomeButton>
+      <text class="top-title">{{ title }}</text>
+      <HomeButton v-if="mode === 'mall'" class="top-icon" aria-label="购物车" @click="go('cart')"><HomeIcon name="cart" /></HomeButton>
+      <view v-else class="top-icon" />
+    </view>
+    <scroll-view scroll-y class="page-scroll">
+      <template v-if="mode === 'mall'">
+        <view class="search"><HomeIcon name="search" /><input v-model="keyword" placeholder="搜索商品、品牌、店铺" confirm-type="search" @confirm="go('search', keyword)" /><HomeButton class="search-button" @click="go('search', keyword)">搜索</HomeButton></view>
+        <scroll-view scroll-x class="categories"><HomeButton v-for="c in cats" :key="c" :class="{ chosen: category === c }" @click="category = c">{{ c }}</HomeButton></scroll-view>
+        <view class="hero"><text class="hero-title">品质好物 优选商城</text><text>精选商品 · 放心选购</text><HomeButton @click="go('search', '苹果')">立即选购 ›</HomeButton></view>
+        <view class="heading"><text>热门推荐</text><text class="muted">示例商品</text></view>
+        <view class="grid">
+          <HomeButton v-for="p in products" :key="p.name" class="product" @click="go('detail', p.name)">
+            <image :src="p.image" mode="aspectFill" /><text class="pname">{{ p.name }}</text><text class="muted">{{ p.description }}</text><text class="price">¥{{ p.price }}</text>
+          </HomeButton>
+        </view>
+      </template>
+      <template v-else-if="mode === 'video'">
+        <scroll-view scroll-x class="categories"><HomeButton v-for="c in ['推荐','好物带货','生活妙招','美食探店','更多']" :key="c" :class="{ chosen: category === c }" @click="category = c">{{ c }}</HomeButton></scroll-view>
+        <view v-for="(p,i) in products" :key="p.name" class="video-card">
+          <view :class="['video-poster','poster-'+i]"><HomeIcon name="video" /><text>视频预览</text><text class="duration">0{{i+1}}:2{{i}}</text></view>
+          <view class="video-info"><image :src="p.image" mode="aspectFill" /><view><text class="pname">{{ ['优选红富士苹果，果香浓郁又脆甜','家庭清洁好物推荐，洗衣更轻松','柔软亲肤毛巾，日常家用优选'][i] }}</text><text class="muted">来自优选店铺 · 示意内容</text></view><HomeButton class="outline" @click="go('detail',p.name)">看商品</HomeButton></view>
+        </view>
+      </template>
+      <template v-else-if="mode === 'tasks'">
+        <view class="task-hero"><text class="hero-title">每日任务</text><text>完成任务获得贡献值</text><text class="muted">任务和奖励状态以服务端核验为准</text></view>
+        <view class="segmented"><HomeButton :class="{chosen: taskTab==='待完成'}" @click="taskTab='待完成'">待完成</HomeButton><HomeButton :class="{chosen: taskTab==='已完成'}" @click="taskTab='已完成'">已完成</HomeButton></view>
+        <view v-for="(t,i) in taskList" :key="t" class="task-row"><view class="task-icon">{{ ['✓','▶','⌕','♡'][i] }}</view><view class="task-copy"><text class="pname">{{ t }}</text><text class="muted">{{ ['登录后完成每日签到','观看指定视频内容','浏览推荐商品页面','关注感兴趣的店铺'][i] }}</text></view><HomeButton class="red-button" @click="toast('任务服务尚未接入')">{{ taskTab==='待完成'?'去完成':'查看' }}</HomeButton></view>
+      </template>
+      <template v-else>
+        <view class="profile"><view class="avatar"><HomeIcon name="user-white" /></view><view class="profile-copy"><text class="pname">登录后享受更多服务</text><text>账户、订单和收藏需登录查看</text></view><HomeButton class="outline" @click="toast('登录服务尚未接入')">立即登录</HomeButton></view>
+        <view class="account-cards"><HomeButton @click="toast('账户服务尚未接入')"><HomeIcon name="coin" /><text>我的贡献值</text><text class="muted">登录后查看</text></HomeButton><HomeButton @click="toast('账户服务尚未接入')"><HomeIcon name="ticket" /><text>可用代金券</text><text class="muted">登录后查看</text></HomeButton></view>
+        <view class="panel"><view class="heading"><text>我的订单</text><HomeButton @click="toast('订单服务尚未接入')">全部订单 ›</HomeButton></view><view class="orders"><HomeButton v-for="o in ['待付款','待发货','待收货','待评价','退款/售后']" :key="o" @click="toast('订单服务尚未接入')"><HomeIcon name="bag" /><text>{{ o }}</text></HomeButton></view></view>
+        <view class="panel"><HomeButton v-for="o in ['我的收藏','浏览记录','收货地址','客服中心','帮助与反馈']" :key="o" class="list-row" @click="toast(o+'服务尚未接入')"><text>{{ o }}</text><HomeIcon name="next" /></HomeButton></view>
+      </template>
+    </scroll-view>
+    <view class="tab-region"><view class="tabs"><HomeButton v-for="tab in tabs" :key="tab.label" :class="['tab',{current:tab.key===mode}]" @click="select(tab)"><HomeIcon :name="tab.icon" /><text>{{ tab.label }}</text></HomeButton></view></view>
+  </view>
+</template>
+<script setup>
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import HomeButton from './HomeButton.vue'
+import HomeIcon from './HomeIcon.vue'
+const props=defineProps({mode:{type:String,required:true}})
+const titles={mall:'商城',video:'视频',tasks:'任务',mine:'我的'}
+const title=computed(()=>titles[props.mode])
+const cats=['全部分类','食品生鲜','日用百货','数码家电','服饰鞋包']
+const category=ref(props.mode==='video'?'推荐':cats[0]),keyword=ref(''),taskTab=ref('待完成')
+const taskList=computed(()=>taskTab.value==='待完成'?['每日签到','观看短视频','浏览商品','关注店铺']:['暂无已完成任务'])
+const products=[
+{name:'红富士苹果',description:'新鲜脆甜 · 5 斤装',price:'29.90',image:'/static/demo/apple.jpg'},
+{name:'舒适睡眠枕',description:'居家用品 · 单只装',price:'39.90',image:'/static/demo/pillow.jpg'},
+{name:'便携无线鼠标',description:'日常办公 · 单只装',price:'49.90',image:'/static/demo/mouse.jpg'},
+]
+const tabs=[{label:'首页',key:'home',icon:'home'},{label:'商城',key:'mall',icon:'bag-muted'},{label:'视频',key:'video',icon:'video-muted'},{label:'任务',key:'tasks',icon:'task-muted'},{label:'我的',key:'mine',icon:'user-muted'}]
+function goHome(){uni.reLaunch({url:'/pages/home/index'})}
+function go(target,value=''){const urls={detail:'/pages/unavailable/index?title=',search:'/pages/unavailable/index?title='};uni.navigateTo({url:urls[target]+encodeURIComponent(value||'搜索结果')})}
+function select(tab){if(tab.key==='home'){goHome();return}uni.redirectTo({url:'/pages/'+tab.key+'/index'})}
+function toast(message){uni.showToast({title:message,icon:'none'})}
+onLoad((query)=>{if(query?.q) keyword.value=query.q})
+</script>
+<style scoped>
+.screen{min-height:100vh;background:#f7f6f5;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.top{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;background:var(--brand)}
+.top-title{font-size:18px;font-weight:700}.top-icon{width:48px;height:48px;display:grid;place-items:center}
+.page-scroll{height:calc(100vh - 120px);padding:12px;box-sizing:border-box}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:28px;padding-left:12px;margin-bottom:12px}
+.search input{flex:1;min-width:0;min-height:48px;font-size:16px}.search-button,.red-button{min-height:48px;padding:0 14px;border-radius:24px;color:#fff;background:var(--brand);display:flex;align-items:center}
+.categories{white-space:nowrap;margin:4px 0 12px}.categories button{display:inline-flex;min-height:48px;align-items:center;padding:0 12px;color:#595959}.categories .chosen,.segmented .chosen{color:var(--brand);font-weight:700;border-bottom:2px solid var(--brand)}
+.hero,.task-hero{padding:20px;border-radius:14px;color:#fff;background:linear-gradient(120deg,#a71916,#ed7548);display:flex;flex-direction:column;gap:8px}
+.hero-title{font-size:24px;font-weight:750}.hero button{align-self:flex-start;padding:8px 14px;background:#fff0bd;color:#8d271b;border-radius:24px}
+.heading{display:flex;align-items:center;justify-content:space-between;padding:16px 2px;font-size:18px;font-weight:700}
+.muted{color:#595959;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product{background:#fff;border-radius:10px;overflow:hidden;text-align:left;padding-bottom:8px}
+.product image{width:100%;aspect-ratio:1;display:block}.pname{font-size:15px;font-weight:650;display:block;padding:6px}.product .muted,.product .price{display:block;padding:2px 6px}.price{color:var(--brand);font-size:18px;font-weight:750}
+.video-card,.panel,.task-row,.account-cards{background:#fff;border-radius:12px;margin-bottom:12px;overflow:hidden}
+.video-poster{height:auto;aspect-ratio:16/9;display:grid;place-content:center;justify-items:center;color:#fff;background:linear-gradient(140deg,#8d281e,#f0ad80);position:relative}.poster-1{background:linear-gradient(140deg,#876445,#d9ab72)}.poster-2{background:linear-gradient(140deg,#8b697e,#e7c5cd)}.duration{position:absolute;right:10px;bottom:8px}
+.video-info{display:flex;align-items:center;gap:8px;padding:8px}.video-info image{width:44px;height:44px;border-radius:6px}.video-info>view{flex:1;min-width:0}.outline{border:1px solid var(--brand);border-radius:22px;color:var(--brand);padding:8px 10px;min-height:40px}
+.task-hero{min-height:130px;justify-content:center}.task-hero .muted{color:#fff}.segmented{display:grid;grid-template-columns:1fr 1fr;background:#fff;margin:12px 0;border-radius:24px}.segmented button{min-height:48px}.task-row{display:flex;align-items:center;gap:10px;padding:10px}.task-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:#fff0e8;color:var(--brand);font-size:22px}.task-copy{flex:1;min-width:0}.task-copy .muted{display:block}.profile{display:flex;align-items:center;gap:10px;padding:18px 12px;color:#fff;background:linear-gradient(120deg,#a71916,#e95039);border-radius:12px}.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#ffffff44}.profile-copy{flex:1;min-width:0}.profile-copy text{display:block}.account-cards{display:grid;grid-template-columns:1fr 1fr;padding:12px}.account-cards button{display:grid;grid-template-columns:28px 1fr;align-items:center;text-align:left;gap:4px;min-height:60px}.account-cards .muted{grid-column:2}
+.panel{padding:4px 12px}.orders{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.orders button{min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px}.list-row{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
+.tab-region{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e0de;padding-bottom:env(safe-area-inset-bottom,0px)}.tabs{display:grid;max-width:600px;margin:auto;grid-template-columns:repeat(5,1fr)}.tab{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:#595959}.tab.current{color:var(--brand);font-weight:700}
+@media(max-width:360px){.page-scroll{padding:10px}.product .muted{font-size:12px}.orders button{font-size:11px}}
+</style>

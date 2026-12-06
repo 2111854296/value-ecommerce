@@ -2,12 +2,47 @@
   "pages": [
     {
       "path": "pages/home/index",
-      "style": { "navigationStyle": "custom", "navigationBarTitleText": "价值电商" }
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "价值电商"
+      }
     },
     {
       "path": "pages/unavailable/index",
-      "style": { "navigationBarTitleText": "功能预览" }
+      "style": {
+        "navigationBarTitleText": "功能预览"
+      }
+    },
+    {
+      "path": "pages/mall/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "商城"
+      }
+    },
+    {
+      "path": "pages/video/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "视频"
+      }
+    },
+    {
+      "path": "pages/tasks/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "任务"
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的"
+      }
     }
   ],
-  "globalStyle": { "backgroundColor": "#f7f6f5" }
+  "globalStyle": {
+    "backgroundColor": "#f7f6f5"
+  }
 }

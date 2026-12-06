@@ -53,7 +53,7 @@
       </view>
 
       <view class="features">
-        <HomeButton v-for="feature in features" :key="feature.label" class="feature" @click="openFeature(feature.label)">
+        <HomeButton v-for="feature in features" :key="feature.label" class="feature" @click="feature.label === '商品商城' ? openTab(tabs[1]) : openFeature(feature.label)">
           <view class="feature-icon"><HomeIcon :name="feature.icon" /></view>
           <text>{{ feature.label }}</text>
         </HomeButton>
@@ -103,7 +103,7 @@
             </HomeButton>
             <view class="product-footer">
               <text class="price">¥{{ product.price }}</text>
-              <HomeButton class="icon-button" :aria-label="'加入购物车：' + product.name" @click="openFeature('购物车')">
+              <HomeButton class="icon-button" :aria-label="'加入购物车：' + product.name" @click="uni.navigateTo({ url: '/pages/mall/index' })">
                 <HomeIcon name="cart" />
               </HomeButton>
             </view>
@@ -201,7 +201,7 @@ function openTab(tab) {
     uni.pageScrollTo({ scrollTop: 0, duration: 0 })
     return
   }
-  openFeature(tab.label)
+  uni.navigateTo({ url: '/pages/' + ({ 'bag-muted': 'mall', 'video-muted': 'video', 'task-muted': 'tasks', 'user-muted': 'mine' })[tab.icon] + '/index' })
 }
 </script>
 
