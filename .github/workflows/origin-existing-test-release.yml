@@ -1,0 +1,118 @@
+name: Origin Existing Test Release
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths: ['.github/workflows/origin-existing-test-release.yml','deploy/origin-test-release/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: value-ecommerce-origin-existing-test-update
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, gd, fileinfo
+          tools: composer:v2
+          coverage: none
+      - name: Confirm exact previously accepted source and server preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          app=8afb32c91815353134eaf11425e9f2140b1e18cb
+          git diff --exit-code "$app" HEAD -- apps/admin-console services/backend
+          for id in 47659500993 47659501021; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx "$app completed success"
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47661749543" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx '5c71e5dda62935da19acbc26bd7fe94ca63de267 completed success'
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-preview-candidate
+          run-id: 47659501021
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accepted
+      - uses: actions/download-artifact@v4
+        with:
+          name: direct-origin-preflight-package
+          run-id: 47661749543
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/backup-client
+      - name: Prepare complete revision-bound release and prove full migration sequence
+        run: bash deploy/origin-test-release/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: existing-test-release
+          path: ${{ runner.temp }}/existing-test-release.tar.gz
+          retention-days: 2
+          if-no-files-found: error
+  origin-update:
+    needs: package
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 18
+    steps:
+      - run: test "$RUNNER_NAME" = value-ecommerce-linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: existing-test-release
+          path: ${{ runner.temp }}/existing-test-release-${{ github.run_id }}
+      - name: Upgrade existing test schema and replace its admin release with rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/existing-test-release-$GITHUB_RUN_ID"
+          trap 'rm -rf "$d"' EXIT
+          mkdir "$d/package"
+          tar -xzf "$d/existing-test-release.tar.gz" --no-same-owner -C "$d/package"
+          (cd "$d/package" && sha256sum -c SHA256SUMS >/dev/null)
+          test "$(cat "$d/package/REVISION")" = "$GITHUB_SHA"
+          bash "$d/package/update.sh" "$d/package"
+  public-test:
+    needs: origin-update
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-preview-candidate
+          run-id: 47659501021
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accepted
+      - name: Public HTTPS assets and anonymous access (no passwords)
+        run: |
+          python3 - "$RUNNER_TEMP/accepted" <<'PY'
+          import pathlib,sys,urllib.request,urllib.error,hashlib
+          p=pathlib.Path(sys.argv[1])/'admin'
+          def get(path,status=200):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request('https://b.aikissgo.com'+path,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache'}),timeout=15) as r: code,body=r.status,r.read()
+              except urllib.error.HTTPError as e: code,body=e.code,e.read()
+              assert code==status,(path,code,status)
+              return body
+          get('/')
+          html=get('/admin/')
+          expected=(p/'index.html').read_bytes()
+          for a in (p/'assets').rglob('*'):
+              if a.is_file():
+                  path='/admin/'+a.relative_to(p).as_posix()
+                  assert path.encode() in expected
+                  assert get(path)==a.read_bytes(),('asset differs',path)
+          get('/api/v1/health')
+          get('/api/v1/admin/products/v2/expanded',401)
+          get('/api/v1/admin/products/v2/expanded/image?record_id=1&kind=cover',401)
+          print('Public HTTPS current assets, health, anonymous denial verified')
+          assert html==expected, 'Public admin HTML differs from tested artifact; check CDN transformation before credential use'
+          print('Public HTML exact revision verified')
+          PY

@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+import json,pathlib,sys,urllib.request,urllib.error,urllib.parse
+password_path=pathlib.Path(sys.argv[1]); assert password_path.stat().st_mode&0o777==0o600
+password=password_path.read_text().strip()
+root=pathlib.Path(sys.argv[2])
+def request(base,path,status=200,token=None,body=None):
+    h={'Host':'b.aikissgo.com','Accept-Encoding':'identity','Cache-Control':'no-cache'}
+    if token: h['Authorization']='Bearer '+token
+    if body is not None: h['Content-Type']='application/json'
+    req=urllib.request.Request(base+path,headers=h,data=None if body is None else json.dumps(body).encode())
+    try:
+        with urllib.request.urlopen(req,timeout=15) as r: code,b=r.status,r.read()
+    except urllib.error.HTTPError as e: code,b=e.code,e.read()
+    assert code==status,(path,code,status)
+    return b
+api='/api/v1/'
+for base in ('http://127.0.0.1:18765','http://127.0.0.1:8080'):
+    def call(path,status=200,token=None,body=None):
+        return json.loads(request(base,api+path,status,token,body))['data'] if status==200 else request(base,api+path,status,token,body)
+    assert request(base,'/admin/')==(root/'index.html').read_bytes()
+    for asset in (root/'assets').rglob('*'):
+        if asset.is_file(): assert request(base,'/admin/'+asset.relative_to(root).as_posix())==asset.read_bytes()
+    assert call('health')['service']=='value-ecommerce-api'
+    call('admin/users/v2',401);call('admin/products/v2/expanded',401)
+    call('admin/products/v2/expanded/image?record_id=1&kind=cover',401)
+    request(base,api+'admin/products/v2/publication/execute',404,body={})
+    request(base,api+'merchant/stores',404)
+    token=call('auth/login',body={'login':'admin','password':password,'portal':'admin'})['access_token']
+    try:
+        for path in ('admin/users','admin/users/v2','admin/merchants','admin/stores','admin/products','admin/inventory','admin/orders'):
+            call(path,token=token)
+        products=call('admin/products/v2/expanded',token=token)
+        assert isinstance(products['items'],list) and products['items']
+        item=products['items'][0]
+        detail=call('admin/products/v2/expanded/detail?'+urllib.parse.urlencode({'record_id':str(item['id'])}),token=token)
+        assert str(detail['record']['id'])==str(item['id'])
+        assert isinstance(detail['skus'],list)
+        call('admin/products/v2/expanded/image?record_id=18446744073709551615&kind=cover',404,token)
+    finally:
+        call('auth/logout',token=token,body={})
+    call('admin/users',401,token)
+    print('Local current admin HTML/assets, real login, expanded products/details, users, merchants, stores, orders, inventory, protected routes and logout verified',base)
