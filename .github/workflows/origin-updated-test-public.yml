@@ -1,0 +1,99 @@
+name: Origin Updated Test Public Verification
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths: ['.github/workflows/origin-updated-test-public.yml','deploy/origin-public-verify/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: value-ecommerce-origin-existing-test-update
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-preview-candidate
+          run-id: 47659501021
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accepted
+      - name: Verify accepted artifact and package read-only diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/146127108843" --jq '.status+" "+.conclusion' | grep -Fx 'completed success'
+          d="$RUNNER_TEMP/public-verification"
+          mkdir "$d"
+          python3 - "$RUNNER_TEMP/accepted" "$d" <<'PY'
+          import importlib.util,pathlib,sys,json,hashlib,re
+          spec=importlib.util.spec_from_file_location('proof','deploy/admin-preview/package-proof.py')
+          mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+          a,d=map(pathlib.Path,sys.argv[1:])
+          mod.verify(a,'8afb32c91815353134eaf11425e9f2140b1e18cb')
+          p=a/'admin'
+          files=[p/'index.html',*sorted(x for x in (p/'assets').rglob('*') if x.is_file())]
+          hashes={('/admin/' if f.name=='index.html' else '/admin/'+f.relative_to(p).as_posix()):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+          assert len(hashes)>1
+          (d/'expected.json').write_text(json.dumps(hashes))
+          PY
+          cp deploy/origin-public-verify/probe.py deploy/origin-forwarding/fidelity.py "$d/"
+          python3 -m py_compile "$d/probe.py"
+          rm -rf "$d/__pycache__"
+          printf '%s\n' "$GITHUB_SHA" > "$d/REVISION"
+          (cd "$d" && sha256sum expected.json probe.py fidelity.py REVISION > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: updated-test-public-verification
+          path: ${{ runner.temp }}/public-verification/
+          retention-days: 2
+  origin-and-domain:
+    needs: package
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 8
+    steps:
+      - run: test "$RUNNER_NAME" = value-ecommerce-linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: updated-test-public-verification
+          path: ${{ runner.temp }}/public-verification-${{ github.run_id }}
+      - name: Verify current project release and compare local and public access
+        run: |
+          set -euo pipefail
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3)'
+          base="$HOME/.local/share/value-ecommerce-admin-preview"
+          test -f "$base/.value-ecommerce-managed"
+          test "$(cat "$base/release/REVISION")" = 8afb32c91815353134eaf11425e9f2140b1e18cb
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+          systemctl --user is-active --quiet value-ecommerce-admin-preview.service
+          systemctl --user is-active --quiet value-ecommerce-nginx.service
+          d="$RUNNER_TEMP/public-verification-$GITHUB_RUN_ID"
+          trap 'rm -rf "$d"' EXIT
+          (cd "$d" && sha256sum -c SHA256SUMS >/dev/null)
+          test "$(cat "$d/REVISION")" = "$GITHUB_SHA"
+          python3 "$d/probe.py" origin "$d/expected.json"
+  external:
+    needs: package
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: updated-test-public-verification
+          path: ${{ runner.temp }}/public-verification
+      - name: Check all public routes independently, without login or challenge bypass
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/public-verification"
+          (cd "$d" && sha256sum -c SHA256SUMS >/dev/null)
+          test "$(cat "$d/REVISION")" = "$GITHUB_SHA"
+          python3 "$d/probe.py" public "$d/expected.json"
