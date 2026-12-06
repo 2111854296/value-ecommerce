@@ -1,5 +1,15 @@
 # 给 Codex 的 C 线路交接 Prompt
 
+## 2026-12-06 最新接续状态（覆盖下方较早状态记录）
+
+C 当前已推送提交 `b690dff7dfc914fa63818bf26747d904c5fa5a9b`（之前修正提交 `9b541de`、`73851b3`、`d1fb196` 均包含在该最终 CI 版本）。[Consumer API CI Run 47643845461](https://github.com/2111854296/value-ecommerce/actions/runs/47643845461) 成功，Node/H5 Job 146064125178 与 API Job 146064124971 均通过；订单列表/详情隔离由隔离 MySQL 5.7.44 上 65 次消费者启用态真实 HTTP 断言覆盖，总计 76 个 C HTTP 请求通过。
+
+用户指出首页视觉未对齐参考图，重点为顶部品牌区及搜索栏须在红色渐变背景内。C 前端现在设置红色浏览器 theme color、红色渐变 sticky masthead；公网验收脚本将检查滚动后头部仍在顶部且保留渐变。此前已部署版本仍未包含这次变更。最新静态页面待本批文档与 CI 通过后，使用既有已授权的 `Consumer App Homepage Deploy` 工作流更新站点根首页。
+
+H5 已修复浏览器环境没有 `uni.request` 时的 TypeError，采用同源 fetch/sessionStorage；登录调用 C `/auth/login` + `/auth/me`。登录态后可进入仅本人订单列表/详情。注册仍因服务协议/隐私政策文本未发布而禁用。真实公网 `/api/app/v1/health`、`/auth/me`、`/products` 此前均由 Nginx 返回 404，因此生产注册登录并未跑通，PHP API 未部署、认证仍默认关闭；本次只授权静态站点更新，不擅自部署/启用 PHP API。
+
+C 未实现 `/products` 后端。A 当前 HEAD `5cc6681d418f416a6f7ba57f06c2ec3c89a07f4a` 仅同步 Admin 用户路由 allowlist；B HEAD `8a4bb80c781f27b3dee273e4c2584a3489424223`。已实时核对 A 最新变更没有提供消费者正式可售 predicate 或公开媒体投影，继续等待 A 明确规则，不能用后台草稿冒充真实商品。
+
 继续价值电商 C 线路独立 APP API 研发。仓库 2111854296/value-ecommerce，账户 2111854296（不是 trade3403），分支 dev/c-app-api。A 正式研发 dev/initial-homepage、B UI design/b-ui 并行，禁止修改或强推 A/B、master，禁止操作其他项目。先读取本 README、AGENTS、docs/development/app-api 下全部文档，A 总计划 MASTER_PLAN.md、TECH_STACK.md、DEVELOPMENT_SCHEDULE.md、DATABASE_DESIGN.md、API_DESIGN.md、CI_CD_PLAN.md、backend STATUS/NEXT_TASKS、consumer-app HOME_REQUIREMENTS.md 和 B 固定版本 UI README/pages.json。实时获取 A/B/C HEAD、最近实际受测 SHA、CI Run/Job 及必要日志，按 SYNC_CI_PLAN 同步。初始 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a（Foundation 47612344016 成功），B 8a4bb80c781f27b3dee273e4c2584a3489424223。本分支已有完整继承的 27 份 SQL、A 核心业务源码及测试，不重新设计数据库；DATABASE_SYNC 有全量迁移与字段字典链接。 
 
 任务：C 只实现消费者 APP 的 /api/app/v1/ 独立路由、控制器、消费者鉴权、权限隔离、限流、OpenAPI、真实 HTTP/MySQL 5.7 自动化及联调说明。ThinkPHP 8.1，复用 A 已授权领域服务，严禁调用后台 API、复用管理员 token、重复实现账本/库存/支付、直接改公共表或自行假定业务公式。单独 route 文件，若框架必须接入统一入口只做最小挂载并保持 A 全量回归。数据库共享 schema，开发/CI 各自隔离库。用户 ID 从会话推导，严格作用域及字段白名单。照片只存路径及元数据，不泄露私有路径。消费 API 可以先行，但不在 C 写消费者 UI、合并 B 预览或提前发布。正式注册/商品发布/支付、券、贡献值、职级、激励、第三方、礼包等政策未确认时保持关闭并记录依赖；不得写保密方案、凭据、真实客户数据到公开仓库。

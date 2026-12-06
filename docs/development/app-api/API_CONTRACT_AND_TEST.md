@@ -1,5 +1,12 @@
 # 独立 APP API 规范、联调及 CI 验收
 
+## 2026-12-06 消费者订单只读接口增补
+
+- `GET /api/app/v1/orders`：需要消费者 Bearer 会话；所有者仅从服务端 session 推导，拒绝 query/body；只返回本人的订单 public_id、状态、金额、时间、商户/门店名和商品数，最多返回 100 项。
+- `GET /api/app/v1/orders/{uuid}`：需要消费者 Bearer 会话；仅当 public UUID 属于当前消费者时返回金额/时间、商户/门店和 SKU 名称/数量/下单单价快照。其他用户订单及无效编号均为 404，避免枚举。响应 no-store。
+- 本批真实 CI [Run 47643845461 / Job 146064124971](https://github.com/2111854296/value-ecommerce/actions/runs/47643845461/job/146064124971) 成功。使用合成消费者会话和订单，在隔离 MySQL 5.7.44 通过真实 ThinkPHP HTTP 验证：未登录 401、所有者列表/详情成功、另一账号看不到/不能读详情、查询参数拒绝、默认关闭 503；PHP/OpenAPI lint、现有地址/鉴权及 A 边界回归同时通过。该接口仍未部署生产。
+- H5 请求层在浏览器端缺少 `uni.request` 时使用 `fetch`，令浏览器版 H5 可调用独立 C API。Node 9 项测试、H5 构建由 APP CI Job 146064125178 通过。公网当前 API path 未部署，所以本地/H5 可用不能推导生产可登录。
+
 当前实现并真实验证的 C 契约见 services/backend/contracts/consumer-app.openapi.json。健康 GET /api/app/v1/health 返回 {"data":{"status":"ok","service":"consumer-api"}} + Cache-Control: no-store；查询参数返回 422 VALIDATION_ERROR。注册 POST /auth/register 接受严格 JSON login/password（注册密码 8–72 字节），只创建普通 users/auth_credentials，不赋角色；重复 login 返回 409。POST /auth/login 返回 8 小时随机 Bearer token；数据库只存 token SHA-256、portal=consumer。GET /auth/me 仅返回 session 对应 public_id；POST /auth/logout 撤销当前 session。账户和个人地址接口默认由 CONSUMER_AUTH_ENABLED 关闭，未启用返回 503 CAPABILITY_DISABLED。未认证/错误 portal/过期/撤销 token 返回 401，注入查询参数或字段返回 422，限流返回 429。账号自助注册已获用户确认，但服务协议/隐私政策版本和同意存证尚未实现，因此功能保持默认关闭。A 的 /api/v1/health 与 /api/v1/auth/me 只用于旧路由及 token 隔离回归，不属于 C API。未知 C 路径由 A miss 返回 404。
 
 ## 已实现：个人收货地址（C-03 子项）
