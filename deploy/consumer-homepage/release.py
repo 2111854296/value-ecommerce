@@ -383,6 +383,7 @@ def install(root: pathlib.Path, revision: str, base: pathlib.Path) -> None:
             status, actual, content_type = request("http://127.0.0.1:8080" + local_path)
             mime = expected_mime(rel)
             if status != 200 or actual != expected or (mime and content_type != mime):
+                print(f"Origin mismatch {rel}: HTTP {status}; content_type={content_type}; expected_mime={mime}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
                 fail("origin content check failed for " + rel)
         status, actual, content_type = request("http://127.0.0.1:8080" + H5_BASE)
         if status != 200 or actual != files["index.html"] or content_type != "text/html":
