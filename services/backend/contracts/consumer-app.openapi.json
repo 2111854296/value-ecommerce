@@ -3,76 +3,143 @@
   "info": {
     "title": "Value Ecommerce Consumer APP API",
     "version": "1.0.0",
-    "description": "C-line API foundation. Consumer authentication and business endpoints are not enabled yet."
+    "description": "C-line consumer API. Account operations require CONSUMER_AUTH_ENABLED=1; default is disabled."
   },
-  "servers": [
-    { "url": "/" }
-  ],
+  "servers": [{ "url": "/" }],
   "paths": {
     "/api/app/v1/health": {
       "get": {
         "operationId": "getConsumerApiHealth",
         "summary": "Consumer API health",
-        "description": "Public liveness endpoint. Does not check the database or disclose deployment configuration.",
+        "description": "Public liveness endpoint. Does not check the database or disclose deployment configuration. Query parameters are rejected.",
         "responses": {
           "200": {
             "description": "The consumer API process is responding.",
-            "headers": {
-              "Cache-Control": {
-                "schema": { "type": "string", "enum": ["no-store"] }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["data"],
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "required": ["status", "service"],
-                      "properties": {
-                        "status": { "type": "string", "enum": ["ok"] },
-                        "service": { "type": "string", "enum": ["consumer-api"] }
-                      },
-                      "additionalProperties": false
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "example": { "data": { "status": "ok", "service": "consumer-api" } }
-              }
-            }
+            "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } },
+            "content": { "application/json": { "schema": { "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["status", "service"], "properties": { "status": { "type": "string", "enum": ["ok"] }, "service": { "type": "string", "enum": ["consumer-api"] } }, "additionalProperties": false } }, "additionalProperties": false }, "example": { "data": { "status": "ok", "service": "consumer-api" } } } }
           },
-          "422": {
-            "description": "The endpoint does not accept query parameters.",
-            "headers": {
-              "Cache-Control": {
-                "schema": { "type": "string", "enum": ["no-store"] }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
-                "example": { "code": "VALIDATION_ERROR", "message": "VALIDATION_ERROR" }
-              }
-            }
-          }
+          "422": { "$ref": "#/components/responses/HealthValidationError" }
+        }
+      }
+    },
+    "/api/app/v1/auth/register": {
+      "post": {
+        "operationId": "registerConsumer",
+        "summary": "Register a consumer account",
+        "description": "Creates an active consumer identity and password credential without assigning a role. Disabled by default. Passwords must be 8–72 bytes; login names are trimmed and limited to 100 characters.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RegisterCredentials" } } } },
+        "responses": {
+          "201": { "description": "Created; sign in separately to receive a session.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Registered" } } } },
+          "409": { "$ref": "#/components/responses/AccountUnavailable" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/app/v1/auth/login": {
+      "post": {
+        "operationId": "loginConsumer",
+        "summary": "Create a consumer session",
+        "description": "Accepts only login and password. Sessions last 8 hours, store only SHA-256 token hashes, and are scoped to portal=consumer.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Credentials" } } } },
+        "responses": {
+          "200": { "description": "Consumer bearer token.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TokenResponse" } } } },
+          "401": { "$ref": "#/components/responses/InvalidCredentials" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/app/v1/auth/me": {
+      "get": {
+        "operationId": "getConsumerIdentity",
+        "summary": "Read the current consumer identity",
+        "description": "Identity comes from the consumer session; clients cannot supply a user ID.",
+        "security": [{ "consumerBearer": [] }],
+        "responses": {
+          "200": { "description": "Consumer identity.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdentityResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/app/v1/auth/logout": {
+      "post": {
+        "operationId": "logoutConsumer",
+        "summary": "Revoke the current consumer session",
+        "security": [{ "consumerBearer": [] }],
+        "responses": {
+          "200": { "description": "Session revoked.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LogoutResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
         }
       }
     }
   },
   "components": {
+    "securitySchemes": { "consumerBearer": { "type": "http", "scheme": "bearer" } },
     "schemas": {
+      "Credentials": {
+        "type": "object",
+        "required": ["login", "password"],
+        "properties": {
+          "login": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "password": { "type": "string", "minLength": 1, "maxLength": 72, "format": "password", "description": "The API enforces a byte length of 8–72." }
+        },
+        "additionalProperties": false
+      },
+      "RegisterCredentials": {
+        "type": "object",
+        "required": ["login", "password"],
+        "properties": {
+          "login": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "password": { "type": "string", "minLength": 1, "maxLength": 72, "format": "password", "description": "The API enforces a byte length of 8–72." }
+        },
+        "additionalProperties": false
+      },
       "Error": {
         "type": "object",
         "required": ["code", "message"],
-        "properties": {
-          "code": { "type": "string", "enum": ["VALIDATION_ERROR", "NOT_FOUND"] },
-          "message": { "type": "string" }
-        },
+        "properties": { "code": { "type": "string" }, "message": { "type": "string" } },
+        "additionalProperties": false
+      },
+      "Registered": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["registered"], "properties": { "registered": { "type": "boolean", "enum": [true] } }, "additionalProperties": false } },
+        "additionalProperties": false
+      },
+      "TokenResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["access_token", "token_type", "expires_in"], "properties": { "access_token": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "token_type": { "type": "string", "enum": ["Bearer"] }, "expires_in": { "type": "integer", "enum": [28800] } }, "additionalProperties": false } },
+        "additionalProperties": false
+      },
+      "IdentityResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["public_id", "portal"], "properties": { "public_id": { "type": "string", "format": "uuid" }, "portal": { "type": "string", "enum": ["consumer"] } }, "additionalProperties": false } },
+        "additionalProperties": false
+      },
+      "LogoutResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["logged_out"], "properties": { "logged_out": { "type": "boolean", "enum": [true] } }, "additionalProperties": false } },
         "additionalProperties": false
       }
+    },
+    "responses": {
+      "HealthValidationError": { "description": "The health endpoint does not accept query parameters.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "VALIDATION_ERROR", "message": "VALIDATION_ERROR" } } } },
+      "ValidationError": { "description": "Malformed JSON, unsupported query parameters/fields, or invalid input shape.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "INVALID_REQUEST", "message": "INVALID_REQUEST" } } } },
+      "AccountUnavailable": { "description": "Login name is already in use.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "ACCOUNT_UNAVAILABLE", "message": "ACCOUNT_UNAVAILABLE" } } } },
+      "RateLimited": { "description": "Host-local limit reached: 5 registrations per IP per hour or 10 login attempts per IP per 5 minutes.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "RATE_LIMITED", "message": "RATE_LIMITED" } } } },
+      "InvalidCredentials": { "description": "Login is invalid, inactive or locked.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "INVALID_CREDENTIALS", "message": "INVALID_CREDENTIALS" } } } },
+      "Unauthenticated": { "description": "Missing, invalid, expired, revoked or non-consumer bearer token.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "UNAUTHENTICATED", "message": "UNAUTHENTICATED" } } } },
+      "Unavailable": { "description": "Consumer auth is disabled or the database capability is unavailable.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "CAPABILITY_DISABLED", "message": "CAPABILITY_DISABLED" } } } }
     }
   }
 }

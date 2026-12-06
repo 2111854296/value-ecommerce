@@ -5,6 +5,7 @@ on:
     branches: ['dev/c-app-api']
     paths:
       - 'services/backend/src/**'
+      - 'services/backend/database/migrations/**'
       - 'services/backend/contracts/consumer-app.openapi.json'
       - 'services/backend/tests/consumer/**'
       - 'docs/development/app-api/**'
@@ -50,6 +51,41 @@ jobs:
         run: |
           find services/backend/src/public services/backend/src/route services/backend/src/app/consumer -name '*.php' -print0 | xargs -0 -n1 php -l
           python3 -m json.tool services/backend/contracts/consumer-app.openapi.json > /dev/null
+      - name: Validate OpenAPI 3 contract
+        run: |
+          python3 -m venv "$RUNNER_TEMP/openapi-validator"
+          "$RUNNER_TEMP/openapi-validator/bin/python" -m pip install --disable-pip-version-check openapi-spec-validator==0.7.2
+          "$RUNNER_TEMP/openapi-validator/bin/python" - <<'PY'
+          from openapi_spec_validator import validate
+          from openapi_spec_validator.readers import read_from_filename
+          spec, _ = read_from_filename("services/backend/contracts/consumer-app.openapi.json")
+          validate(spec)
+          print("OpenAPI 3.0 contract is valid")
+          PY
+      - name: Consumer-only session policy
+        run: php -d zend.assertions=1 -d assert.exception=1 services/backend/tests/consumer/session_policy.php
+      - name: Initialize isolated auth schema and restricted DB user
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_container="$(docker ps --format '{{.Image}} {{.ID}}' | awk '$1 == "mysql:5.7.44" {print $2; exit}')"
+          test -n "$db_container"
+          for migration in 001_identity_tenant.sql 002_catalog_grid.sql 003_auth_orders.sql; do
+            docker exec -i "$db_container" mysql -uroot consumer_api_ci < "services/backend/database/migrations/$migration"
+          done
+          db_password="$(openssl rand -hex 24)"
+          docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"
+          db_port="$(docker port "$db_container" 3306/tcp | head -n1 | awk -F: '{print $NF}')"
+          {
+            echo 'VALUE_DB_HOST=127.0.0.1'
+            echo 'VALUE_DB_NAME=consumer_api_ci'
+            echo 'VALUE_DB_USER=consumer_ci'
+            echo "VALUE_DB_PASSWORD=$db_password"
+            echo "VALUE_DB_PORT=$db_port"
+            echo "CONSUMER_AUTH_RATE_DIR=$RUNNER_TEMP/consumer-auth-rate"
+          } >> "$GITHUB_ENV"
+      - name: Seed isolated portal token fixtures
+        run: php services/backend/tests/consumer/seed_auth.php
       - name: Confirm isolated MySQL version
         env:
           DB_CONTAINER: ${{ job.services.mysql.id }}
@@ -58,3 +94,5 @@ jobs:
           printf '%s\n' "$version" | grep '^5\.7\.44'
       - name: Real C and A HTTP route boundary
         run: bash services/backend/tests/consumer/health_http.sh
+      - name: Real consumer auth and isolation HTTP
+        run: bash services/backend/tests/consumer/auth_http.sh

@@ -1,0 +1,40 @@
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+base = os.environ.get("CONSUMER_API_BASE_URL", "http://127.0.0.1:18763")
+work = sys.argv[1]
+
+
+def request(path, method="GET", body=None, token=None):
+    headers = {"Accept": "application/json"}
+    data = None
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(body).encode()
+    if token is not None:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(base + path, data=data, headers=headers, method=method)
+    try:
+        response = urllib.request.urlopen(req, timeout=10)
+    except urllib.error.HTTPError as error:
+        response = error
+    raw = response.read()
+    return response.status, response.headers, json.loads(raw) if raw else None
+
+
+def expect(path, status, code=None, method="GET", body=None, token=None):
+    actual, headers, result = request(path, method=method, body=body, token=token)
+    assert actual == status, (path, actual, result)
+    assert headers.get("Cache-Control") == "no-store", (path, headers)
+    if code:
+        assert result == {"code": code, "message": code}, (path, result)
+    return result
+
+
+expect("/api/app/v1/auth/register", 503, "CAPABILITY_DISABLED", method="POST", body={"login": "disabled", "password": "StrongPass!42"})
+expect("/api/app/v1/auth/login", 503, "CAPABILITY_DISABLED", method="POST", body={"login": "disabled", "password": "StrongPass!42"})
+expect("/api/app/v1/auth/me", 503, "CAPABILITY_DISABLED")
+print("C-01B default-off auth gate passed")

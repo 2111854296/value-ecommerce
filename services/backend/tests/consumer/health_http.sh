@@ -52,10 +52,10 @@ status, _, body = request("/api/v1/health")
 assert status == 200, (status, body)
 assert json.loads(body) == {"data": {"status": "ok", "service": "value-ecommerce-api"}}, body
 
-for path in ("/api/app/v1/not-found", "/api/app/v1/auth/register", "/api/app/v1/auth/login"):
+for path in ("/api/app/v1/not-found", "/api/app/v1/auth/reset-password"):
     status, _, body = request(path)
     assert status == 404, (path, status, body)
     assert json.loads(body).get("code") == "NOT_FOUND", (path, body)
 
-print("C-01A HTTP assertions passed: C health, query validation, error/cache contract, unchanged A health, unknown and disabled auth paths fail closed")
+print("C-01A HTTP assertions passed: C health, query validation, error/cache contract, unchanged A health, unknown C paths fail closed")
 PY
