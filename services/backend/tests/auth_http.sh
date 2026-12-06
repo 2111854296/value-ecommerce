@@ -168,4 +168,6 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test "$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_image_asset' AND action_code='upload_image'")" = 2
   echo 'Catalog upload persistence: 2 tenant-scoped path/metadata records, 2 audit events, zero binary DB columns'
   echo 'Catalog draft persistence: 3 drafts, 7 revision records, 7 audit events; original product, SKU, inventory, order and media dumps unchanged'
+  php ../tests/catalog_media_role_candidate.php
+  test "$(catalog_snapshot)" = "$catalog_before"
 fi
