@@ -2,11 +2,11 @@
 
 ## 2026-12-06 最新接续状态（覆盖下方较早状态记录）
 
-C 当前已推送提交 `b690dff7dfc914fa63818bf26747d904c5fa5a9b`（之前修正提交 `9b541de`、`73851b3`、`d1fb196` 均包含在该最终 CI 版本）。[Consumer API CI Run 47643845461](https://github.com/2111854296/value-ecommerce/actions/runs/47643845461) 成功，Node/H5 Job 146064125178 与 API Job 146064124971 均通过；订单列表/详情隔离由隔离 MySQL 5.7.44 上 65 次消费者启用态真实 HTTP 断言覆盖，总计 76 个 C HTTP 请求通过。
+C 当前源码 HEAD `67f5d635e39f7f32c7df6adef863461b231419db`，前端/API 实现基线 `b690dff7dfc914fa63818bf26747d904c5fa5a9b`（修正提交 `9b541de`、`73851b3`、`d1fb196` 均包含）。[Consumer API CI Run 47643845461](https://github.com/2111854296/value-ecommerce/actions/runs/47643845461) 成功，Node/H5 Job 146064125178 与 API Job 146064124971 均通过；订单列表/详情隔离由隔离 MySQL 5.7.44 上 65 次消费者启用态真实 HTTP 断言覆盖，总计 76 个 C HTTP 请求通过。文档更新 CI Run 47644054598 也成功。
 
-用户指出首页视觉未对齐参考图，重点为顶部品牌区及搜索栏须在红色渐变背景内。C 前端现在设置红色浏览器 theme color、红色渐变 sticky masthead；公网验收脚本将检查滚动后头部仍在顶部且保留渐变。此前已部署版本仍未包含这次变更。最新静态页面待本批文档与 CI 通过后，使用既有已授权的 `Consumer App Homepage Deploy` 工作流更新站点根首页。
+用户指出首页视觉未对齐参考图，重点为顶部品牌区及搜索栏须在红色渐变背景内。C 前端设置红色浏览器 theme color、红色渐变 sticky masthead；[部署 Run 47644133744](https://github.com/2111854296/value-ecommerce/actions/runs/47644133744) 的 build/deploy/public Chromium Jobs 146065062342/146065206209/146065312839 均成功，滚动后头部仍在顶部且保留渐变的验收已通过；最新静态页面已更新在网站根首页。
 
-H5 已修复浏览器环境没有 `uni.request` 时的 TypeError，采用同源 fetch/sessionStorage；登录调用 C `/auth/login` + `/auth/me`。登录态后可进入仅本人订单列表/详情。注册仍因服务协议/隐私政策文本未发布而禁用。真实公网 `/api/app/v1/health`、`/auth/me`、`/products` 此前均由 Nginx 返回 404，因此生产注册登录并未跑通，PHP API 未部署、认证仍默认关闭；本次只授权静态站点更新，不擅自部署/启用 PHP API。
+H5 已修复浏览器环境没有 `uni.request` 时的 TypeError，采用同源 fetch/sessionStorage；登录调用 C `/auth/login` + `/auth/me`。登录态后可进入仅本人订单列表/详情。注册仍因服务协议/隐私政策文本未发布而禁用。部署后复查公网 `/api/app/v1/health`、`/auth/me`、`/products`、`/orders` 仍由 Nginx 返回 404，因此生产注册登录并未跑通，PHP API 未部署、认证仍默认关闭；本次只授权静态站点更新，不擅自部署/启用 PHP API。
 
 C 未实现 `/products` 后端。A 当前 HEAD `5cc6681d418f416a6f7ba57f06c2ec3c89a07f4a` 仅同步 Admin 用户路由 allowlist；B HEAD `8a4bb80c781f27b3dee273e4c2584a3489424223`。已实时核对 A 最新变更没有提供消费者正式可售 predicate 或公开媒体投影，继续等待 A 明确规则，不能用后台草稿冒充真实商品。
 

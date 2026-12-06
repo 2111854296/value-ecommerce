@@ -1,6 +1,6 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
-2026-12-06 用户授权 C 线路消费者 API 研发，并将消费者 APP 静态首页发布到既有网站根路径。账户 2111854296，仓库 2111854296/value-ecommerce，分支 dev/c-app-api。公网当前部署为较早版本；C HEAD `b690dff` 已修复 H5 浏览器请求并新增登录态个人中心、本人的订单列表/详情 API。Run 47643845461 的 Node/H5 与 PHP/OpenAPI/MySQL 5.7 真实 HTTP CI 成功。C PHP API 生产仍未部署，`/api/app/v1/*` 目前为 404；生产登录/注册没有跑通，认证默认关闭，注册 UI 等待协议/隐私文本。C 商品目录后端仍等待 A 正式可售规则/公开投影。
+2026-12-06 用户授权 C 线路消费者 API 研发，并将消费者 APP 静态首页发布到既有网站根路径。账户 2111854296，仓库 2111854296/value-ecommerce，分支 dev/c-app-api。C HEAD `67f5d63` 已发布至 `https://b.aikissgo.com/` 根路径；部署 Run 47644133744 的构建、服务器 Runner 部署、公网 Chromium 验收均成功，首页红色 sticky 头部和请求兼容更新已生效。C HEAD `b690dff` 的 CI Run 47643845461 对登录态订单 API、本人隔离、Node/H5 与 PHP/OpenAPI/MySQL 5.7.44 真实 HTTP 测试成功。C PHP API 生产仍未部署，`/api/app/v1/*` 目前为 404；生产登录/注册没有跑通，认证默认关闭，注册 UI 等待协议/隐私文本。C 商品目录后端仍等待 A 正式可售规则/公开投影。
 
 ## 必读入口
 
@@ -22,5 +22,5 @@
 
 ## 当前实施
 
-入口按 [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) 执行。较早静态首页发布提交 `37e57ac` 的 CI Run 47640366848 与部署 Run 47640446605 已成功。后续代码 `b690dff` 的 [Consumer API CI Run 47643845461](https://github.com/2111854296/value-ecommerce/actions/runs/47643845461) 成功：Node 9 项、H5 build、PHP 8.3/ThinkPHP 8.1.4、OpenAPI 3、MySQL 5.7.44 与真实 HTTP 76 次通过。当前头部发布验收增加 sticky/渐变检查，但该最新前端尚未发布。认证缺省关闭；协议/隐私同意及生产 API 发布/启用仍未配置。只改 C，不变更 A/B。
+入口按 [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) 执行。C 主页新版本已部署：提交 `67f5d63` 的 [首页部署 Run 47644133744](https://github.com/2111854296/value-ecommerce/actions/runs/47644133744)，build/deploy/public-verification Jobs 均成功，Chromium 检查滚动后红色品牌头仍固定。消费者订单 API CI `b690dff` / [Run 47643845461](https://github.com/2111854296/value-ecommerce/actions/runs/47643845461) 成功：Node 9 项、H5 build、PHP 8.3/ThinkPHP 8.1.4、OpenAPI 3、MySQL 5.7.44 与 HTTP 76 请求通过。认证缺省关闭；协议/隐私同意及 PHP API 生产部署/启用仍未配置。只改 C，不变更 A/B。
 
