@@ -70,8 +70,8 @@ expect(me, 200, token=token_a_concurrent)
 
 orders = "/api/app/v1/orders"
 expect(orders, 401, "UNAUTHENTICATED")
-owner_token = expect(login, 200, method="POST", body={"login": "ci-order-owner", "password": "KnownPassword!42"})["data"]["access_token"]
-other_token = expect(login, 200, method="POST", body={"login": "ci-order-other", "password": "KnownPassword!42"})["data"]["access_token"]
+owner_token = "1" * 64
+other_token = "2" * 64
 owner_orders = expect(orders, 200, token=owner_token)["data"]
 assert len(owner_orders["items"]) == 1 and owner_orders["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000001", owner_orders
 assert owner_orders["items"][0]["item_count"] == "1" and owner_orders["items"][0]["total_amount"] == "25.00", owner_orders

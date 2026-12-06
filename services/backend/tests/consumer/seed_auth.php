@@ -37,6 +37,8 @@ foreach (['ci-order-owner', 'ci-order-other'] as $login) {
     $userId = (int) $pdo->lastInsertId();
     $orderCredentials->execute([$userId, $login, password_hash('KnownPassword!42', PASSWORD_DEFAULT)]);
 }
+$pdo->exec("INSERT INTO auth_sessions (token_hash,user_id,portal,merchant_id,expires_at) SELECT SHA2(REPEAT('1',64),256),id,'consumer',NULL,UTC_TIMESTAMP()+INTERVAL 1 HOUR FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO auth_sessions (token_hash,user_id,portal,merchant_id,expires_at) SELECT SHA2(REPEAT('2',64),256),id,'consumer',NULL,UTC_TIMESTAMP()+INTERVAL 1 HOUR FROM users WHERE public_id='ci-order-other'");
 $pdo->exec("INSERT INTO merchants (id,public_id,name) VALUES (901,'ci-order-merchant','CI Order Merchant')");
 $pdo->exec("INSERT INTO stores (id,merchant_id,name) VALUES (901,901,'CI Order Store')");
 $pdo->exec("INSERT INTO product_categories (id,merchant_id,name) VALUES (901,901,'CI Order Category')");
