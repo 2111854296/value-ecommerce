@@ -1,5 +1,11 @@
 name: Consumer App Homepage Deploy
 on:
+  push:
+    branches: ['design/b-ui']
+    paths:
+      - 'apps/consumer-app/**'
+      - 'deploy/consumer-homepage/**'
+      - '.github/workflows/consumer-homepage-deploy.yml'
   workflow_dispatch:
 permissions:
   contents: read
