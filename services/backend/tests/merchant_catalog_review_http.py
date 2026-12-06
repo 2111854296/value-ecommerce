@@ -66,9 +66,16 @@ assert snapshot==req(root+q,200,a) and snapshot['is_current']
 assert snapshot['payload']['name']=='Merchant proposal revised'
 assert 'request_key' not in snapshot and 'actor_user_id' not in snapshot and 'payload_sha256' not in snapshot
 p=req(drafts+'/detail?draft_id='+d['draft_id'],200,a)['payload']
+# Read projection deliberately includes null product_id for a new-product draft.
+# Write contract requires absent product_id, not explicit null; preserve that
+# rejection and serialize the same way as the independent editor.
+assert 'product_id' in p and p['product_id'] is None
+p.pop('product_id')
 for sku in p['skus']:
     if sku.get('id') is None: sku.pop('id',None)
 p.update(draft_id=d['draft_id'],expected_version='2',idempotency_key='merchant-review-next-001',name='Merchant after candidate')
+req(drafts+'/save',422,a,dict(p,product_id=None))
+assert req(drafts+'/detail?draft_id='+d['draft_id'],200,a)['revision']=='2'
 assert req(drafts+'/save',200,a,p)['revision']=='3'
 now=req(platform+q,200,admin)
 assert now['payload']==snapshot['payload'] and now['revision']=='2' and now['current_revision']=='3' and not now['is_current']
