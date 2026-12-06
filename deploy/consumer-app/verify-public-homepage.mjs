@@ -35,7 +35,7 @@ try {
     const response = await page.goto(origin + '/?release=' + revision, { waitUntil: 'domcontentloaded', timeout: 30000 });
     assert.equal(response?.status(), 200);
     await page.getByText('热门推荐', { exact: true }).waitFor({ state: 'visible', timeout: 20000 });
-    await page.getByText('正式商品目录接口尚未开放', { exact: false }).waitFor({ state: 'visible', timeout: 20000 });
+    await page.getByText('暂未获取到正式商品信息', { exact: true }).waitFor({ state: 'visible', timeout: 20000 });
     assert.match(await page.title(), /价值电商/);
     const layout = await page.evaluate(() => ({
       viewport: innerWidth,
