@@ -8,7 +8,7 @@ C 当前源码 HEAD `67f5d635e39f7f32c7df6adef863461b231419db`，前端/API 实�
 
 H5 已修复浏览器环境没有 `uni.request` 时的 TypeError，采用同源 fetch/sessionStorage；登录调用 C `/auth/login` + `/auth/me`。登录态后可进入仅本人订单列表/详情。注册仍因服务协议/隐私政策文本未发布而禁用。部署后复查公网 `/api/app/v1/health`、`/auth/me`、`/products`、`/orders` 仍由 Nginx 返回 404，因此生产注册登录并未跑通，PHP API 未部署、认证仍默认关闭；本次只授权静态站点更新，不擅自部署/启用 PHP API。
 
-C 未实现 `/products` 后端。A 当前 HEAD `5cc6681d418f416a6f7ba57f06c2ec3c89a07f4a` 仅同步 Admin 用户路由 allowlist；B HEAD `8a4bb80c781f27b3dee273e4c2584a3489424223`。已实时核对 A 最新变更没有提供消费者正式可售 predicate 或公开媒体投影，继续等待 A 明确规则，不能用后台草稿冒充真实商品。
+C 未实现 `/products` 后端。A 当前 HEAD `240fe4f4263b83883fb82d8c6f995870b05ef2b7` 已实时核对，改动为 Admin 用户业务记录和资产读取，不包含消费者正式可售 predicate 或公开媒体投影。用户已同意 A 线开放消费者正式商品；已创建 [A 线商品目录任务 #1](https://github.com/2111854296/value-ecommerce/issues/1)，等待 A 确认谓词、字段和安全图片来源并真实验收，不能用后台草稿冒充真实商品。B HEAD `8a4bb80c781f27b3dee273e4c2584a3489424223`。
 
 继续价值电商 C 线路独立 APP API 研发。仓库 2111854296/value-ecommerce，账户 2111854296（不是 trade3403），分支 dev/c-app-api。A 正式研发 dev/initial-homepage、B UI design/b-ui 并行，禁止修改或强推 A/B、master，禁止操作其他项目。先读取本 README、AGENTS、docs/development/app-api 下全部文档，A 总计划 MASTER_PLAN.md、TECH_STACK.md、DEVELOPMENT_SCHEDULE.md、DATABASE_DESIGN.md、API_DESIGN.md、CI_CD_PLAN.md、backend STATUS/NEXT_TASKS、consumer-app HOME_REQUIREMENTS.md 和 B 固定版本 UI README/pages.json。实时获取 A/B/C HEAD、最近实际受测 SHA、CI Run/Job 及必要日志，按 SYNC_CI_PLAN 同步。初始 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a（Foundation 47612344016 成功），B 8a4bb80c781f27b3dee273e4c2584a3489424223。本分支已有完整继承的 27 份 SQL、A 核心业务源码及测试，不重新设计数据库；DATABASE_SYNC 有全量迁移与字段字典链接。 
 

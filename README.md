@@ -1,6 +1,6 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
-2026-12-06 用户授权 C 线路消费者 API 研发，并将消费者 APP 静态首页发布到既有网站根路径。账户 2111854296，仓库 2111854296/value-ecommerce，分支 dev/c-app-api。C HEAD `67f5d63` 已发布至 `https://b.aikissgo.com/` 根路径；部署 Run 47644133744 的构建、服务器 Runner 部署、公网 Chromium 验收均成功，首页红色 sticky 头部和请求兼容更新已生效。C HEAD `b690dff` 的 CI Run 47643845461 对登录态订单 API、本人隔离、Node/H5 与 PHP/OpenAPI/MySQL 5.7.44 真实 HTTP 测试成功。C PHP API 生产仍未部署，`/api/app/v1/*` 目前为 404；生产登录/注册没有跑通，认证默认关闭，注册 UI 等待协议/隐私文本。C 商品目录后端仍等待 A 正式可售规则/公开投影。
+2026-12-06 用户授权 C 线路消费者 API 研发，并将消费者 APP 静态首页发布到既有网站根路径。账户 2111854296，仓库 2111854296/value-ecommerce，分支 dev/c-app-api。C HEAD `67f5d63` 已发布至 `https://b.aikissgo.com/` 根路径；部署 Run 47644133744 的构建、服务器 Runner 部署、公网 Chromium 验收均成功，首页红色 sticky 头部和请求兼容更新已生效。C HEAD `b690dff` 的 CI Run 47643845461 对登录态订单 API、本人隔离、Node/H5 与 PHP/OpenAPI/MySQL 5.7.44 真实 HTTP 测试成功。C PHP API 生产仍未部署，`/api/app/v1/*` 目前为 404；生产登录/注册没有跑通，认证默认关闭，注册 UI 等待协议/隐私文本。用户已同意 A 线开放正式消费者商品，已提交 [A 线商品目录任务 #1](https://github.com/2111854296/value-ecommerce/issues/1)；C 待 A 明确可售条件与公开投影后接入。
 
 ## 必读入口
 

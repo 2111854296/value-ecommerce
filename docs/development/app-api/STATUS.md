@@ -6,6 +6,7 @@
 - H5 在缺少 `uni.request` 时回退使用同源 `fetch`；登录后通过 `/auth/me` 显示消费者身份，“我的订单”由登录态控制；新增只读 GET `/orders` 与 `/orders/{uuid}`，后端按当前会话 `user_id` 限定订单并返回快照。首页品牌头部使用红色渐变并在滚动时 sticky 固定，公共首页发布验证器新增滚动位置/背景检查。
 - 静态首页已随 C 提交 `67f5d635e39f7f32c7df6adef863461b231419db` 发布到 `https://b.aikissgo.com/` 根路径；[部署 Run 47644133744](https://github.com/2111854296/value-ecommerce/actions/runs/47644133744) 的 build Job 146065062342、deploy Job 146065206209、公网 Chromium Job 146065312839 均成功。公网验收含手机/桌面布局、登录 UI、图标资源与滚动头部检查。生产 `/api/app/v1/health`、`/auth/me`、`/products`、`/orders` 仍返回 Nginx 404；生产登录/注册没有跑通，API 默认认证仍关闭。注册提交仍受未发布的协议/隐私文本阻断。只读订单接口虽已隔离 CI 通过，但没有部署 PHP API。
 - C 代码仅添加订单读取 API，没有消费者公开商品路由。A 线 HEAD `5cc6681d418f416a6f7ba57f06c2ec3c89a07f4a`（Admin 用户预览路由 allowlist 同步），B 线 HEAD `8a4bb80c781f27b3dee273e4c2584a3489424223`；从之前商品规则核查点到该 A HEAD，没有触及正式消费者目录来源/公开谓词/媒体投影的变更，C-02 仍等待 A 正式规则。
+- 2026-12-06 再查 A 线，HEAD 已前进至 `240fe4f4263b83883fb82d8c6f995870b05ef2b7`，新增的是后台用户业务记录和资产读取，没有消费者公开目录/可售谓词/媒体投影。用户明确同意由 A 线开放正式消费者商品；已在仓库创建请求 [A 线商品目录任务 #1](https://github.com/2111854296/value-ecommerce/issues/1)，请 A 明确可售条件、公开字段、价格/库存和图片来源并用真实 CI 验证。C 线待 A 契约/服务完成后再接，不暴露草稿或未审核商品。
 
 - 用户明确授权在 C 分支把登录和商品信息接入 APP。引入 B 固定提交 `8a4bb80c781f27b3dee273e4c2584a3489424223` 中已提交的 uni-app 页面基线；未复制 B 工作区未提交文件，未修改 B。
 - 登录页调用 `POST /api/app/v1/auth/login`，随后调用 `/auth/me` 校验身份；“我的”页刷新消费者会话并调用 logout。前端客户端匹配 C 的 `data` 成功 envelope、`code/message` 错误 envelope 和 64 位小写十六进制 token。
