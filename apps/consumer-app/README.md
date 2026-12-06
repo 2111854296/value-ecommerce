@@ -23,3 +23,5 @@ npm run build:h5
 B5 UI 预览页面为 `src/pages/food/index.vue`（大牌点餐）和 `src/pages/local-life/index.vue`（本地生活），由首页功能宫格打开。页面仅提供明确标注的分类布局占位；商家、菜单、服务、价格、搜索及定位均未接入真实服务。设计图归档于 `docs/development/consumer-app/design/b-ui/b5-food-local-life-review-v01.png`。
 
 B6 页面为 `src/pages/reward-video/index.vue` 和 `src/pages/scan-pay/index.vue`；B7 页面为 `src/pages/merchant-join/index.vue`、`src/pages/gifts/index.vue` 和 `src/pages/support/index.vue`。五页由首页功能宫格打开，全部是静态预览。奖励/支付、相机、商家入驻、礼包和客服业务未接入；B6/B7 设计稿分别归档在 `docs/development/consumer-app/design/b-ui/`。
+
+B8 页面为 `src/pages/account/index.vue`、`src/pages/profile/index.vue` 和 `src/pages/settings/index.vue`，入口在「我的」页。注册表单有账号、密码和确认密码字段；输入不提交、不保存，认证服务和协议未接入。个人资料为未登录占位，设置项待配置。设计稿位于 `docs/development/consumer-app/design/b-ui/b8-account-profile-settings-v01.png`。

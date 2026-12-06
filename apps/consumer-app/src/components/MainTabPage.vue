@@ -31,10 +31,10 @@
         <view v-for="(t,i) in taskList" :key="t" class="task-row"><view class="task-icon">{{ ['✓','▶','⌕','♡'][i] }}</view><view class="task-copy"><text class="pname">{{ t }}</text><text class="muted">{{ ['登录后完成每日签到','观看指定视频内容','浏览推荐商品页面','关注感兴趣的店铺'][i] }}</text></view><HomeButton class="red-button" @click="toast('任务服务尚未接入')">{{ taskTab==='待完成'?'去完成':'查看' }}</HomeButton></view>
       </template>
       <template v-else>
-        <view class="profile"><view class="avatar"><HomeIcon name="user-white" /></view><view class="profile-copy"><text class="pname">登录后享受更多服务</text><text>账户、订单和收藏需登录查看</text></view><HomeButton class="outline" @click="toast('登录服务尚未接入')">立即登录</HomeButton></view>
+        <view class="profile"><view class="avatar"><HomeIcon name="user-white" /></view><view class="profile-copy"><text class="pname">登录后享受更多服务</text><text>账户、订单和收藏需登录查看</text></view><HomeButton class="outline" @click="goAccount">注册账号</HomeButton></view>
         <view class="account-cards"><HomeButton @click="uni.navigateTo({url:'/pages/contribution/index'})"><HomeIcon name="coin" /><text>我的贡献值</text><text class="muted">登录后查看</text></HomeButton><HomeButton @click="uni.navigateTo({url:'/pages/coupons/index'})"><HomeIcon name="ticket" /><text>可用代金券</text><text class="muted">登录后查看</text></HomeButton></view>
         <view class="panel"><view class="heading"><text>我的订单</text><HomeButton @click="toast('订单服务尚未接入')">全部订单 ›</HomeButton></view><view class="orders"><HomeButton v-for="o in ['待付款','待发货','待收货','待评价','退款/售后']" :key="o" @click="uni.navigateTo({url:'/pages/orders/index'})"><HomeIcon name="bag" /><text>{{ o }}</text></HomeButton></view></view>
-        <view class="panel"><HomeButton v-for="o in ['我的收藏','浏览记录','收货地址','客服中心','帮助与反馈']" :key="o" class="list-row" @click="toast(o+'服务尚未接入')"><text>{{ o }}</text><HomeIcon name="next" /></HomeButton></view>
+        <view class="panel"><HomeButton v-for="o in ['个人资料','设置','我的收藏','浏览记录','收货地址','客服中心','帮助与反馈']" :key="o" class="list-row" @click="openMineItem(o)"><text>{{ o }}</text><HomeIcon name="next" /></HomeButton></view>
       </template>
     </scroll-view>
     <view class="tab-region"><view class="tabs"><HomeButton v-for="tab in tabs" :key="tab.label" :class="['tab',{current:tab.key===mode}]" @click="select(tab)"><HomeIcon :name="tab.icon" /><text>{{ tab.label }}</text></HomeButton></view></view>
@@ -60,6 +60,12 @@ const tabs=[{label:'首页',key:'home',icon:'home'},{label:'商城',key:'mall',i
 function goHome(){uni.reLaunch({url:'/pages/home/index'})}
 function go(target,value=''){const urls={detail:'/pages/unavailable/index?title=',search:'/pages/unavailable/index?title='};uni.navigateTo({url:urls[target]+encodeURIComponent(value||'搜索结果')})}
 function select(tab){if(tab.key==='home'){goHome();return}uni.redirectTo({url:'/pages/'+tab.key+'/index'})}
+function goAccount(){uni.navigateTo({url:'/pages/account/index'})}
+function openMineItem(label){
+  const routes={'个人资料':'/pages/profile/index','设置':'/pages/settings/index','客服中心':'/pages/support/index'}
+  if(routes[label]){uni.navigateTo({url:routes[label]});return}
+  toast(label+'服务尚未接入')
+}
 function toast(message){uni.showToast({title:message,icon:'none'})}
 onLoad((query)=>{if(query?.q) keyword.value=query.q})
 </script>
