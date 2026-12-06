@@ -34,6 +34,7 @@ final class CatalogPublicationPreflight
         if (!$head) throw new DomainException('NOT_FOUND');
         if ($head['revision']!==$revision) throw new DomainException('VERSION_CONFLICT');
         $base=['draft_id'=>$draft,'revision'=>$revision,'execution_allowed'=>false];
+        if (CatalogPublicationExecute::enabled()) $base['test_execution_available']=true;
         if ($head['product_id']===null) {
             $created=self::q($db,'SELECT CAST(product_id AS CHAR) AS product_id,CAST(revision AS CHAR) AS revision FROM catalog_product_creation_links WHERE merchant_id=? AND draft_id=? FOR UPDATE',[$merchant,$draft])->fetch();
             if ($created) return $base+['mode'=>'created','product_id'=>$created['product_id'],'created_revision'=>$created['revision'],'approval_required'=>false];

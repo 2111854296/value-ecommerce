@@ -56,3 +56,18 @@ node services/backend/tests/browser_auth.mjs || { cat "$work/"*.log; exit 1; }
 # Preserve original browser fixtures and counts, then add isolated provider fixtures.
 php services/backend/tests/seed_provider_auth.php
 node services/backend/tests/browser_provider.mjs || { cat "$work/"*.log; exit 1; }
+
+# Publication acceptance follows original browser regression.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  for f in 022_catalog_media_roles 023_catalog_media_role_operations 024_catalog_media_removal_approvals 025_catalog_publication_receipts 026_catalog_product_creation; do
+    docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < "services/backend/database/upgrade-candidates/$f.sql"
+  done
+  kill "${pids[0]}"
+  wait "${pids[0]}" || true
+  export VALUE_CI_CATALOG_EXECUTE=1
+  (cd services/backend/src && exec php -S 127.0.0.1:18761 -t public ../tests/router.php) >"$work/api-publication.log" 2>&1 & pids+=("$!")
+  for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:18761/api/v1/health >/dev/null 2>&1; then break; fi; sleep 1; done
+  curl -fsS http://127.0.0.1:18761/api/v1/health >/dev/null
+  node services/backend/tests/browser_publication.mjs
+  unset VALUE_CI_CATALOG_EXECUTE
+fi

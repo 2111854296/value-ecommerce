@@ -5,6 +5,7 @@ import {blankDetail,hydrateExtensions,serializeExtensions} from './product-exten
 import {ProductAttributes,ProductOptions,SkuExtension} from './product-extension-fields.jsx';
 import {hydrateMedia,serializeMedia} from './product-media.mjs';
 import {ProductMedia} from './product-media-fields.jsx';
+import {ProductPublication} from './product-publication.jsx';
 
 const root='admin/products/v2/drafts';
 const blankSku=(options=[])=>({sku_code:'',spec_label:'',price:'',list_price:'',imageKey:'',detail:{...blankDetail(),selected:options.map(()=>'')}});
@@ -35,10 +36,11 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
  const [form,setForm]=useState(null),[revision,setRevision]=useState(null),[draft,setDraft]=useState(null),[error,setError]=useState(''),[success,setSuccess]=useState(''),[retry,setRetry]=useState(0);
  const [all,setAll]=useState({merchant:[],platform_category:[]}),[tenant,setTenant]=useState({category:[],brand:[]}),[tenantFor,setTenantFor]=useState(null),[tenantRetry,setTenantRetry]=useState(0);
  const [busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[uncertain,setUncertain]=useState(false);
+ const [changed,setChanged]=useState(false),[consumed,setConsumed]=useState(false),[publicationBusy,setPublicationBusy]=useState(false);
  const pending=useRef(null),heading=useRef(null),mounted=useRef(true),saving=useRef(false);
  useEffect(()=>{mounted.current=true;heading.current?.focus();return()=>{mounted.current=false;};},[]);
  useEffect(()=>{
-  const ctrl=new AbortController();setError('');setForm(null);setBlocked(false);
+  const ctrl=new AbortController();setError('');setForm(null);setBlocked(false);setChanged(false);setConsumed(false);
   (async()=>{
    const [merchants,cats]=await Promise.all([options('merchant',null,token,ctrl.signal),options('platform_category',null,token,ctrl.signal)]);
    let data=null;
@@ -61,11 +63,11 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
   if(merchant)Promise.all([options('merchant_category',merchant,token,ctrl.signal),options('brand',merchant,token,ctrl.signal)]).then(([category,brand])=>{if(!ctrl.signal.aborted){setTenant({category,brand});setTenantFor(merchant);}}).catch(e=>{if(ctrl.signal.aborted)return;if(e.status===401)onExpired();else setError(errorText(e));});
   return()=>ctrl.abort();
  },[merchant,token,onExpired,tenantRetry]);
- function change(next){if(saving.current||uncertain)return;setForm(next);setSuccess('');setError('');onDirty(true);}
+ function change(next){if(saving.current||uncertain||consumed||publicationBusy)return;setForm(next);setChanged(true);setSuccess('');setError('');onDirty(true);}
  function field(key,value){change({...form,[key]:value});}
  function skuAt(i,key,value){change({...form,skus:form.skus.map((s,n)=>n===i?{...s,[key]:value}:s)});}
  async function save(e){
-  e.preventDefault();if(saving.current||blocked||!form||!tenantReady)return;
+  e.preventDefault();if(saving.current||blocked||consumed||publicationBusy||!form||!tenantReady)return;
   const selected=(items,v)=>items.some(x=>x.value===v);
   if(!selected(all.merchant,form.merchant_public_id)||!selected(tenant.category,form.category_id)||!selected(all.platform_category,form.platform_category_id)||(form.brand_id&&!selected(tenant.brand,form.brand_id))){setError('请选择当前有效的商家、分类和品牌');return;}
   if(form.skus.some(s=>!money.test(s.price)||(s.list_price&&!money.test(s.list_price)))){setError('SKU金额必须为两位小数，不得四舍五入或使用科学计数法');return;}
@@ -78,7 +80,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
    const r=await api(root+'/save',{token,body:{...body,idempotency_key:pending.current.key}});
    if(!mounted.current)return;
    if(typeof r.draft_id!=='string'||typeof r.revision!=='string')throw Error('INVALID_SAVE_RESPONSE');
-   pending.current=null;setUncertain(false);setDraft(r.draft_id);setRevision(r.revision);setSuccess('草稿保存成功 · 版本 '+r.revision+'，未发布商品');onDirty(false);
+   pending.current=null;setChanged(false);setUncertain(false);setDraft(r.draft_id);setRevision(r.revision);setSuccess('草稿保存成功 · 版本 '+r.revision+'，未发布商品');onDirty(false);
    onSaved(r.draft_id,form.merchant_public_id,r.revision);
   }catch(err){
    if(!mounted.current)return;
@@ -88,7 +90,7 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
   }finally{saving.current=false;if(mounted.current)setBusy(false);}
  }
  const title=route.mode==='new'?'新增商品':route.mode==='edit'?'编辑商品':'编辑商品草稿';
- const disabled=busy||blocked||uncertain;
+ const disabled=busy||blocked||uncertain||consumed||publicationBusy;
  return <section className="product-detail-page catalog-editor" data-testid="catalog-editor" aria-labelledby="catalog-editor-title">
   <div className="head"><div><h1 id="catalog-editor-title" ref={heading} tabIndex={-1}>{title}</h1><p>商品管理 / {title}</p></div><Space wrap><Tag>仅保存草稿</Tag><Button disabled={busy} onClick={onBack}>返回商品列表</Button></Space></div>
   <Alert type="info" showIcon message="草稿不会修改现有商品、库存、订单或上架状态。图片关联仅保存草稿，正式发布待后续验收。"/>
@@ -119,7 +121,8 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
     </fieldset>
    </Card>
    <ProductMedia key={merchant||'none'} form={form} change={change} token={token} onExpired={onExpired} disabled={disabled||!tenantReady} canEnable={!form.product_id}/>
-   <Card><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button aria-label="取消" autoInsertSpace={false} htmlType="button" disabled={busy} onClick={onBack}>取消</Button></Space></Card>
+   <Card><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||consumed||publicationBusy||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button aria-label="取消" autoInsertSpace={false} htmlType="button" disabled={busy} onClick={onBack}>取消</Button></Space></Card>
   </form>}
+  {form&&draft&&revision&&<ProductPublication key={draft+':'+revision+':'+String(changed)} token={token} merchant={merchant} draft={draft} revision={revision} disabled={changed||busy||uncertain||blocked} onExpired={onExpired} onBusy={setPublicationBusy} onConsumed={()=>{setConsumed(true);onDirty(false);}}/>}
  </section>;
 }
