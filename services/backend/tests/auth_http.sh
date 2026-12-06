@@ -180,4 +180,5 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
     trap 'docker exec -i "$DB_CONTAINER" mysql -uroot -e "REVOKE DELETE ON value_ecommerce_ci.product_media FROM '\''ci_app'\''@'\''%'\''"' EXIT
     php ../tests/catalog_media_removal_operation.php
   )
+  php ../tests/catalog_publication_scope.php
 fi
