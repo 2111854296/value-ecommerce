@@ -103,11 +103,13 @@ final class CatalogDraftRead
 
     private const CURRENT_JOIN=' FROM catalog_product_drafts d JOIN catalog_product_draft_revisions r ON r.merchant_id=d.merchant_id AND r.draft_id=d.id AND r.revision=d.revision JOIN merchants m ON m.id=d.merchant_id AND m.status=1';
 
-    private static function detail(PDO $db,string $merchant,string $field,string $id): ?array
+    private static function detail(PDO $db,string $merchant,string $field,string $id,bool $proposal=false): ?array
     {
         // $field is selected by this class, never by the caller.
         if (!in_array($field,['d.id','d.product_id'],true)) throw new \LogicException('Invalid selector');
-        $row=self::q($db,'SELECT CAST(d.id AS CHAR) AS draft_id,CAST(d.revision AS CHAR) AS revision,CAST(d.product_id AS CHAR) AS product_id,m.public_id AS merchant_public_id,r.payload'.self::CURRENT_JOIN.' WHERE d.merchant_id=? AND '.$field.'=?',[$merchant,$id])->fetch();
+        $join=self::CURRENT_JOIN;
+        if ($proposal) $join=strtr($join,['catalog_product_draft_revisions'=>'merchant_catalog_draft_revisions','catalog_product_drafts'=>'merchant_catalog_drafts']);
+        $row=self::q($db,'SELECT CAST(d.id AS CHAR) AS draft_id,CAST(d.revision AS CHAR) AS revision,CAST(d.product_id AS CHAR) AS product_id,m.public_id AS merchant_public_id,r.payload'.$join.' WHERE d.merchant_id=? AND '.$field.'=?',[$merchant,$id])->fetch();
         if (!$row) return null;
         $payload=json_decode($row['payload'],true,16,JSON_THROW_ON_ERROR);
         if (!is_array($payload)||($payload['product_id']??null)!==$row['product_id']) throw new \RuntimeException('Invalid stored draft');
@@ -237,13 +239,27 @@ final class CatalogDraftRead
         return ['draft_id'=>null,'revision'=>null,'payload'=>$payload,'truncated'=>false];
     }
 
-    public static function read(PDO $db,string $action,array $query): array
+    public static function read(PDO $db,string $action,array $query,?string $merchantScope=null): array
     {
         // Require 020 in addition to V2; never offer a write form on an old database.
-        self::q($db,'SELECT id FROM catalog_product_drafts LIMIT 0');
+        self::q($db,$merchantScope===null?'SELECT id FROM catalog_product_drafts LIMIT 0':'SELECT id FROM merchant_catalog_drafts LIMIT 0');
+        if ($merchantScope!==null) {
+            $public=self::q($db,'SELECT public_id FROM merchants WHERE id=? AND status=1',[$merchantScope])->fetchColumn();
+            if ($public===false) self::missing();
+            if (array_key_exists('merchant_public_id',$query)&&$query['merchant_public_id']!==$public) self::missing();
+            if ($action!=='options'||in_array($query['kind']??null,['merchant_category','brand'],true)) $query['merchant_public_id']=$public;
+            // Global category dictionary is allowed; the merchant picker is
+            // not a cross-tenant directory for this portal.
+            if ($action==='options'&&($query['kind']??null)==='merchant') {
+                self::fields($query,['kind','page','page_size']);
+                return self::paged($db,'SELECT public_id AS value,name AS label FROM merchants WHERE id=? AND status=1',[$merchantScope],'label,value',$query);
+            }
+        }
+
         if ($action==='list') {
             self::fields($query,['merchant_public_id','page','page_size']);
             $sql="SELECT CAST(d.id AS CHAR) AS draft_id,CAST(d.revision AS CHAR) AS revision,CAST(d.product_id AS CHAR) AS product_id,m.public_id AS merchant_public_id,m.name AS merchant_name,JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.name')) AS name,d.updated_at".self::CURRENT_JOIN;
+            if ($merchantScope!==null) $sql=strtr($sql,['catalog_product_draft_revisions'=>'merchant_catalog_draft_revisions','catalog_product_drafts'=>'merchant_catalog_drafts']);
             $args=[];
             if (array_key_exists('merchant_public_id',$query)) {
                 $sql.=' WHERE d.merchant_id=?';
@@ -256,7 +272,7 @@ final class CatalogDraftRead
             self::fields($query,['merchant_public_id',$key]);
             $id=self::id($query[$key]??null);
             $merchant=self::merchant($db,$query['merchant_public_id']??null);
-            $saved=self::detail($db,$merchant,$action==='detail'?'d.id':'d.product_id',$id);
+            $saved=self::detail($db,$merchant,$action==='detail'?'d.id':'d.product_id',$id,$merchantScope!==null);
             if ($saved!==null) return $saved;
             if ($action==='detail') self::missing();
             return self::prepareProduct($db,$merchant,$id);

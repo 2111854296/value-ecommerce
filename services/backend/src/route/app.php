@@ -107,3 +107,9 @@ require_once dirname(__DIR__) . '/app/CatalogPublicationExecute.php';
 Route::post('api/v1/admin/products/v2/publication/execute', function (\think\Request $request) { return \app\AuthApi::executeCatalogPublication($request); });
 
 Route::get('api/v1/merchant/products/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',true); });
+
+Route::post('api/v1/merchant/products/v2/drafts/save', function (\think\Request $request) { return \app\AuthApi::merchantCatalogDraft($request,'save'); });
+Route::get('api/v1/merchant/products/v2/drafts', function (\think\Request $request) { return \app\AuthApi::merchantCatalogDraft($request,'list'); });
+Route::get('api/v1/merchant/products/v2/drafts/detail', function (\think\Request $request) { return \app\AuthApi::merchantCatalogDraft($request,'detail'); });
+Route::get('api/v1/merchant/products/v2/drafts/prepare', function (\think\Request $request) { return \app\AuthApi::merchantCatalogDraft($request,'prepare'); });
+Route::get('api/v1/merchant/products/v2/drafts/options', function (\think\Request $request) { return \app\AuthApi::merchantCatalogDraft($request,'options'); });

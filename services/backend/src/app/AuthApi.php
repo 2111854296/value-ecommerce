@@ -515,6 +515,46 @@ final class AuthApi
         }
     }
 
+    // Candidate transport only. Owner membership is rechecked under locks;
+    // no grants to staff, platform sessions, or publication/approval endpoints.
+    public static function merchantCatalogDraft(Request $request,string $action): Response
+    {
+        try {
+            $db=self::db();$db->beginTransaction();
+            $s=self::session($db,$request);
+            if (!$s) {$db->rollBack();return self::error('UNAUTHENTICATED',401);}
+            if ($s['portal']!=='merchant'||$s['merchant_id']===null) {$db->rollBack();return self::error('FORBIDDEN',403);}
+            $actor=self::query($db,"SELECT CAST(u.id AS CHAR) FROM auth_sessions s JOIN users u ON u.id=s.user_id AND u.status=1 JOIN merchant_members mm ON mm.user_id=u.id AND mm.merchant_id=s.merchant_id JOIN roles r ON r.id=mm.role_id AND r.scope='merchant' AND r.code='merchant-owner' JOIN merchants m ON m.id=mm.merchant_id AND m.status=1 WHERE s.token_hash=? AND s.portal='merchant' AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",[$s['token_hash']])->fetchColumn();
+            if ($actor===false) {$db->rollBack();return self::error('FORBIDDEN',403);}
+            if (getenv('VALUE_CI_MERCHANT_DRAFTS')!=='1'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('VALUE_CI_USE_V2')!=='1') {$db->rollBack();return self::error('MERCHANT_DRAFTS_DISABLED',503);}
+            $merchant=(string)$s['merchant_id'];
+            if ($action==='save') {
+                if ($request->get()!==[]) {$db->rollBack();return self::error('INVALID_REQUEST',422);}
+                self::query($db,'SELECT id FROM merchant_catalog_drafts LIMIT 0');
+                $input=CatalogDraftInput::parse($request->getContent());
+                $result=CatalogDraftService::save($db,$actor,$input,$merchant);
+            } else {
+                $result=CatalogDraftRead::read($db,$action,$request->get(),$merchant);
+            }
+            $db->commit();return self::ok($result);
+        } catch (\InvalidArgumentException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('INVALID_REQUEST',422);
+        } catch (\DomainException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            $code=$e->getMessage();
+            $status=match($code) {
+                'NOT_FOUND'=>404,'INVALID_CATEGORY'=>422,
+                'IDEMPOTENCY_CONFLICT','VERSION_CONFLICT','DRAFT_EXISTS','SKU_CODE_CONFLICT','ATTRIBUTES_REQUIRED','SPU_CODE_CONFLICT','SPECIFICATIONS_REQUIRED','PREFILL_INCOMPLETE','MEDIA_NOT_AVAILABLE','MEDIA_REQUIRED'=>409,
+                default=>503
+            };
+            return self::error($status===503?'SERVICE_UNAVAILABLE':$code,$status);
+        } catch (\Throwable $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function saveCatalogDraft(Request $request): Response
     {
         try {

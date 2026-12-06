@@ -188,9 +188,10 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/catalog_product_creation.php
   python3 ../tests/catalog_publication_http.py
   python3 ../tests/catalog_publication_execute_http.py
+  python3 ../tests/merchant_catalog_draft_http.py
   kill "$pid"
   wait "$pid" || true
-  export VALUE_CI_CATALOG_EXECUTE=1
+  export VALUE_CI_CATALOG_EXECUTE=1 VALUE_CI_MERCHANT_DRAFTS=1
   php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
   pid=$!
   for i in {1..40}; do
@@ -198,5 +199,11 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
     sleep 0.25
   done
   python3 ../tests/catalog_publication_execute_http.py
-  unset VALUE_CI_CATALOG_EXECUTE
+  # Restore earlier synthetic revocation fixtures only after their regression.
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/027_merchant_catalog_drafts.sql
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE users SET status=1 WHERE id=103; UPDATE merchant_members SET role_id=103 WHERE merchant_id=101 AND user_id=105 AND role_id=101"
+  merchant_formal_before="$(catalog_snapshot)"
+  python3 ../tests/merchant_catalog_draft_http.py
+  test "$(catalog_snapshot)" = "$merchant_formal_before"
+  unset VALUE_CI_CATALOG_EXECUTE VALUE_CI_MERCHANT_DRAFTS
 fi
