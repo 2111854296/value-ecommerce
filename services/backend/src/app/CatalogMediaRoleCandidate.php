@@ -166,4 +166,68 @@ final class CatalogMediaRoleCandidate
         foreach ($skuUpdates as [$key,$id]) self::q($db,'UPDATE product_skus SET image_key=? WHERE merchant_id=? AND product_id=? AND id=?',[$key,$merchant,$product,$id]);
         return self::snapshot($db,$merchant,$product);
     }
+
+    // Read-only preflight for a removal-only draft. No deletion, file removal
+    // or association update is performed. Explicit confirmation is not an
+    // approval token; a future publication gate must revalidate in its transaction.
+    public static function previewRemoval(PDO $db,string $merchant,string $product,string $draft,string $revision,string $expected,array $confirmation): array
+    {
+        if (!$db->inTransaction()) throw new \LogicException('Transaction required');
+        if (self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()===false) self::fail('NOT_FOUND');
+        $head=self::q($db,'SELECT CAST(revision AS CHAR) FROM catalog_product_drafts WHERE merchant_id=? AND product_id=? AND id=? FOR UPDATE',[$merchant,$product,$draft])->fetchColumn();
+        if ($head===false) self::fail('NOT_FOUND');
+        if ($head!==$revision) self::fail('VERSION_CONFLICT');
+        $raw=self::q($db,'SELECT payload FROM catalog_product_draft_revisions WHERE merchant_id=? AND draft_id=? AND revision=? FOR UPDATE',[$merchant,$draft,$revision])->fetchColumn();
+        if ($raw===false) throw new \RuntimeException('Missing draft revision');
+        $payload=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
+        if (!is_array($payload)||($payload['product_id']??null)!==$product||!isset($payload['media'],$payload['skus'])) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        $snap=self::snapshot($db,$merchant,$product);
+        if (!hash_equals($snap['fingerprint'],$expected)) self::fail('MEDIA_VERSION_CONFLICT');
+        $state=$snap['state'];
+        $ids=[];
+        foreach ($payload['skus'] as $sku) {
+            if (!isset($sku['id'],$sku['sku_code'])||isset($ids['s:'.$sku['id']])) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+            $ids['s:'.$sku['id']]=$sku['sku_code'];
+        }
+        if (count($ids)!==count($state['skus'])) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        $media=CatalogDraftInput::media(json_decode(json_encode($payload['media'],JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR),$payload['skus']);
+        $oldCover=$state['product']['cover_key'];
+        if ($media['cover_key']!==null&&$media['cover_key']!==$oldCover) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        $clearCover=$oldCover!==null&&$media['cover_key']===null;
+        $skuImages=array_column($media['sku_images'],'object_key','sku_code');$clearSkus=[];
+        foreach ($state['skus'] as $sku) {
+            if (($ids['s:'.$sku['id']]??null)!==$sku['sku_code']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+            $new=$skuImages[$sku['sku_code']]??null;
+            if ($new!==null&&$new!==$sku['image_key']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+            if ($new===null&&$sku['image_key']!==null) $clearSkus[]=$sku['id'];
+        }
+        $remaining=$state['images'];
+        $retained=[];
+        foreach (['gallery','detail'] as $role) {
+            $previous=null;
+            foreach ($media[$role] as $item) {
+                $matches=array_filter($remaining,static fn($r)=>$r['object_key']===$item['object_key']&&$r['alt_text']===$item['alt_text']);
+                if (count($matches)!==1) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+                $i=array_key_first($matches);$row=$remaining[$i];
+                // No inferred classification or reorder in this removal-only preview.
+                if ($row['image_role']!==$role) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+                if ($previous!==null&&((int)$row['sort_order']<(int)$previous['sort_order']||($row['sort_order']===$previous['sort_order']&&strcmp(str_pad($row['id'],20,'0',STR_PAD_LEFT),str_pad($previous['id'],20,'0',STR_PAD_LEFT))<=0))) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+                $previous=$row;$retained[]=$row['id'];unset($remaining[$i]);
+            }
+        }
+        $removed=array_values(array_column($remaining,'id'));
+        if (!$clearCover&&$clearSkus===[]&&$removed===[]) self::fail('MEDIA_REMOVAL_EMPTY');
+        // Canonical exact set comparison; reject duplicates, unknown IDs,
+        // omitted fields and non-boolean cover confirmation.
+        if (count($confirmation)!==3||!isset($confirmation['media_ids'],$confirmation['sku_ids'],$confirmation['clear_cover'])||!is_bool($confirmation['clear_cover'])) self::fail('MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+        foreach (['media_ids'=>$removed,'sku_ids'=>$clearSkus] as $field=>$actual) {
+            $given=$confirmation[$field];
+            if (!is_array($given)||!array_is_list($given)) self::fail('MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+            foreach ($given as $id) if (!is_string($id)) self::fail('MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+            sort($given,SORT_STRING);sort($actual,SORT_STRING);
+            if ($given!==$actual) self::fail('MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+        }
+        if ($confirmation['clear_cover']!==$clearCover) self::fail('MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+        return ['draft_id'=>$draft,'revision'=>$revision,'before_fingerprint'=>$expected,'remove_media_ids'=>$removed,'clear_cover'=>$clearCover,'clear_sku_ids'=>$clearSkus,'retain_media_ids'=>$retained,'execution_allowed'=>false];
+    }
 }

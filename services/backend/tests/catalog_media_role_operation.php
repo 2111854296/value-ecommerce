@@ -189,3 +189,80 @@ check(array_column($media['gallery'],'object_key')===['demo-products/orange.jpg'
 check(array_column($media['sku_images'],'object_key','sku_code')[$skuCode]===$own,'formal prefill SKU roundtrip');
 
 echo "Catalog additive media operation real MySQL: $checks checks passed (registered row, cover/SKU, foreign/corrupt rejection, atomic rollback, replay; isolated CI only)\n";
+
+$checks=0;
+$baselineRows=rows($db);$baselineBusiness=untouched($db);$removalHash=$result['after_fingerprint'];
+$db->beginTransaction();
+try {
+    $remove=$input;$remove['draft_id']=$draft;$remove['expected_version']='6';$remove['idempotency_key']='catalog-ci-removal-draft-001';
+    $remove['media']['gallery']=array_values(array_filter($remove['media']['gallery'],static fn($r)=>$r['object_key']!==$own));
+    $remove['media']['cover_key']=null;
+    $remove['media']['sku_images']=array_values(array_filter($remove['media']['sku_images'],static fn($r)=>$r['sku_code']!==$skuCode));
+    $saved=CatalogDraftService::save($db,$actor,$remove);
+    check($saved['revision']==='7','explicit removal draft saved');
+    $id=$liveImages[$own]['id'];
+    $confirm=['media_ids'=>[$id],'sku_ids'=>['201'],'clear_cover'=>true];
+    $preview=static fn(array $c,string $rev='7',?string $fp=null)=>Candidate::previewRemoval($db,'101','101',$draft,$rev,$fp??$removalHash,$c);
+    reject(fn()=>$preview($confirm,'6'),'VERSION_CONFLICT');
+    reject(fn()=>$preview($confirm,'7',str_repeat('0',64)),'MEDIA_VERSION_CONFLICT');
+    reject(fn()=>Candidate::previewRemoval($db,'102','101',$draft,'7',$removalHash,$confirm),'NOT_FOUND');
+    reject(fn()=>$preview(['media_ids'=>[],'sku_ids'=>['201'],'clear_cover'=>true]),'MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+    reject(fn()=>$preview(['media_ids'=>[$id,$id],'sku_ids'=>['201'],'clear_cover'=>true]),'MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+    reject(fn()=>$preview(['media_ids'=>[$id],'sku_ids'=>[],'clear_cover'=>true]),'MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+    reject(fn()=>$preview(['media_ids'=>[$id],'sku_ids'=>['201'],'clear_cover'=>false]),'MEDIA_REMOVAL_CONFIRMATION_REQUIRED');
+    $plan=$preview($confirm);
+    check($plan['remove_media_ids']===[$id]&&$plan['clear_sku_ids']===['201']&&$plan['clear_cover']&&!$plan['execution_allowed'],'exact read-only removal plan');
+    check(count($plan['retain_media_ids'])===2,'retained rows explicit');
+    check(rows($db)===$baselineRows&&untouched($db)===$baselineBusiness&&countOps($db)===[2,2],'preview never mutates live state');
+    $db->rollBack();
+} finally {if ($db->inTransaction()) $db->rollBack();}
+check(rows($second)===$baselineRows&&untouched($second)===$baselineBusiness,'preview rollback unchanged');
+// Save a real compatible reordered draft and race the same persistent key.
+$db->beginTransaction();
+try {
+    $race=$input;$race['draft_id']=$draft;$race['expected_version']='6';$race['idempotency_key']='catalog-ci-race-draft-001';
+    $race['media']['gallery']=array_reverse($race['media']['gallery']);
+    $saved=CatalogDraftService::save($db,$actor,$race);
+    check($saved['revision']==='7','race draft saved');
+    $db->commit();
+} finally {if ($db->inTransaction()) $db->rollBack();}
+$dir=sys_get_temp_dir().'/catalog-race-'.bin2hex(random_bytes(8));
+if (!mkdir($dir,0700)) throw new RuntimeException('Race directory unavailable');
+$workers=[];$outputs=[];$key='catalog-ci-race-apply-001';
+try {
+    $db->beginTransaction();
+    $lock=$db->prepare('SELECT id FROM users WHERE id=? FOR UPDATE');$lock->execute([$actor]);$lock->fetchColumn();$lock->closeCursor();
+    for ($i=0;$i<2;$i++) {
+        $cmd=[PHP_BINARY,__DIR__.'/catalog_media_role_worker.php',$actor,$draft,'7',$removalHash,$key,$dir.'/ready'.$i];
+        $proc=proc_open($cmd,[0=>['pipe','r'],1=>['file',$dir.'/out'.$i,'w'],2=>['file',$dir.'/err'.$i,'w']],$pipes);
+        if (!is_resource($proc)) throw new RuntimeException('Worker start failed');
+        fclose($pipes[0]);$workers[]=$proc;
+    }
+    $deadline=microtime(true)+8;
+    while ((!is_file($dir.'/ready0')||!is_file($dir.'/ready1'))&&microtime(true)<$deadline) usleep(10000);
+    check(is_file($dir.'/ready0')&&is_file($dir.'/ready1'),'two independent processes ready while actor lock held');
+    $db->commit();
+    foreach ($workers as $i=>$proc) {
+        $status=proc_close($proc);unset($workers[$i]);
+        if ($status!==0) throw new RuntimeException('Race worker failed: '.$status);
+        $outputs[]=json_decode(file_get_contents($dir.'/out'.$i),true,16,JSON_THROW_ON_ERROR);
+    }
+} finally {
+    if ($db->inTransaction()) $db->rollBack();
+    foreach ($workers as $proc) {proc_terminate($proc);proc_close($proc);}
+    foreach (glob($dir.'/*') as $f) unlink($f);
+    rmdir($dir);
+}
+check(count($outputs)===2&&$outputs[0]['replayed']!==$outputs[1]['replayed'],'one commit and one concurrent replay');
+check($outputs[0]['operation_id']===$outputs[1]['operation_id']&&$outputs[0]['after_fingerprint']===$outputs[1]['after_fingerprint'],'same durable operation receipt');
+check(countOps($second)===[3,3],'exactly one additional operation and audit');
+$second->beginTransaction();
+try {
+    $fresh=Candidate::snapshot($second,'101','101');
+    check($fresh['fingerprint']===$outputs[0]['after_fingerprint']&&$fresh['fingerprint']!==$removalHash,'race committed new fingerprint');
+    $byKey=array_column($fresh['state']['images'],null,'object_key');
+    check($byKey[$own]['sort_order']==='1'&&$byKey['demo-products/orange.jpg']['sort_order']==='2','one final intended order');
+    $second->commit();
+} finally {if ($second->inTransaction()) $second->rollBack();}
+check(count(rows($second))===count($baselineRows)&&untouched($second)===$baselineBusiness,'no duplicate media or unrelated changes');
+echo "Catalog removal preview and concurrent replay real MySQL: $checks checks passed (explicit scope, no deletion, two process commit/replay, audit uniqueness; isolated CI only)\n";
