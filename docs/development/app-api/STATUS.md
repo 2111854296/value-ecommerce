@@ -1,6 +1,6 @@
 # C 线路实际状态
 
-日期 2026-12-06。C 代码 HEAD b160ed2fce0efc0027f321e5580fa271d84e2efb 的 [CI Run 47633131992 / Job 146030029538](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992/job/146030029538) 成功；文档更新后续提交/CI 待记录。此前 C 文档 SHA 735658251bbf4e517637bc7b47690b26462a37e7 / Run 47631865670 成功；C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD 2f3d167787e742d67c5fc642fd4aa14d279b2eb9 / Foundation Run 47632277921 成功，仅更改商家工作台 UI 和浏览器测试；B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
+日期 2026-12-06。C 地址代码 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb 的 [CI Run 47633131992 / Job 146030029538](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992/job/146030029538) 成功；研发文档提交 067ef66a4ac69ce35597f2391f87f60522ed1701 的 [CI Run 47633462791 / Job 146031093747](https://github.com/2111854296/value-ecommerce/actions/runs/47633462791/job/146031093747) 也成功。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD 2f3d167787e742d67c5fc642fd4aa14d279b2eb9 / Foundation Run 47632277921 成功，仅更改商家工作台 UI 和浏览器测试；B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
 
 ## 已完成：C-01A
 
