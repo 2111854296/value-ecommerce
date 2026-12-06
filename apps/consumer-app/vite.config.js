@@ -10,5 +10,6 @@ if (!base.startsWith('/') || base.includes('..')) {
 
 export default defineConfig({
   base,
+  build: { assetsDir: base === '/' ? 'consumer-app/assets' : 'assets' },
   plugins: [uniPlugin.default()],
 })
