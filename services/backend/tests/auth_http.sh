@@ -235,5 +235,8 @@ INSERT INTO customer_labels(label_code,label_name,actor_user_id) VALUES('CI-LABE
 INSERT INTO customer_label_links(user_id,label_id,actor_user_id) SELECT 104,id,101 FROM customer_labels WHERE label_code='CI-LABEL';
 INSERT INTO account_security_events(user_id,event_key,event_kind,outcome,reason_code) VALUES(104,'private-event-key','synthetic_login','success','private-security-reason');
 SQL
+  export VALUE_CI_ADMIN_USER_ORDER_COUNT="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT COUNT(*) FROM orders o JOIN users u ON u.id=o.buyer_id WHERE u.public_id='ci-no-role'")"
+  test "$VALUE_CI_ADMIN_USER_ORDER_COUNT" -gt 2
 fi
 python3 ../tests/admin_user_read_http.py
+unset VALUE_CI_ADMIN_USER_ORDER_COUNT

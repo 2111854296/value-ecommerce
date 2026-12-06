@@ -42,7 +42,13 @@ u=x['items'][0]
 assert u['nickname']=='CI User %_ Nick' and u['display_name']=='CI Display User'
 assert u['phone_masked']=='***0123' and u['email_masked']=='***@***'
 assert u['registration_channel']=='synthetic' and u['last_login_at']=='2026-01-01 00:00:00'
-assert u['order_count']=='2' and u['membership_record_count']=='2' and u['label_count']=='1'
+# Earlier order/stock tests commit additional orders for this same buyer.
+# Compare with an independent SQL count captured immediately before this suite.
+expected_orders=os.environ['VALUE_CI_ADMIN_USER_ORDER_COUNT']
+assert expected_orders.isdigit() and int(expected_orders)>2
+assert u['order_count']==expected_orders, ('order_count',u['order_count'],expected_orders)
+assert u['membership_record_count']=='2', ('membership_record_count',u['membership_record_count'])
+assert u['label_count']=='1', ('label_count',u['label_count'])
 assert u['latest_membership_tier_name']=='CI Draft Tier' and u['latest_membership_record_status']=='draft'
 assert u['latest_membership_tier_status']=='draft'
 assert u['has_avatar']==1
