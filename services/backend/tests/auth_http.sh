@@ -173,4 +173,11 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   # 023 commit proof follows all original rollback-only snapshot assertions.
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/023_catalog_media_role_operations.sql
   php ../tests/catalog_media_role_operation.php
+  # 024 remains optional; DELETE on one synthetic table only for this proof.
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/024_catalog_media_removal_approvals.sql
+  (
+    docker exec -i "$DB_CONTAINER" mysql -uroot -e "GRANT DELETE ON value_ecommerce_ci.product_media TO 'ci_app'@'%'"
+    trap 'docker exec -i "$DB_CONTAINER" mysql -uroot -e "REVOKE DELETE ON value_ecommerce_ci.product_media FROM '\''ci_app'\''@'\''%'\''"' EXIT
+    php ../tests/catalog_media_removal_operation.php
+  )
 fi
