@@ -110,6 +110,48 @@
         "navigationStyle": "custom",
         "navigationBarTitleText": "申请售后"
       }
+    },
+    {
+      "path": "pages/contribution/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的贡献值"
+      }
+    },
+    {
+      "path": "pages/ledger/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "贡献值明细"
+      }
+    },
+    {
+      "path": "pages/rules/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "规则说明"
+      }
+    },
+    {
+      "path": "pages/coupons/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的代金券"
+      }
+    },
+    {
+      "path": "pages/coupon/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "代金券详情"
+      }
+    },
+    {
+      "path": "pages/usage/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "使用记录"
+      }
     }
   ],
   "globalStyle": {

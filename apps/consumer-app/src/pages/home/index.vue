@@ -42,7 +42,7 @@
 
       <view class="accounts">
         <HomeButton v-for="account in accounts" :key="account.label" class="account"
-          @click="openFeature(account.label, { kind: 'account' })">
+          @click="openAccount(account)">
           <view class="account-icon"><HomeIcon :name="account.icon" /></view>
           <view class="account-copy">
             <text class="account-title">{{ account.label }}</text>
@@ -186,6 +186,8 @@ function openFeature(title, options = {}) {
     fail: () => uni.showToast({ title: '暂时无法打开页面', icon: 'none' }),
   })
 }
+
+function openAccount(account) { uni.navigateTo({ url: account.label === '我的贡献值' ? '/pages/contribution/index' : '/pages/coupons/index' }) }
 
 function search() {
   const query = keyword.value.trim()
