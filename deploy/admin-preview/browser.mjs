@@ -12,8 +12,8 @@ async function http(path,status,options={}){
 const health=await http('/api/v1/health',200);
 assert.equal((await health.json()).data.service,'value-ecommerce-api');
 const denied=await http('/api/v1/admin/users',401);
-for(const path of ['/api/v1/admin/products/v2','/api/v1/admin/products/v2/detail?record_id=101','/api/v1/admin/users/v2/detail?public_id=ci-admin']){const r=await http(path,401);assert.equal((await r.json()).code,'UNAUTHENTICATED');}
-for(const path of ['/api/v1/admin/stores/v2','/api/v1/admin/products/v2/unknown','/api/v1/merchant/products/v2'])await http(path,404);
+for(const path of ['/api/v1/admin/products/v2','/api/v1/admin/products/v2/detail?record_id=101','/api/v1/admin/users/v2/detail?public_id=ci-admin','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin']){const r=await http(path,401);assert.equal((await r.json()).code,'UNAUTHENTICATED');}
+for(const path of ['/api/v1/admin/stores/v2','/api/v1/admin/users/v2/unknown','/api/v1/admin/users/v2/profile/extra','/api/v1/admin/products/v2/unknown','/api/v1/merchant/products/v2'])await http(path,404);
 assert.equal(denied.headers.get('cache-control'),'no-store');
 assert.equal((await denied.json()).code,'UNAUTHENTICATED');
 for(const path of ['/admin/assets/nonexistent.js','/admin/index.html','/index.php','/api/v1/merchant/stores','/api/v1/provider/teams','/.env','/composer.json'])await http(path,404);
@@ -116,16 +116,34 @@ try{
  const parent=page.getByTestId('nav-users');
  const child=page.getByTestId('nav-users-1');
  if(!await child.isVisible())await parent.click();
+ // The revision-bound preview applies only the baseline migrations.
+ // Require both the V2 schema-unavailable response and the actual V1 fallback.
+ const expandedListing=page.waitForResponse(r=>r.url().startsWith(base+'/api/v1/admin/users/v2?'));
  const listing=page.waitForResponse(r=>r.url().startsWith(base+'/api/v1/admin/users?'));
- await child.click();assert.equal((await listing).status(),200);
+ await child.click();
+ const [expandedResult,legacyResult]=await Promise.all([expandedListing,listing]);
+ assert.equal(expandedResult.status(),503);assert.equal(legacyResult.status(),200);
+ assert.equal((await http('/api/v1/admin/users/v2?page=1&page_size=1',503,{headers:{Authorization:'Bearer '+token}}).then(r=>r.json())).code,'SERVICE_UNAVAILABLE');
+ await page.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。旧库不支持扩展筛选。',{exact:true}).waitFor();
+ assert.equal(await page.getByLabel('用户关键词',{exact:true}).isDisabled(),true);
  await page.getByRole('cell',{name:'ci-admin',exact:true}).waitFor();
  await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-users.png'),animations:'disabled'});
  checks++;
+ const expandedProfile=page.waitForResponse(r=>r.url()===base+'/api/v1/admin/users/v2/profile?public_id=ci-admin');
+ const legacyProfile=page.waitForResponse(r=>r.url()===base+'/api/v1/admin/users/detail?public_id=ci-admin');
  await page.getByRole('button',{name:'查看用户详情 ci-admin',exact:true}).click();
+ const [profileResult,legacyProfileResult]=await Promise.all([expandedProfile,legacyProfile]);
+ assert.equal(profileResult.status(),503);assert.equal(legacyProfileResult.status(),200);
+ assert.equal((await http('/api/v1/admin/users/v2/profile?public_id=ci-admin',503,{headers:{Authorization:'Bearer '+token}}).then(r=>r.json())).code,'SERVICE_UNAVAILABLE');
  await page.getByTestId('master-detail').getByText('关联订单记录数',{exact:true}).waitFor();
+ await page.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();
+ assert.match(page.url(),/#\/users\/ci-admin\?page=1&size=10$/);
+ assert.equal(await page.locator('.ant-drawer').count(),0);
  await captureMasterDetail(page,'admin-user-detail');
- await page.getByRole('button',{name:'关闭基础详情',exact:true}).click();
+ await page.getByRole('button',{name:'返回用户列表',exact:true}).click();
  await page.getByTestId('master-detail').waitFor({state:'detached'});checks++;
+ await page.getByRole('cell',{name:'ci-admin',exact:true}).waitFor();
+ console.log('Admin preview user V2 baseline fallback and standalone detail verified');
  for(const [parentKey,childKey,endpoint,cell,detailButton,detailText] of [
   ['merchants','merchants-2','merchants','Shop A','查看商家详情 ci-shop-a','门店记录数'],
   ['merchants','merchants-3','stores','Store A','查看门店详情 101','库存记录数'],
@@ -155,6 +173,8 @@ try{
  await page.getByRole('button',{name:'退出登录',exact:true}).click();
  assert.equal((await logout).status(),200);await submit.waitFor();checks++;
  await http('/api/v1/admin/users',401,{headers:{Authorization:'Bearer '+token}});
+ await http('/api/v1/admin/users/v2',401,{headers:{Authorization:'Bearer '+token}});
+ await http('/api/v1/admin/users/v2/profile?public_id=ci-admin',401,{headers:{Authorization:'Bearer '+token}});
  assert.deepEqual(errors,[]);
  console.log('Admin preview Nginx/FPM real browser and HTTP checks passed: '+checks);
 }finally{await browser.close();}
