@@ -33,7 +33,7 @@
       <template v-else>
         <view class="profile"><view class="avatar"><HomeIcon name="user-white" /></view><view class="profile-copy"><text class="pname">登录后享受更多服务</text><text>账户、订单和收藏需登录查看</text></view><HomeButton class="outline" @click="toast('登录服务尚未接入')">立即登录</HomeButton></view>
         <view class="account-cards"><HomeButton @click="toast('账户服务尚未接入')"><HomeIcon name="coin" /><text>我的贡献值</text><text class="muted">登录后查看</text></HomeButton><HomeButton @click="toast('账户服务尚未接入')"><HomeIcon name="ticket" /><text>可用代金券</text><text class="muted">登录后查看</text></HomeButton></view>
-        <view class="panel"><view class="heading"><text>我的订单</text><HomeButton @click="toast('订单服务尚未接入')">全部订单 ›</HomeButton></view><view class="orders"><HomeButton v-for="o in ['待付款','待发货','待收货','待评价','退款/售后']" :key="o" @click="toast('订单服务尚未接入')"><HomeIcon name="bag" /><text>{{ o }}</text></HomeButton></view></view>
+        <view class="panel"><view class="heading"><text>我的订单</text><HomeButton @click="toast('订单服务尚未接入')">全部订单 ›</HomeButton></view><view class="orders"><HomeButton v-for="o in ['待付款','待发货','待收货','待评价','退款/售后']" :key="o" @click="uni.navigateTo({url:'/pages/orders/index'})"><HomeIcon name="bag" /><text>{{ o }}</text></HomeButton></view></view>
         <view class="panel"><HomeButton v-for="o in ['我的收藏','浏览记录','收货地址','客服中心','帮助与反馈']" :key="o" class="list-row" @click="toast(o+'服务尚未接入')"><text>{{ o }}</text><HomeIcon name="next" /></HomeButton></view>
       </template>
     </scroll-view>

@@ -49,7 +49,7 @@
           </view>
         </view>
         <view v-else class="empty"><HomeIcon name="cart" /><text>购物车还是空的</text><HomeButton class="primary-button" @click="go('search','苹果')">去逛逛</HomeButton></view>
-        <view class="cart-footer"><HomeButton class="check" @click="allSelected=!allSelected">{{allSelected?'✓':'○'}}</HomeButton><text>全选</text><view class="total">合计 <text>演示金额</text></view><HomeButton class="primary-button" @click="toast('订单服务尚未接入')">提交订单</HomeButton></view>
+        <view class="cart-footer"><HomeButton class="check" @click="allSelected=!allSelected">{{allSelected?'✓':'○'}}</HomeButton><text>全选</text><view class="total">合计 <text>演示金额</text></view><HomeButton class="primary-button" @click="go('confirm')">提交订单</HomeButton></view>
       </template>
     </scroll-view>
   </view>

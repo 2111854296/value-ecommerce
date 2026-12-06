@@ -68,6 +68,48 @@
         "navigationStyle": "custom",
         "navigationBarTitleText": "购物车"
       }
+    },
+    {
+      "path": "pages/confirm/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "确认订单"
+      }
+    },
+    {
+      "path": "pages/pay/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "支付订单"
+      }
+    },
+    {
+      "path": "pages/result/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "支付结果"
+      }
+    },
+    {
+      "path": "pages/orders/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的订单"
+      }
+    },
+    {
+      "path": "pages/order/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "订单详情"
+      }
+    },
+    {
+      "path": "pages/after/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "申请售后"
+      }
     }
   ],
   "globalStyle": {
