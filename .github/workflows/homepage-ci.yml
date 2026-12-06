@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: value-ecommerce-homepage-origin
+  cancel-in-progress: false
 jobs:
   verify:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'

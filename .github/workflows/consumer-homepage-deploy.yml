@@ -1,0 +1,117 @@
+name: Consumer App Homepage Deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: value-ecommerce-homepage-origin
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      index_sha: ${{ steps.package.outputs.index_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+          cache-dependency-path: apps/consumer-app/package-lock.json
+      - name: Build consumer H5 homepage
+        working-directory: apps/consumer-app
+        run: |
+          npm ci
+          npm run build:h5
+      - name: Verify and package built homepage
+        id: package
+        run: |
+          set -euo pipefail
+          python3 deploy/consumer-homepage/release.py verify apps/consumer-app/dist/build/h5
+          index_sha=$(sha256sum apps/consumer-app/dist/build/h5/index.html | cut -d' ' -f1)
+          echo "index_sha=$index_sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consumer-h5-homepage
+          path: apps/consumer-app/dist/build/h5/
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy-origin:
+    needs: build
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 8
+    steps:
+      - name: Clear isolated artifact path
+        run: rm -rf "$RUNNER_TEMP/consumer-h5-homepage"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: consumer-h5-homepage
+          path: ${{ runner.temp }}/consumer-h5-homepage
+      - name: Confirm project origin and preserve managed site
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3), "Target host address not confirmed"'
+          base="$HOME/.local/share/value-ecommerce-nginx"
+          unit="$HOME/.config/systemd/user/value-ecommerce-nginx.service"
+          test -f "$base/.value-ecommerce-managed"
+          test -f "$base/site/index.html" && test ! -L "$base/site/index.html"
+          test -f "$base/conf/nginx.conf" && test ! -L "$base/conf/nginx.conf"
+          grep -Fq 'root site;' "$base/conf/nginx.conf"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          test -O "$XDG_RUNTIME_DIR" && test -S "$XDG_RUNTIME_DIR/bus"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          systemctl --user is-active --quiet value-ecommerce-nginx.service
+          grep -Fxq '# value-ecommerce managed service' "$unit"
+          if test -e "$base/site/admin"; then test -d "$base/site/admin" && test ! -L "$base/site/admin"; fi
+          test ! -L "$base/.publish.lock"
+          exec 9>"$base/.publish.lock"
+          flock -x -w 60 9
+          test -d "$RUNNER_TEMP/consumer-h5-homepage"
+          echo "${{ needs.build.outputs.index_sha }}  $RUNNER_TEMP/consumer-h5-homepage/index.html" | sha256sum -c -
+          python3 deploy/consumer-homepage/release.py verify "$RUNNER_TEMP/consumer-h5-homepage"
+          python3 deploy/consumer-homepage/release.py install "$RUNNER_TEMP/consumer-h5-homepage" "$GITHUB_SHA" "$base"
+
+  public-smoke:
+    needs: [build, deploy-origin]
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: consumer-h5-homepage
+          path: ${{ runner.temp }}/consumer-h5-homepage
+      - name: Verify public HTTPS homepage and built assets
+        run: |
+          set -euo pipefail
+          python3 deploy/consumer-homepage/release.py public "$RUNNER_TEMP/consumer-h5-homepage" "${{ needs.build.outputs.index_sha }}"
+
+  rollback-origin:
+    needs: [build, deploy-origin, public-smoke]
+    if: ${{ failure() && needs.deploy-origin.result == 'success' && needs.public-smoke.result == 'failure' && github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' }}
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore previous homepage after failed public verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          base="$HOME/.local/share/value-ecommerce-nginx"
+          test -f "$base/.value-ecommerce-managed"
+          test ! -L "$base/.publish.lock"
+          exec 9>"$base/.publish.lock"
+          flock -x -w 60 9
+          python3 deploy/consumer-homepage/release.py rollback "$GITHUB_SHA" "${{ needs.build.outputs.index_sha }}" "$base"
