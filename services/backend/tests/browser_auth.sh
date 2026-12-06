@@ -90,3 +90,32 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   node services/backend/tests/browser_merchant_drafts.mjs
   unset VALUE_CI_MERCHANT_DRAFTS VALUE_CI_MERCHANT_IMAGES
 fi
+
+# Run expanded business UI after prior browser suites, preserving earlier fixture counts.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+# Dedicated synthetic subjects, after all previous regressions. No shared user assumptions.
+docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+INSERT INTO users(public_id) VALUES ('ci-user-business-a'),('ci-user-business-b');
+SQL
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+SET @a=(SELECT id FROM users WHERE public_id='ci-user-business-a');
+SET @b=(SELECT id FROM users WHERE public_id='ci-user-business-b');
+INSERT INTO orders(merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) VALUES(101,101,@a,'CI-BUSINESS-A1','business-a1','draft',12.34),(102,102,@a,'CI-BUSINESS-A2','business-a2','draft',31.50);
+INSERT INTO contribution_accounts(user_id,balance_units,revision) VALUES(@a,9007199254740993,1);
+SET @ca=LAST_INSERT_ID();
+INSERT INTO contribution_entries(account_id,revision,event_key,actor_user_id,delta_units,before_units,after_units) VALUES(@ca,1,'synthetic-business',101,9007199254740993,0,9007199254740993);
+INSERT INTO voucher_accounts(user_id,balance_units) VALUES(@a,0);
+SET @va=LAST_INSERT_ID();
+INSERT INTO voucher_lifecycle_intents(account_id,event_key,actor_user_id,event_kind,planned_units,state) VALUES(@va,'synthetic-business',101,'dispatch',7,'draft');
+INSERT INTO referral_binding_requests(user_id,referrer_user_id,actor_user_id,request_key,state) VALUES(@a,@b,101,'synthetic-business','draft');
+INSERT INTO service_providers(user_id,status) VALUES(@b,0);
+SET @sp=LAST_INSERT_ID();
+INSERT INTO teams(provider_id,name) VALUES(@sp,'CI Business Team');
+SET @team=LAST_INSERT_ID();
+INSERT INTO team_members(provider_id,team_id,user_id) VALUES(@sp,@team,@a);
+SQL
+fi
+
+  node services/backend/tests/browser_user_business.mjs
+fi

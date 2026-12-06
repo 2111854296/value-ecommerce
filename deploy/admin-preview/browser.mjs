@@ -139,6 +139,7 @@ try{
  await page.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();
  assert.match(page.url(),/#\/users\/ci-admin\?page=1&size=10$/);
  assert.equal(await page.locator('.ant-drawer').count(),0);
+ await page.getByText('旧库预览暂不提供完整资产与关联业务资料。未读取的数据不显示为零。',{exact:true}).waitFor();
  await captureMasterDetail(page,'admin-user-detail');
  await page.getByRole('button',{name:'返回用户列表',exact:true}).click();
  await page.getByTestId('master-detail').waitFor({state:'detached'});checks++;

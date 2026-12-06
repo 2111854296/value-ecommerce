@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Button,Card,Descriptions,Empty,Input,Space,Spin,Table,Tag} from 'antd';
 import {api} from './api.mjs';
+import {UserBusiness} from './user-business.jsx';
 const text=v=>v===null||v===undefined||v===''?'—':String(v);
 const status=v=>Number(v)===1?'启用':Number(v)===0?'未启用':'状态 '+text(v);
 const errorText=e=>e.status===404?'记录不存在或已不可见':e.status===422?'查询条件无效':'读取失败，请重试';
@@ -65,6 +66,6 @@ export function UserDetail({id,token,onExpired,onBack}){
  <Card title="基础资料">{descriptions(data.legacy?baseFields:detailFields)}<p>账户状态：<Tag>{status(r.status)}</Tag>{!data.legacy&&<>　头像：{r.has_avatar?'已登记资源（尚未开放预览）':'未登记'}</>}</p></Card>
  <Card title="关联记录概览">{descriptions(data.legacy?[['关联订单记录数','order_count']]:[['关联订单记录数','order_count'],['会员记录数','membership_record_count'],['标签数','label_count'],['最新会员记录等级','latest_membership_tier_name'],['最新会员记录状态','latest_membership_record_status'],['等级配置状态','latest_membership_tier_status']])}<p>订单记录数量不等于已支付订单或消费金额；会员记录不代表当前有效等级。</p></Card>
  {!data.legacy&&<>{data.truncated&&<Alert type="warning" showIcon message="部分关联记录未显示，每类最多100条。"/>}{table('会员等级历史',data.membership_records,[['等级编码','tier_code'],['等级名称','tier_name'],['配置状态','tier_status'],['记录状态','status'],['来源','source_kind'],['开始时间','starts_at'],['结束时间','ends_at'],['审核时间','reviewed_at'],['创建时间','created_at']])}{table('用户标签',data.labels,[['标签编码','label_code'],['标签名称','label_name'],['状态','status'],['关联时间','created_at']])}{table('账户安全记录',data.security_events,[['事件类型','event_kind'],['结果','outcome'],['渠道','channel'],['时间','created_at']])}</>}
- <Card title="账户与业务管理"><p>贡献值、代金券、订单明细与用户关系的专属授权查询尚待接入；账户变更、备注及等级操作未开放。未读取的数据不显示为零。</p></Card></>}
+ {data.legacy?<Card title="账户与业务管理"><Alert showIcon type="warning" message="旧库预览暂不提供完整资产与关联业务资料。未读取的数据不显示为零。"/></Card>:<UserBusiness key={id} id={id} token={token} onExpired={onExpired}/>}</>}
  </section>;
 }

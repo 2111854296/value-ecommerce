@@ -76,7 +76,7 @@ try{
   await userPanel.getByRole('cell',{name:'synthetic_login',exact:true}).waitFor();
   await userPanel.getByText('***0123',{exact:true}).waitFor();
   assert.equal(await userPanel.getByText('+10000000123',{exact:true}).count(),0);
- }else await userPanel.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();
+ }else {await userPanel.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();await userPanel.getByText('旧库预览暂不提供完整资产与关联业务资料。未读取的数据不显示为零。',{exact:true}).waitFor();}
  if(process.env.VALUE_UI_EVIDENCE_DIR){
   mkdirSync(process.env.VALUE_UI_EVIDENCE_DIR,{recursive:true});
   for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
