@@ -26,6 +26,7 @@ jobs:
           test "$VALUE_DB_NAME" = value_ecommerce_preview
           test "$VALUE_DB_USER" = preview_app
           export MYSQL_PWD="$VALUE_DB_PASSWORD"
+          export LD_LIBRARY_PATH="$base/release/mysql/lib"
           mysql="$base/release/mysql/bin/mysql"
           common=(--no-defaults --protocol=TCP --host=127.0.0.1 --port=18766 --user=preview_app --batch --skip-column-names --database=value_ecommerce_preview)
           printf 'Database: '
