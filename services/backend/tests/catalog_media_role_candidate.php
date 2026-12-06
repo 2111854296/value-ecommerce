@@ -56,3 +56,60 @@ try {
     check(state($db)===$before,'actual rollback restores all media rows');
 } finally {if ($db->inTransaction()) $db->rollBack();}
 echo "Catalog formal media role candidate real MySQL: $checks checks passed (explicit roles, sort, integrity, tenant, stale fingerprint, rollback; no publication)\n";
+
+require dirname(__DIR__).'/src/app/CatalogDraftInput.php';
+require dirname(__DIR__).'/src/app/CatalogDraftService.php';
+$checks=0;
+$draftBefore=$db->query('SELECT * FROM catalog_product_drafts ORDER BY id')->fetchAll();
+$revBefore=$db->query('SELECT * FROM catalog_product_draft_revisions ORDER BY merchant_id,draft_id,revision')->fetchAll();
+$auditBefore=$db->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft'")->fetchColumn();
+$second=new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT').';dbname='.getenv('VALUE_DB_NAME').';charset=utf8mb4',getenv('VALUE_DB_USER'),getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$second->exec('SET SESSION innodb_lock_wait_timeout=1');
+try {
+    $db->beginTransaction();
+    $head=$db->query("SELECT CAST(d.id AS CHAR) AS id,CAST(d.revision AS CHAR) AS revision,CAST(r.actor_user_id AS CHAR) AS actor,r.payload FROM catalog_product_drafts d JOIN catalog_product_draft_revisions r ON r.merchant_id=d.merchant_id AND r.draft_id=d.id AND r.revision=d.revision WHERE d.merchant_id=101 AND d.product_id=101")->fetch();
+    check($head!==false&&$head['revision']==='4','actual HTTP draft revision');
+    $draft=$head['id'];$snap=Candidate::snapshot($db,'101','101');$hash=$snap['fingerprint'];
+    reject(fn()=>Candidate::applyDraft($db,'102','101',$draft,'4',$hash),'NOT_FOUND');
+    reject(fn()=>Candidate::applyDraft($db,'101','101',$draft,'3',$hash),'VERSION_CONFLICT');
+    reject(fn()=>Candidate::applyDraft($db,'101','101',$draft,'4',str_repeat('0',64)),'MEDIA_VERSION_CONFLICT');
+    reject(fn()=>Candidate::applyDraft($db,'101','101',$draft,'4',$hash),'MEDIA_DRAFT_INCOMPATIBLE');
+    check(state($db)===$before,'all rejected bindings leave rows unchanged');
+    // Create a genuine new draft revision through the existing service, inside
+    // this isolated rollback-only transaction. Do not mutate saved history.
+    $input=json_decode($head['payload'],true,16,JSON_THROW_ON_ERROR);
+    $input['draft_id']=$draft;$input['expected_version']='4';$input['idempotency_key']='catalog-ci-role-bound-001';
+    $rows=array_column($snap['state']['images'],null,'object_key');
+    $item=static fn($r)=>['object_key'=>$r['object_key'],'alt_text'=>$r['alt_text']];
+    $input['media']['gallery']=[$item($rows['demo-products/orange.jpg'])];
+    $input['media']['detail']=[$item($rows['demo-products/apple.jpg'])];
+    $saved=\app\CatalogDraftService::save($db,$head['actor'],$input);
+    check($saved['revision']==='5'&&!$saved['replayed'],'new bound draft revision saved');
+    reject(fn()=>Candidate::applyDraft($db,'101','101',$draft,'4',$hash),'VERSION_CONFLICT');
+    $after=Candidate::applyDraft($db,'101','101',$draft,'5',$hash);
+    $byKey=array_column($after['state']['images'],null,'object_key');
+    check($byKey['demo-products/orange.jpg']['image_role']==='gallery'&&$byKey['demo-products/apple.jpg']['image_role']==='detail','classification derived from stored draft');
+    check($after['state']['product']===$snap['state']['product']&&$after['state']['skus']===$snap['state']['skus'],'live cover and SKU unchanged');
+    reject(fn()=>Candidate::applyDraft($db,'101','101',$draft,'5',$hash),'MEDIA_VERSION_CONFLICT');
+    check(Candidate::applyDraft($db,'101','101',$draft,'5',$after['fingerprint'])===$after,'same current state stable');
+    // A separate real database session cannot acquire the held merchant lock.
+    // The bounded timeout proves contention, not throughput or deadlock freedom.
+    $second->beginTransaction();$blocked=false;
+    try {Candidate::applyDraft($second,'101','101',$draft,'4',$hash);}
+    catch (PDOException $e) {$blocked=(int)($e->errorInfo[1]??0)===1205;}
+    finally {if ($second->inTransaction()) $second->rollBack();}
+    check($blocked,'second independent session lock wait timeout');
+    check(state($second)===$before,'uncommitted classification invisible to second session');
+    $db->rollBack();
+    $second->beginTransaction();
+    check(Candidate::snapshot($second,'101','101')['fingerprint']===$hash,'second session acquires lock after rollback');
+    $second->rollBack();
+    check(state($db)===$before,'media rollback');
+    check($db->query('SELECT * FROM catalog_product_drafts ORDER BY id')->fetchAll()===$draftBefore,'draft header rollback');
+    check($db->query('SELECT * FROM catalog_product_draft_revisions ORDER BY merchant_id,draft_id,revision')->fetchAll()===$revBefore,'draft revision rollback');
+    check($db->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_draft'")->fetchColumn()===$auditBefore,'draft audit rollback');
+} finally {
+    if ($db->inTransaction()) $db->rollBack();
+    if ($second->inTransaction()) $second->rollBack();
+}
+echo "Catalog draft-bound media candidate real MySQL: $checks checks passed (latest revision, stored plan, incompatible edits, two-session lock contention, rollback; no publication)\n";

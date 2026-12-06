@@ -70,4 +70,54 @@ final class CatalogMediaRoleCandidate
         }
         return self::snapshot($db,$merchant,$product);
     }
+
+    // Bind to the latest saved draft, not a caller-provided classification plan.
+    // This candidate only supports role/order changes to existing image rows.
+    // Anything requiring new/deleted rows, changed alt text, cover or SKU edits
+    // must go through a future approved publication transaction.
+    public static function applyDraft(PDO $db,string $merchant,string $product,string $draft,string $revision,string $expected): array
+    {
+        if (!$db->inTransaction()) throw new \LogicException('Transaction required');
+        if (self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()===false) self::fail('NOT_FOUND');
+        $head=self::q($db,'SELECT CAST(revision AS CHAR) FROM catalog_product_drafts WHERE merchant_id=? AND product_id=? AND id=? FOR UPDATE',[$merchant,$product,$draft])->fetchColumn();
+        if ($head===false) self::fail('NOT_FOUND');
+        if ($head!==$revision) self::fail('VERSION_CONFLICT');
+        $raw=self::q($db,'SELECT payload FROM catalog_product_draft_revisions WHERE merchant_id=? AND draft_id=? AND revision=? FOR UPDATE',[$merchant,$draft,$revision])->fetchColumn();
+        if ($raw===false) throw new \RuntimeException('Missing draft revision');
+        $payload=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
+        if (!is_array($payload)||($payload['product_id']??null)!==$product||!isset($payload['media'],$payload['skus'])) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        $before=self::snapshot($db,$merchant,$product);
+        if (!hash_equals($before['fingerprint'],$expected)) self::fail('MEDIA_VERSION_CONFLICT');
+        $state=$before['state'];
+        $skus=[];
+        foreach ($payload['skus'] as $sku) {
+            if (!isset($sku['id'],$sku['sku_code'])||isset($skus['s:'.$sku['id']])) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+            $skus['s:'.$sku['id']]=$sku['sku_code'];
+        }
+        if (count($skus)!==count($state['skus'])) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        foreach ($state['skus'] as $sku) {
+            if (($skus['s:'.$sku['id']]??null)!==$sku['sku_code']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        }
+        $media=CatalogDraftInput::media(json_decode(json_encode($payload['media'],JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR),$payload['skus']);
+        if ($media['cover_key']!==$state['product']['cover_key']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        $skuImages=[];
+        foreach ($media['sku_images'] as $r) $skuImages['s:'.$r['sku_code']]=$r['object_key'];
+        foreach ($state['skus'] as $sku) {
+            if (($skuImages['s:'.$sku['sku_code']]??null)!==$sku['image_key']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        }
+        $remaining=$state['images'];
+        $plan=['gallery'=>[],'detail'=>[]];
+        foreach (['gallery','detail'] as $role) {
+            foreach ($media[$role] as $item) {
+                $matches=array_filter($remaining,static fn($r)=>$r['object_key']===$item['object_key']&&$r['alt_text']===$item['alt_text']);
+                // Do not guess identity if multiple existing rows match.
+                if (count($matches)!==1) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+                $i=array_key_first($matches);
+                $plan[$role][]=$remaining[$i]['id'];
+                unset($remaining[$i]);
+            }
+        }
+        if ($remaining!==[]) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        return self::apply($db,$merchant,$product,$expected,$plan);
+    }
 }
