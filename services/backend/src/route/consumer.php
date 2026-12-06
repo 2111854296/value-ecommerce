@@ -27,4 +27,4 @@ Route::delete('api/app/v1/addresses/:id', static fn (\think\Request $request) =>
 Route::post('api/app/v1/addresses/:id/default', static fn (\think\Request $request) => \app\consumer\ConsumerAddressController::makeDefault($request));
 Route::get('api/app/v1/orders', static fn (\think\Request $request) => \app\consumer\ConsumerOrderController::listing($request));
 Route::get('api/app/v1/orders/:id', static fn (\think\Request $request) => \app\consumer\ConsumerOrderController::detail($request))
-    ->pattern('id', '[a-fA-F0-9-]{36}');
+    ->pattern(['id' => '[a-fA-F0-9-]{36}']);
