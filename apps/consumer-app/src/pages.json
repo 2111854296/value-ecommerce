@@ -1,0 +1,13 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/index",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "价值电商" }
+    },
+    {
+      "path": "pages/unavailable/index",
+      "style": { "navigationBarTitleText": "功能预览" }
+    }
+  ],
+  "globalStyle": { "backgroundColor": "#f7f6f5" }
+}
