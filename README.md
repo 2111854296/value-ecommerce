@@ -22,5 +22,5 @@
 
 ## 当前实施
 
-入口按 [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) 执行。C 地址子项当前 HEAD b160ed2fce0efc0027f321e5580fa271d84e2efb 的 [Consumer API CI Run 47633131992](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992) 成功：PHP 8.3/ThinkPHP 8.1.4、MySQL 5.7.44、OpenAPI 3、真实 HTTP 共 67 次断言通过。账号及地址 API 需显式设置 CONSUMER_AUTH_ENABLED=1，默认 503 关闭；协议同意存证和地址个人信息保留政策尚未确认，生产和多实例启用尚未配置。C 只在本分支推进，不变更 A/B，不发布生产。
+入口按 [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) 执行。C 地址实现提交 b160ed2fce0efc0027f321e5580fa271d84e2efb，最终测试修正提交 52d7043ec9975dabe5e7a1bc310c26720af617f5 的 [Consumer API CI Run 47634063139](https://github.com/2111854296/value-ecommerce/actions/runs/47634063139) 成功：PHP 8.3/ThinkPHP 8.1.4、MySQL 5.7.44、OpenAPI 3、真实 HTTP 共 67 次断言通过。账号及地址 API 需显式设置 CONSUMER_AUTH_ENABLED=1，默认 503 关闭；协议同意存证和地址个人信息保留政策尚未确认，生产和多实例启用尚未配置。C 只在本分支推进，不变更 A/B，不发布生产。
 

@@ -1,6 +1,6 @@
 # C 线路实际状态
 
-日期 2026-12-06。C 地址代码 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb 的 [CI Run 47633131992 / Job 146030029538](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992/job/146030029538) 成功；文档提交 067ef66a4ac69ce35597f2391f87f60522ed1701 / Run 47633462791 和元数据提交 d8c405c9f8f42dd5991245c5f1b30ee5888a3318 / Run 47633610653 也成功。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD e82f7f3df49821452fe36fabd018c0c72929a93f / Foundation Run 47633352419 成功；新增商家私有图片候选后端接口并改动 AuthApi、CatalogImageUpload 及商家路由，不涉及 C 消费者路由。B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
+日期 2026-12-06。C 地址实现 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb / Run 47633131992 成功；上游同步文档 SHA eb6dc64f9a52dac461c12ce57118c79090cd42c7 的 Run 47633932358 因 HTTP 测试对并发默认地址结果作了不确定假设而失败，未发现服务故障。测试修正 SHA 52d7043ec9975dabe5e7a1bc310c26720af617f5 的 [Run 47634063139 / Job 146032973778](https://github.com/2111854296/value-ecommerce/actions/runs/47634063139/job/146032973778) 完整通过；失败后以实际并发赢家作断言，真实 HTTP 67 次及 MySQL 归档/隔离验证通过。文档提交 067ef66a4ac69ce35597f2391f87f60522ed1701 / Run 47633462791、元数据提交 d8c405c9f8f42dd5991245c5f1b30ee5888a3318 / Run 47633610653 通过。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD e82f7f3df49821452fe36fabd018c0c72929a93f / Foundation Run 47633352419 成功；新增商家私有图片候选后端接口并改动 AuthApi、CatalogImageUpload 及商家路由，不涉及 C 消费者路由。B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
 
 ## 已完成：C-01A
 

@@ -5,7 +5,7 @@
 ## 已实现：个人收货地址（C-03 子项）
 - `GET/POST /api/app/v1/addresses`：查询当前用户未归档地址、创建地址；默认每页最多 100 条并返回 truncated 标记。`PATCH/DELETE /api/app/v1/addresses/{id}`：部分更新、软归档；`POST /api/app/v1/addresses/{id}/default`：切换默认地址。资源所有者只从 consumer session 推导，所有 SQL 同时按 user_id 限定；无 user_id 请求字段，不返回其他用户的存在性，未知字段拒绝。地址响应包含必要收件信息，调用端需按个人数据处理。
 - 使用 A 候选迁移 016 的 `user_addresses` 与 `user_address_defaults`，本次 CI 在一次性 MySQL 5.7.44 测试库完整执行既有迁移 001–015 后再执行候选 016；不代表这些候选已在生产应用。默认切换与编辑/归档通过锁定用户行和事务串行化；删除采用 `archived_at` 软归档并移除默认指针，因没有获批的数据保留/物理删除政策，代码不擅自物理擦除。
-- C 地址验收提交 `b160ed2fce0efc0027f321e5580fa271d84e2efb`，[Run 47633131992 / Job 146030029538](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992/job/146030029538) 成功。真实 HTTP：健康 5、认证默认关闭 4、认证启用/地址与隔离 58 次；覆盖双账号隔离、越权更新/删除、字段校验、并发默认切换、软归档和默认指针清理。数据库检查确认 2 条地址归档保留且无默认记录；OpenAPI 3 校验、PHP lint、ThinkPHP 8.1.4、MySQL 5.7.44 通过。
+- C 地址实现提交 `b160ed2fce0efc0027f321e5580fa271d84e2efb`，[最终修正 SHA 52d7043ec9975dabe5e7a1bc310c26720af617f5 的 Run 47634063139 / Job 146032973778](https://github.com/2111854296/value-ecommerce/actions/runs/47634063139/job/146032973778) 成功。上游同步文档期间 Run 47633932358 揭示测试断言未考虑两个并发默认切换中任一个都可能获胜；修正后按实际赢家校验软归档语义。最终真实 HTTP：健康 5、认证默认关闭 4、认证/地址启用 58 次；覆盖双账号隔离、越权更新/删除、字段校验、并发默认切换、软归档和默认指针清理。数据库检查确认 2 条地址归档保留且无默认记录；OpenAPI 3 校验、PHP lint、ThinkPHP 8.1.4、MySQL 5.7.44 通过。
 
 ## 1. HTTP 与字段
 - 公开 GET 仅健康、已批准首页/商品/内容；其他默认需要 consumer token。HTTPS Authorization: Bearer <token>，不在 URL 或日志传递；token 高熵、仅 hash 存储、有效期与撤销、重新查询当前用户及消费者权限。管理员/商家/服务商会话在 C 一律拒绝，C token 在 A 也拒绝。登录、注册、找回密码、敏感变更限流/防枚举；安全哈希与密码策略核实 A 技术规范。验证码/外部身份、账户规则未批准时关闭对应功能；不自动创建特权角色。
