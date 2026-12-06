@@ -40,11 +40,15 @@ try {
     const layout = await page.evaluate(() => ({
       viewport: innerWidth,
       document: document.documentElement.scrollWidth,
-      iconCount: document.querySelectorAll('img.home-icon').length,
-      loadedIcons: [...document.querySelectorAll('img.home-icon')].filter(image => image.complete && image.naturalWidth > 0).length,
+      iconCount: document.querySelectorAll('.home-icon').length,
+      visibleIcons: [...document.querySelectorAll('.home-icon')].filter(icon => {
+        const style = getComputedStyle(icon);
+        const rect = icon.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+      }).length,
     }));
     assert.ok(layout.document <= layout.viewport + 1, `horizontal overflow at ${label}: ${JSON.stringify(layout)}`);
-    assert.ok(layout.iconCount > 0 && layout.loadedIcons === layout.iconCount, `app icons did not load at ${label}: ${JSON.stringify(layout)}`);
+    assert.ok(layout.iconCount > 0 && layout.visibleIcons === layout.iconCount, `app icons are not visible at ${label}: ${JSON.stringify(layout)}`);
     await page.screenshot({ path: join(evidence, `${label}-homepage.png`), animations: 'disabled', timeout: 15000 });
 
     if (label === 'mobile') {
@@ -62,11 +66,13 @@ try {
     const requiredAssets = releaseAssets.filter(asset => /\.(js|css|svg)$/.test(asset.path));
     assert.ok(requiredAssets.length >= 3, `expected JS/CSS/SVG app assets, got ${JSON.stringify(releaseAssets)}`);
     assert.ok(requiredAssets.every(asset => asset.status === 200), `release assets failed: ${JSON.stringify(requiredAssets)}`);
+    const icons = requiredAssets.filter(asset => asset.path.endsWith('.svg'));
+    assert.ok(icons.length > 0, `no SVG icons loaded at ${label}: ${JSON.stringify(releaseAssets)}`);
     const scripts = requiredAssets.filter(asset => asset.path.endsWith('.js'));
     const styles = requiredAssets.filter(asset => asset.path.endsWith('.css'));
     assert.ok(scripts.length && scripts.every(asset => /javascript|ecmascript/i.test(asset.mime)), 'JavaScript assets must have a browser MIME type');
     assert.ok(styles.length && styles.every(asset => asset.mime.startsWith('text/css')), 'CSS assets must have text/css MIME type');
-    console.log(`${label}: homepage rendered; ${layout.loadedIcons}/${layout.iconCount} icons; ${requiredAssets.length} JS/CSS/SVG assets; no horizontal overflow`);
+    console.log(`${label}: homepage rendered; ${layout.visibleIcons}/${layout.iconCount} visible icon components and ${icons.length} loaded SVGs; ${requiredAssets.length} JS/CSS/SVG assets; no horizontal overflow`);
     await context.close();
   }
 } finally {
