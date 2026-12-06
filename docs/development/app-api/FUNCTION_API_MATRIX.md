@@ -9,7 +9,7 @@
 | C-02 | mall / category / search | G /catalog/categories, /products, /search | PUBL；分类、品牌、商品和门店，分页稳定、搜索参数白名单；不混入草稿 |
 | C-02 | detail 商品详情、轮播、SKU、参数、评价 | G /products/{id}, /products/{id}/reviews | PUBL；商品归属、SKU、参数/规格、媒体与已批准评价，精确价格；成本/内网路径/后台数据不得返回 |
 | C-03 | mine / profile / settings 个人、资料、设置 | G /profile, /settings；PATCH /profile, /settings | AUTH；users 自身允许字段与通知偏好；实名、注销、手机号改绑按政策，不接受角色、余额、状态 |
-| C-03 | 地址新增编辑默认地址 | G/P /addresses；PATCH/DELETE /addresses/{id}；P /addresses/{id}/default | AUTH；user_addresses/defaults；归属和默认唯一性、同事务 |
+| C-03 | 地址新增编辑默认地址 | 已实现：GET/POST /api/app/v1/addresses；PATCH/DELETE /api/app/v1/addresses/{id}；POST /api/app/v1/addresses/{id}/default | AUTH 默认关闭；候选 016 user_addresses/defaults；session 所有者过滤、事务锁与真实 HTTP 并发测试通过（Run 47633131992）；PII 保留政策待确认 |
 | C-03 | 收藏 | G/P /favorites；DELETE /favorites/{id} | AUTH；product_favorites，唯一约束，商品失效处理 |
 | C-03 | cart 购物车 | G/P /cart/items；PATCH/DELETE /cart/items/{id} | AUTH；shopping_cart_items，SKU 归属、数量、可用性；服务端价格，不锁库存 |
 | C-04 | confirm 确认订单 | P /orders/quote, /orders/drafts | AUTH；只读报价/已授权单商家单门店草稿；库存与实际价格重验；配送、优惠、跨店拆单未批准不自行计算 |

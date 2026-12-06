@@ -1,6 +1,6 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
-2026-12-06 用户授权 C 线路消费者 API 研发。账户 2111854296，仓库 2111854296/value-ecommerce，分支 dev/c-app-api。此分支仅面向消费者 API，正式 APP UI 不在本分支开发。C-01A/01B 已实现健康、账号密码注册/登录/退出/身份接口、OpenAPI 与真实 HTTP/MySQL CI；认证默认关闭，未部署或升级数据库。
+2026-12-06 用户授权 C 线路消费者 API 研发。账户 2111854296，仓库 2111854296/value-ecommerce，分支 dev/c-app-api。此分支仅面向消费者 API，正式 APP UI 不在本分支开发。C-01A/01B 已实现健康、账号密码注册/登录/退出/身份接口；C-03 地址子项已实现。均有 OpenAPI 与真实 HTTP/MySQL CI；认证默认关闭，未部署或升级生产数据库。
 
 ## 必读入口
 
@@ -22,5 +22,5 @@
 
 ## 当前实施
 
-入口按 [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) 执行。C 当前 HEAD 735658251bbf4e517637bc7b47690b26462a37e7 的 [Consumer API CI Run 47631865670](https://github.com/2111854296/value-ecommerce/actions/runs/47631865670) 成功；认证功能及计数测试见 [Run 47631119444](https://github.com/2111854296/value-ecommerce/actions/runs/47631119444)。PHP 8.3/ThinkPHP 8.1.4、MySQL 5.7.44、OpenAPI 3 校验及真实 HTTP/认证边界通过。认证需显式设置 CONSUMER_AUTH_ENABLED=1，默认 503 关闭；协议同意存证尚未实现，生产和多实例启用尚未配置。C 只在本分支推进，不变更 A/B，不发布生产。
+入口按 [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) 执行。C 地址子项当前 HEAD b160ed2fce0efc0027f321e5580fa271d84e2efb 的 [Consumer API CI Run 47633131992](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992) 成功：PHP 8.3/ThinkPHP 8.1.4、MySQL 5.7.44、OpenAPI 3、真实 HTTP 共 67 次断言通过。账号及地址 API 需显式设置 CONSUMER_AUTH_ENABLED=1，默认 503 关闭；协议同意存证和地址个人信息保留政策尚未确认，生产和多实例启用尚未配置。C 只在本分支推进，不变更 A/B，不发布生产。
 

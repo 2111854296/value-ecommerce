@@ -1,6 +1,6 @@
 # C 线路实际状态
 
-日期 2026-12-06。C HEAD 735658251bbf4e517637bc7b47690b26462a37e7，最近 CI Run 47631865670 / Job 146026022380 成功；C 代码测试 SHA c380a32d9450d2ff71a3c79099efc6564ad88d44 / Run 47631119444。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a；A 当前 HEAD 2f3d167787e742d67c5fc642fd4aa14d279b2eb9 / Foundation Run 47632277921 成功，仅更改商家工作台 UI 和浏览器测试；B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
+日期 2026-12-06。C 代码 HEAD b160ed2fce0efc0027f321e5580fa271d84e2efb 的 [CI Run 47633131992 / Job 146030029538](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992/job/146030029538) 成功；文档更新后续提交/CI 待记录。此前 C 文档 SHA 735658251bbf4e517637bc7b47690b26462a37e7 / Run 47631865670 成功；C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD 2f3d167787e742d67c5fc642fd4aa14d279b2eb9 / Foundation Run 47632277921 成功，仅更改商家工作台 UI 和浏览器测试；B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
 
 ## 已完成：C-01A
 
@@ -21,4 +21,12 @@
 
 A 当前 HEAD 经 GitHub ref 实时查询为 2f3d167787e742d67c5fc642fd4aa14d279b2eb9，Foundation Run 47632277921 成功。提交文件只涉及商家工作台和相关浏览器测试，未更改本批依赖的 schema/service。B 当前 HEAD 为固定点 8a4bb80c781f27b3dee273e4c2584a3489424223，作为 UI 需求参考；C 不导入 B 预览代码。数据库继承 A 迁移，不新增正式迁移；本批 CI 在临时库执行 001–015 和候选 016，不触及其他库。
 
-C-02 当前阻塞：迁移 002 的 products.status 默认 0，没有正式可售定义；V2 的 published_at/review_status 与商品发布执行仍是候选，不是正式消费者目录源；A 未提供已验证的公开目录服务。需 A 明确正式可售状态谓词、公开字段投影和图片/库存来源；不读取草稿/预览或未审核目录。轮播和推荐规则也待确认。协议/隐私同意版本与存证未实现；注册功能目前默认关闭。C-03 个人资料、地址、收藏、购物车等迁移与授权待核实；订单、支付、奖励 API 均未实现。未部署生产、未做消费者 UI 或真机验收。
+C-02 当前阻塞：迁移 002 的 products.status 默认 0，没有正式可售定义；V2 的 published_at/review_status 与商品发布执行仍是候选，不是正式消费者目录源；A 未提供已验证的公开目录服务。需 A 明确正式可售状态谓词、公开字段投影和图片/库存来源；不读取草稿/预览或未审核目录。轮播和推荐规则也待确认。
+
+## C-03 地址子项
+
+- C-03 地址 API 提交 b160ed2fce0efc0027f321e5580fa271d84e2efb；[Run 47633131992 / Job 146030029538](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992/job/146030029538) 成功。真实 HTTP 断言共 67 次：健康 5、认证默认关闭 4、认证/地址启用 58；隔离 MySQL 执行 001–015 + 候选 016。OpenAPI、ThinkPHP/PHP 检查、双用户资源隔离、地址 CRUD、并发默认切换、软归档及数据库约束验证通过。
+- 路由：GET/POST `/api/app/v1/addresses`，PATCH/DELETE `/api/app/v1/addresses/{id}`，POST `/api/app/v1/addresses/{id}/default`。会话确定所有者；删除将 `archived_at` 写入并清理默认指针，不做无政策授权的物理删除。候选 016 仅用于一次性 CI，不代表生产已升级。
+- C-03 整项仍未完成：个人资料、设置、收藏、购物车仍待开发；收藏/购物车还依赖 C-02 正式目录来源。协议/隐私同意版本与存证、地址 PII 保留/物理删除政策未确认，所以账号/地址仍默认关闭，不启用生产配置。
+
+订单、支付、奖励 API 均未实现。未部署生产、未做消费者 UI 或真机验收。

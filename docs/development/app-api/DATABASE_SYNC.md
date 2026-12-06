@@ -1,6 +1,6 @@
 # 数据库同步：A 基线全量 SQL、字段字典、功能依赖
 
-同步版本：737ede27fed9fd70b77e67e37c73ef0f66aca66a。C 分支直接以该 A commit 为父提交，原始 SQL 及字段字典完整继承，不另存一份可能漂移的 DDL。以下索引逐份对应真实源码，表名来自 CREATE TABLE；ALTER、类型、缺省、索引、约束、外键、权限和顺序以链接中的完整 SQL 为准，不能仅凭名称推断业务权限。全部 27 份文件均是代码资产；仅 001–015 为既有迁移，016–027 是候选，必须区别生产状态。CI 实测 001–019 为 143 表、1407 列、279 FK；020–027 源码另增 10 表（153 为静态推算，不是整体迁移实测数量）。A 当前源站最后记录仍为 V1，不能假定生产已升级。未执行本次服务器 SQL。禁止导入真实客户数据。
+同步版本：C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a；A 当前 HEAD 2f3d167787e742d67c5fc642fd4aa14d279b2eb9（Foundation Run 47632277921 成功，仅商家工作台前端/浏览器测试变更）。C 直接继承父基线原始 SQL 及字段字典，不另存一份可能漂移的 DDL；本次已逐项确认上游提交未触及其 schema/service。以下索引逐份对应真实源码，表名来自 CREATE TABLE；ALTER、类型、缺省、索引、约束、外键、权限和顺序以链接中的完整 SQL 为准，不能仅凭名称推断业务权限。全部 27 份文件均是代码资产；仅 001–015 为既有迁移，016–027 是候选，必须区别生产状态。CI 已分别实测 001–019 的原有 schema 规模；C 地址测试在独立临时 MySQL 5.7.44 顺序执行 001–015 + 候选 016，不代表生产应用候选迁移。A 当前源站最后记录仍为 V1，不能假定生产已升级。未执行本次服务器 SQL。禁止导入真实客户数据。
 
 ## 实际字段字典与升级规范
 [总设计](../DATABASE_DESIGN.md)；[016 主数据字段](../DB_V2_MASTER_DATA.md)；[017 商城运营字段](../DB_V2_COMMERCE_OPERATIONS.md)；[018 核心业务字段](../DB_V2_CORE_BUSINESS.md)；[019 平台运营字段](../DB_V2_PLATFORM_OPERATIONS.md)；[备份恢复证明](../DB_V2_UPGRADE_PROOF.md)；[服务器影子库](../DB_V2_ORIGIN_SHADOW.md)。020–027 的字段、约束、默认值、枚举全部以各自 SQL 为准。A 上游 [数据库目录](https://github.com/2111854296/value-ecommerce/tree/737ede27fed9fd70b77e67e37c73ef0f66aca66a/services/backend/database)。
@@ -39,11 +39,11 @@
 ## 消费者 API 数据使用边界
 - 身份：users/auth_credentials/auth_sessions；消费者仅自己资料。auth_sessions.portal 为 VARCHAR(16)，A AuthApi 只允许 admin/merchant/provider。用户 2026-12-06 确认账号密码自助注册；C-01B 复用已有三表，不加字段/新表，注册不分配 role，session portal 固定 consumer，C/A 跨 portal 隔离真实 HTTP 通过。CONSUMER_AUTH_ENABLED 缺省关闭。密码重置、短信/邮箱验证、协议同意存证和多主机共享限流未实现。
 - 商城：products、product_skus、inventory、merchant/store、product_categories 及 V2 平台分类、品牌、规格、参数、媒体；只读取已批准可售正式商品，不从 020/027 草稿表向公众投影。不自动把 status=1 等同所有已确认售卖规则，核对 A 正式状态与审批。图片只存路径元数据，不存二进制或 Base64；无已批准公共媒体投影时关闭对应功能。
-- 个人：user_addresses/defaults、favorites、cart、reviews、membership_records，必须使用会话用户作用域；不返回用户手机号等非必要信息、后台备注、内部成本、风险资料。
+- 个人：地址 API 已使用候选 016 的 user_addresses/defaults，以 session.user_id 强制所有者过滤；地址删除采用软归档，PII 保留策略待批准。favorites/cart/reviews/membership_records 仍未开放，须先确认正式模型、用户授权及 C-02 商品依赖；不得返回非必要身份信息、后台备注、内部成本或风险资料。
 - 订单：orders、order_items、order_status_events、order_stock_reservations、order_delivery_snapshots、order_shipments 等，按买家与商家复合归属，金额快照、支付观察/退款是候选，并不代表真实支付/配送/退款。
 - 价值账户：contribution_accounts/entries、voucher_accounts/lifecycle_intents、rank_*、membership_*、policy_versions；价值券与普通营销券分开，账本与草稿分开。不能直接改余额、发券、换算或升级。
 - 内容/运营：task_definitions/submissions、ad_*、video_*、merchant_onboarding_*、support_*、notification_* 等，审核草稿不得直接当成已发布内容。
 - 首页轮播/推荐、礼包、定位/点餐、真实通知收件箱、已发布视频流、真实券使用历史等没有完整已验证模型或接口契约；先登记需求与差距，由 A 确认是否复用现有字段或新增迁移，禁止 C 自造平行表。任何需要新表/字段/索引/公共权限的事项提交 A 评审，确认后同步 A commit。
 
 ## 同步/验收
-测试库按现有 CI 迁移顺序独立创建，001–015 兼容与 016–019 另测；020–027 按 A 专项真实依赖加载，不把候选整体直接当正式链。缺表/缺列返回安全不可用（503），不得兜底为假数据或越权查旧表。真实生产升级须由 A 负责新鲜备份、停写/切换、最小权限、恢复校验及用户批准。
+测试库按现有 CI 迁移顺序独立创建；本次 C 地址 CI 使用 001–015 + 候选 016 验证接口与隔离。017–019、020–027 按 A 专项真实依赖加载，不把候选整体直接当正式链。缺表/缺列返回安全不可用（503），不得兜底为假数据或越权查旧表。真实生产升级须由 A 负责新鲜备份、停写/切换、最小权限、恢复校验及用户批准。
