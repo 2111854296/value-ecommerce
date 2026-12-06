@@ -8,4 +8,6 @@
 
 最新消费者前端提交 b33a321bb3e6fca58c7161d44cbaba4de941033c；Run 47636924594 的 consumer-app 与 consumer-api jobs 均成功。A 当前 HEAD 3460c8c1e4a2405618204f912e0cc33c533dd7f0 / Run 47635736470 成功，但该提交只更新商家草稿 UI 浏览器测试，C-02 商品规则仍未确认。B HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。只在 C 工作树提交。
 
+用户于 2026-12-06 明确将消费者 APP 发布目标从 `/H5` 改为网站首页根路径，并授权发布到服务器。仅把 C 分支 uni-app 静态构建物放入版本化资源目录并切换根 `index.html`；使用现有 GitHub 项目 Runner，必须完成服务器前后 HTTP 和公网浏览器验收，失败则恢复旧首页。不得修改 Nginx 配置、后台/API路由、A/B 分支或数据库；该授权不包括部署 C PHP API、启用认证或开放注册。目标站点为既有 `https://b.aikissgo.com/`。
+
 C-01A、C-01B 已完成；C-03 地址子项实现 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb，测试修正 SHA 52d7043ec9975dabe5e7a1bc310c26720af617f5 的 Run 47634063139 成功。最终 C HEAD d167b4df3663d497abdacb9d600ff9ce4e02d651 / Run 47634337965 成功。A 当前 e82f7f3d 的商家私有图片候选后端通过 46 项图片检查；其新 UI 提交 0e6eaabd 的 Foundation Run 47633972590 未通过浏览器集成（Playwright inspector cache eviction），因此不视为完整验收；图片候选不提供消费者公开投影，C-02 继续阻塞。需要 A 确认正式可售目录来源/状态谓词；期间可做与其无依赖的 C-03 个人功能。先检查 CI，运行中不重复提交；失败分析、修复、重测。成功后更新 README、STATUS、NEXT_TASKS 与接口文档。记录实际 SHA、CI Run/Job、真实测试数、限制；不虚报。C 父基线为 737ede27fed9fd70b77e67e37c73ef0f66aca66a，B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。只改 C。未获批准不合并、不部署生产。

@@ -11,6 +11,8 @@ on:
       - 'services/backend/tests/consumer/**'
       - 'docs/development/app-api/**'
       - 'apps/consumer-app/**'
+      - 'deploy/consumer-app/**'
+      - '.github/workflows/consumer-app-homepage-publish.yml'
       - '.github/workflows/consumer-api.yml'
 
 permissions:
@@ -37,6 +39,15 @@ jobs:
       - name: Build consumer H5 app
         working-directory: apps/consumer-app
         run: npm run build:h5
+      - name: Validate versioned root homepage package and deployment scripts
+        working-directory: apps/consumer-app
+        env:
+          CONSUMER_H5_BASE: /consumer-app/releases/${{ github.sha }}/
+        run: |
+          npm run build:h5
+          python3 ../../deploy/consumer-app/verify-homepage-package.py dist/build/h5 "$GITHUB_SHA"
+          bash -n ../../deploy/consumer-app/publish-homepage.sh
+          node --check ../../deploy/consumer-app/verify-public-homepage.mjs
 
   consumer-api:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'

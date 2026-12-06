@@ -1,0 +1,168 @@
+name: Consumer APP Homepage Publish
+on:
+  workflow_dispatch:
+    inputs:
+      publish_root:
+        description: Publish the C branch consumer APP over the website root homepage
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: value-ecommerce-homepage-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api' && inputs.publish_root == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+          cache: npm
+          cache-dependency-path: apps/consumer-app/package-lock.json
+      - name: Install consumer APP dependencies
+        working-directory: apps/consumer-app
+        run: npm ci
+      - name: Test C consumer API client
+        working-directory: apps/consumer-app
+        run: npm test
+      - name: Build H5 assets for the root-hosted app release
+        working-directory: apps/consumer-app
+        env:
+          CONSUMER_H5_BASE: /consumer-app/releases/${{ github.sha }}/
+        run: npm run build:h5
+      - name: Validate package, routes and versioned asset paths
+        run: python3 deploy/consumer-app/verify-homepage-package.py apps/consumer-app/dist/build/h5 "$GITHUB_SHA"
+      - name: Package immutable homepage release
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/consumer-app-homepage-package"
+          mkdir -p "$package/release"
+          cp -a apps/consumer-app/dist/build/h5/. "$package/release/"
+          printf '%s\n' "$GITHUB_SHA" > "$package/release/REVISION"
+          (cd "$package/release" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          cp deploy/consumer-app/publish-homepage.sh "$package/"
+          (cd "$package" && sha256sum publish-homepage.sh > publish-homepage.sh.sha256)
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$package/release.tar.gz" -C "$package" release publish-homepage.sh publish-homepage.sh.sha256
+          (cd "$package" && sha256sum release.tar.gz > release.tar.gz.sha256)
+          echo "Packaged revision $GITHUB_SHA ($(stat -c %s "$package/release.tar.gz") bytes)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consumer-app-homepage-${{ github.run_id }}
+          path: ${{ runner.temp }}/consumer-app-homepage-package/release.tar.gz*
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api' && inputs.publish_root == true
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 12
+    outputs:
+      old_index_sha: ${{ steps.publish.outputs.old_index_sha }}
+      new_index_sha: ${{ steps.publish.outputs.new_index_sha }}
+      backup_name: ${{ steps.publish.outputs.backup_name }}
+    steps:
+      - name: Confirm the existing project runner and download this run's package
+        run: test "$RUNNER_NAME" = value-ecommerce-linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: consumer-app-homepage-${{ github.run_id }}
+          path: ${{ runner.temp }}/consumer-app-homepage-${{ github.run_id }}/
+      - name: Verify package digest and archive paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/consumer-app-homepage-$GITHUB_RUN_ID"
+          (cd "$package" && sha256sum --check release.tar.gz.sha256)
+          python3 - "$package/release.tar.gz" <<'PY'
+          import pathlib, sys, tarfile
+          archive = tarfile.open(sys.argv[1], 'r:gz')
+          names = set()
+          for item in archive.getmembers():
+              path = pathlib.PurePosixPath(item.name)
+              assert not path.is_absolute() and '..' not in path.parts
+              assert not (item.issym() or item.islnk() or item.isdev())
+              assert item.name == 'release' or item.name.startswith('release/') or item.name in {'publish-homepage.sh', 'publish-homepage.sh.sha256'}
+              names.add(item.name)
+          required = {'release/index.html', 'release/REVISION', 'release/SHA256SUMS', 'publish-homepage.sh', 'publish-homepage.sh.sha256'}
+          assert required <= names, f'missing package files: {required - names}'
+          PY
+      - name: Deploy only the root index and immutable APP assets
+        id: publish
+        env:
+          PACKAGE_DIR: ${{ runner.temp }}/consumer-app-homepage-${{ github.run_id }}/package
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/consumer-app-homepage-$GITHUB_RUN_ID"
+          mkdir -p "$PACKAGE_DIR"
+          tar -xzf "$package/release.tar.gz" -C "$PACKAGE_DIR"
+          PACKAGE_DIR="$PACKAGE_DIR" bash "$PACKAGE_DIR/publish-homepage.sh"
+
+  public-verification:
+    needs: deploy
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api' && inputs.publish_root == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium on the hosted verifier
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Verify actual public homepage, assets and login view
+        env:
+          REVISION: ${{ github.sha }}
+          EVIDENCE: ${{ runner.temp }}/consumer-app-homepage-evidence
+        run: node deploy/consumer-app/verify-public-homepage.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consumer-app-homepage-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/consumer-app-homepage-evidence/
+          retention-days: 3
+          if-no-files-found: warn
+
+  rollback:
+    needs: [deploy, public-verification]
+    if: always() && needs.deploy.result == 'success' && needs.public-verification.result == 'failure' && github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api' && inputs.publish_root == true
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    steps:
+      - name: Restore the prior homepage if the failed release is still active
+        env:
+          OLD_INDEX_SHA: ${{ needs.deploy.outputs.old_index_sha }}
+          NEW_INDEX_SHA: ${{ needs.deploy.outputs.new_index_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3), "Target host address not confirmed"'
+          base="$HOME/.local/share/value-ecommerce-nginx"
+          site="$base/site"
+          backup="$base/private-homepage-backups/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA}.html"
+          test -f "$base/.value-ecommerce-managed" && test -f "$backup" && test ! -L "$backup"
+          test ! -L "$base/.publish.lock"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          systemctl --user is-active --quiet value-ecommerce-nginx.service
+          exec 9>"$base/.publish.lock"
+          flock -x -w 60 9
+          current="$RUNNER_TEMP/consumer-app-homepage-current.html"
+          curl --noproxy '*' --fail --silent --show-error --connect-timeout 5 --max-time 15 -H 'Host: b.aikissgo.com' http://127.0.0.1:8080/ -o "$current"
+          test "$(sha256sum "$current" | cut -d' ' -f1)" = "$NEW_INDEX_SHA"
+          test "$(sha256sum "$backup" | cut -d' ' -f1)" = "$OLD_INDEX_SHA"
+          install -m 0644 "$backup" "$site/.index.rollback-$GITHUB_RUN_ID.tmp"
+          mv -f "$site/.index.rollback-$GITHUB_RUN_ID.tmp" "$site/index.html"
+          curl --noproxy '*' --fail --silent --show-error --connect-timeout 5 --max-time 15 -H 'Host: b.aikissgo.com' http://127.0.0.1:8080/ -o "$current"
+          cmp -s "$backup" "$current"
+          echo 'Public check failed; previous root homepage restored and verified. APP release assets retained for diagnosis.'

@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const origin = 'https://b.aikissgo.com';
+const revision = process.env.REVISION;
+const evidence = process.env.EVIDENCE;
+assert.match(revision || '', /^[a-f0-9]{40}$/);
+await mkdir(evidence, { recursive: true });
+
+async function status(path) {
+  const response = await fetch(origin + path, { redirect: 'follow', signal: AbortSignal.timeout(20000) });
+  return response.status;
+}
+
+assert.equal(await status('/admin/'), 200, 'existing admin page must remain available');
+assert.equal(await status('/api/v1/health'), 200, 'existing API health route must remain available');
+assert.equal(await status('/api/v1/admin/users'), 401, 'anonymous admin API must remain protected');
+
+const browser = await chromium.launch({ headless: true });
+try {
+  for (const [label, width, height] of [['mobile', 390, 844], ['desktop', 1440, 900]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    const pageErrors = [];
+    const releaseAssets = [];
+    page.on('pageerror', error => pageErrors.push(`${error.name}: ${error.message}`));
+    page.on('response', response => {
+      const url = new URL(response.url());
+      if (url.pathname.startsWith(`/consumer-app/releases/${revision}/`)) {
+        releaseAssets.push({ path: url.pathname, status: response.status(), mime: response.headers()['content-type'] || '' });
+      }
+    });
+    const response = await page.goto(origin + '/?release=' + revision, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    assert.equal(response?.status(), 200);
+    await page.getByText('热门推荐', { exact: true }).waitFor({ state: 'visible', timeout: 20000 });
+    await page.getByText('正式商品目录接口尚未开放', { exact: false }).waitFor({ state: 'visible', timeout: 20000 });
+    assert.match(await page.title(), /价值电商/);
+    const layout = await page.evaluate(() => ({
+      viewport: innerWidth,
+      document: document.documentElement.scrollWidth,
+      iconCount: document.querySelectorAll('img.home-icon').length,
+      loadedIcons: [...document.querySelectorAll('img.home-icon')].filter(image => image.complete && image.naturalWidth > 0).length,
+    }));
+    assert.ok(layout.document <= layout.viewport + 1, `horizontal overflow at ${label}: ${JSON.stringify(layout)}`);
+    assert.ok(layout.iconCount > 0 && layout.loadedIcons === layout.iconCount, `app icons did not load at ${label}: ${JSON.stringify(layout)}`);
+    await page.screenshot({ path: join(evidence, `${label}-homepage.png`), animations: 'disabled', timeout: 15000 });
+
+    if (label === 'mobile') {
+      await page.getByText('我的', { exact: true }).last().click();
+      await page.getByText('注册 / 登录', { exact: true }).click();
+      await page.getByText('登录', { exact: true }).first().click();
+      await page.getByText('账号登录', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+      assert.ok(await page.getByLabel('账号', { exact: true }).isVisible());
+      assert.ok(await page.getByLabel('密码', { exact: true }).isVisible());
+      await page.screenshot({ path: join(evidence, 'mobile-login.png'), animations: 'disabled', timeout: 15000 });
+    }
+
+    await page.waitForTimeout(1000);
+    assert.deepEqual(pageErrors, [], `browser errors at ${label}`);
+    const requiredAssets = releaseAssets.filter(asset => /\.(js|css|svg)$/.test(asset.path));
+    assert.ok(requiredAssets.length >= 3, `expected JS/CSS/SVG app assets, got ${JSON.stringify(releaseAssets)}`);
+    assert.ok(requiredAssets.every(asset => asset.status === 200), `release assets failed: ${JSON.stringify(requiredAssets)}`);
+    const scripts = requiredAssets.filter(asset => asset.path.endsWith('.js'));
+    const styles = requiredAssets.filter(asset => asset.path.endsWith('.css'));
+    assert.ok(scripts.length && scripts.every(asset => /javascript|ecmascript/i.test(asset.mime)), 'JavaScript assets must have a browser MIME type');
+    assert.ok(styles.length && styles.every(asset => asset.mime.startsWith('text/css')), 'CSS assets must have text/css MIME type');
+    console.log(`${label}: homepage rendered; ${layout.loadedIcons}/${layout.iconCount} icons; ${requiredAssets.length} JS/CSS/SVG assets; no horizontal overflow`);
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+console.log('Public root homepage, login view, and existing /admin and API protections verified. No credentials submitted.');
