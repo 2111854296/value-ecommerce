@@ -1,0 +1,546 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Admin expanded user reads",
+    "version": "0.1.0",
+    "description": "Platform-admin only, V2 schema 016–017; no raw contacts, no current tier inference, no writes."
+  },
+  "paths": {
+    "/api/v1/admin/users/v2": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "total",
+                        "page",
+                        "page_size",
+                        "limit"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "public_id",
+                              "status",
+                              "has_avatar",
+                              "nickname",
+                              "display_name",
+                              "registration_channel",
+                              "created_at",
+                              "updated_at",
+                              "last_login_at",
+                              "closed_at",
+                              "locale",
+                              "timezone_name",
+                              "phone_masked",
+                              "email_masked",
+                              "phone_verified_at",
+                              "email_verified_at",
+                              "latest_membership_record_id",
+                              "latest_membership_record_status",
+                              "latest_membership_tier_name",
+                              "latest_membership_tier_status",
+                              "order_count",
+                              "membership_record_count",
+                              "label_count"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "public_id": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "integer"
+                              },
+                              "has_avatar": {
+                                "type": "integer"
+                              },
+                              "nickname": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "display_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "registration_channel": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "last_login_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "closed_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "locale": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "timezone_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "phone_masked": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "email_masked": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "phone_verified_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "email_verified_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "latest_membership_record_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "latest_membership_record_status": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "latest_membership_tier_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "latest_membership_tier_status": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "order_count": {
+                                "type": "string"
+                              },
+                              "membership_record_count": {
+                                "type": "string"
+                              },
+                              "label_count": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error 401"
+          },
+          "403": {
+            "description": "Error 403"
+          },
+          "404": {
+            "description": "Error 404"
+          },
+          "422": {
+            "description": "Error 422"
+          },
+          "503": {
+            "description": "Error 503"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/v2/profile": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 36
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record",
+                        "membership_records",
+                        "labels",
+                        "security_events",
+                        "truncated"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "status",
+                            "has_avatar",
+                            "nickname",
+                            "display_name",
+                            "registration_channel",
+                            "created_at",
+                            "updated_at",
+                            "last_login_at",
+                            "closed_at",
+                            "locale",
+                            "timezone_name",
+                            "phone_masked",
+                            "email_masked",
+                            "phone_verified_at",
+                            "email_verified_at",
+                            "latest_membership_record_id",
+                            "latest_membership_record_status",
+                            "latest_membership_tier_name",
+                            "latest_membership_tier_status",
+                            "order_count",
+                            "membership_record_count",
+                            "label_count"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "integer"
+                            },
+                            "has_avatar": {
+                              "type": "integer"
+                            },
+                            "nickname": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "display_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "registration_channel": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "created_at": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "updated_at": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "last_login_at": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "closed_at": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "locale": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "timezone_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "phone_masked": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "email_masked": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "phone_verified_at": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "email_verified_at": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "latest_membership_record_id": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "latest_membership_record_status": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "latest_membership_tier_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "latest_membership_tier_status": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "order_count": {
+                              "type": "string"
+                            },
+                            "membership_record_count": {
+                              "type": "string"
+                            },
+                            "label_count": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "membership_records": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "tier_code",
+                              "tier_name",
+                              "tier_status",
+                              "source_kind",
+                              "status",
+                              "starts_at",
+                              "ends_at",
+                              "reviewed_at",
+                              "created_at"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "tier_code": {
+                                "type": "string"
+                              },
+                              "tier_name": {
+                                "type": "string"
+                              },
+                              "tier_status": {
+                                "type": "string"
+                              },
+                              "source_kind": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "starts_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "ends_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "reviewed_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "created_at": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "labels": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "label_code",
+                              "label_name",
+                              "status",
+                              "created_at"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "label_code": {
+                                "type": "string"
+                              },
+                              "label_name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "security_events": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "event_kind",
+                              "outcome",
+                              "channel",
+                              "created_at"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "event_kind": {
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "type": "string"
+                              },
+                              "channel": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "created_at": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error 401"
+          },
+          "403": {
+            "description": "Error 403"
+          },
+          "404": {
+            "description": "Error 404"
+          },
+          "422": {
+            "description": "Error 422"
+          },
+          "503": {
+            "description": "Error 503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

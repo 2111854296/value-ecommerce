@@ -224,3 +224,16 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   echo 'Merchant review intake persistence: one immutable revision reference and one merchant audit; formal catalog unchanged'
   unset VALUE_CI_CATALOG_EXECUTE VALUE_CI_MERCHANT_DRAFTS VALUE_CI_MERCHANT_IMAGES VALUE_CI_MERCHANT_REVIEWS
 fi
+
+# Admin expanded projection follows original regressions; synthetic only.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+UPDATE users SET nickname='CI User %_ Nick',display_name='CI Display User',phone_e164='+10000000123',email='secret@example.invalid',avatar_key='private/avatar.png',registration_channel='synthetic',last_login_at='2026-01-01 00:00:00',admin_note='private-note' WHERE id=104;
+INSERT INTO membership_tiers(tier_code,tier_name,actor_user_id,status) VALUES('CI-OLD-TIER','CI Old Tier',101,'draft'),('CI-DRAFT-TIER','CI Draft Tier',101,'draft');
+INSERT INTO membership_records(user_id,tier_id,record_key,source_kind,status,actor_user_id) SELECT 104,id,CONCAT('test-',tier_code),'synthetic','draft',101 FROM membership_tiers WHERE tier_code IN ('CI-OLD-TIER','CI-DRAFT-TIER') ORDER BY FIELD(tier_code,'CI-OLD-TIER','CI-DRAFT-TIER');
+INSERT INTO customer_labels(label_code,label_name,actor_user_id) VALUES('CI-LABEL','CI Label',101);
+INSERT INTO customer_label_links(user_id,label_id,actor_user_id) SELECT 104,id,101 FROM customer_labels WHERE label_code='CI-LABEL';
+INSERT INTO account_security_events(user_id,event_key,event_kind,outcome,reason_code) VALUES(104,'private-event-key','synthetic_login','success','private-security-reason');
+SQL
+fi
+python3 ../tests/admin_user_read_http.py

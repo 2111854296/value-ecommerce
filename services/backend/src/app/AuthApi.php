@@ -180,7 +180,7 @@ final class AuthApi
         return self::ok(['items'=>$rows,'limit'=>$size,'page'=>$page,'page_size'=>$size,'total'=>$total]);
     }
 
-    public static function read(Request $request, string $kind, bool $detail=false, bool $v2Catalog=false): Response
+    public static function read(Request $request, string $kind, bool $detail=false, bool $v2Catalog=false, bool $expandedUser=false): Response
     {
         try {
             $db=self::db(); $s=self::session($db,$request);
@@ -193,6 +193,18 @@ final class AuthApi
             // No client-supplied tenant or role may override the session.
             if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
             if ($s['portal']==='provider' && ($request->get('provider_id')!==null || $request->get('region_id')!==null || $request->get('team_id')!==null)) return self::error('INVALID_REQUEST',422);
+            if ($expandedUser) {
+                if ($kind!=='admin-users'||$s['portal']!=='admin'||$merchant!==null) return self::error('FORBIDDEN',403);
+                $db->beginTransaction();
+                try {
+                    $data=AdminUserRead::read($db,$request->get(),$detail);
+                    $db->commit();return self::ok($data);
+                } catch (\InvalidArgumentException $e) {
+                    $db->rollBack();return self::error('INVALID_REQUEST',422);
+                } catch (\DomainException $e) {
+                    $db->rollBack();return self::error('NOT_FOUND',404);
+                }
+            }
             if ($v2Catalog) return self::catalogV2($db,$request,$kind,$merchant,$detail);
             if ($kind==='provider-overview') {
                 $row=self::query($db,"SELECT CAST((SELECT COUNT(*) FROM provider_regions pr WHERE pr.provider_id=sp.id) AS CHAR) AS region_count,CAST((SELECT COUNT(*) FROM teams t WHERE t.provider_id=sp.id) AS CHAR) AS team_count,CAST((SELECT COUNT(*) FROM team_members tm WHERE tm.provider_id=sp.id) AS CHAR) AS membership_count FROM service_providers sp JOIN users u ON u.id=sp.user_id AND u.status=1 JOIN user_roles ur ON ur.user_id=sp.user_id JOIN roles ro ON ro.id=ur.role_id AND ro.scope='provider' AND ro.code='provider-owner' WHERE sp.user_id=? AND sp.status=1",[(int)$s['user_id']])->fetch();

@@ -78,6 +78,9 @@ Route::get('api/v1/admin/products/v2/detail', function (\think\Request $request)
 Route::get('api/v1/merchant/products/v2', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',false,true); });
 Route::get('api/v1/merchant/products/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',true,true); });
 Route::get('api/v1/admin/users/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users',true,true); });
+require_once dirname(__DIR__) . '/app/AdminUserRead.php';
+Route::get('api/v1/admin/users/v2', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users',false,false,true); });
+Route::get('api/v1/admin/users/v2/profile', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users',true,false,true); });
 require_once dirname(__DIR__) . '/app/CatalogDraftInput.php';
 require_once dirname(__DIR__) . '/app/CatalogDraftService.php';
 Route::post('api/v1/admin/products/v2/drafts/save', function (\think\Request $request) { return \app\AuthApi::saveCatalogDraft($request); });
