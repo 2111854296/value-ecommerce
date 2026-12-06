@@ -1,6 +1,6 @@
 # C 线路实际状态
 
-日期 2026-12-06。C 地址代码 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb 的 [CI Run 47633131992 / Job 146030029538](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992/job/146030029538) 成功；研发文档提交 067ef66a4ac69ce35597f2391f87f60522ed1701 的 [CI Run 47633462791 / Job 146031093747](https://github.com/2111854296/value-ecommerce/actions/runs/47633462791/job/146031093747) 也成功。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD 2f3d167787e742d67c5fc642fd4aa14d279b2eb9 / Foundation Run 47632277921 成功，仅更改商家工作台 UI 和浏览器测试；B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
+日期 2026-12-06。C 地址代码 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb 的 [CI Run 47633131992 / Job 146030029538](https://github.com/2111854296/value-ecommerce/actions/runs/47633131992/job/146030029538) 成功；文档提交 067ef66a4ac69ce35597f2391f87f60522ed1701 / Run 47633462791 和元数据提交 d8c405c9f8f42dd5991245c5f1b30ee5888a3318 / Run 47633610653 也成功。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD e82f7f3df49821452fe36fabd018c0c72929a93f / Foundation Run 47633352419 成功；新增商家私有图片候选后端接口并改动 AuthApi、CatalogImageUpload 及商家路由，不涉及 C 消费者路由。B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
 
 ## 已完成：C-01A
 
@@ -19,7 +19,7 @@
 
 ## 上游与未完成项
 
-A 当前 HEAD 经 GitHub ref 实时查询为 2f3d167787e742d67c5fc642fd4aa14d279b2eb9，Foundation Run 47632277921 成功。提交文件只涉及商家工作台和相关浏览器测试，未更改本批依赖的 schema/service。B 当前 HEAD 为固定点 8a4bb80c781f27b3dee273e4c2584a3489424223，作为 UI 需求参考；C 不导入 B 预览代码。数据库继承 A 迁移，不新增正式迁移；本批 CI 在临时库执行 001–015 和候选 016，不触及其他库。
+A 当前 HEAD 经 GitHub ref 实时查询为 e82f7f3df49821452fe36fabd018c0c72929a93f，Foundation Run 47633352419 成功。新增 GET/POST 商家独立图片候选，使用显式隔离 CI 开关、owner session、租户范围、私有资源与商家审计。A backend-api-v2 Job 146030755044 真实验证图片默认关闭、46 项商家图片 HTTP/文件/租户检查及双租户元数据/审计记录；browser-integration-v2 Job 146030754948 的 143 项消费者/商家 Chromium 与 68 项服务商隔离检查通过。该图片能力只为商家草稿候选服务，不构成消费者公开目录/图片授权，也未改变 C 的独立 consumer.php 路由；因此 C-02 商品目录阻塞仍在。C 不同步商家路由或使用此候选服务，待 A 正式批准公开商品与媒体投影后再评估。B 当前 HEAD 为固定点 8a4bb80c781f27b3dee273e4c2584a3489424223，C 不导入 B 预览代码。数据库继承 A 迁移，不新增正式迁移；地址 CI 在临时库执行 001–015 和候选 016。
 
 C-02 当前阻塞：迁移 002 的 products.status 默认 0，没有正式可售定义；V2 的 published_at/review_status 与商品发布执行仍是候选，不是正式消费者目录源；A 未提供已验证的公开目录服务。需 A 明确正式可售状态谓词、公开字段投影和图片/库存来源；不读取草稿/预览或未审核目录。轮播和推荐规则也待确认。
 

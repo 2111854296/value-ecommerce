@@ -1,6 +1,6 @@
 # 数据库同步：A 基线全量 SQL、字段字典、功能依赖
 
-同步版本：C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a；A 当前 HEAD 2f3d167787e742d67c5fc642fd4aa14d279b2eb9（Foundation Run 47632277921 成功，仅商家工作台前端/浏览器测试变更）。C 直接继承父基线原始 SQL 及字段字典，不另存一份可能漂移的 DDL；本次已逐项确认上游提交未触及其 schema/service。以下索引逐份对应真实源码，表名来自 CREATE TABLE；ALTER、类型、缺省、索引、约束、外键、权限和顺序以链接中的完整 SQL 为准，不能仅凭名称推断业务权限。全部 27 份文件均是代码资产；仅 001–015 为既有迁移，016–027 是候选，必须区别生产状态。CI 已分别实测 001–019 的原有 schema 规模；C 地址测试在独立临时 MySQL 5.7.44 顺序执行 001–015 + 候选 016，不代表生产应用候选迁移。A 当前源站最后记录仍为 V1，不能假定生产已升级。未执行本次服务器 SQL。禁止导入真实客户数据。
+同步版本：C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a；A 当前 HEAD e82f7f3df49821452fe36fabd018c0c72929a93f（Foundation Run 47633352419 成功）。本次上游仅增加商家图片候选 API 并给 CatalogImageUpload 增加可选商家租户参数/审计路径；A 的图片元数据/审计依赖 021/019 候选，不增加 SQL。C 消费者地址 API 不调用此功能；消费者公开图片源仍需 A 批准。C 直接继承父基线原始 SQL 及字段字典，不另存一份可能漂移的 DDL。以下索引逐份对应真实源码，表名来自 CREATE TABLE；ALTER、类型、缺省、索引、约束、外键、权限和顺序以链接中的完整 SQL 为准，不能仅凭名称推断业务权限。全部 27 份文件均是代码资产；仅 001–015 为既有迁移，016–027 是候选，必须区别生产状态。CI 已分别实测 001–019 的原有 schema 规模；C 地址测试在独立临时 MySQL 5.7.44 顺序执行 001–015 + 候选 016，不代表生产应用候选迁移。A 当前源站最后记录仍为 V1，不能假定生产已升级。未执行本次服务器 SQL。禁止导入真实客户数据。
 
 ## 实际字段字典与升级规范
 [总设计](../DATABASE_DESIGN.md)；[016 主数据字段](../DB_V2_MASTER_DATA.md)；[017 商城运营字段](../DB_V2_COMMERCE_OPERATIONS.md)；[018 核心业务字段](../DB_V2_CORE_BUSINESS.md)；[019 平台运营字段](../DB_V2_PLATFORM_OPERATIONS.md)；[备份恢复证明](../DB_V2_UPGRADE_PROOF.md)；[服务器影子库](../DB_V2_ORIGIN_SHADOW.md)。020–027 的字段、约束、默认值、枚举全部以各自 SQL 为准。A 上游 [数据库目录](https://github.com/2111854296/value-ecommerce/tree/737ede27fed9fd70b77e67e37c73ef0f66aca66a/services/backend/database)。
