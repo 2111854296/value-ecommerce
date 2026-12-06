@@ -8,10 +8,10 @@
     </view>
     <scroll-view scroll-y class="page-scroll">
       <template v-if="mode === 'mall'">
-        <view class="search"><HomeIcon name="search" /><input v-model="keyword" placeholder="搜索商品、品牌、店铺" confirm-type="search" @confirm="go('search', keyword)" /><HomeButton class="search-button" @click="go('search', keyword)">搜索</HomeButton></view>
+        <view class="search"><HomeIcon name="search" /><input v-model="keyword" placeholder="搜索商品、品牌、店铺" confirm-type="search" @confirm="go('search',keyword)" /><HomeButton class="search-button" @click="go('search',keyword)">搜索</HomeButton></view>
         <scroll-view scroll-x class="categories"><HomeButton v-for="c in cats" :key="c" :class="{ chosen: category === c }" @click="category = c">{{ c }}</HomeButton></scroll-view>
         <view class="hero"><text class="hero-title">品质好物 优选商城</text><text>精选商品 · 放心选购</text><HomeButton @click="go('search', '苹果')">立即选购 ›</HomeButton></view>
-        <view class="heading"><text>热门推荐</text><text class="muted">示例商品</text></view>
+        <HomeButton class="category-link" @click="go('category')">全部分类 ›</HomeButton><view class="heading"><text>热门推荐</text><text class="muted">示例商品</text></view>
         <view class="grid">
           <HomeButton v-for="p in products" :key="p.name" class="product" @click="go('detail', p.name)">
             <image :src="p.image" mode="aspectFill" /><text class="pname">{{ p.name }}</text><text class="muted">{{ p.description }}</text><text class="price">¥{{ p.price }}</text>

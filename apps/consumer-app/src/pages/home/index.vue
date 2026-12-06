@@ -53,7 +53,7 @@
       </view>
 
       <view class="features">
-        <HomeButton v-for="feature in features" :key="feature.label" class="feature" @click="feature.label === '商品商城' ? openTab(tabs[1]) : openFeature(feature.label)">
+        <HomeButton v-for="feature in features" :key="feature.label" class="feature" @click="feature.label === '商品商城' ? openTab(tabs[1]) : feature.label === '任务中心' ? openTab(tabs[3]) : openFeature(feature.label)">
           <view class="feature-icon"><HomeIcon :name="feature.icon" /></view>
           <text>{{ feature.label }}</text>
         </HomeButton>
@@ -96,14 +96,14 @@
         </view>
         <view class="cards">
           <view v-for="product in visibleProducts" :key="product.name" class="product">
-            <HomeButton class="product-detail" @click="openFeature(product.name)">
+            <HomeButton class="product-detail" @click="uni.navigateTo({ url: '/pages/detail/index?name=' + encodeURIComponent(product.name) })">
               <image class="product-photo" :src="product.image" mode="aspectFill" lazy-load aria-hidden="true" />
               <text class="product-name">{{ product.name }}</text>
               <text class="product-description">{{ product.description }}</text>
             </HomeButton>
             <view class="product-footer">
               <text class="price">¥{{ product.price }}</text>
-              <HomeButton class="icon-button" :aria-label="'加入购物车：' + product.name" @click="uni.navigateTo({ url: '/pages/mall/index' })">
+              <HomeButton class="icon-button" :aria-label="'加入购物车：' + product.name" @click="uni.navigateTo({ url: '/pages/cart/index' })">
                 <HomeIcon name="cart" />
               </HomeButton>
             </view>
@@ -193,7 +193,7 @@ function search() {
     uni.showToast({ title: '请输入搜索关键词', icon: 'none' })
     return
   }
-  openFeature('搜索', { keyword: query })
+  uni.navigateTo({ url: '/pages/search/index?q=' + encodeURIComponent(query) })
 }
 
 function openTab(tab) {
