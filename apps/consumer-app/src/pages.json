@@ -28,6 +28,41 @@
       }
     },
     {
+      "path": "pages/reward-video/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "激励视频"
+      }
+    },
+    {
+      "path": "pages/scan-pay/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "扫码支付"
+      }
+    },
+    {
+      "path": "pages/merchant-join/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "商家入驻"
+      }
+    },
+    {
+      "path": "pages/gifts/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "礼包专区"
+      }
+    },
+    {
+      "path": "pages/support/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "客服中心"
+      }
+    },
+    {
       "path": "pages/mall/index",
       "style": {
         "navigationStyle": "custom",

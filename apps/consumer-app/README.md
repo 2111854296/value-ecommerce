@@ -21,3 +21,5 @@ npm run build:h5
 首页为 `src/pages/home/index.vue`，入口配置为 `src/pages.json`。预览采用手动轮播、视频占位和仓库已有的合成商品图片。商品筛选在本地运行，业务入口统一进入说明页。账户状态、搜索、购物车、任务和支付没有接入服务端。
 
 B5 UI 预览页面为 `src/pages/food/index.vue`（大牌点餐）和 `src/pages/local-life/index.vue`（本地生活），由首页功能宫格打开。页面仅提供明确标注的分类布局占位；商家、菜单、服务、价格、搜索及定位均未接入真实服务。设计图归档于 `docs/development/consumer-app/design/b-ui/b5-food-local-life-review-v01.png`。
+
+B6 页面为 `src/pages/reward-video/index.vue` 和 `src/pages/scan-pay/index.vue`；B7 页面为 `src/pages/merchant-join/index.vue`、`src/pages/gifts/index.vue` 和 `src/pages/support/index.vue`。五页由首页功能宫格打开，全部是静态预览。奖励/支付、相机、商家入驻、礼包和客服业务未接入；B6/B7 设计稿分别归档在 `docs/development/consumer-app/design/b-ui/`。

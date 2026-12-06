@@ -178,7 +178,15 @@ const visibleProducts = computed(() => selectedCategory.value === categories[0]
   : products.filter(product => product.category === selectedCategory.value))
 
 function activateFeature(feature) {
-  const routes = { 大牌点餐: '/pages/food/index', 本地生活: '/pages/local-life/index' }
+  const routes = {
+    大牌点餐: '/pages/food/index',
+    本地生活: '/pages/local-life/index',
+    激励视频: '/pages/reward-video/index',
+    扫码支付: '/pages/scan-pay/index',
+    商家入驻: '/pages/merchant-join/index',
+    礼包专区: '/pages/gifts/index',
+    客服中心: '/pages/support/index',
+  }
   if (feature.label === '商品商城') return openTab(tabs[1])
   if (feature.label === '任务中心') return openTab(tabs[3])
   if (routes[feature.label]) return uni.navigateTo({ url: routes[feature.label] })
