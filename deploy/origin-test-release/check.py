@@ -14,7 +14,9 @@ def request(base,path,status=200,token=None,body=None):
     assert code==status,(path,code,status)
     return b
 api='/api/v1/'
-for base in ('http://127.0.0.1:18765','http://127.0.0.1:8080'):
+mode=sys.argv[3] if len(sys.argv)>3 else 'public'
+assert mode in ('private','public')
+for base in (('http://127.0.0.1:18767',) if mode=='private' else ('http://127.0.0.1:18765','http://127.0.0.1:8080')):
     def call(path,status=200,token=None,body=None):
         return json.loads(request(base,api+path,status,token,body))['data'] if status==200 else request(base,api+path,status,token,body)
     assert request(base,'/admin/')==(root/'index.html').read_bytes()

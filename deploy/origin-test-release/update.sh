@@ -93,7 +93,18 @@ printf '\nenv[VALUE_CATALOG_IMAGE_ROOT] = $VALUE_CATALOG_IMAGE_ROOT\nenv[VALUE_C
 "$release/bin/nginx" -e "$run/nginx-bootstrap.log" -p "$run/" -c "$stage/nginx.conf" -t
 PHP_INI_SCAN_DIR= LD_LIBRARY_PATH="$stage/php-lib" "$release/bin/php-fpm" -c "$stage/php-check.ini" -y "$stage/fpm.conf" -t
 printf '%s\n' "$app" > "$stage/REVISION"
-# Existing public homepage and outer routing remain unchanged.
+# Existing public homepage and outer routing remain unchanged. The same service is
+# verified on a private alternate port while the public proxy has no listener.
+test -z "$(ss -H -ltn 'sport = :18767')"
+python3 - "$stage/nginx.conf" "$stage/nginx-private.conf" <<'PY'
+import pathlib,sys
+src,dst=map(pathlib.Path,sys.argv[1:])
+s=src.read_text()
+needle='listen 127.0.0.1:18765;'
+assert s.count(needle)==1
+dst.write_text(s.replace(needle,'listen 127.0.0.1:18767;'))
+PY
+"$release/bin/nginx" -e "$run/nginx-bootstrap.log" -p "$run/" -c "$stage/nginx-private.conf" -t
 offline_pid=
 stopped=0
 data_changed=0
@@ -208,18 +219,39 @@ swap ext "$release/ext"
 swap php-lib "$release/php-lib"
 swap php.ini "$run/php.ini"
 swap serve.sh "$release/serve.sh"
+mv "$stage/nginx.conf" "$stage/nginx-public.conf"
+mv "$stage/nginx-private.conf" "$stage/nginx.conf"
 swap nginx.conf "$run/nginx.conf"
 swap fpm.conf "$run/fpm.conf"
 swap REVISION "$release/REVISION"
 systemctl --user start "$service"
 for i in $(seq 1 60); do
+ if curl -fsS --max-time 2 http://127.0.0.1:18767/api/v1/health >/dev/null 2>&1; then break; fi
+ sleep 1
+done
+systemctl --user is-active --quiet "$service"
+test -z "$(ss -H -ltn 'sport = :18765')"
+python3 "$bundle/check.py" "$base/private/admin-password" "$release/site/admin" private
+sha256sum -c "$work/original-unchanged.sha256" >/dev/null
+test "$(cat "$release/REVISION")" = "$app"
+test "$(counts)" = "$(cat "$bundle/EXPECTED_COUNTS")"
+# Complete all rollback-eligible checks before allowing public writes.
+systemctl --user stop "$service"
+! systemctl --user is-active --quiet "$service"
+test -z "$(ss -H -ltn 'sport = :18767')"
+test -z "$(ss -H -ltn 'sport = :18766')"
+cp "$stage/nginx-public.conf" "$run/nginx.conf"
+"$release/bin/nginx" -e "$run/nginx-bootstrap.log" -p "$run/" -c "$run/nginx.conf" -t
+# Commit point: after the original listener is started, never automatically discard
+# the updated database (external writes may have occurred).
+success=1
+systemctl --user start "$service" || { echo 'Updated database retained: public listener start failed'; exit 1; }
+for i in $(seq 1 60); do
  if curl -fsS --max-time 2 http://127.0.0.1:18765/api/v1/health >/dev/null 2>&1; then break; fi
  sleep 1
 done
 systemctl --user is-active --quiet "$service"
-python3 "$bundle/check.py" "$base/private/admin-password" "$release/site/admin"
+python3 "$bundle/check.py" "$base/private/admin-password" "$release/site/admin" || { echo 'Post-open verification failed; updated database and backups retained; no destructive rollback'; exit 1; }
 sha256sum -c "$work/original-unchanged.sha256" >/dev/null
-test "$(cat "$release/REVISION")" = "$app"
 test "$(counts)" = "$(cat "$bundle/EXPECTED_COUNTS")"
-success=1
 echo "Existing test server updated to application $app; original schema upgraded in place; prior version and verified private backups retained"

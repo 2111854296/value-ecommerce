@@ -48,19 +48,29 @@ rm -rf "$d/gd-download"
 # Verify every migration in order on MySQL 5.7.44; no new schema on origin.
 cid=$(docker run -d -e MYSQL_ALLOW_EMPTY_PASSWORD=yes mysql:5.7.44)
 trap 'docker rm -f "$cid" >/dev/null' EXIT
-for i in $(seq 1 60); do
- if docker exec "$cid" mysql -uroot -e 'SELECT 1' >/dev/null 2>&1; then break; fi
+# Entrypoint's temporary bootstrap server uses a Unix socket with networking disabled.
+# Require the final TCP listener and two successful probes before running migrations.
+ready=0
+for i in $(seq 1 90); do
+ test "$(docker inspect -f '{{.State.Running}}' "$cid")" = true || { echo 'Migration container stopped before readiness'; exit 1; }
+ if docker exec "$cid" mysql --protocol=TCP -h127.0.0.1 -uroot -e 'SELECT 1' >/dev/null 2>&1; then
+   sleep 1
+   if docker exec "$cid" mysql --protocol=TCP -h127.0.0.1 -uroot -e 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
+ fi
  sleep 1
 done
-docker exec "$cid" mysql -uroot -e 'CREATE DATABASE verify_release CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+test "$ready" = 1 || { echo 'Final MySQL TCP listener did not become ready'; exit 1; }
+echo 'Final MySQL 5.7 TCP listener ready (bootstrap socket excluded)'
+docker exec "$cid" mysql --protocol=TCP -h127.0.0.1 -uroot -e 'CREATE DATABASE verify_release CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
 for f in services/backend/database/migrations/*.sql "$d"/migrations/*.sql; do
- docker exec -i "$cid" mysql -uroot verify_release < "$f"
+ docker exec -i "$cid" mysql --protocol=TCP -h127.0.0.1 -uroot verify_release < "$f"
 done
-docker exec "$cid" mysql -uroot -NB verify_release -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'; SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE(); SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema=DATABASE();" > "$d/EXPECTED_COUNTS"
+docker exec "$cid" mysql --protocol=TCP -h127.0.0.1 -uroot -NB verify_release -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'; SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE(); SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema=DATABASE();" > "$d/EXPECTED_COUNTS"
+test "$(head -n1 "$d/EXPECTED_COUNTS")" = 154
 echo 'Verified complete migration counts (tables/columns/FK):'
 cat "$d/EXPECTED_COUNTS"
-docker exec "$cid" mysql -uroot -NB verify_release -e "SELECT table_name,column_name,column_type,is_nullable,COALESCE(column_default,'<NULL>'),extra FROM information_schema.columns WHERE table_schema=DATABASE() ORDER BY table_name,ordinal_position" > "$d/EXPECTED_COLUMNS"
-docker exec "$cid" mysql -uroot -NB verify_release -e "SELECT table_name,index_name,non_unique,seq_in_index,column_name,COALESCE(sub_part,0) FROM information_schema.statistics WHERE table_schema=DATABASE() ORDER BY table_name,index_name,seq_in_index" > "$d/EXPECTED_INDEXES"
+docker exec "$cid" mysql --protocol=TCP -h127.0.0.1 -uroot -NB verify_release -e "SELECT table_name,column_name,column_type,is_nullable,COALESCE(column_default,'<NULL>'),extra FROM information_schema.columns WHERE table_schema=DATABASE() ORDER BY table_name,ordinal_position" > "$d/EXPECTED_COLUMNS"
+docker exec "$cid" mysql --protocol=TCP -h127.0.0.1 -uroot -NB verify_release -e "SELECT table_name,index_name,non_unique,seq_in_index,column_name,COALESCE(sub_part,0) FROM information_schema.statistics WHERE table_schema=DATABASE() ORDER BY table_name,index_name,seq_in_index" > "$d/EXPECTED_INDEXES"
 cp deploy/admin-preview/nginx.ci.conf.in "$d/nginx.template"
 cp deploy/admin-preview/php-fpm.ci.conf.in "$d/fpm.template"
 cp deploy/origin-test-release/{update.sh,check.py} "$d/"
