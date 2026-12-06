@@ -100,3 +100,8 @@ require_once dirname(__DIR__) . '/app/CatalogPublicationScope.php';
 require_once dirname(__DIR__) . '/app/CatalogProductCreation.php';
 require_once dirname(__DIR__) . '/app/CatalogPublicationPreflight.php';
 Route::get('api/v1/admin/products/v2/publication/preflight', function (\think\Request $request) { return \app\AuthApi::catalogPublicationPreflight($request); });
+
+require_once dirname(__DIR__) . '/app/CatalogMediaRoleCandidate.php';
+require_once dirname(__DIR__) . '/app/CatalogPublicationOperation.php';
+require_once dirname(__DIR__) . '/app/CatalogPublicationExecute.php';
+Route::post('api/v1/admin/products/v2/publication/execute', function (\think\Request $request) { return \app\AuthApi::executeCatalogPublication($request); });

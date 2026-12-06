@@ -834,3 +834,8 @@ AD-CATALOG-V2-01 实际验收：Commit 4e95b7b7e5db03a1d0c08b4297e81174bd05033f�
 ## AD-CATALOG-WRITE-03C-5D 发布预检 HTTP 与创建草稿保护（提交后待CI）
 03C-5C 实际受测 `175a519975009464914460bfe4fe63c6e87c6e83`，[Foundation 47602366969](https://github.com/2111854296/value-ecommerce/actions/runs/47602366969) completed/success，9成功1条件跳过；backend-api-v2 145933254155：联合编辑28项、新商品创建27项真实MySQL检查通过；完整规格/参数/SKU/媒体关联、默认未上架、事务回滚及重放均通过。
 本批接入只读 GET /api/v1/admin/products/v2/publication/preflight（merchant_public_id、draft_id、revision），同事务锁定活跃管理员会话、平台角色、商家与草稿；区分既有编辑、新商品创建、已创建三态，返回仅受控ID及指纹，始终 execution_allowed=false，不签发审批回执或执行发布；缺少026等候选表时拒绝503。已创建原草稿禁止再保存新版本，返回409 CATALOG_ALREADY_CREATED，保留旧请求精确幂等重放；旧库兼容。新增真实HTTP测试覆盖无会话/商家角色、未知参数、旧版本、跨商家、缺表、三态、指纹稳定、历史草稿不变、注销拒绝，待CI。未开放执行写接口、未改UI、生产或B线；正式审批规则、上下架状态与SKU变更业务约束、执行接口及后台操作闭环仍待完成。下一步先核验真实CI，失败修复；成功后优先完成正式执行接口的会话绑定和审批门禁，避免无审批绕行；未确认政策保持关闭。人工视觉待验，APP最后。
+
+
+## AD-CATALOG-WRITE-03C-5E 商品创建/编辑执行 HTTP 隔离验收候选（提交后待CI）
+03C-5D 实际受测 `a685e15ffe8def6107904ea8efd22f48c88ae71c`，[Foundation 47603827970](https://github.com/2111854296/value-ecommerce/actions/runs/47603827970) completed/success，9成功1条件跳过；backend-api-v2 145937836609：创建27项、联合编辑28项真实MySQL及发布预检22项真实HTTP检查通过，旧库缺候选表拒绝503。
+本批接入 POST /api/v1/admin/products/v2/publication/execute，默认关闭，仅隔离 GitHub hosted CI、value_ecommerce_ci、V2且显式测试开关同时满足时允许执行。严格请求字段与哈希格式，不接受客户端操作者；执行事务内重验管理员会话、角色、租户、审批回执、指纹与重放。审批回执仍独立预登记，禁止自行签发或以角色替代审批。CI新增默认关闭验证、独立启动测试服务、合成审批回执、真实新建与编辑、精确重放、无审批/越权/额外字段/指纹变化/注销拒绝测试。保持未上架状态及业务边界，不改生产迁移、权限、UI、B线，不部署。正式审批政策及上线授权仍未确认，生产执行开关保持关闭；下一步核验CI，失败修复，成功后优先完成商品管理后台可验收操作闭环及规格增删、生命周期方案，不擅自启用生产执行。人工视觉待验，APP最后。

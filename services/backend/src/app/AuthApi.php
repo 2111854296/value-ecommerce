@@ -444,6 +444,33 @@ final class AuthApi
     // Read-only preparation of a publication request. Not an approval issuer
     // and not an execution endpoint. Hold the active admin session/role lock
     // for the same transaction as the latest draft and catalog scope.
+    public static function executeCatalogPublication(Request $request): Response
+    {
+        try {
+            $db=self::db();
+            $s=self::session($db,$request);
+            if (!$s) return self::error('UNAUTHENTICATED',401);
+            if ($s['portal']!=='admin'||$s['merchant_id']!==null||!self::permitted($db,(int)$s['user_id'],'admin',null)) return self::error('FORBIDDEN',403);
+            if (!CatalogPublicationExecute::enabled()) return self::error('PUBLICATION_DISABLED',503);
+            if ($request->get()!==[]) return self::error('INVALID_REQUEST',422);
+            $result=CatalogPublicationExecute::execute($db,(string)$s['user_id'],$s['token_hash'],$request->getContent());
+            return self::ok($result);
+        } catch (\InvalidArgumentException|\JsonException $e) {
+            return self::error('INVALID_REQUEST',422);
+        } catch (\DomainException $e) {
+            $code=$e->getMessage();
+            $status=match($code) {
+                'UNAUTHENTICATED'=>401,'FORBIDDEN'=>403,'NOT_FOUND'=>404,
+                'INVALID_REQUEST','INVALID_CATEGORY'=>422,
+                'PUBLICATION_APPROVAL_REQUIRED','VERSION_CONFLICT','PUBLICATION_SCOPE_CONFLICT','IDEMPOTENCY_CONFLICT','CATALOG_ALREADY_CREATED','PUBLICATION_SKU_SCOPE_UNSUPPORTED','PUBLICATION_OPTION_SCOPE_UNSUPPORTED','PUBLICATION_PARAMETER_REMOVAL_UNSUPPORTED','PUBLICATION_DRAFT_INCOMPATIBLE','MEDIA_DRAFT_INCOMPATIBLE','MEDIA_NOT_AVAILABLE','PREFILL_INCOMPLETE','SKU_CODE_CONFLICT','SPU_CODE_CONFLICT'=>409,
+                default=>503
+            };
+            return self::error($status===503?'SERVICE_UNAVAILABLE':$code,$status);
+        } catch (\Throwable $e) {
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function catalogPublicationPreflight(Request $request): Response
     {
         try {

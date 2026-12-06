@@ -187,4 +187,16 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/026_catalog_product_creation.sql
   php ../tests/catalog_product_creation.php
   python3 ../tests/catalog_publication_http.py
+  python3 ../tests/catalog_publication_execute_http.py
+  kill "$pid"
+  wait "$pid" || true
+  export VALUE_CI_CATALOG_EXECUTE=1
+  php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server.log" 2>&1 &
+  pid=$!
+  for i in {1..40}; do
+    if curl -fsS http://127.0.0.1:18761/api/v1/health >/dev/null 2>&1; then break; fi
+    sleep 0.25
+  done
+  python3 ../tests/catalog_publication_execute_http.py
+  unset VALUE_CI_CATALOG_EXECUTE
 fi
