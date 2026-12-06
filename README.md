@@ -15,7 +15,7 @@
 
 ## 上游真实基线（不可用截图或旧文档替代）
 
-- A 线路：当前 HEAD [e82f7f3df49821452fe36fabd018c0c72929a93f](https://github.com/2111854296/value-ecommerce/commit/e82f7f3df49821452fe36fabd018c0c72929a93f)，[Foundation CI Run 47633352419](https://github.com/2111854296/value-ecommerce/actions/runs/47633352419) 成功。新增商家私有图片候选接口，复用 021 媒体登记和 019 商家审计候选；仅商家 owner 与隔离 CI 开关可用，默认关闭，不是消费者公开图片来源，也不改变 C 的独立路由/鉴权。C 父基线仍为 737ede27fed9fd70b77e67e37c73ef0f66aca66a。B HEAD 仍为 8a4bb80c781f27b3dee273e4c2584a3489424223。
+- A 线路：当前 HEAD [0e6eaabdb909d9652b9a4452f2f6b1d3b868514b](https://github.com/2111854296/value-ecommerce/commit/0e6eaabdb909d9652b9a4452f2f6b1d3b868514b)。[Foundation Run 47633972590](https://github.com/2111854296/value-ecommerce/actions/runs/47633972590) 未通过：backend-api 成功，browser-integration-v2 因 Playwright inspector cache eviction 失败。最新改动是商家草稿图片工作台 UI；此前已验收的私有图片后端候选见 e82f7f3d / Run 47633352419。它不提供消费者公开图片来源。C 父基线为 737ede27fed9fd70b77e67e37c73ef0f66aca66a。B HEAD 为 8a4bb80c781f27b3dee273e4c2584a3489424223。
 - B 线路：design/b-ui，参考 Commit [8a4bb80c781f27b3dee273e4c2584a3489424223](https://github.com/2111854296/value-ecommerce/commit/8a4bb80c781f27b3dee273e4c2584a3489424223)；[B1–B8 UI 归档及审核状态](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/docs/development/consumer-app/design/b-ui/README.md)、[真实页面路由](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages.json)。B 线当前包含 H5 预览实现，不等于真实 API、真机或生产验收；不合并其预览代码到 C。
 - [用户确认的 APP 首页功能](docs/development/consumer-app/HOME_REQUIREMENTS.md) 仍为基准；B 图示数值及未确认规则均非正式业务规则。
 - C 直接继承 A 的全部 SQL、核心服务及测试；不另造数据库，不复制账本，不独立修改公共迁移。

@@ -1,6 +1,6 @@
 # C 线路实际状态
 
-日期 2026-12-06。C 地址实现 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb / Run 47633131992 成功；上游同步文档 SHA eb6dc64f9a52dac461c12ce57118c79090cd42c7 的 Run 47633932358 因 HTTP 测试对并发默认地址结果作了不确定假设而失败，未发现服务故障。测试修正 SHA 52d7043ec9975dabe5e7a1bc310c26720af617f5 的 [Run 47634063139 / Job 146032973778](https://github.com/2111854296/value-ecommerce/actions/runs/47634063139/job/146032973778) 完整通过；失败后以实际并发赢家作断言，真实 HTTP 67 次及 MySQL 归档/隔离验证通过。文档提交 067ef66a4ac69ce35597f2391f87f60522ed1701 / Run 47633462791、元数据提交 d8c405c9f8f42dd5991245c5f1b30ee5888a3318 / Run 47633610653 通过。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD e82f7f3df49821452fe36fabd018c0c72929a93f / Foundation Run 47633352419 成功；新增商家私有图片候选后端接口并改动 AuthApi、CatalogImageUpload 及商家路由，不涉及 C 消费者路由。B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
+日期 2026-12-06。C 地址实现 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb / Run 47633131992 成功；上游同步文档 SHA eb6dc64f9a52dac461c12ce57118c79090cd42c7 的 Run 47633932358 因 HTTP 测试对并发默认地址结果作了不确定假设而失败，未发现服务故障。测试修正 SHA 52d7043ec9975dabe5e7a1bc310c26720af617f5 的 [Run 47634063139 / Job 146032973778](https://github.com/2111854296/value-ecommerce/actions/runs/47634063139/job/146032973778) 完整通过；最终 HTTP 67 次及 MySQL 地址归档/隔离验证通过。最终 C HEAD d167b4df3663d497abdacb9d600ff9ce4e02d651 的 [Run 47634337965 / Job 146033866244](https://github.com/2111854296/value-ecommerce/actions/runs/47634337965/job/146033866244) 也成功。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD 0e6eaabdb909d9652b9a4452f2f6b1d3b868514b；Foundation Run 47633972590 未通过：backend-api Job 146032684367 成功，browser-integration-v2 Job 146032684602 因 Playwright `Network.getResponseBody` inspector cache eviction 失败。该提交仅商家图片工作台 UI；前一提交 e82f7f3d 的私有图片后端通过 CI，不涉及 C 消费者路由。B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
 
 ## 已完成：C-01A
 
@@ -19,7 +19,7 @@
 
 ## 上游与未完成项
 
-A 当前 HEAD 经 GitHub ref 实时查询为 e82f7f3df49821452fe36fabd018c0c72929a93f，Foundation Run 47633352419 成功。新增 GET/POST 商家独立图片候选，使用显式隔离 CI 开关、owner session、租户范围、私有资源与商家审计。A backend-api-v2 Job 146030755044 真实验证图片默认关闭、46 项商家图片 HTTP/文件/租户检查及双租户元数据/审计记录；browser-integration-v2 Job 146030754948 的 143 项消费者/商家 Chromium 与 68 项服务商隔离检查通过。该图片能力只为商家草稿候选服务，不构成消费者公开目录/图片授权，也未改变 C 的独立 consumer.php 路由；因此 C-02 商品目录阻塞仍在。C 不同步商家路由或使用此候选服务，待 A 正式批准公开商品与媒体投影后再评估。B 当前 HEAD 为固定点 8a4bb80c781f27b3dee273e4c2584a3489424223，C 不导入 B 预览代码。数据库继承 A 迁移，不新增正式迁移；地址 CI 在临时库执行 001–015 和候选 016。
+A 当前 HEAD 经 GitHub ref 实时查询为 0e6eaabdb909d9652b9a4452f2f6b1d3b868514b；Foundation Run 47633972590 未通过。backend-api Job 146032684367 成功，browser-integration-v2 Job 146032684602 失败于 Playwright 的 `Network.getResponseBody` inspector cache eviction，未见 C 相关后端失败。该提交是商家图片工作台 UI；此前 e82f7f3d 的商家独立图片候选后端在 Run 47633352419 通过（backend-api-v2 46 项图片租户/文件检查，browser-integration-v2 143 Chromium 与 68 服务商隔离检查）。图片能力仍是商家草稿内部候选，不构成消费者公开目录/图片授权，也未改变 C 独立 consumer.php 路由；C-02 继续阻塞。C 不同步商家路由或使用此候选服务，待 A 正式批准公开商品与媒体投影后再评估。B 当前 HEAD 为固定点 8a4bb80c781f27b3dee273e4c2584a3489424223，C 不导入 B 预览代码。数据库继承 A 迁移，不新增正式迁移；地址 CI 在临时库执行 001–015 和候选 016。
 
 C-02 当前阻塞：迁移 002 的 products.status 默认 0，没有正式可售定义；V2 的 published_at/review_status 与商品发布执行仍是候选，不是正式消费者目录源；A 未提供已验证的公开目录服务。需 A 明确正式可售状态谓词、公开字段投影和图片/库存来源；不读取草稿/预览或未审核目录。轮播和推荐规则也待确认。
 
