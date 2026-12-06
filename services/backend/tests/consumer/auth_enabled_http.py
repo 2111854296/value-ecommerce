@@ -6,9 +6,12 @@ import urllib.request
 
 base = os.environ.get("CONSUMER_API_BASE_URL", "http://127.0.0.1:18763")
 work = sys.argv[1]
+http_requests = 0
 
 
 def request(path, method="GET", body=None, token=None):
+    global http_requests
+    http_requests += 1
     headers = {"Accept": "application/json"}
     data = None
     if body is not None:
@@ -86,4 +89,4 @@ expect(register, 429, "RATE_LIMITED", method="POST", body={"login": "ci-register
 
 with open(os.path.join(work, "consumer-token.txt"), "w", encoding="ascii") as token_file:
     token_file.write(token_a)
-print("C-01B HTTP assertions passed: feature gate, self-registration, input/role validation, two users, concurrent sessions, cross-portal rejection, disabled/expired/revoked sessions, lockout, logout and IP throttles")
+print(f"C-01B real HTTP assertions passed ({http_requests} requests): self-registration, input/role validation, two users, concurrent sessions, cross-portal rejection, disabled/expired/revoked sessions, lockout, logout and IP throttles")

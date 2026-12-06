@@ -6,9 +6,12 @@ import urllib.request
 
 base = os.environ.get("CONSUMER_API_BASE_URL", "http://127.0.0.1:18763")
 work = sys.argv[1]
+http_requests = 0
 
 
 def request(path, method="GET", body=None, token=None):
+    global http_requests
+    http_requests += 1
     headers = {"Accept": "application/json"}
     data = None
     if body is not None:
@@ -37,4 +40,4 @@ def expect(path, status, code=None, method="GET", body=None, token=None):
 expect("/api/app/v1/auth/register", 503, "CAPABILITY_DISABLED", method="POST", body={"login": "disabled", "password": "StrongPass!42"})
 expect("/api/app/v1/auth/login", 503, "CAPABILITY_DISABLED", method="POST", body={"login": "disabled", "password": "StrongPass!42"})
 expect("/api/app/v1/auth/me", 503, "CAPABILITY_DISABLED")
-print("C-01B default-off auth gate passed")
+print(f"C-01B default-off auth gate passed ({http_requests} requests)")
