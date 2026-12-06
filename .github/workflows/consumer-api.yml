@@ -10,12 +10,34 @@ on:
       - 'services/backend/contracts/consumer-app.openapi.json'
       - 'services/backend/tests/consumer/**'
       - 'docs/development/app-api/**'
+      - 'apps/consumer-app/**'
       - '.github/workflows/consumer-api.yml'
 
 permissions:
   contents: read
 
 jobs:
+  consumer-app:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+          cache: npm
+          cache-dependency-path: apps/consumer-app/package-lock.json
+      - name: Install consumer APP dependencies
+        working-directory: apps/consumer-app
+        run: npm ci
+      - name: Consumer API client contract tests
+        working-directory: apps/consumer-app
+        run: npm test
+      - name: Build consumer H5 app
+        working-directory: apps/consumer-app
+        run: npm run build:h5
+
   consumer-api:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
     runs-on: ubuntu-latest

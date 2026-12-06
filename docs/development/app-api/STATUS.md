@@ -1,5 +1,14 @@
 # C 线路实际状态
 
+## 2026-12-06 消费者 APP 联调状态
+
+- 用户明确授权在 C 分支把登录和商品信息接入 APP。引入 B 固定提交 `8a4bb80c781f27b3dee273e4c2584a3489424223` 中已提交的 uni-app 页面基线；未复制 B 工作区未提交文件，未修改 B。
+- 登录页调用 `POST /api/app/v1/auth/login`，随后调用 `/auth/me` 校验身份；“我的”页刷新消费者会话并调用 logout。前端客户端匹配 C 的 `data` 成功 envelope、`code/message` 错误 envelope 和 64 位小写十六进制 token。
+- 注册 API 客户端调用 `/auth/register`；页面在服务协议及隐私政策版本发布前禁用提交。服务端认证仍由 `CONSUMER_AUTH_ENABLED` 显式启用，缺省关闭。
+- 首页、商城、分类、搜索和详情已接入消费者商品目录客户端；但 C-02 的 `/products` 后端路由未实现。用户明确选择等待 A 线确认可售谓词与公开字段投影。页面显示服务不可用/待规则状态，不展示本地示例商品、图片或价格；购物车不显示虚构商品或金额。
+- 新增 APP API client Node 测试和 H5 构建 CI job。本地使用 `/tmp` npm cache 安装依赖后，6 项 API client 测试通过，H5 构建成功；GitHub CI 尚未运行，不将页面标记为 CI 通过或视觉验收。
+- 真正联调登录仍要求服务端已部署当前 C API、数据库可用、`CONSUMER_AUTH_ENABLED=1` 并具备有效消费者凭据；本次不启用生产或部署。
+
 日期 2026-12-06。C 地址实现 SHA b160ed2fce0efc0027f321e5580fa271d84e2efb / Run 47633131992 成功；上游同步文档 SHA eb6dc64f9a52dac461c12ce57118c79090cd42c7 的 Run 47633932358 因 HTTP 测试对并发默认地址结果作了不确定假设而失败，未发现服务故障。测试修正 SHA 52d7043ec9975dabe5e7a1bc310c26720af617f5 的 [Run 47634063139 / Job 146032973778](https://github.com/2111854296/value-ecommerce/actions/runs/47634063139/job/146032973778) 完整通过；最终 HTTP 67 次及 MySQL 地址归档/隔离验证通过。最终 C HEAD d167b4df3663d497abdacb9d600ff9ce4e02d651 的 [Run 47634337965 / Job 146033866244](https://github.com/2111854296/value-ecommerce/actions/runs/47634337965/job/146033866244) 也成功。C 父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a。A 当前 HEAD 0e6eaabdb909d9652b9a4452f2f6b1d3b868514b；Foundation Run 47633972590 未通过：backend-api Job 146032684367 成功，browser-integration-v2 Job 146032684602 因 Playwright `Network.getResponseBody` inspector cache eviction 失败。该提交仅商家图片工作台 UI；前一提交 e82f7f3d 的私有图片后端通过 CI，不涉及 C 消费者路由。B 当前 HEAD 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
 
 ## 已完成：C-01A
