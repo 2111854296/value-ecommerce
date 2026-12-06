@@ -43,8 +43,35 @@
                 "example": { "data": { "status": "ok", "service": "consumer-api" } }
               }
             }
+          },
+          "422": {
+            "description": "The endpoint does not accept query parameters.",
+            "headers": {
+              "Cache-Control": {
+                "schema": { "type": "string", "enum": ["no-store"] }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "code": "VALIDATION_ERROR", "message": "VALIDATION_ERROR" }
+              }
+            }
           }
         }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "enum": ["VALIDATION_ERROR", "NOT_FOUND"] },
+          "message": { "type": "string" }
+        },
+        "additionalProperties": false
       }
     }
   }

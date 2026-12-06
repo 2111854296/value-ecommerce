@@ -43,6 +43,11 @@ assert status == 200, (status, body)
 assert headers.get("Cache-Control") == "no-store", headers
 assert json.loads(body) == {"data": {"status": "ok", "service": "consumer-api"}}, body
 
+status, headers, body = request("/api/app/v1/health?unexpected=1")
+assert status == 422, (status, body)
+assert headers.get("Cache-Control") == "no-store", headers
+assert json.loads(body) == {"code": "VALIDATION_ERROR", "message": "VALIDATION_ERROR"}, body
+
 status, _, body = request("/api/v1/health")
 assert status == 200, (status, body)
 assert json.loads(body) == {"data": {"status": "ok", "service": "value-ecommerce-api"}}, body
@@ -52,5 +57,5 @@ for path in ("/api/app/v1/not-found", "/api/app/v1/auth/register", "/api/app/v1/
     assert status == 404, (path, status, body)
     assert json.loads(body).get("code") == "NOT_FOUND", (path, body)
 
-print("C-01A HTTP assertions passed: C health, no-store, unchanged A health, unknown and disabled auth paths fail closed")
+print("C-01A HTTP assertions passed: C health, query validation, error/cache contract, unchanged A health, unknown and disabled auth paths fail closed")
 PY
