@@ -1,0 +1,80 @@
+name: Origin Existing Test Incremental Release
+on:
+  push:
+    branches: ['dev/initial-homepage']
+    paths: ['.github/workflows/origin-existing-test-incremental.yml','deploy/origin-test-incremental/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: value-ecommerce-origin-existing-test-update
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify exact accepted application, successful retest, and no schema/dependency change
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          app=b2f49c87a954f1aef3839c7adca1882ef022acf2
+          tested=4d7cbf9c8fdf524d0207067a3a66284e43d70de9
+          old=8afb32c91815353134eaf11425e9f2140b1e18cb
+          git diff --exit-code "$app" "$tested" -- apps/admin-console services/backend/src services/backend/database
+          git diff --exit-code "$tested" HEAD -- apps/admin-console services/backend/src services/backend/database
+          git diff --exit-code "$old" "$app" -- services/backend/database services/backend/src/composer.json apps/admin-console/package.json apps/admin-console/package-lock.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47667048817" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx "$tested completed success"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47666019458" --jq '.head_sha+" "+.status+" "+.conclusion' | grep -Fx "$app completed success"
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/146127108843" --jq '.status+" "+.conclusion' | grep -Fx 'completed success'
+          git diff --name-only "$old" "$app" -- services/backend/src | sort > "$RUNNER_TEMP/actual-backend"
+          printf '%s\n' services/backend/src/app/AdminUserRead.php services/backend/src/app/AuthApi.php services/backend/src/route/app.php | sort > "$RUNNER_TEMP/expected-backend"
+          cmp "$RUNNER_TEMP/actual-backend" "$RUNNER_TEMP/expected-backend"
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-preview-candidate
+          run-id: 47666019458
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accepted
+      - uses: actions/download-artifact@v4
+        with:
+          name: existing-test-release
+          run-id: 47663716635
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/old-package
+      - name: Build verified application-only incremental package
+        run: bash deploy/origin-test-incremental/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: existing-test-incremental-release
+          path: ${{ runner.temp }}/existing-test-incremental-release.tar.gz
+          retention-days: 2
+          if-no-files-found: error
+  origin-update:
+    needs: package
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/initial-homepage'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 12
+    steps:
+      - run: test "$RUNNER_NAME" = value-ecommerce-linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: existing-test-incremental-release
+          path: ${{ runner.temp }}/existing-test-incremental-${{ github.run_id }}
+      - name: Update only existing test application; preserve active database
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/existing-test-incremental-$GITHUB_RUN_ID"
+          trap 'rm -rf "$d"' EXIT
+          mkdir "$d/package"
+          tar -xzf "$d/existing-test-incremental-release.tar.gz" --no-same-owner -C "$d/package"
+          (cd "$d/package" && sha256sum -c SHA256SUMS >/dev/null)
+          test "$(cat "$d/package/REVISION")" = "$GITHUB_SHA"
+          bash "$d/package/update.sh" "$d/package"
