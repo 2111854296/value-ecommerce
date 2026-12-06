@@ -293,6 +293,14 @@ try{
   await editor.getByRole('button',{name:'保存草稿',exact:true}).click();
   await editor.getByText('SKU规格组合重复，请调整SKU 2',{exact:true}).waitFor();
   await editor.getByRole('combobox',{name:'SKU 2 规格组 1',exact:true}).selectOption('1');
+  await editor.getByRole('button',{name:'生成全部规格组合',exact:true}).click();
+  assert.equal(await editor.getByLabel('SKU编码 2',{exact:true}).inputValue(),'BROWSER-DRAFT-B');
+  assert.equal(await editor.getByLabel('目录价格 2',{exact:true}).inputValue(),'999999999999.99');
+  await editor.getByRole('checkbox',{name:'选择 SKU 1',exact:true}).check();
+  await editor.getByLabel('批量设置值',{exact:true}).fill('12.50');
+  await editor.getByRole('button',{name:'应用至选中 SKU',exact:true}).click();
+  assert.equal(await editor.getByLabel('目录价格 1',{exact:true}).inputValue(),'12.50');
+  assert.equal(await editor.getByLabel('目录价格 2',{exact:true}).inputValue(),'999999999999.99');
   await editor.getByRole('button',{name:'管理商品图片',exact:true}).click();
   // Observe the actual browser fetch at its call site, not an inspector cache
   // or a synthetic response. Record only non-sensitive metadata, never body bytes.

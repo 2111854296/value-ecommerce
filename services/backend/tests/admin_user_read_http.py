@@ -24,6 +24,10 @@ profile=root+'/profile?public_id=ci-no-role'
 a=login('admin','admin')
 m=login('provider-test-merchant','merchant','ci-shop-a')
 req(root,401);req(profile,401);req(root,403,m);req(profile,403,m)
+tiers=root+'/tiers'
+req(tiers,401);req(tiers,403,m)
+for q in ['page=0','page_size=101','keyword=','merchant_id=101','role=platform-admin','keyword[]=a']:
+    req(tiers+'?'+q,422,a)
 for q in ['page=0','page_size=101','status=-1','status=256','keyword=','role=platform-admin','merchant_id=101','phone_e164=x','public_id=ci-admin','keyword[]=a']:
     req(root+'?'+q,422,a)
 req(root+'/profile',422,a)
@@ -31,7 +35,7 @@ req(profile+'&page=1',422,a)
 legacy=req('admin/users? page_size=1'.replace(' ',''),200,a)
 assert set(legacy['items'][0])=={'public_id','status','created_at'}
 if os.environ.get('VALUE_CI_USE_V2')!='1':
-    req(root,503,a);req(profile,503,a)
+    req(root,503,a);req(profile,503,a);req(tiers,503,a)
     print('Admin user expanded read legacy schema: safe 503; original list unchanged')
     raise SystemExit(0)
 def search(q):
@@ -64,6 +68,11 @@ assert search({'page':10000,'page_size':1})['items']==[]
 d=req(profile,200,a)
 assert d['record']==u and len(d['membership_records'])==2 and len(d['labels'])==1 and len(d['security_events'])==1 and not d['truncated']
 assert d['membership_records'][0]['tier_name']=='CI Draft Tier'
+level=req(tiers+'?'+urllib.parse.urlencode({'keyword':'CI Draft Tier'}),200,a)
+assert level['total']==1 and level['items'][0]['tier_name']=='CI Draft Tier'
+assert level['items'][0]['record_count']=='2' and level['items'][0]['status']=='draft'
+assert set(level['items'][0])=={'id','tier_code','tier_name','description','sort_order','status','created_at','updated_at','record_count'}
+assert req(tiers+'?keyword=definitely-no-tier',200,a)['items']==[]
 assert d['labels'][0]['label_name']=='CI Label'
 assert d['security_events']==[{'event_kind':'synthetic_login','outcome':'success','channel':'synthetic','created_at':'2026-01-02 03:04:05'}]
 assert d['record']['created_at']!=d['security_events'][0]['created_at']

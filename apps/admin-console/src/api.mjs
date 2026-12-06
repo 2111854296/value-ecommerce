@@ -20,4 +20,5 @@ Object.assign(livePages,{"finance-2":["admin/reconciliation-drafts","未验证�
 
 Object.assign(livePages,{"merchants-3":["admin/stores","门店管理"],"products-1":["admin/products","商品管理"]});
 
-export const pagePermission=key=>livePages[key]?.[0].replace('/','-');
+Object.assign(livePages,{"users-2":["admin/users/v2/tiers","会员等级"],"users-3":["admin/users/v2","账户详情"]});
+export const pagePermission=key=>['users-2','users-3'].includes(key)?'admin-users':livePages[key]?.[0].replace('/','-');

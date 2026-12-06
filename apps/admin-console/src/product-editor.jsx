@@ -1,14 +1,15 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Button,Card,Space,Spin,Table,Tag} from 'antd';
 import {api} from './api.mjs';
-import {blankDetail,hydrateExtensions,serializeExtensions} from './product-extensions.mjs';
-import {ProductAttributes,ProductOptions,SkuExtension} from './product-extension-fields.jsx';
+import {hydrateExtensions,serializeExtensions} from './product-extensions.mjs';
+import {ProductAttributes,ProductOptions} from './product-extension-fields.jsx';
+import {blankSku} from './sku-matrix.mjs';
+import {SkuMatrix} from './sku-matrix.jsx';
 import {hydrateMedia,serializeMedia} from './product-media.mjs';
 import {ProductMedia} from './product-media-fields.jsx';
 import {ProductPublication} from './product-publication.jsx';
 
 const root='admin/products/v2/drafts';
-const blankSku=(options=[])=>({sku_code:'',spec_label:'',price:'',list_price:'',imageKey:'',detail:{...blankDetail(),selected:options.map(()=>'')}});
 const blank=()=>({merchant_public_id:'',category_id:'',platform_category_id:'',brand_id:'',name:'',subtitle:'',summary:'',unit_name:'',attributes:null,mediaForm:null,specEnabled:false,options:[],skus:[blankSku()]});
 const errorText=e=>e.status===503?'商品草稿服务暂不可用（数据库或接口未就绪）':e.status===404?'记录不存在或不可访问':e.status===403?'没有商品草稿权限':e.status===409?({VERSION_CONFLICT:'草稿版本已变化，请保留输入并重新打开最新草稿',DRAFT_EXISTS:'已有草稿，请从草稿列表重新打开',SKU_CODE_CONFLICT:'SKU编码已存在',SPU_CODE_CONFLICT:'SPU编码已存在',ATTRIBUTES_REQUIRED:'已有扩展属性，请重新打开最新草稿',SPECIFICATIONS_REQUIRED:'已有规格配置，请重新打开最新草稿',MEDIA_REQUIRED:'已有图片关联，请重新打开最新草稿',MEDIA_NOT_AVAILABLE:'图片资源不存在或不属于当前商家，请重新选择',PREFILL_INCOMPLETE:'正式商品资料超出编辑上限或规格、图片关联不完整，已阻止保存，请先核对原商品资料',IDEMPOTENCY_CONFLICT:'请求编号冲突，请核对草稿列表'}[e.message]||'保存冲突，请核对最新草稿'):e.status===422?'请核对必填字段、分类、规格和金额格式':'请求失败，请重试';
 const money=/^(0|[1-9][0-9]{0,11})\.[0-9]{2}$/;
@@ -65,7 +66,6 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
  },[merchant,token,onExpired,tenantRetry]);
  function change(next){if(saving.current||uncertain||consumed||publicationBusy)return;setForm(next);setChanged(true);setSuccess('');setError('');onDirty(true);}
  function field(key,value){change({...form,[key]:value});}
- function skuAt(i,key,value){change({...form,skus:form.skus.map((s,n)=>n===i?{...s,[key]:value}:s)});}
  async function save(e){
   e.preventDefault();if(saving.current||blocked||consumed||publicationBusy||!form||!tenantReady)return;
   const selected=(items,v)=>items.some(x=>x.value===v);
@@ -99,7 +99,8 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
   {!form?!error&&<Card><Spin/> 正在读取商品资料</Card>:<form onSubmit={save}>
    {blocked&&<Alert type="warning" message="SKU记录超过100条，禁止截断保存。"/>}
    {route.mode==='edit'&&!draft&&<Alert type="warning" message="已读取正式商品当前支持的基础资料、扩展属性、规格及图片关联。历史图片需通过授权接口读取，缺失资源会提示错误；保存仅生成草稿，不会发布。"/>}
-   <Card title="基础资料" extra={<span>{draft?'草稿 '+draft+' · 版本 '+revision:'尚未保存'}</span>}>
+   <nav className="editor-nav" aria-label="商品编辑分区">{[['catalog-basic','基础信息'],['catalog-spec','规格与价格'],['catalog-media','商品图片']].map(([id,label])=><Button key={id} htmlType="button" onClick={()=>document.getElementById(id)?.scrollIntoView({block:'start'})}>{label}</Button>)}</nav>
+   <div id="catalog-basic" className="editor-section"><Card title="基础资料" extra={<span>{draft?'草稿 '+draft+' · 版本 '+revision:'尚未保存'}</span>}>
     <fieldset disabled={disabled} className="editor-grid">
      <Option label="所属商家" value={merchant} onChange={v=>{if(v===merchant)return;if(form.mediaForm&&!window.confirm('切换商家将清除当前草稿图片关联，已上传文件仍保留在原商家。确认？'))return;change({...form,merchant_public_id:v,category_id:'',brand_id:'',mediaForm:null,skus:form.skus.map(s=>({...s,imageKey:''}))});}} items={all.merchant} disabled={route.mode!=='new'||!!draft} required/>
      <Option label="商家分类" value={form.category_id} onChange={v=>field('category_id',v)} items={tenantReady?tenant.category:[]} disabled={!tenantReady} required/>
@@ -110,18 +111,13 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,save
     </fieldset>
    </Card>
    <ProductAttributes form={form} change={change} disabled={disabled}/>
+   </div><div id="catalog-spec" className="editor-section">
    <ProductOptions form={form} change={change} disabled={disabled}/>
-   <Card title="多规格 SKU" extra={<Button disabled={disabled||form.skus.length>=100} onClick={()=>change({...form,skus:[...form.skus,blankSku(form.options)]})}>增加 SKU</Button>}>
-    <p>金额必须输入精确两位小数，例如 12.50；目录价格不代表成交价。</p>
-    <fieldset disabled={disabled} className="editor-skus">
-     {form.skus.map((sku,i)=><div className="editor-sku" key={i}><div className="editor-sku-head"><strong>SKU {i+1}{sku.id?' · 已有编号 '+sku.id:''}</strong><Button disabled={disabled||form.skus.length===1||!!sku.id} onClick={()=>change({...form,skus:form.skus.filter((_,n)=>n!==i)})}>移除 SKU {i+1}</Button></div><div className="editor-grid">
-      {[['SKU编码','sku_code',64,true],['规格名称','spec_label',255,false],['目录价格','price',15,true],['标价','list_price',15,false]].map(([label,key,max,required])=><label className="editor-field" key={key}>{label} {i+1}<input value={sku[key]||''} onChange={e=>skuAt(i,key,e.target.value)} maxLength={max} required={required} inputMode={key==='price'||key==='list_price'?'decimal':'text'}/></label>)}
-      {form.specEnabled&&<SkuExtension sku={sku} index={i} options={form.options} onChange={detail=>skuAt(i,'detail',detail)}/>}
-     </div></div>)}
-    </fieldset>
-   </Card>
+   <SkuMatrix form={form} change={change} disabled={disabled}/>
+   </div>
+   <div id="catalog-media" className="editor-section">
    <ProductMedia key={merchant||'none'} form={form} change={change} token={token} onExpired={onExpired} disabled={disabled||!tenantReady} canEnable={!form.product_id}/>
-   <Card><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||consumed||publicationBusy||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button aria-label="取消" autoInsertSpace={false} htmlType="button" disabled={busy} onClick={onBack}>取消</Button></Space></Card>
+   </div><Card className="editor-actions"><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||consumed||publicationBusy||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button aria-label="取消" autoInsertSpace={false} htmlType="button" disabled={busy} onClick={onBack}>取消</Button></Space></Card>
   </form>}
   {form&&draft&&revision&&<ProductPublication key={draft+':'+revision+':'+String(changed)} token={token} merchant={merchant} draft={draft} revision={revision} disabled={changed||busy||uncertain||blocked} onExpired={onExpired} onBusy={setPublicationBusy} onConsumed={()=>{setConsumed(true);onDirty(false);}}/>}
  </section>;

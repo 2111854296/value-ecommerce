@@ -16,6 +16,23 @@ final class AdminUserRead
         if ((!is_string($v)&&!is_int($v))||!preg_match('/\A(?:0|[1-9][0-9]{0,4})\z/D',(string)$v)||(int)$v<$min||(int)$v>$max) throw new InvalidArgumentException('INVALID_REQUEST');
         return (int)$v;
     }
+    public static function tiers(PDO $db,array $query): array
+    {
+        if (!$db->inTransaction()) throw new \LogicException('Transaction required');
+        if (array_diff(array_keys($query),['page','page_size','keyword'])!==[]) throw new InvalidArgumentException('INVALID_REQUEST');
+        $page=self::number($query['page']??'1',1,10000);
+        $size=self::number($query['page_size']??'20',1,100);
+        $where=' WHERE 1=1';$args=[];
+        if (array_key_exists('keyword',$query)) {
+            $k=$query['keyword'];
+            if (!is_string($k)||!preg_match('/\A[^\p{C}]{1,120}\z/uD',$k)||trim($k)!==$k||trim($k)==='') throw new InvalidArgumentException('INVALID_REQUEST');
+            $where.=' AND (t.tier_code=? OR LOCATE(?,t.tier_name)>0)';$args=[$k,$k];
+        }
+        $total=(int)self::q($db,'SELECT COUNT(*) FROM membership_tiers t'.$where,$args)->fetchColumn();
+        $sql='SELECT CAST(t.id AS CHAR) AS id,t.tier_code,t.tier_name,t.description,CAST(t.sort_order AS CHAR) AS sort_order,t.status,t.created_at,t.updated_at,CAST((SELECT COUNT(*) FROM membership_records r WHERE r.tier_id=t.id) AS CHAR) AS record_count FROM membership_tiers t';
+        $rows=self::q($db,$sql.$where.' ORDER BY t.sort_order,t.id LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args)->fetchAll();
+        return ['items'=>$rows,'total'=>$total,'page'=>$page,'page_size'=>$size];
+    }
     public static function read(PDO $db,array $query,bool $detail): array
     {
         if (array_diff(array_keys($query),$detail?['public_id']:['page','page_size','keyword','status'])!==[]) throw new InvalidArgumentException('INVALID_REQUEST');

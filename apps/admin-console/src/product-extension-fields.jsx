@@ -18,7 +18,7 @@ export function ProductOptions({form,change,disabled}){
  const edit=(index,next)=>change({...form,options:form.options.map((o,i)=>i===index?next:o)});
  return <Card title="规格组配置" extra={form.specEnabled?<Button disabled={disabled||form.options.length>=8} onClick={()=>change(addGroup(form))}>增加规格组</Button>:<Button disabled={disabled} onClick={()=>change({...form,specEnabled:true})}>填写规格及物理属性</Button>}>
  {!form.specEnabled?<p className="product-detail-note">启用后可为每条 SKU 填写条码、重量尺寸及规格组合。</p>:<fieldset disabled={disabled} className="editor-skus">
- <p>最多8组，每组最多50个值。只保存实际选择的组合，不自动生成全部 SKU。不需要规格组时可只填物理属性。</p>
+ <p>最多8组，每组最多50个值。填写规格值后可在下方一键生成缺少的SKU组合；无需多规格时可只填物理属性。</p>
  {form.options.map((o,i)=><div className="editor-sku" key={i}><div className="editor-sku-head"><strong>规格组 {i+1}</strong><Button disabled={disabled} onClick={()=>{if(confirmRemoval('移除规格组 '+(i+1)+'，同时移除该组的SKU选择？'))change(removeGroup(form,i));}}>移除规格组 {i+1}</Button></div>
  <label className="editor-field">规格组名称 {i+1}<input aria-label={'规格组名称 '+(i+1)} value={o.option_name} maxLength={100} required onChange={e=>edit(i,{...o,option_name:e.target.value})}/></label>
  <div className="editor-grid editor-values">{o.values.map((v,n)=><div className="editor-field" key={n}><label className="editor-field">规格值 {i+1}.{n+1}<input aria-label={'规格值 '+(i+1)+'.'+(n+1)} required maxLength={120} value={v} onChange={e=>edit(i,{...o,values:o.values.map((item,j)=>j===n?e.target.value:item)})}/></label><Button disabled={disabled||o.values.length<=1} onClick={()=>{if(confirmRemoval('移除规格值 '+(i+1)+'.'+(n+1)+'？关联SKU须重新选择。'))change(removeValue(form,i,n));}}>移除规格值 {i+1}.{n+1}</Button></div>)}</div>

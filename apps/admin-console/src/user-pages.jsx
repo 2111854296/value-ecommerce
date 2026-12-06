@@ -9,7 +9,7 @@ const field=(label,key)=>({title:label,dataIndex:key,render:text});
 const listFields=[['用户编号','public_id'],['昵称','nickname'],['展示姓名','display_name'],['手机号（脱敏）','phone_masked'],['邮箱（脱敏）','email_masked'],['最新会员记录等级','latest_membership_tier_name'],['会员记录状态','latest_membership_record_status'],['关联订单记录数','order_count'],['标签数','label_count'],['注册渠道','registration_channel'],['注册时间','created_at'],['最近登录','last_login_at']];
 const baseFields=[['用户编号','public_id'],['创建时间','created_at']];
 const detailFields=[['用户编号','public_id'],['昵称','nickname'],['展示姓名','display_name'],['手机号（脱敏）','phone_masked'],['邮箱（脱敏）','email_masked'],['手机核验时间','phone_verified_at'],['邮箱核验时间','email_verified_at'],['注册渠道','registration_channel'],['注册时间','created_at'],['最近登录','last_login_at'],['资料更新时间','updated_at'],['注销时间','closed_at'],['语言地区','locale'],['时区','timezone_name']];
-export function UserList({route,filters,onFilters,onPage,onOpen,token,onExpired}){
+export function UserList({route,filters,onFilters,onPage,onOpen,token,onExpired,accountMode=false}){
  const [rows,setRows]=useState([]),[total,setTotal]=useState(0),[busy,setBusy]=useState(true),[error,setError]=useState(''),[legacy,setLegacy]=useState(false),[refresh,retry]=useState(0);
  const [keyword,setKeyword]=useState(filters.keyword),[state,setState]=useState(filters.status);
  const page=route?.page||1,size=route?.size||10;
@@ -29,8 +29,8 @@ export function UserList({route,filters,onFilters,onPage,onOpen,token,onExpired}
   })().catch(e=>{if(ctrl.signal.aborted)return;if(e.status===401||e.status===403){onExpired();return;}setTotal(0);setError(errorText(e));}).finally(()=>{if(!ctrl.signal.aborted)setBusy(false);});
   return()=>ctrl.abort();
  },[token,onExpired,page,size,filters.keyword,filters.status,refresh,onPage]);
- const columns=[...(legacy?baseFields:listFields).map(([l,k])=>field(l,k)),{title:'状态',dataIndex:'status',render:v=><Tag color={Number(v)===1?'green':'default'}>{status(v)}</Tag>},{title:'操作',key:'actions',fixed:'right',render:(_,r)=><Button type="link" aria-label={'查看用户详情 '+r.public_id} onClick={()=>onOpen(r.public_id,page,size)}>查看详情</Button>}];
- return <section className="user-workspace" data-testid="admin-user-list"><div className="head"><h1>用户列表</h1><Tag>真实 API · 只读</Tag></div>
+ const columns=[...(legacy?baseFields:listFields).map(([l,k])=>field(l,k)),{title:'状态',dataIndex:'status',render:v=><Tag color={Number(v)===1?'green':'default'}>{status(v)}</Tag>},{title:'操作',key:'actions',fixed:'right',render:(_,r)=><Button type="link" aria-label={'查看用户详情 '+r.public_id} onClick={()=>onOpen(r.public_id,page,size)}>{accountMode?'查看账户':'查看详情'}</Button>}];
+ return <section className="user-workspace" data-testid="admin-user-list"><div className="head"><h1>{accountMode?'账户详情 · 选择用户':'用户列表'}</h1><Tag>真实 API · 只读</Tag></div>
  <Card><form className="user-search" onSubmit={e=>{e.preventDefault();onFilters({keyword:keyword.trim(),status:state});}}>
  <label>关键词<Input aria-label="用户关键词" value={keyword} maxLength={120} placeholder="用户编号 / 昵称 / 展示姓名" disabled={legacy||busy} onChange={e=>setKeyword(e.target.value)}/></label>
  <label>账户状态<select aria-label="用户状态筛选" value={state} disabled={legacy||busy} onChange={e=>setState(e.target.value)}><option value="">全部</option><option value="1">启用</option><option value="0">未启用</option></select></label>
