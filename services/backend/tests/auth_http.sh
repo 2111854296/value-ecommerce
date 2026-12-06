@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # GitHub-hosted isolated CI service only.
+php -l services/backend/src/app/AdminCatalogRead.php
+php -l services/backend/src/route/app.php
 : "${DB_CONTAINER:?}" "${VALUE_DB_PORT:?}"
 for f in services/backend/database/migrations/*.sql; do docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < "$f"; done
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then bash services/backend/tests/apply_v2_candidates.sh; fi
