@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       index_sha: ${{ steps.package.outputs.index_sha }}
+      release_tool_sha: ${{ steps.package.outputs.release_tool_sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,11 +39,21 @@ jobs:
           set -euo pipefail
           python3 deploy/consumer-homepage/release.py verify apps/consumer-app/dist/build/h5
           index_sha=$(sha256sum apps/consumer-app/dist/build/h5/index.html | cut -d' ' -f1)
+          mkdir -p "$RUNNER_TEMP/consumer-homepage-release-tool"
+          cp deploy/consumer-homepage/release.py "$RUNNER_TEMP/consumer-homepage-release-tool/release.py"
+          release_tool_sha=$(sha256sum "$RUNNER_TEMP/consumer-homepage-release-tool/release.py" | cut -d' ' -f1)
           echo "index_sha=$index_sha" >> "$GITHUB_OUTPUT"
+          echo "release_tool_sha=$release_tool_sha" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: consumer-h5-homepage
           path: apps/consumer-app/dist/build/h5/
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consumer-homepage-release-tool
+          path: ${{ runner.temp }}/consumer-homepage-release-tool/release.py
           retention-days: 1
           if-no-files-found: error
 
@@ -53,12 +64,15 @@ jobs:
     timeout-minutes: 8
     steps:
       - name: Clear isolated artifact path
-        run: rm -rf "$RUNNER_TEMP/consumer-h5-homepage"
-      - uses: actions/checkout@v4
+        run: rm -rf "$RUNNER_TEMP/consumer-h5-homepage" "$RUNNER_TEMP/consumer-homepage-release-tool"
       - uses: actions/download-artifact@v4
         with:
           name: consumer-h5-homepage
           path: ${{ runner.temp }}/consumer-h5-homepage
+      - uses: actions/download-artifact@v4
+        with:
+          name: consumer-homepage-release-tool
+          path: ${{ runner.temp }}/consumer-homepage-release-tool
       - name: Confirm project origin and preserve managed site
         shell: bash
         run: |
@@ -82,9 +96,10 @@ jobs:
           exec 9>"$base/.publish.lock"
           flock -x -w 60 9
           test -d "$RUNNER_TEMP/consumer-h5-homepage"
+          echo "${{ needs.build.outputs.release_tool_sha }}  $RUNNER_TEMP/consumer-homepage-release-tool/release.py" | sha256sum -c -
           echo "${{ needs.build.outputs.index_sha }}  $RUNNER_TEMP/consumer-h5-homepage/index.html" | sha256sum -c -
-          python3 deploy/consumer-homepage/release.py verify "$RUNNER_TEMP/consumer-h5-homepage"
-          python3 deploy/consumer-homepage/release.py install "$RUNNER_TEMP/consumer-h5-homepage" "$GITHUB_SHA" "$base"
+          python3 "$RUNNER_TEMP/consumer-homepage-release-tool/release.py" verify "$RUNNER_TEMP/consumer-h5-homepage"
+          python3 "$RUNNER_TEMP/consumer-homepage-release-tool/release.py" install "$RUNNER_TEMP/consumer-h5-homepage" "$GITHUB_SHA" "$base"
 
   public-smoke:
     needs: [build, deploy-origin]
@@ -92,15 +107,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: consumer-h5-homepage
           path: ${{ runner.temp }}/consumer-h5-homepage
+      - uses: actions/download-artifact@v4
+        with:
+          name: consumer-homepage-release-tool
+          path: ${{ runner.temp }}/consumer-homepage-release-tool
       - name: Verify public HTTPS homepage and built assets
         run: |
           set -euo pipefail
-          python3 deploy/consumer-homepage/release.py public "$RUNNER_TEMP/consumer-h5-homepage" "${{ needs.build.outputs.index_sha }}"
+          echo "${{ needs.build.outputs.release_tool_sha }}  $RUNNER_TEMP/consumer-homepage-release-tool/release.py" | sha256sum -c -
+          python3 "$RUNNER_TEMP/consumer-homepage-release-tool/release.py" public "$RUNNER_TEMP/consumer-h5-homepage" "${{ needs.build.outputs.index_sha }}"
 
   rollback-origin:
     needs: [build, deploy-origin, public-smoke]
@@ -108,7 +127,12 @@ jobs:
     runs-on: [self-hosted, linux]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - name: Clear isolated release tool path
+        run: rm -rf "$RUNNER_TEMP/consumer-homepage-release-tool"
+      - uses: actions/download-artifact@v4
+        with:
+          name: consumer-homepage-release-tool
+          path: ${{ runner.temp }}/consumer-homepage-release-tool
       - name: Restore previous homepage after failed public verification
         shell: bash
         run: |
@@ -120,4 +144,5 @@ jobs:
           test ! -L "$base/.publish.lock"
           exec 9>"$base/.publish.lock"
           flock -x -w 60 9
-          python3 deploy/consumer-homepage/release.py rollback "$GITHUB_SHA" "${{ needs.build.outputs.index_sha }}" "$base"
+          echo "${{ needs.build.outputs.release_tool_sha }}  $RUNNER_TEMP/consumer-homepage-release-tool/release.py" | sha256sum -c -
+          python3 "$RUNNER_TEMP/consumer-homepage-release-tool/release.py" rollback "$GITHUB_SHA" "${{ needs.build.outputs.index_sha }}" "$base"
