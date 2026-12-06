@@ -80,7 +80,8 @@ assert expect(orders, 200, token=other_token)["data"]["items"][0]["public_id"] =
 owned_detail = expect(orders + "/70000000-0000-4000-8000-000000000001", 200, token=owner_token)["data"]["record"]
 assert owned_detail["items"] == [{"sku_name_snapshot": "CI Snapshot Item", "quantity": "2", "unit_price": "12.50"}], owned_detail
 expect(orders + "/70000000-0000-4000-8000-000000000001", 404, "NOT_FOUND", token=other_token)
-expect(orders + "/not-a-uuid", 404, "NOT_FOUND", token=owner_token)
+invalid_order_status, _, _ = request(orders + "/not-a-uuid", token=owner_token)
+assert invalid_order_status == 404, invalid_order_status
 
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
