@@ -53,7 +53,7 @@
       </view>
 
       <view class="features">
-        <HomeButton v-for="feature in features" :key="feature.label" class="feature" @click="feature.label === '商品商城' ? openTab(tabs[1]) : feature.label === '任务中心' ? openTab(tabs[3]) : openFeature(feature.label)">
+        <HomeButton v-for="feature in features" :key="feature.label" class="feature" @click="activateFeature(feature)">
           <view class="feature-icon"><HomeIcon :name="feature.icon" /></view>
           <text>{{ feature.label }}</text>
         </HomeButton>
@@ -176,6 +176,14 @@ const selectedCategory = ref(categories[0])
 const visibleProducts = computed(() => selectedCategory.value === categories[0]
   ? products
   : products.filter(product => product.category === selectedCategory.value))
+
+function activateFeature(feature) {
+  const routes = { 大牌点餐: '/pages/food/index', 本地生活: '/pages/local-life/index' }
+  if (feature.label === '商品商城') return openTab(tabs[1])
+  if (feature.label === '任务中心') return openTab(tabs[3])
+  if (routes[feature.label]) return uni.navigateTo({ url: routes[feature.label] })
+  openFeature(feature.label)
+}
 
 function openFeature(title, options = {}) {
   const params = [['title', title], ...Object.entries(options)]

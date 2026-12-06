@@ -14,6 +14,20 @@
       }
     },
     {
+      "path": "pages/food/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "大牌点餐"
+      }
+    },
+    {
+      "path": "pages/local-life/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "本地生活"
+      }
+    },
+    {
       "path": "pages/mall/index",
       "style": {
         "navigationStyle": "custom",
