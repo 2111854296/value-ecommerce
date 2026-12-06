@@ -1,0 +1,330 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Admin expanded catalog list",
+    "version": "0.1.0",
+    "description": "Platform admin only. All SKU record prices, not executable prices; inventory sums recorded rows only, no inference about unrecorded stock or available quantity. No raw image keys; legacy schema returns 503."
+  },
+  "paths": {
+    "/api/v1/admin/products/v2/expanded": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "merchant_public_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,36}$"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "platform_category_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "brand_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          {
+            "name": "review_status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read-only projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "total",
+                        "page",
+                        "page_size",
+                        "limit"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "merchant_public_id",
+                              "merchant_name",
+                              "name",
+                              "status",
+                              "spu_code",
+                              "subtitle",
+                              "product_kind",
+                              "unit_name",
+                              "review_status",
+                              "created_at",
+                              "updated_at",
+                              "published_at",
+                              "archived_at",
+                              "category_id",
+                              "category_name",
+                              "platform_category_id",
+                              "platform_category_name",
+                              "platform_parent_name",
+                              "platform_root_name",
+                              "brand_id",
+                              "catalog_brand_name",
+                              "has_cover",
+                              "sku_count",
+                              "catalog_price_min",
+                              "catalog_price_max",
+                              "inventory_row_count",
+                              "inventory_sku_count",
+                              "recorded_stock_quantity",
+                              "recorded_reserved_quantity"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "merchant_public_id": {
+                                "type": "string"
+                              },
+                              "merchant_name": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "integer"
+                              },
+                              "spu_code": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "subtitle": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "product_kind": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "unit_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "review_status": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "published_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "archived_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "category_id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$"
+                              },
+                              "category_name": {
+                                "type": "string"
+                              },
+                              "platform_category_id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$",
+                                "nullable": true
+                              },
+                              "platform_category_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "platform_parent_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "platform_root_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "brand_id": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{0,19}$",
+                                "nullable": true
+                              },
+                              "catalog_brand_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "has_cover": {
+                                "type": "integer",
+                                "enum": [
+                                  0,
+                                  1
+                                ],
+                                "description": "Nonempty recorded key only; does not establish a readable image."
+                              },
+                              "sku_count": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "catalog_price_min": {
+                                "type": "string",
+                                "pattern": "^[0-9]+\\.[0-9]{2}$",
+                                "nullable": true
+                              },
+                              "catalog_price_max": {
+                                "type": "string",
+                                "pattern": "^[0-9]+\\.[0-9]{2}$",
+                                "nullable": true
+                              },
+                              "inventory_row_count": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "inventory_sku_count": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "recorded_stock_quantity": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$",
+                                "nullable": true
+                              },
+                              "recorded_reserved_quantity": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

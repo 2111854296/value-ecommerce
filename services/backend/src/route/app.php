@@ -75,6 +75,7 @@ Route::get('api/v1/provider/region-detail', function (\think\Request $request) {
 Route::get('api/v1/provider/team-detail', function (\think\Request $request) { return \app\AuthApi::read($request,'provider-teams',true); });
 Route::get('api/v1/admin/products/v2', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',false,true); });
 Route::get('api/v1/admin/products/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',true,true); });
+Route::get('api/v1/admin/products/v2/expanded', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',false,false,false,false,true); });
 Route::get('api/v1/merchant/products/v2', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',false,true); });
 Route::get('api/v1/merchant/products/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',true,true); });
 Route::get('api/v1/admin/users/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users',true,true); });

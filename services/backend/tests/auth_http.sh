@@ -265,3 +265,26 @@ INSERT INTO team_members(provider_id,team_id,user_id) VALUES(@sp,@team,@a);
 SQL
 fi
 python3 ../tests/admin_user_business_http.py
+
+# Expanded admin catalog projection; isolated fixture after all legacy regressions.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+INSERT INTO products(merchant_id,category_id,name,spu_code,status,review_status,cover_key) VALUES
+(101,101,'CI Expanded %_ A','CI-EXPANDED-A',1,'draft','private/not-served.jpg'),
+(101,101,'CI Expanded B','CI-EXPANDED-B',0,'draft',NULL),
+(102,102,'CI Expanded C','CI-EXPANDED-C',1,'draft',NULL);
+SET @a=(SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-A');
+SET @b=(SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-B');
+SET @c=(SELECT id FROM products WHERE merchant_id=102 AND spu_code='CI-EXPANDED-C');
+INSERT INTO catalog_brands(merchant_id,brand_code,brand_name) VALUES(101,'CI-EXPANDED-BRAND','CI Expanded Brand');
+SET @brand=LAST_INSERT_ID();
+INSERT INTO product_catalog_links(merchant_id,product_id,platform_category_id,brand_id) VALUES(101,@a,703,@brand);
+INSERT INTO product_skus(merchant_id,product_id,sku_code,price,cost_price) VALUES
+(101,@a,'CI-EXPANDED-SKU-1',0.01,0.00),(101,@a,'CI-EXPANDED-SKU-2',999999999999.99,123.45),
+(102,@c,'CI-EXPANDED-SKU-3',1.20,NULL);
+SET @s=(SELECT id FROM product_skus WHERE merchant_id=101 AND sku_code='CI-EXPANDED-SKU-1');
+SET @t=(SELECT id FROM product_skus WHERE merchant_id=102 AND sku_code='CI-EXPANDED-SKU-3');
+INSERT INTO inventory(merchant_id,store_id,sku_id,quantity,reserved_quantity) VALUES(101,101,@s,0,0),(102,102,@t,8,2);
+SQL
+fi
+python3 ../tests/admin_catalog_read_http.py

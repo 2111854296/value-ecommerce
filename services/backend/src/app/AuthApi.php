@@ -180,7 +180,7 @@ final class AuthApi
         return self::ok(['items'=>$rows,'limit'=>$size,'page'=>$page,'page_size'=>$size,'total'=>$total]);
     }
 
-    public static function read(Request $request, string $kind, bool $detail=false, bool $v2Catalog=false, bool $expandedUser=false, bool $userBusiness=false): Response
+    public static function read(Request $request, string $kind, bool $detail=false, bool $v2Catalog=false, bool $expandedUser=false, bool $userBusiness=false, bool $expandedCatalog=false): Response
     {
         try {
             $db=self::db(); $s=self::session($db,$request);
@@ -203,6 +203,16 @@ final class AuthApi
                     $db->rollBack();return self::error('INVALID_REQUEST',422);
                 } catch (\DomainException $e) {
                     $db->rollBack();return self::error('NOT_FOUND',404);
+                }
+            }
+            if ($expandedCatalog) {
+                if ($kind!=='admin-products'||$s['portal']!=='admin'||$merchant!==null||$detail) return self::error('FORBIDDEN',403);
+                $db->beginTransaction();
+                try {
+                    $data=AdminCatalogRead::read($db,$request->get());
+                    $db->commit();return self::ok($data);
+                } catch (\InvalidArgumentException $e) {
+                    $db->rollBack();return self::error('INVALID_REQUEST',422);
                 }
             }
             if ($v2Catalog) return self::catalogV2($db,$request,$kind,$merchant,$detail);
