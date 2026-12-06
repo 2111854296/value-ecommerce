@@ -116,3 +116,9 @@ Route::get('api/v1/merchant/products/v2/drafts/options', function (\think\Reques
 Route::post('api/v1/merchant/products/v2/images/upload', function (\think\Request $request) { return \app\AuthApi::merchantCatalogImage($request,'upload'); });
 Route::get('api/v1/merchant/products/v2/images', function (\think\Request $request) { return \app\AuthApi::merchantCatalogImage($request,'list'); });
 Route::get('api/v1/merchant/products/v2/images/content', function (\think\Request $request) { return \app\AuthApi::merchantCatalogImage($request,'content'); });
+require_once dirname(__DIR__) . '/app/MerchantCatalogReviewCandidate.php';
+Route::get('api/v1/merchant/products/v2/review-candidates', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'merchant','list'); });
+Route::get('api/v1/merchant/products/v2/review-candidates/detail', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'merchant','detail'); });
+Route::post('api/v1/merchant/products/v2/review-candidates/submit', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'merchant','submit'); });
+Route::get('api/v1/admin/products/v2/review-candidates', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'admin','list'); });
+Route::get('api/v1/admin/products/v2/review-candidates/detail', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'admin','detail'); });

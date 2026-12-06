@@ -609,6 +609,43 @@ final class AuthApi
         }
     }
 
+    // Review intake candidate only; no decision, receipt or catalog write.
+    public static function merchantCatalogReview(Request $request,string $portal,string $action): Response
+    {
+        try {
+            $db=self::db();$db->beginTransaction();
+            $s=self::session($db,$request);
+            if (!$s) {$db->rollBack();return self::error('UNAUTHENTICATED',401);}
+            if ($s['portal']!==$portal||($portal==='merchant'&&$s['merchant_id']===null)||($portal==='admin'&&$s['merchant_id']!==null)) {$db->rollBack();return self::error('FORBIDDEN',403);}
+            if ($portal==='merchant') {
+            $actor=self::query($db,"SELECT CAST(u.id AS CHAR) FROM auth_sessions s JOIN users u ON u.id=s.user_id AND u.status=1 JOIN merchant_members mm ON mm.user_id=u.id AND mm.merchant_id=s.merchant_id JOIN roles r ON r.id=mm.role_id AND r.scope='merchant' AND r.code='merchant-owner' JOIN merchants m ON m.id=mm.merchant_id AND m.status=1 WHERE s.token_hash=? AND s.portal='merchant' AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",[$s['token_hash']])->fetchColumn();
+            } else {
+            $actor=self::query($db,"SELECT CAST(u.id AS CHAR) FROM auth_sessions s JOIN users u ON u.id=s.user_id AND u.status=1 JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id AND r.scope='platform' AND r.code='platform-admin' WHERE s.token_hash=? AND s.portal='admin' AND s.merchant_id IS NULL AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",[$s['token_hash']])->fetchColumn();
+            }
+            if ($actor===false) {$db->rollBack();return self::error('FORBIDDEN',403);}
+            if (getenv('VALUE_CI_MERCHANT_REVIEWS')!=='1'||getenv('VALUE_CI_MERCHANT_DRAFTS')!=='1'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('VALUE_CI_USE_V2')!=='1') {$db->rollBack();return self::error('MERCHANT_REVIEWS_DISABLED',503);}
+            $merchant=$portal==='merchant'?(string)$s['merchant_id']:null;
+            if ($action==='submit') {
+                if ($merchant===null||$request->get()!==[]) throw new \InvalidArgumentException('INVALID_REQUEST');
+                $data=MerchantCatalogReviewCandidate::submit($db,$merchant,(string)$actor,$request->getContent());
+            } else $data=MerchantCatalogReviewCandidate::read($db,$request->get(),$merchant,$action==='detail');
+            $db->commit();return self::ok($data);
+        } catch (\InvalidArgumentException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('INVALID_REQUEST',422);
+        } catch (\DomainException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return match($e->getMessage()) {
+                'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'VERSION_CONFLICT','IDEMPOTENCY_CONFLICT','REVIEW_CANDIDATE_EXISTS'=>self::error($e->getMessage(),409),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
+        } catch (\Throwable $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function saveCatalogDraft(Request $request): Response
     {
         try {
