@@ -5,7 +5,7 @@ namespace app;
 use PDO;
 use DomainException;
 
-// Internal classification-only candidate. No HTTP route, session issuance,
+// Internal classification and additive media candidate. No HTTP route, session issuance,
 // general product publication or deployment. Caller must authenticate the
 // actor and obtain approval before invoking; a role alone is not approval.
 final class CatalogMediaRoleOperation
@@ -22,10 +22,20 @@ final class CatalogMediaRoleOperation
 
     public static function execute(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key): array
     {
+        return self::executeMode($db,$actor,$merchant,$product,$draft,$revision,$expected,$key,false);
+    }
+
+    public static function executeAdditive(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key): array
+    {
+        return self::executeMode($db,$actor,$merchant,$product,$draft,$revision,$expected,$key,true);
+    }
+
+    private static function executeMode(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key,bool $additive): array
+    {
         if ($db->inTransaction()) throw new \LogicException('Operation owns transaction');
         foreach ([$actor,$merchant,$product,$draft,$revision] as $id) self::id($id);
         if (!preg_match('/\A[0-9a-f]{64}\z/D',$expected)||!preg_match('/\A[A-Za-z0-9_-]{16,64}\z/D',$key)) self::fail('INVALID_REQUEST');
-        $hash=hash('sha256',json_encode(['media-role-v1',$actor,$merchant,$product,$draft,$revision,$expected],JSON_THROW_ON_ERROR));
+        $hash=hash('sha256',json_encode([$additive?'media-additive-v1':'media-role-v1',$actor,$merchant,$product,$draft,$revision,$expected],JSON_THROW_ON_ERROR));
         $db->beginTransaction();
         try {
             // Serialize actor requests, recheck active platform role before replay.
@@ -39,11 +49,11 @@ final class CatalogMediaRoleOperation
                 $db->commit();
                 return $result;
             }
-            $after=CatalogMediaRoleCandidate::applyDraft($db,$merchant,$product,$draft,$revision,$expected);
+            $after=CatalogMediaRoleCandidate::applyDraft($db,$merchant,$product,$draft,$revision,$expected,$additive);
             $fingerprint=$after['fingerprint'];
             self::q($db,'INSERT INTO catalog_media_role_operations(merchant_id,product_id,draft_id,revision,actor_user_id,request_key,request_hash,before_fingerprint,after_fingerprint) VALUES (?,?,?,?,?,?,?,?,?)',[$merchant,$product,$draft,$revision,$actor,$key,$hash,$expected,$fingerprint]);
             $operation=$db->lastInsertId();
-            self::q($db,"INSERT INTO platform_audit_event_records(actor_user_id,event_key,resource_kind,resource_reference,action_code,outcome_code,detail_hash,correlation_key) VALUES (?,?,'catalog_media_role_operation',?,'apply_roles','success',?,?)",[$actor,hash('sha256','catalog-media-role:'.$actor.':'.$key),$operation,$hash,$key]);
+            self::q($db,"INSERT INTO platform_audit_event_records(actor_user_id,event_key,resource_kind,resource_reference,action_code,outcome_code,detail_hash,correlation_key) VALUES (?,?,'catalog_media_role_operation',?,?,'success',?,?)",[$actor,hash('sha256','catalog-media-role:'.$actor.':'.$key),$operation,$additive?'apply_additive':'apply_roles',$hash,$key]);
             $db->commit();
             return ['operation_id'=>$operation,'after_fingerprint'=>$fingerprint,'replayed'=>false];
         } catch (\Throwable $e) {

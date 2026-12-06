@@ -72,10 +72,10 @@ final class CatalogMediaRoleCandidate
     }
 
     // Bind to the latest saved draft, not a caller-provided classification plan.
-    // This candidate only supports role/order changes to existing image rows.
-    // Anything requiring new/deleted rows, changed alt text, cover or SKU edits
-    // must go through a future approved publication transaction.
-    public static function applyDraft(PDO $db,string $merchant,string $product,string $draft,string $revision,string $expected): array
+    // Default mode remains classification-only. Additive mode can introduce
+    // registered images and explicitly replace associations, but never deletes
+    // rows, clears an existing association or edits existing row alt text.
+    public static function applyDraft(PDO $db,string $merchant,string $product,string $draft,string $revision,string $expected,bool $additive=false): array
     {
         if (!$db->inTransaction()) throw new \LogicException('Transaction required');
         if (self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()===false) self::fail('NOT_FOUND');
@@ -99,11 +99,21 @@ final class CatalogMediaRoleCandidate
             if (($skus['s:'.$sku['id']]??null)!==$sku['sku_code']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
         }
         $media=CatalogDraftInput::media(json_decode(json_encode($payload['media'],JSON_THROW_ON_ERROR),false,16,JSON_THROW_ON_ERROR),$payload['skus']);
-        if ($media['cover_key']!==$state['product']['cover_key']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+        $newCover=$media['cover_key'];
+        $oldCover=$state['product']['cover_key'];
+        $keys=[];$skuUpdates=[];$insertions=[];
+        if ($newCover!==$oldCover) {
+            if (!$additive||$newCover===null||!str_starts_with($newCover,'catalog-images/')) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+            $keys[$newCover]=true;
+        }
         $skuImages=[];
         foreach ($media['sku_images'] as $r) $skuImages['s:'.$r['sku_code']]=$r['object_key'];
         foreach ($state['skus'] as $sku) {
-            if (($skuImages['s:'.$sku['sku_code']]??null)!==$sku['image_key']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+            $new=$skuImages['s:'.$sku['sku_code']]??null;
+            if ($new!==$sku['image_key']) {
+                if (!$additive||$new===null||!str_starts_with($new,'catalog-images/')) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+                $keys[$new]=true;$skuUpdates[]=[$new,$sku['id']];
+            }
         }
         $remaining=$state['images'];
         $plan=['gallery'=>[],'detail'=>[]];
@@ -111,6 +121,14 @@ final class CatalogMediaRoleCandidate
             foreach ($media[$role] as $item) {
                 $matches=array_filter($remaining,static fn($r)=>$r['object_key']===$item['object_key']&&$r['alt_text']===$item['alt_text']);
                 // Do not guess identity if multiple existing rows match.
+                if (count($matches)===0&&$additive&&str_starts_with($item['object_key'],'catalog-images/')) {
+                    // A new row may not masquerade as an existing row with changed alt text.
+                    foreach ($remaining as $r) if ($r['object_key']===$item['object_key']) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
+                    $keys[$item['object_key']]=true;
+                    $insertions[]=['role'=>$role,'index'=>count($plan[$role]),'item'=>$item];
+                    $plan[$role][]=null;
+                    continue;
+                }
                 if (count($matches)!==1) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
                 $i=array_key_first($matches);
                 $plan[$role][]=$remaining[$i]['id'];
@@ -118,6 +136,34 @@ final class CatalogMediaRoleCandidate
             }
         }
         if ($remaining!==[]) self::fail('MEDIA_DRAFT_INCOMPATIBLE');
-        return self::apply($db,$merchant,$product,$expected,$plan);
+        if (!$additive) return self::apply($db,$merchant,$product,$expected,$plan);
+        // Validate all new registered references before any mutation. Validate
+        // old associations before replacing them, so no corrupt legacy source
+        // is silently discarded. Caller rolls back on every exception.
+        foreach (array_keys($keys) as $key) {
+            CatalogImageUpload::checkedBytes(CatalogImageUpload::registered($db,$merchant,$key,true));
+        }
+        $oldKeys=[];
+        if ($oldCover!==null) $oldKeys[$oldCover]=true;
+        foreach ($state['skus'] as $sku) if ($sku['image_key']!==null) $oldKeys[$sku['image_key']]=true;
+        foreach ($state['images'] as $row) $oldKeys[$row['object_key']]=true;
+        foreach (array_keys($oldKeys) as $key) {
+            if (str_starts_with($key,'catalog-images/')) {
+                CatalogImageUpload::checkedBytes(CatalogImageUpload::registered($db,$merchant,$key,true));
+            } elseif (str_starts_with($key,'demo-products/')) {
+                CatalogImageUpload::legacyContent($db,$merchant,$product,$key);
+            } else self::fail('MEDIA_NOT_AVAILABLE');
+        }
+        foreach ($insertions as $r) {
+            $item=$r['item'];
+            self::q($db,"INSERT INTO product_media(merchant_id,product_id,media_kind,object_key,alt_text,image_role,sort_order) VALUES (?,?,'image',?,?,?,?)",[$merchant,$product,$item['object_key'],$item['alt_text'],$r['role'],$r['index']+1]);
+            $plan[$r['role']][$r['index']]=$db->lastInsertId();
+        }
+        // Reuse classification validation on the enlarged locked set.
+        $enlarged=self::snapshot($db,$merchant,$product);
+        self::apply($db,$merchant,$product,$enlarged['fingerprint'],$plan);
+        if ($newCover!==$oldCover) self::q($db,'UPDATE products SET cover_key=? WHERE merchant_id=? AND id=?',[$newCover,$merchant,$product]);
+        foreach ($skuUpdates as [$key,$id]) self::q($db,'UPDATE product_skus SET image_key=? WHERE merchant_id=? AND product_id=? AND id=?',[$key,$merchant,$product,$id]);
+        return self::snapshot($db,$merchant,$product);
     }
 }
