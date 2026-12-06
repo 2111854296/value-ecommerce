@@ -290,3 +290,23 @@ INSERT INTO inventory(merchant_id,store_id,sku_id,quantity,reserved_quantity) VA
 SQL
 fi
 python3 ../tests/admin_catalog_read_http.py
+# Extended product detail: reuse only the dedicated catalog fixtures.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+SET @a=(SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-A');
+SET @s=(SELECT id FROM product_skus WHERE merchant_id=101 AND sku_code='CI-EXPANDED-SKU-1');
+UPDATE products SET barcode='0000123',manufacturer_name='Synthetic Maker',shipping_mode='draft' WHERE id=@a;
+UPDATE product_skus SET barcode='0000456',weight_grams=0,length_mm=4294967295 WHERE id=@s;
+INSERT INTO product_parameters(merchant_id,product_id,parameter_name,parameter_value) VALUES(101,@a,'CI Material','Synthetic cotton');
+INSERT INTO product_options(merchant_id,product_id,option_name) VALUES(101,@a,'CI Colour');
+SET @opt=LAST_INSERT_ID();
+INSERT INTO product_option_values(merchant_id,product_id,option_id,value_label) VALUES(101,@a,@opt,'Blue');
+SET @val=LAST_INSERT_ID();
+INSERT INTO product_sku_option_values(merchant_id,product_id,sku_id,option_id,option_value_id) VALUES(101,@a,@s,@opt,@val);
+INSERT INTO product_media(merchant_id,product_id,media_kind,object_key,alt_text) VALUES(101,@a,'image','private/detail-hidden.jpg','Synthetic detail');
+INSERT INTO shipping_templates(merchant_id,template_code,revision,template_name,charge_basis,currency_code,actor_user_id) VALUES(101,'CI-DETAIL-SHIP',1,'Synthetic Template','weight','CNY',101);
+SET @template=LAST_INSERT_ID();
+INSERT INTO product_shipping_templates(merchant_id,product_id,template_id) VALUES(101,@a,@template);
+SQL
+fi
+python3 ../tests/admin_catalog_detail_http.py

@@ -68,4 +68,36 @@ final class AdminCatalogRead
         $rows=self::q($db,$select.$from.$where.' ORDER BY p.id LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args)->fetchAll();
         return ['items'=>$rows,'total'=>$total,'page'=>$page,'page_size'=>$size,'limit'=>$size];
     }
+
+    public static function detail(PDO $db,array $query): array
+    {
+        if (!$db->inTransaction()) throw new \LogicException('Transaction required');
+        if (array_diff(array_keys($query),['record_id'])!==[]) throw new InvalidArgumentException('INVALID_REQUEST');
+        $id=self::identifier($query['record_id']??null);
+        $record=self::q($db,"SELECT CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,p.name,p.status,p.spu_code,p.subtitle,p.summary,p.product_kind,p.unit_name,p.review_status,p.barcode,p.spec_mode,p.origin_country_code,p.manufacturer_name,p.warranty_summary,p.shipping_mode,p.free_shipping,p.created_at,p.updated_at,p.published_at,p.archived_at,CAST(c.id AS CHAR) AS category_id,c.name AS category_name,CAST(pc.id AS CHAR) AS platform_category_id,pc.category_name AS platform_category_name,parent.category_name AS platform_parent_name,root.category_name AS platform_root_name,CAST(b.id AS CHAR) AS brand_id,b.brand_name AS catalog_brand_name,CASE WHEN p.cover_key IS NULL OR p.cover_key='' THEN 0 ELSE 1 END AS has_cover FROM products p JOIN merchants m ON m.id=p.merchant_id JOIN product_categories c ON c.merchant_id=p.merchant_id AND c.id=p.category_id LEFT JOIN product_catalog_links l ON l.merchant_id=p.merchant_id AND l.product_id=p.id LEFT JOIN platform_catalog_categories pc ON pc.id=l.platform_category_id LEFT JOIN platform_catalog_categories parent ON parent.id=pc.parent_id LEFT JOIN platform_catalog_categories root ON root.id=parent.parent_id LEFT JOIN catalog_brands b ON b.merchant_id=p.merchant_id AND b.id=l.brand_id WHERE p.id=CAST(? AS UNSIGNED)",[$id])->fetch();
+        if (!$record) throw new \DomainException('NOT_FOUND');
+        $owner=self::q($db,'SELECT CAST(merchant_id AS CHAR) FROM products WHERE id=CAST(? AS UNSIGNED)',[$id])->fetchColumn();
+        $args=[$owner,$id];
+        $queries=[
+            'parameters'=>['SELECT CAST(id AS CHAR) AS id,parameter_name,parameter_value,sort_order FROM product_parameters WHERE merchant_id=? AND product_id=? ORDER BY sort_order,id',100],
+            'options'=>['SELECT CAST(id AS CHAR) AS id,option_name,sort_order FROM product_options WHERE merchant_id=? AND product_id=? ORDER BY sort_order,id',100],
+            'option_values'=>['SELECT CAST(id AS CHAR) AS id,CAST(option_id AS CHAR) AS option_id,value_label,sort_order FROM product_option_values WHERE merchant_id=? AND product_id=? ORDER BY option_id,sort_order,id',400],
+            'skus'=>["SELECT CAST(id AS CHAR) AS id,sku_code,spec_label,barcode,CAST(price AS CHAR) AS price,CAST(list_price AS CHAR) AS list_price,CAST(weight_grams AS CHAR) AS weight_grams,CAST(length_mm AS CHAR) AS length_mm,CAST(width_mm AS CHAR) AS width_mm,CAST(height_mm AS CHAR) AS height_mm,sale_status,CASE WHEN image_key IS NULL OR image_key='' THEN 0 ELSE 1 END AS has_image FROM product_skus WHERE merchant_id=? AND product_id=? ORDER BY id",100],
+            'sku_options'=>['SELECT CAST(sku_id AS CHAR) AS sku_id,CAST(option_id AS CHAR) AS option_id,CAST(option_value_id AS CHAR) AS option_value_id FROM product_sku_option_values WHERE merchant_id=? AND product_id=? ORDER BY sku_id,option_id',800],
+            'inventory'=>['SELECT CAST(i.store_id AS CHAR) AS store_id,s.name AS store_name,CAST(i.sku_id AS CHAR) AS sku_id,k.sku_code,CAST(i.quantity AS CHAR) AS quantity,CAST(i.reserved_quantity AS CHAR) AS reserved_quantity,CAST(i.safety_stock AS CHAR) AS safety_stock,i.last_counted_at,i.updated_at FROM inventory i JOIN product_skus k ON k.merchant_id=i.merchant_id AND k.id=i.sku_id JOIN stores s ON s.merchant_id=i.merchant_id AND s.id=i.store_id WHERE k.merchant_id=? AND k.product_id=? ORDER BY i.store_id,i.sku_id',100],
+            'media'=>["SELECT CAST(id AS CHAR) AS id,media_kind,alt_text,sort_order,CASE WHEN object_key='' THEN 0 ELSE 1 END AS has_resource FROM product_media WHERE merchant_id=? AND product_id=? ORDER BY sort_order,id",100],
+        ];
+        $result=['record'=>$record];$truncated=[];
+        foreach($queries as $key=>[$sql,$limit]){
+            $rows=self::q($db,$sql.' LIMIT '.($limit+1),$args)->fetchAll();
+            $result[$key]=array_slice($rows,0,$limit);
+            $truncated[$key]=count($rows)>$limit;
+        }
+        // An inventory row belongs to a store, not necessarily a particular warehouse.
+        // A template link is a stored association, not a calculated shipping quote.
+        $template=self::q($db,'SELECT CAST(t.id AS CHAR) AS id,t.template_code,t.template_name,CAST(t.revision AS CHAR) AS revision,t.charge_basis,t.currency_code,t.status FROM product_shipping_templates l JOIN shipping_templates t ON t.merchant_id=l.merchant_id AND t.id=l.template_id WHERE l.merchant_id=? AND l.product_id=?',$args)->fetch();
+        $result['shipping_template']=$template?:null;
+        $result['truncated']=$truncated;
+        return $result;
+    }
 }

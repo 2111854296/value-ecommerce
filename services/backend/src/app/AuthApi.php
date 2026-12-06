@@ -206,13 +206,15 @@ final class AuthApi
                 }
             }
             if ($expandedCatalog) {
-                if ($kind!=='admin-products'||$s['portal']!=='admin'||$merchant!==null||$detail) return self::error('FORBIDDEN',403);
+                if ($kind!=='admin-products'||$s['portal']!=='admin'||$merchant!==null) return self::error('FORBIDDEN',403);
                 $db->beginTransaction();
                 try {
-                    $data=AdminCatalogRead::read($db,$request->get());
+                    $data=$detail?AdminCatalogRead::detail($db,$request->get()):AdminCatalogRead::read($db,$request->get());
                     $db->commit();return self::ok($data);
                 } catch (\InvalidArgumentException $e) {
                     $db->rollBack();return self::error('INVALID_REQUEST',422);
+                } catch (\DomainException $e) {
+                    $db->rollBack();return self::error('NOT_FOUND',404);
                 }
             }
             if ($v2Catalog) return self::catalogV2($db,$request,$kind,$merchant,$detail);

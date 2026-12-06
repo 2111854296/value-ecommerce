@@ -77,6 +77,7 @@ Route::get('api/v1/admin/products/v2', function (\think\Request $request) { retu
 Route::get('api/v1/admin/products/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',true,true); });
 require_once dirname(__DIR__) . '/app/AdminCatalogRead.php';
 Route::get('api/v1/admin/products/v2/expanded', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',false,false,false,false,true); });
+Route::get('api/v1/admin/products/v2/expanded/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products',true,false,false,false,true); });
 Route::get('api/v1/merchant/products/v2', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',false,true); });
 Route::get('api/v1/merchant/products/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-products',true,true); });
 Route::get('api/v1/admin/users/v2/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users',true,true); });
