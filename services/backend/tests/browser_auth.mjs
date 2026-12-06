@@ -64,7 +64,14 @@ try{
  const userPanel=admin.getByTestId('master-detail');
  if(process.env.VALUE_CI_USE_V2==='1'){
   await userPanel.getByText('Browser User Nick',{exact:true}).waitFor();
-  await userPanel.getByRole('cell',{name:'Browser Draft Tier',exact:true}).waitFor();
+  // The overview and history intentionally display the same tier name.
+  // Assert both independently, with the immutable fixture code selecting the history row.
+  const tierHistory=userPanel.getByRole('row').filter({has:admin.getByRole('cell',{name:'BROWSER-TIER',exact:true})});
+  await tierHistory.getByRole('cell',{name:'Browser Draft Tier',exact:true}).waitFor();
+  assert.equal(await tierHistory.count(),1);
+  const tierOverview=userPanel.getByRole('row').filter({has:admin.getByText('最新会员记录等级',{exact:true})});
+  await tierOverview.getByRole('cell',{name:'Browser Draft Tier',exact:true}).waitFor();
+  assert.equal(await tierOverview.count(),1);
   await userPanel.getByRole('cell',{name:'Browser Label',exact:true}).waitFor();
   await userPanel.getByRole('cell',{name:'synthetic_login',exact:true}).waitFor();
   await userPanel.getByText('***0123',{exact:true}).waitFor();
