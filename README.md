@@ -15,12 +15,12 @@
 
 ## 上游真实基线（不可用截图或旧文档替代）
 
-- A 线路：当前 HEAD [737ede27fed9fd70b77e67e37c73ef0f66aca66a](https://github.com/2111854296/value-ecommerce/commit/737ede27fed9fd70b77e67e37c73ef0f66aca66a)，[Foundation CI Run 47612344016](https://github.com/2111854296/value-ecommerce/actions/runs/47612344016) 成功（9 Job 成功、1 条件跳过）；本次实时查询确认 A HEAD 与 C 父基线一致。A 线原始 README 与总计划、技术栈、进度表、数据库设计、API 设计、CI/CD 均继承保留。
+- A 线路：当前 HEAD [2f3d167787e742d67c5fc642fd4aa14d279b2eb9](https://github.com/2111854296/value-ecommerce/commit/2f3d167787e742d67c5fc642fd4aa14d279b2eb9)，[Foundation CI Run 47632277921](https://github.com/2111854296/value-ecommerce/actions/runs/47632277921) 成功。该提交更新商家商品草稿工作台及浏览器检查，不改 C 所用数据库 schema 或公共服务；C 父基线仍为 737ede27fed9fd70b77e67e37c73ef0f66aca66a。B HEAD 仍为 8a4bb80c781f27b3dee273e4c2584a3489424223。
 - B 线路：design/b-ui，参考 Commit [8a4bb80c781f27b3dee273e4c2584a3489424223](https://github.com/2111854296/value-ecommerce/commit/8a4bb80c781f27b3dee273e4c2584a3489424223)；[B1–B8 UI 归档及审核状态](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/docs/development/consumer-app/design/b-ui/README.md)、[真实页面路由](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages.json)。B 线当前包含 H5 预览实现，不等于真实 API、真机或生产验收；不合并其预览代码到 C。
 - [用户确认的 APP 首页功能](docs/development/consumer-app/HOME_REQUIREMENTS.md) 仍为基准；B 图示数值及未确认规则均非正式业务规则。
 - C 直接继承 A 的全部 SQL、核心服务及测试；不另造数据库，不复制账本，不独立修改公共迁移。
 
 ## 当前实施
 
-入口按 [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) 执行。C 当前代码提交 c380a32d9450d2ff71a3c79099efc6564ad88d44 的 [Consumer API CI Run 47631119444](https://github.com/2111854296/value-ecommerce/actions/runs/47631119444) 成功：PHP 8.3/ThinkPHP 8.1.4、MySQL 5.7.44、OpenAPI 3 校验及真实 HTTP/认证边界通过。认证需显式设置 CONSUMER_AUTH_ENABLED=1，默认 503 关闭；协议同意存证尚未实现，生产和多实例启用尚未配置。C 只在本分支推进，不变更 A/B，不发布生产。
+入口按 [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) 执行。C 当前 HEAD 735658251bbf4e517637bc7b47690b26462a37e7 的 [Consumer API CI Run 47631865670](https://github.com/2111854296/value-ecommerce/actions/runs/47631865670) 成功；认证功能及计数测试见 [Run 47631119444](https://github.com/2111854296/value-ecommerce/actions/runs/47631119444)。PHP 8.3/ThinkPHP 8.1.4、MySQL 5.7.44、OpenAPI 3 校验及真实 HTTP/认证边界通过。认证需显式设置 CONSUMER_AUTH_ENABLED=1，默认 503 关闭；协议同意存证尚未实现，生产和多实例启用尚未配置。C 只在本分支推进，不变更 A/B，不发布生产。
 

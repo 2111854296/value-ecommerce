@@ -30,4 +30,14 @@ $query->execute([$userId]);
 if ((int) $query->fetchColumn() !== 0) {
     throw new RuntimeException('Self-registration must not grant a role');
 }
-echo "Consumer credential hash, session hash/revocation and no-role invariant passed\n";
+$archived = $pdo->prepare('SELECT COUNT(*) FROM user_addresses WHERE user_id=? AND archived_at IS NOT NULL');
+$archived->execute([$userId]);
+if ((int) $archived->fetchColumn() !== 2) {
+    throw new RuntimeException('Address archive records were not retained as expected');
+}
+$defaults = $pdo->prepare('SELECT COUNT(*) FROM user_address_defaults WHERE user_id=?');
+$defaults->execute([$userId]);
+if ((int) $defaults->fetchColumn() !== 0) {
+    throw new RuntimeException('Archived address remained selected as default');
+}
+echo "Consumer credential/session hashes, revocation, no-role and address-archive invariants passed\n";

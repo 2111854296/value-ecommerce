@@ -6,6 +6,7 @@ on:
     paths:
       - 'services/backend/src/**'
       - 'services/backend/database/migrations/**'
+      - 'services/backend/database/upgrade-candidates/016_commerce_master_data.sql'
       - 'services/backend/contracts/consumer-app.openapi.json'
       - 'services/backend/tests/consumer/**'
       - 'docs/development/app-api/**'
@@ -64,17 +65,18 @@ jobs:
           PY
       - name: Consumer-only session policy
         run: php -d zend.assertions=1 -d assert.exception=1 services/backend/tests/consumer/session_policy.php
-      - name: Initialize isolated auth schema and restricted DB user
+      - name: Initialize isolated 001-016 schema and restricted DB user
         shell: bash
         run: |
           set -euo pipefail
           db_container="$(docker ps --format '{{.Image}} {{.ID}}' | awk '$1 == "mysql:5.7.44" {print $2; exit}')"
           test -n "$db_container"
-          for migration in 001_identity_tenant.sql 002_catalog_grid.sql 003_auth_orders.sql; do
-            docker exec -i "$db_container" mysql -uroot consumer_api_ci < "services/backend/database/migrations/$migration"
+          for migration in services/backend/database/migrations/*.sql; do
+            docker exec -i "$db_container" mysql -uroot consumer_api_ci < "$migration"
           done
+          docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/016_commerce_master_data.sql
           db_password="$(openssl rand -hex 24)"
-          docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"
+          docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.user_address_defaults TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"
           db_port="$(docker port "$db_container" 3306/tcp | head -n1 | awk -F: '{print $NF}')"
           {
             echo 'VALUE_DB_HOST=127.0.0.1'
@@ -94,5 +96,5 @@ jobs:
           printf '%s\n' "$version" | grep '^5\.7\.44'
       - name: Real C and A HTTP route boundary
         run: bash services/backend/tests/consumer/health_http.sh
-      - name: Real consumer auth and isolation HTTP
+      - name: Real consumer auth, address and isolation HTTP
         run: bash services/backend/tests/consumer/auth_http.sh

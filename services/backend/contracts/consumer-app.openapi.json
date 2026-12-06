@@ -3,7 +3,7 @@
   "info": {
     "title": "Value Ecommerce Consumer APP API",
     "version": "1.0.0",
-    "description": "C-line consumer API. Account operations require CONSUMER_AUTH_ENABLED=1; default is disabled."
+    "description": "C-line consumer API. Protected endpoints require CONSUMER_AUTH_ENABLED=1; default is disabled."
   },
   "servers": [{ "url": "/" }],
   "paths": {
@@ -78,10 +78,83 @@
           "503": { "$ref": "#/components/responses/Unavailable" }
         }
       }
+    },
+    "/api/app/v1/addresses": {
+      "get": {
+        "operationId": "listConsumerAddresses",
+        "summary": "List the authenticated consumer's active addresses",
+        "description": "Returns at most 100 records ordered by descending address ID. Any query parameter is rejected.",
+        "security": [{ "consumerBearer": [] }],
+        "responses": {
+          "200": { "description": "The consumer's address list.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AddressListResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      },
+      "post": {
+        "operationId": "createConsumerAddress",
+        "summary": "Create an address owned by the authenticated consumer",
+        "security": [{ "consumerBearer": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AddressCreate" } } } },
+        "responses": {
+          "201": { "description": "Address created.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AddressRecordResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/app/v1/addresses/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/AddressId" }],
+      "patch": {
+        "operationId": "updateConsumerAddress",
+        "summary": "Update fields on an owned address",
+        "security": [{ "consumerBearer": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AddressPatch" } } } },
+        "responses": {
+          "200": { "description": "Updated address.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AddressRecordResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      },
+      "delete": {
+        "operationId": "archiveConsumerAddress",
+        "summary": "Archive an owned address",
+        "description": "Removes the address from active lists and clears it as default. It sets archived_at instead of physically erasing PII; retention and erasure policy remain unapproved, so the API is default-disabled.",
+        "security": [{ "consumerBearer": [] }],
+        "responses": {
+          "200": { "description": "Address archived.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AddressArchiveResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/app/v1/addresses/{id}/default": {
+      "parameters": [{ "$ref": "#/components/parameters/AddressId" }],
+      "post": {
+        "operationId": "setConsumerDefaultAddress",
+        "summary": "Set an owned address as the consumer's default",
+        "security": [{ "consumerBearer": [] }],
+        "responses": {
+          "200": { "description": "The owned address is now the unique default.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AddressRecordResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
     }
   },
   "components": {
     "securitySchemes": { "consumerBearer": { "type": "http", "scheme": "bearer" } },
+    "parameters": {
+      "AddressId": { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[1-9][0-9]{0,19}$", "maxLength": 20 } }
+    },
     "schemas": {
       "Credentials": {
         "type": "object",
@@ -130,6 +203,75 @@
         "required": ["data"],
         "properties": { "data": { "type": "object", "required": ["logged_out"], "properties": { "logged_out": { "type": "boolean", "enum": [true] } }, "additionalProperties": false } },
         "additionalProperties": false
+      },
+      "AddressCreate": {
+        "type": "object",
+        "required": ["recipient_name", "recipient_phone", "province_name", "city_name", "district_name", "street_address"],
+        "properties": {
+          "recipient_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "recipient_phone": { "type": "string", "minLength": 7, "maxLength": 32 },
+          "country_code": { "type": "string", "nullable": true, "maxLength": 2 },
+          "province_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "city_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "district_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "street_address": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "postal_code": { "type": "string", "nullable": true, "maxLength": 20 },
+          "address_label": { "type": "string", "nullable": true, "maxLength": 32 },
+          "is_default": { "type": "boolean", "default": false }
+        },
+        "additionalProperties": false
+      },
+      "AddressPatch": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "recipient_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "recipient_phone": { "type": "string", "minLength": 7, "maxLength": 32 },
+          "country_code": { "type": "string", "nullable": true, "maxLength": 2 },
+          "province_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "city_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "district_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "street_address": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "postal_code": { "type": "string", "nullable": true, "maxLength": 20 },
+          "address_label": { "type": "string", "nullable": true, "maxLength": 32 }
+        },
+        "additionalProperties": false
+      },
+      "AddressRecord": {
+        "type": "object",
+        "required": ["id", "recipient_name", "recipient_phone", "country_code", "province_name", "city_name", "district_name", "street_address", "postal_code", "address_label", "is_default"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[1-9][0-9]{0,19}$" },
+          "recipient_name": { "type": "string" },
+          "recipient_phone": { "type": "string" },
+          "country_code": { "type": "string", "nullable": true },
+          "province_name": { "type": "string" },
+          "city_name": { "type": "string" },
+          "district_name": { "type": "string" },
+          "street_address": { "type": "string" },
+          "postal_code": { "type": "string", "nullable": true },
+          "address_label": { "type": "string", "nullable": true },
+          "is_default": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "AddressRecordResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["record"], "properties": { "record": { "$ref": "#/components/schemas/AddressRecord" } }, "additionalProperties": false } },
+        "additionalProperties": false
+      },
+      "AddressListResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["items", "truncated"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AddressRecord" } }, "truncated": { "type": "boolean" } }, "additionalProperties": false } },
+        "additionalProperties": false
+      },
+      "AddressArchiveResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "object", "required": ["archived"], "properties": { "archived": { "type": "boolean", "enum": [true] } }, "additionalProperties": false } },
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -139,7 +281,8 @@
       "RateLimited": { "description": "Host-local limit reached: 5 registrations per IP per hour or 10 login attempts per IP per 5 minutes.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "RATE_LIMITED", "message": "RATE_LIMITED" } } } },
       "InvalidCredentials": { "description": "Login is invalid, inactive or locked.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "INVALID_CREDENTIALS", "message": "INVALID_CREDENTIALS" } } } },
       "Unauthenticated": { "description": "Missing, invalid, expired, revoked or non-consumer bearer token.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "UNAUTHENTICATED", "message": "UNAUTHENTICATED" } } } },
-      "Unavailable": { "description": "Consumer auth is disabled or the database capability is unavailable.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "CAPABILITY_DISABLED", "message": "CAPABILITY_DISABLED" } } } }
+      "NotFound": { "description": "Address does not exist for the authenticated consumer.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "NOT_FOUND", "message": "NOT_FOUND" } } } },
+      "Unavailable": { "description": "Consumer auth is disabled or the required database schema/capability is unavailable.", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "code": "CAPABILITY_DISABLED", "message": "CAPABILITY_DISABLED" } } } }
     }
   }
 }

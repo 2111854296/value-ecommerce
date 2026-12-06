@@ -253,6 +253,23 @@ final class ConsumerAuthService
         }
     }
 
+    public static function consumerContext(Request $request): array|Response
+    {
+        if ($disabled = self::failClosed()) {
+            return $disabled;
+        }
+        try {
+            $db = self::database();
+            $session = self::session($db, $request);
+            if ($session === null) {
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            return ['db' => $db, 'session' => $session];
+        } catch (\Throwable) {
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
+
     public static function logout(Request $request): Response
     {
         if ($disabled = self::failClosed()) {

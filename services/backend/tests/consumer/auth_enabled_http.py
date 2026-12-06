@@ -1,17 +1,21 @@
 import json
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 import urllib.error
 import urllib.request
 
 base = os.environ.get("CONSUMER_API_BASE_URL", "http://127.0.0.1:18763")
 work = sys.argv[1]
 http_requests = 0
+request_lock = Lock()
 
 
-def request(path, method="GET", body=None, token=None):
+def request(path, method="GET", body=None, token=None, request_base=None):
     global http_requests
-    http_requests += 1
+    with request_lock:
+        http_requests += 1
     headers = {"Accept": "application/json"}
     data = None
     if body is not None:
@@ -19,7 +23,7 @@ def request(path, method="GET", body=None, token=None):
         data = json.dumps(body).encode()
     if token is not None:
         headers["Authorization"] = "Bearer " + token
-    req = urllib.request.Request(base + path, data=data, headers=headers, method=method)
+    req = urllib.request.Request((request_base or base) + path, data=data, headers=headers, method=method)
     try:
         response = urllib.request.urlopen(req, timeout=10)
     except urllib.error.HTTPError as error:
@@ -72,6 +76,53 @@ token_b = expect(login, 200, method="POST", body={"login": "ci-consumer-b", "pas
 identity_b = expect(me, 200, token=token_b)["data"]
 assert identity_a["public_id"] != identity_b["public_id"], (identity_a, identity_b)
 
+addresses = "/api/app/v1/addresses"
+assert expect(addresses, 200, token=token_a)["data"] == {"items": [], "truncated": False}
+expect(addresses + "?user_id=1", 422, "INVALID_REQUEST", token=token_a)
+address_body = {
+    "recipient_name": "Consumer A",
+    "recipient_phone": "+8613800000000",
+    "country_code": "cn",
+    "province_name": "Beijing",
+    "city_name": "Beijing",
+    "district_name": "Haidian",
+    "street_address": "1 Test Road",
+    "postal_code": "100000",
+    "address_label": "home",
+    "is_default": True,
+}
+expect(addresses, 422, "INVALID_REQUEST", method="POST", body={**address_body, "user_id": "2"}, token=token_a)
+expect(addresses, 422, "INVALID_REQUEST", method="POST", body={**address_body, "recipient_phone": "bad phone!"}, token=token_a)
+created_address = expect(addresses, 201, method="POST", body=address_body, token=token_a)["data"]["record"]
+address_id = created_address["id"]
+assert isinstance(address_id, str) and created_address["is_default"] is True
+second_address = {**address_body, "street_address": "2 Test Road", "is_default": False}
+second_id = expect(addresses, 201, method="POST", body=second_address, token=token_a)["data"]["record"]["id"]
+listed = expect(addresses, 200, token=token_a)["data"]["items"]
+assert len(listed) == 2 and sum(item["is_default"] for item in listed) == 1
+assert expect(addresses, 200, token=token_b)["data"]["items"] == []
+expect(f"{addresses}/{address_id}", 404, "NOT_FOUND", method="PATCH", body={"street_address": "Intrusion"}, token=token_b)
+expect(f"{addresses}/{address_id}", 404, "NOT_FOUND", method="DELETE", token=token_b)
+updated = expect(f"{addresses}/{address_id}", 200, method="PATCH", body={"address_label": None, "street_address": "3 Updated Road"}, token=token_a)["data"]["record"]
+assert updated["street_address"] == "3 Updated Road" and updated["address_label"] is None
+expect(f"{addresses}/{second_id}/default", 200, method="POST", token=token_a)
+listed = expect(addresses, 200, token=token_a)["data"]["items"]
+assert sum(item["is_default"] for item in listed) == 1
+with ThreadPoolExecutor(max_workers=2) as pool:
+    concurrent_defaults = [
+        pool.submit(request, f"{addresses}/{address_id}/default", "POST", None, token_a, "http://127.0.0.1:18763"),
+        pool.submit(request, f"{addresses}/{second_id}/default", "POST", None, token_a, "http://127.0.0.1:18764"),
+    ]
+for result in (future.result(timeout=10) for future in concurrent_defaults):
+    assert result[0] == 200 and result[1].get("Cache-Control") == "no-store", result
+listed = expect(addresses, 200, token=token_a)["data"]["items"]
+assert sum(item["is_default"] for item in listed) == 1
+expect(f"{addresses}/{second_id}", 200, method="DELETE", token=token_a)
+listed = expect(addresses, 200, token=token_a)["data"]["items"]
+assert len(listed) == 1 and listed[0]["is_default"] is False
+expect(f"{addresses}/{address_id}", 200, method="DELETE", token=token_a)
+assert expect(addresses, 200, token=token_a)["data"]["items"] == []
+
 expect(me, 401, "UNAUTHENTICATED", token="d" * 64)
 expect(me, 401, "UNAUTHENTICATED", token="e" * 64)
 expect(logout, 422, "INVALID_REQUEST", method="POST", body={"role": "admin"}, token=token_a)
@@ -89,4 +140,4 @@ expect(register, 429, "RATE_LIMITED", method="POST", body={"login": "ci-register
 
 with open(os.path.join(work, "consumer-token.txt"), "w", encoding="ascii") as token_file:
     token_file.write(token_a)
-print(f"C-01B real HTTP assertions passed ({http_requests} requests): self-registration, input/role validation, two users, concurrent sessions, cross-portal rejection, disabled/expired/revoked sessions, lockout, logout and IP throttles")
+print(f"C-03 address + C-01B real HTTP assertions passed ({http_requests} requests): user-scoped address CRUD/defaults, two users, role/ID injection rejection, account auth, concurrent sessions, cross-portal rejection, disabled/expired/revoked sessions, lockout and IP throttles")

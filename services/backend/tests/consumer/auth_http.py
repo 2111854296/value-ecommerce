@@ -40,4 +40,5 @@ def expect(path, status, code=None, method="GET", body=None, token=None):
 expect("/api/app/v1/auth/register", 503, "CAPABILITY_DISABLED", method="POST", body={"login": "disabled", "password": "StrongPass!42"})
 expect("/api/app/v1/auth/login", 503, "CAPABILITY_DISABLED", method="POST", body={"login": "disabled", "password": "StrongPass!42"})
 expect("/api/app/v1/auth/me", 503, "CAPABILITY_DISABLED")
+expect("/api/app/v1/addresses", 503, "CAPABILITY_DISABLED")
 print(f"C-01B default-off auth gate passed ({http_requests} requests)")

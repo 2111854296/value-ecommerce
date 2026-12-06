@@ -5,11 +5,26 @@ set -euo pipefail
 backend_dir="$(cd "$(dirname "$0")/../../src" && pwd)"
 work="$(mktemp -d)"
 pid=""
+parallel_pid=""
 cleanup() {
-  if test -n "$pid"; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+  for server_pid in "$pid" "$parallel_pid"; do
+    if test -n "$server_pid"; then
+      for child in $(pgrep -P "$server_pid" 2>/dev/null || true); do kill "$child" 2>/dev/null || true; done
+      kill "$server_pid" 2>/dev/null || true
+      wait "$server_pid" 2>/dev/null || true
+    fi
+  done
   rm -rf "$work"
 }
 trap cleanup EXIT
+stop_server() {
+  if test -n "$pid"; then
+    for child in $(pgrep -P "$pid" 2>/dev/null || true); do kill "$child" 2>/dev/null || true; done
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    pid=""
+  fi
+}
 
 cd "$backend_dir"
 export CONSUMER_AUTH_RATE_DIR="$work/rate"
@@ -21,16 +36,24 @@ for _ in $(seq 1 20); do
   sleep 1
 done
 python3 ../tests/consumer/auth_http.py "$work"
-kill "$pid"
-wait "$pid" || true
-pid=""
+stop_server
 
 export CONSUMER_AUTH_ENABLED=1
-php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-enabled.log" 2>&1 &
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-enabled.log" 2>&1 &
 pid=$!
 for _ in $(seq 1 20); do
   if curl -fsS http://127.0.0.1:18763/api/app/v1/health >/dev/null 2>&1; then break; fi
   sleep 1
 done
-python3 ../tests/consumer/auth_enabled_http.py "$work" || { cat "$work/server-enabled.log"; exit 1; }
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18764 -t public ../tests/router.php >"$work/server-enabled-parallel.log" 2>&1 &
+parallel_pid=$!
+for _ in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:18764/api/app/v1/health >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+python3 ../tests/consumer/auth_enabled_http.py "$work" || { cat "$work/server-enabled.log"; cat "$work/server-enabled-parallel.log"; exit 1; }
 php ../tests/consumer/verify_auth_storage.php "$work/consumer-token.txt"
+for child in $(pgrep -P "$parallel_pid" 2>/dev/null || true); do kill "$child" 2>/dev/null || true; done
+kill "$parallel_pid" 2>/dev/null || true
+wait "$parallel_pid" 2>/dev/null || true
+parallel_pid=""
