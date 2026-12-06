@@ -181,4 +181,6 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
     php ../tests/catalog_media_removal_operation.php
   )
   php ../tests/catalog_publication_scope.php
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/025_catalog_publication_receipts.sql
+  php ../tests/catalog_publication_operation.php
 fi
