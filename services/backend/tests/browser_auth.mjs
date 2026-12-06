@@ -159,7 +159,7 @@ try{
  assert.equal(await admin.locator('.ant-drawer').count(),0);
  await admin.getByRole('heading',{name:'商品详情',exact:true}).waitFor();
  const isV2=process.env.VALUE_CI_USE_V2==='1';
- if(isV2){await admin.getByText('Browser V2 summary',{exact:true}).waitFor();await admin.getByText('Browser Root / Browser Parent / Browser Leaf',{exact:true}).waitFor();await admin.getByText('主图：已关联（待资源发布）',{exact:true}).waitFor();
+ if(isV2){await admin.getByText('Browser V2 summary',{exact:true}).waitFor();await admin.getByText('Browser Root / Browser Parent / Browser Leaf',{exact:true}).waitFor();await admin.getByText('主图：已登记关联',{exact:true}).waitFor();
   const productPanel=admin.getByTestId('master-detail');
   await productPanel.getByText('00012345',{exact:true}).waitFor();
   await productPanel.getByText('Browser manufacturer',{exact:true}).waitFor();
@@ -172,6 +172,34 @@ try{
   await stock.getByRole('cell',{name:'Store A',exact:true}).waitFor();
   await stock.getByRole('cell',{name:'201',exact:true}).waitFor();
   await admin.getByTestId('product-detail-shipping').getByText('Browser Shipping Template',{exact:true}).waitFor();
+  const checkImage=async(button,kind)=>{
+   const response=admin.waitForResponse(r=>r.url().includes('/api/v1/admin/products/v2/expanded/image?')&&new URL(r.url()).searchParams.get('kind')===kind);
+   await button.click();
+   const imageResponse=await response;assert.equal(imageResponse.status(),200);
+   assert.ok(imageResponse.request().headers().authorization?.startsWith('Bearer '));
+   assert.equal(new URL(imageResponse.url()).searchParams.has('object_key'),false);
+   const preview=admin.getByTestId('linked-image-preview');
+   await preview.waitFor();
+   await admin.waitForFunction(()=>{const i=document.querySelector('[data-testid="linked-image-preview"]');return i?.complete&&i.naturalWidth>0&&i.naturalHeight>0;});
+   assert.ok((await preview.getAttribute('src')).startsWith('blob:'));
+  };
+  await checkImage(admin.getByRole('button',{name:'预览主图',exact:true}),'cover');
+  if(process.env.VALUE_UI_EVIDENCE_DIR)await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-product-linked-cover.png'),animations:'disabled',fullPage:true});
+  await admin.getByRole('button',{name:'关闭图片预览',exact:true}).click();
+  assert.equal(await admin.getByTestId('linked-image-panel').count(),0);
+  await checkImage(admin.getByRole('button',{name:'预览SKU图片 SKU-A-DETAIL',exact:true}),'sku');
+  await admin.getByRole('button',{name:'关闭图片预览',exact:true}).click();
+  await checkImage(admin.getByRole('button',{name:/^预览关联图片 /}),'media');
+  await admin.getByRole('button',{name:'关闭图片预览',exact:true}).click();
+  // Force a real response failure at the browser transport boundary, then recover.
+  const imageRoute='**/api/v1/admin/products/v2/expanded/image?**';
+  await admin.route(imageRoute,r=>r.fulfill({status:503,contentType:'application/json',body:'{"code":"SERVICE_UNAVAILABLE"}'}));
+  await admin.getByRole('button',{name:'预览主图',exact:true}).click();
+  await admin.getByTestId('linked-image-panel').getByRole('alert').getByText('图片资源暂不可用或完整性校验失败',{exact:true}).waitFor();
+  await admin.unroute(imageRoute);
+  await checkImage(admin.getByRole('button',{name:'重试图片',exact:true}),'cover');
+  await admin.getByRole('button',{name:'关闭图片预览',exact:true}).click();
+  console.log('Admin linked image browser: cover, SKU, media, auth, decoded Blob, close and retry verified');
   console.log('Admin expanded detail browser: exact barcodes, physical units, parameters, SKU combination, scoped store stock and template verified');
  }
  else await admin.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();

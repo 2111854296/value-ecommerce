@@ -12,7 +12,7 @@ async function http(path,status,options={}){
 const health=await http('/api/v1/health',200);
 assert.equal((await health.json()).data.service,'value-ecommerce-api');
 const denied=await http('/api/v1/admin/users',401);
-for(const path of ['/api/v1/admin/products/v2','/api/v1/admin/products/v2/expanded','/api/v1/admin/products/v2/expanded/detail?record_id=101','/api/v1/admin/products/v2/detail?record_id=101','/api/v1/admin/users/v2/detail?public_id=ci-admin','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin']){const r=await http(path,401);assert.equal((await r.json()).code,'UNAUTHENTICATED');}
+for(const path of ['/api/v1/admin/products/v2','/api/v1/admin/products/v2/expanded','/api/v1/admin/products/v2/expanded/detail?record_id=101','/api/v1/admin/products/v2/expanded/image?record_id=101&kind=cover','/api/v1/admin/products/v2/detail?record_id=101','/api/v1/admin/users/v2/detail?public_id=ci-admin','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin']){const r=await http(path,401);assert.equal((await r.json()).code,'UNAUTHENTICATED');}
 for(const path of ['/api/v1/admin/stores/v2','/api/v1/admin/users/v2/unknown','/api/v1/admin/users/v2/profile/extra','/api/v1/admin/products/v2/unknown','/api/v1/merchant/products/v2'])await http(path,404);
 assert.equal(denied.headers.get('cache-control'),'no-store');
 assert.equal((await denied.json()).code,'UNAUTHENTICATED');
@@ -167,6 +167,8 @@ try{
   if(endpoint==='products'){
    const expanded=await http('/api/v1/admin/products/v2/expanded/detail?record_id=101',503,{headers:{Authorization:'Bearer '+token}});
    assert.equal((await expanded.json()).code,'SERVICE_UNAVAILABLE');
+   const image=await http('/api/v1/admin/products/v2/expanded/image?record_id=101&kind=cover',503,{headers:{Authorization:'Bearer '+token}});
+   assert.equal((await image.json()).code,'SERVICE_UNAVAILABLE');
    const v2=await http('/api/v1/admin/products/v2/detail?record_id=101',503,{headers:{Authorization:'Bearer '+token}});
    assert.equal((await v2.json()).code,'SERVICE_UNAVAILABLE');
    await page.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();

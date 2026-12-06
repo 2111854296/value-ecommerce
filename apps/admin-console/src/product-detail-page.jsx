@@ -1,14 +1,16 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Button,Card,Descriptions,Empty,Space,Spin,Table,Tag} from 'antd';
 import {api} from './api.mjs';
+import {LinkedImagePreview} from './linked-image-preview.jsx';
 const text=v=>String(v??'—');
 const item=(label,key,row)=>({key,label,children:text(row[key])});
 export function ProductDetailPage({id,page,size,token,onExpired,onBack,onEdit}){
  const [data,setData]=useState(null),[error,setError]=useState(''),[attempt,retry]=useState(0);
+ const [selection,setSelection]=useState(null);
  const heading=useRef(null);
  useEffect(()=>{heading.current?.focus();},[id]);
  useEffect(()=>{
-  const ctrl=new AbortController();setData(null);setError('');
+  const ctrl=new AbortController();setData(null);setError('');setSelection(null);
   const query='?record_id='+encodeURIComponent(id);
   (async()=>{
    let d,legacy=false,expanded=true;
@@ -45,7 +47,7 @@ export function ProductDetailPage({id,page,size,token,onExpired,onBack,onEdit}){
  }
  const columns=fields=>fields.map(([title,dataIndex])=>({title,dataIndex,render:text}));
  const warning=keys=>expanded&&keys.some(k=>data.truncated[k])?<Alert type="warning" showIcon message="部分关联记录未显示，当前列表不完整。"/>:null;
- const skuColumns=[{title:'SKU编号',dataIndex:'sku_code'},{title:'目录价格',dataIndex:'price',render:text},...(!data?.legacy?[{title:'规格',dataIndex:'spec_label',render:text},{title:'标价',dataIndex:'list_price',render:text},{title:'重量（克）',dataIndex:'weight_grams',render:text},{title:'图片关联',dataIndex:expanded?'has_image':'image_key',render:v=>v?'已关联（待资源发布）':'未关联'}]:[]),...(expanded?[...columns([['SKU条码','barcode'],['长度（毫米）','length_mm'],['宽度（毫米）','width_mm'],['高度（毫米）','height_mm'],['销售原状态','sale_status']]),{title:'规格组合',render:(_,row)=>combinations.get(row.id)?.join(' / ')??'未记录'}]:[])];
+ const skuColumns=[{title:'SKU编号',dataIndex:'sku_code'},{title:'目录价格',dataIndex:'price',render:text},...(!data?.legacy?[{title:'规格',dataIndex:'spec_label',render:text},{title:'标价',dataIndex:'list_price',render:text},{title:'重量（克）',dataIndex:'weight_grams',render:text},{title:'图片关联',dataIndex:expanded?'has_image':'image_key',render:(v,row)=>v?(expanded?<Button htmlType="button" aria-label={'预览SKU图片 '+row.sku_code} onClick={()=>setSelection({kind:'sku',target:row.id,label:'SKU '+row.sku_code+' 图片'})}>预览SKU图</Button>:'已关联（待资源发布）'):'未关联'}]:[]),...(expanded?[...columns([['SKU条码','barcode'],['长度（毫米）','length_mm'],['宽度（毫米）','width_mm'],['高度（毫米）','height_mm'],['销售原状态','sale_status']]),{title:'规格组合',render:(_,row)=>combinations.get(row.id)?.join(' / ')??'未记录'}]:[])];
  return <section className="product-detail-page" data-testid="master-detail" aria-labelledby="product-detail-title">
   <div className="head"><div><h1 id="product-detail-title" ref={heading} tabIndex={-1}>商品详情</h1><p>商品管理 / 商品详情 / {id}</p></div><Space wrap><Tag>真实 API · 只读</Tag>{r&&onEdit&&<Button onClick={()=>onEdit(id,r.merchant_public_id)}>编辑商品</Button>}<Button htmlType="button" onClick={onBack}>返回商品列表</Button></Space></div>
   {error?<Alert type="error" showIcon message={error} action={<Button onClick={()=>retry(n=>n+1)}>重试</Button>}/>:!data?<Card><div role="status"><Spin/> 正在读取详情</div></Card>:<>
@@ -66,7 +68,8 @@ export function ProductDetailPage({id,page,size,token,onExpired,onBack,onEdit}){
     <Card title="门店库存记录" data-testid="product-detail-inventory">{warning(['inventory'])}<Alert type="info" showIcon message="仅展示已有门店库存记录；未登记不等于零，不推算可售库存或仓库归属。"/><Table size="small" scroll={{x:'max-content'}} rowKey={row=>row.store_id+':'+row.sku_id} pagination={false} dataSource={data.inventory} columns={columns([['门店','store_name'],['SKU记录编号','sku_id'],['记录库存','quantity'],['预留数量','reserved_quantity'],['安全库存','safety_stock'],['最后盘点','last_counted_at']])} locale={{emptyText:'暂无门店库存记录'}}/></Card>
     <Card title="运费模板关联" data-testid="product-detail-shipping"><Alert type="info" showIcon message="仅展示商品已登记的模板关联，不计算实际运费。"/>{data.shipping_template?<Descriptions bordered size="small" column={{xs:1,md:2}} items={[[ '模板编码','template_code'],['模板名称','template_name'],['版本','revision'],['计费依据','charge_basis'],['币种','currency_code'],['原状态','status']].map(([l,k])=>item(l,k,data.shipping_template))}/>:<Empty description="暂无运费模板关联"/>}</Card>
    </>}
-   {!data.legacy&&<Card title="商品图片与媒体">{warning(['media'])}<Alert type="info" showIcon message="仅显示数据库关联记录；图片访问路径尚未发布，不显示假图或外链。"/><p>主图：{(expanded?r.has_cover:r.cover_key)?'已关联（待资源发布）':'未关联'}</p>{data.media.length?<Table size="small" scroll={{x:'max-content'}} rowKey="id" pagination={false} dataSource={data.media} columns={[{title:'图片说明',dataIndex:'alt_text',render:text},{title:'关联状态',render:(_,row)=>!expanded||row.has_resource?'已关联（待资源发布）':'未登记资源'},{title:'排序',dataIndex:'sort_order'}]}/>:<Empty description="暂无媒体关联"/>}</Card>}
+   {!data.legacy&&<Card title="商品图片与媒体">{warning(['media'])}<Alert type="info" showIcon message={expanded?'按需授权读取正式关联图片，不开放公共图片路径；登记不等于资源可读。':'仅显示数据库关联记录；图片访问路径尚未发布，不显示假图或外链。'}/><Space wrap><span>主图：{(expanded?r.has_cover:r.cover_key)?(expanded?'已登记关联':'已关联（待资源发布）'):'未关联'}</span>{expanded&&!!r.has_cover&&<Button htmlType="button" onClick={()=>setSelection({kind:'cover',label:'商品主图'})}>预览主图</Button>}</Space>{data.media.length?<Table size="small" scroll={{x:'max-content'}} rowKey="id" pagination={false} dataSource={data.media} columns={[{title:'图片说明',dataIndex:'alt_text',render:text},...(expanded?columns([['媒体类型','media_kind']]):[]),{title:'关联状态',render:(_,row)=>!expanded?'已关联（待资源发布）':!row.has_resource?'未登记资源':row.media_kind!=='image'?'非图片资源':<Button htmlType="button" aria-label={'预览关联图片 '+row.id} onClick={()=>setSelection({kind:'media',target:row.id,label:row.alt_text||'关联图片 '+row.id})}>预览图片</Button>},{title:'排序',dataIndex:'sort_order'}]}/>:<Empty description="暂无媒体关联"/>}</Card>}
+   {expanded&&selection&&<LinkedImagePreview key={id+':'+selection.kind+':'+(selection.target??'')} recordId={id} selection={selection} token={token} onExpired={onExpired} onClose={()=>setSelection(null)}/>}
    <p className="product-detail-note">编辑仅保存独立草稿；旧数据库未应用候选迁移时草稿服务不可用。</p>
   </>}
  </section>;
