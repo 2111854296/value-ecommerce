@@ -74,6 +74,64 @@ if os.environ.get('VALUE_CI_MEDIA_ROLE_PROBE')=='1':
     read('/prepare'+b+'&product_id=101',404)
     print('Catalog image role candidate: historical NULL, explicit detail and tenant isolation passed')
     raise SystemExit(0)
+if os.environ.get('VALUE_CI_MEDIA_WRITE_PROBE')=='1':
+    import pathlib
+    old=read(prepare,200)
+    assert old['revision']=='3'
+    detail='/detail'+a+'&draft_id='+old['draft_id']
+    assert read(detail,200)==old
+    body=dict(copy.deepcopy(old['payload']),draft_id=old['draft_id'],expected_version='3',idempotency_key='catalog-ci-role-write-001')
+    media=body['media']
+    media['gallery'].reverse()
+    media['detail']=[{'object_key':'demo-products/orange.jpg','alt_text':'Detail first'},{'object_key':'demo-products/apple.jpg','alt_text':'Detail second'}]
+    assert media['cover_key']==old['payload']['media']['cover_key']
+    assert media['sku_images']==old['payload']['media']['sku_images']
+    request(route,403,body,merchant)
+    request(route,401,body)
+    request(route,404,dict(body,merchant_public_id='ci-shop-b'),admin)
+    omitted=copy.deepcopy(body)
+    omitted['skus']=[s for s in omitted['skus'] if s['id']!='201']
+    omitted['specifications']['sku_details']=[s for s in omitted['specifications']['sku_details'] if s['sku_code']!='SKU-A-DETAIL']
+    omitted['media']['sku_images']=[]
+    assert request(route,409,omitted,admin)['code']=='PREFILL_INCOMPLETE'
+    foreign=copy.deepcopy(body)
+    foreign['media']['detail'][0]['object_key']='demo-products/banana.jpg'
+    assert request(route,409,foreign,admin)['code']=='MEDIA_NOT_AVAILABLE'
+    duplicate=copy.deepcopy(body)
+    duplicate['media']['detail'].append(copy.deepcopy(duplicate['media']['detail'][0]))
+    request(route,422,duplicate,admin)
+    omitted_media=dict(body);del omitted_media['media']
+    assert request(route,409,omitted_media,admin)['code']=='MEDIA_REQUIRED'
+    legacy_path=pathlib.Path(os.environ['VALUE_CATALOG_LEGACY_IMAGE_ROOT'])/'orange.jpg'
+    original=legacy_path.read_bytes()
+    backup=legacy_path.with_suffix('.role-probe-backup')
+    legacy_path.rename(backup)
+    try:
+        assert request(route,503,body,admin)['code']=='SERVICE_UNAVAILABLE'
+    finally:
+        backup.rename(legacy_path)
+    legacy_path.write_bytes(b'x'*len(original))
+    try:
+        assert request(route,503,body,admin)['code']=='SERVICE_UNAVAILABLE'
+    finally:
+        legacy_path.write_bytes(original)
+    assert legacy_path.read_bytes()==original
+    assert read(detail,200)==old
+    saved=request(route,200,body,admin)
+    assert saved=={'draft_id':old['draft_id'],'revision':'4','replayed':False}
+    expected=copy.deepcopy(old)
+    expected['revision']='4'
+    expected['payload']['media']=copy.deepcopy(media)
+    assert read(detail,200)==expected
+    assert read(prepare,200)==expected
+    assert request(route,200,body,admin)==dict(saved,replayed=True)
+    changed=copy.deepcopy(body)
+    changed['media']['detail'].reverse()
+    assert request(route,409,changed,admin)['code']=='IDEMPOTENCY_CONFLICT'
+    assert request(route,409,dict(body,idempotency_key='catalog-ci-role-stale-001'),admin)['code']=='VERSION_CONFLICT'
+    assert read(detail,200)==expected
+    print(f'Catalog classified draft write: {count} HTTP requests, {read_count} read checks; order, cover/SKU association, tenant, integrity rollback, replay and stale version passed')
+    raise SystemExit(0)
 if os.environ.get('VALUE_CI_PREFILL_INVALID_PROBE')=='1':
     assert read(prepare,409)['code']=='PREFILL_INCOMPLETE'
     print('Catalog historical invalid image prefill: rejected')

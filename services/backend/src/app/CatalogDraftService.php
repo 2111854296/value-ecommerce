@@ -105,6 +105,13 @@ final class CatalogDraftService
             }
             if (array_key_exists('media',$live)&&!array_key_exists('media',$input)) self::fail('MEDIA_REQUIRED');
         }
+        // Explicit image removal remains allowed, but a formal SKU carrying
+        // an image cannot be silently omitted before SKU deletion is approved.
+        if ($product!==null) {
+            $ids=array_column($input['skus'],'id');
+            $imageSkuIds=self::q($db,'SELECT CAST(id AS CHAR) FROM product_skus WHERE merchant_id=? AND product_id=? AND image_key IS NOT NULL ORDER BY id FOR UPDATE',[$merchant,$product])->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($imageSkuIds as $id) if (!in_array($id,$ids,true)) self::fail('PREFILL_INCOMPLETE');
+        }
         if (array_key_exists('media',$input)) self::validateMedia($db,$merchant,$product,$input['media']);
         if ($draft===null) {
             self::q($db,'INSERT INTO catalog_product_drafts(merchant_id,product_id,created_by) VALUES (?,?,?)',[$merchant,$product,$actor]);
