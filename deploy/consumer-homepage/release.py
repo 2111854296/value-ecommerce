@@ -10,6 +10,7 @@ import pathlib
 import re
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import time
@@ -21,6 +22,33 @@ H5_BASE = "/h5/"
 CF_BEACON_TAG = re.compile(rb"<script\b[^>]*>\s*</script\s*>", re.IGNORECASE)
 CF_BEACON_SRC = re.compile(r"https://static\.cloudflareinsights\.com/beacon\.min\.js(?:/v[a-zA-Z0-9._-]+)?")
 CF_BEACON_INTEGRITY = re.compile(r"sha(?:256|384|512)-[A-Za-z0-9+/]+={0,2}")
+H5_MIME_BEGIN = "# BEGIN value-ecommerce H5 MIME route"
+H5_MIME_END = "# END value-ecommerce H5 MIME route"
+H5_MIME_LOCATION = """        # BEGIN value-ecommerce H5 MIME route
+        location ^~ /h5/ {
+            types {
+                text/html html htm;
+                text/css css;
+                application/javascript js;
+                image/svg+xml svg;
+                image/jpeg jpg jpeg;
+                image/png png;
+                image/webp webp;
+                image/gif gif;
+                image/avif avif;
+                image/x-icon ico;
+            }
+            try_files $uri $uri/ =404;
+        }
+        # END value-ecommerce H5 MIME route
+"""
+MIME_TYPES = {
+    ".html": "text/html", ".htm": "text/html", ".css": "text/css",
+    ".js": "application/javascript", ".svg": "image/svg+xml",
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+    ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif",
+    ".ico": "image/x-icon",
+}
 
 
 def fail(message: str) -> None:
@@ -165,13 +193,114 @@ def atomic_write(path: pathlib.Path, data: bytes, mode: int = 0o644) -> None:
             os.unlink(temporary)
 
 
-def request(url: str, host: str = "b.aikissgo.com") -> tuple[int, bytes]:
+def _matching_brace(text: str, opening: int) -> int:
+    depth = 0
+    quote: str | None = None
+    escaped = False
+    comment = False
+    for index in range(opening, len(text)):
+        char = text[index]
+        if comment:
+            if char in "\r\n":
+                comment = False
+            continue
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            continue
+        if char == "#":
+            comment = True
+        elif char in ("'", '"'):
+            quote = char
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return index
+    fail("unbalanced Nginx configuration block")
+
+
+def h5_server_bounds(config: str) -> tuple[int, int]:
+    matches: list[tuple[int, int]] = []
+    for match in re.finditer(r"(?m)^\s*server\s*\{", config):
+        opening = config.find("{", match.start(), match.end())
+        closing = _matching_brace(config, opening)
+        body = config[opening + 1:closing]
+        names = re.findall(r"(?m)^\s*server_name\s+([^;]+);", body)
+        listens = re.findall(r"(?m)^\s*listen\s+([^;]+);", body)
+        if any(re.search(r"(?:^|\s)b\.aikissgo\.com(?:\s|$)", names_line) for names_line in names) and any(
+            re.search(r"(?:^|:|\s)8080(?:\s|$)", listen) for listen in listens
+        ):
+            matches.append((opening, closing))
+    if len(matches) != 1:
+        fail("could not identify one existing b.aikissgo.com:8080 Nginx server")
+    return matches[0]
+
+
+def ensure_h5_mime_route(base: pathlib.Path, uid: int) -> None:
+    config_path = base / "conf" / "nginx.conf"
+    original = owned_regular(config_path, uid)
+    try:
+        config = original.decode("utf-8")
+    except UnicodeError:
+        fail("Nginx configuration is not UTF-8")
+    opening, closing = h5_server_bounds(config)
+    server_body = config[opening + 1:closing]
+    begin_count = config.count(H5_MIME_BEGIN)
+    end_count = config.count(H5_MIME_END)
+    if begin_count or end_count:
+        if begin_count != 1 or end_count != 1 or H5_MIME_BEGIN not in server_body or H5_MIME_END not in server_body:
+            fail("existing H5 MIME configuration marker is malformed")
+        start = config.index(H5_MIME_BEGIN)
+        finish = config.index(H5_MIME_END, start) + len(H5_MIME_END)
+        existing_lines = config[start:finish].splitlines()
+        expected_lines = H5_MIME_LOCATION.strip("\r\n").splitlines()
+        existing_lines[0] = existing_lines[0].lstrip()
+        expected_lines[0] = expected_lines[0].lstrip()
+        if existing_lines != expected_lines:
+            fail("existing H5 MIME configuration block differs from the managed route")
+        updated = config
+    else:
+        if re.search(r"(?m)^\s*location\s+(?:\^~\s+|=\s+)?['\"]?/h5(?:/|['\"\s])", server_body):
+            fail("an unmanaged Nginx /h5/ location already exists")
+        newline = "\r\n" if "\r\n" in config else "\n"
+        block = H5_MIME_LOCATION.replace("\n", newline)
+        updated = config[:closing] + block + config[closing:]
+        mode = stat.S_IMODE(config_path.lstat().st_mode)
+        atomic_write(config_path, updated.encode("utf-8"), mode)
+
+    nginx = base / "nginx-1.30.8" / "sbin" / "nginx"
+    prefix = str(base) + "/"
+    check = subprocess.run([str(nginx), "-p", prefix, "-c", "conf/nginx.conf", "-t"], capture_output=True, text=True)
+    if check.returncode:
+        if updated != config:
+            atomic_write(config_path, original, stat.S_IMODE(config_path.lstat().st_mode))
+        fail("Nginx rejected the H5 MIME route")
+    reload_result = subprocess.run([str(nginx), "-p", prefix, "-c", "conf/nginx.conf", "-s", "reload"], capture_output=True, text=True)
+    if reload_result.returncode:
+        if updated != config:
+            atomic_write(config_path, original, stat.S_IMODE(config_path.lstat().st_mode))
+            subprocess.run([str(nginx), "-p", prefix, "-c", "conf/nginx.conf", "-s", "reload"], capture_output=True, text=True)
+        fail("Nginx could not reload the H5 MIME route")
+    print("Nginx H5-only image MIME route active; other routes and server configuration preserved")
+
+
+def expected_mime(path: str) -> str | None:
+    return MIME_TYPES.get(pathlib.PurePosixPath(path).suffix.lower())
+
+
+def request(url: str, host: str = "b.aikissgo.com") -> tuple[int, bytes, str]:
     req = urllib.request.Request(url, headers={"Host": host, "User-Agent": "value-ecommerce-release-check/1", "Cache-Control": "no-cache", "Pragma": "no-cache", "Accept-Encoding": "identity"})
     try:
         with urllib.request.urlopen(req, timeout=15) as response:
-            return response.status, response.read()
+            return response.status, response.read(), response.headers.get_content_type()
     except urllib.error.HTTPError as error:
-        return error.code, error.read()
+        return error.code, error.read(), error.headers.get_content_type()
 
 
 def install(root: pathlib.Path, revision: str, base: pathlib.Path) -> None:
@@ -247,16 +376,18 @@ def install(root: pathlib.Path, revision: str, base: pathlib.Path) -> None:
             atomic_write(target, data)
 
     try:
+        ensure_h5_mime_route(base, uid)
         atomic_write(old_index, files["index.html"])
         for rel, expected in files.items():
             local_path = H5_BASE + ("" if rel == "index.html" else urllib.parse.quote(rel, safe="/._-"))
-            status, actual = request("http://127.0.0.1:8080" + local_path)
-            if status != 200 or actual != expected:
+            status, actual, content_type = request("http://127.0.0.1:8080" + local_path)
+            mime = expected_mime(rel)
+            if status != 200 or actual != expected or (mime and content_type != mime):
                 fail("origin content check failed for " + rel)
-        status, actual = request("http://127.0.0.1:8080" + H5_BASE)
-        if status != 200 or actual != files["index.html"]:
+        status, actual, content_type = request("http://127.0.0.1:8080" + H5_BASE)
+        if status != 200 or actual != files["index.html"] or content_type != "text/html":
             fail("origin /h5/ directory entry check failed")
-        status, actual = request("http://127.0.0.1:8080/")
+        status, actual, _ = request("http://127.0.0.1:8080/")
         if status != 200 or actual != old_home:
             fail("existing root homepage changed")
     except BaseException:
@@ -299,14 +430,14 @@ def rollback(revision: str, deployed_index_sha: str, base: pathlib.Path) -> None
         expected_status = None
     else:
         fail("invalid /h5/ backup record")
-    status, actual = request("http://127.0.0.1:8080" + H5_BASE)
+    status, actual, _ = request("http://127.0.0.1:8080" + H5_BASE)
     if (expected_status == 200 and (status != 200 or actual != previous)) or (expected_status is None and status not in (403, 404)):
         atomic_write(old_index, current)
         fail("/h5/ rollback verification failed; restored attempted release index")
     print(f"Previous /h5/ state restored after failed public verification; backup {backup.name}")
 
 
-def public(root: pathlib.Path, index_sha: str) -> None:
+def public(root: pathlib.Path, index_sha: str, asset_version: str) -> None:
     files = verify(root)
     if sha(files["index.html"]) != index_sha:
         fail("expected index SHA does not match build artifact")
@@ -315,18 +446,23 @@ def public(root: pathlib.Path, index_sha: str) -> None:
         url = "https://b.aikissgo.com" + H5_BASE + path
         if rel == "index.html":
             url += "?__consumer_h5_release=" + index_sha[:16]
+        elif rel.startswith("static/"):
+            url += "?v=" + urllib.parse.quote(asset_version, safe="")
         status, actual = 0, b""
+        content_type = ""
         for attempt in range(6):
-            status, actual = request(url)
-            if status == 200 and (actual == expected or (rel == "index.html" and strip_cloudflare_beacon(actual, index_sha) is not None)):
+            status, actual, content_type = request(url)
+            mime = expected_mime(rel)
+            if status == 200 and (actual == expected or (rel == "index.html" and strip_cloudflare_beacon(actual, index_sha) is not None)) and (not mime or content_type == mime):
                 break
             if attempt < 5:
                 time.sleep(5)
-        if status != 200 or actual != expected:
-            if rel == "index.html" and status == 200 and strip_cloudflare_beacon(actual, index_sha) is not None:
+        mime = expected_mime(rel)
+        if status != 200 or (actual != expected and not (rel == "index.html" and strip_cloudflare_beacon(actual, index_sha) is not None)) or (mime and content_type != mime):
+            if rel == "index.html" and status == 200 and content_type == "text/html" and strip_cloudflare_beacon(actual, index_sha) is not None:
                 print(f"Public index.html includes only a recognized Cloudflare beacon; underlying H5 index SHA256 {index_sha}")
             else:
-                print(f"Public mismatch {rel}: HTTP {status}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
+                print(f"Public mismatch {rel}: HTTP {status}; content_type={content_type}; expected_mime={mime}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
                 fail("public HTTPS content check failed for " + rel)
     print(f"Public HTTPS /h5/ and {len(files) - 1} built resources match artifact; index SHA256 {index_sha}")
 
@@ -339,7 +475,7 @@ if __name__ == "__main__":
         elif mode == "install":
             install(pathlib.Path(sys.argv[2]), sys.argv[3], pathlib.Path(sys.argv[4]))
         elif mode == "public":
-            public(pathlib.Path(sys.argv[2]), sys.argv[3])
+            public(pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4])
         elif mode == "rollback":
             rollback(sys.argv[2], sys.argv[3], pathlib.Path(sys.argv[4]))
         else:

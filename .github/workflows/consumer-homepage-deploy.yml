@@ -32,6 +32,7 @@ jobs:
         working-directory: apps/consumer-app
         env:
           CONSUMER_H5_BASE: /h5/
+          VITE_CONSUMER_H5_ASSET_VERSION: ${{ github.sha }}
         run: |
           npm ci
           npm run build:h5
@@ -120,7 +121,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "${{ needs.build.outputs.release_tool_sha }}  $RUNNER_TEMP/consumer-homepage-release-tool/release.py" | sha256sum -c -
-          python3 "$RUNNER_TEMP/consumer-homepage-release-tool/release.py" public "$RUNNER_TEMP/consumer-h5-homepage" "${{ needs.build.outputs.index_sha }}"
+          python3 "$RUNNER_TEMP/consumer-homepage-release-tool/release.py" public "$RUNNER_TEMP/consumer-h5-homepage" "${{ needs.build.outputs.index_sha }}" "$GITHUB_SHA"
 
   rollback-origin:
     needs: [build, deploy-origin, public-smoke]
