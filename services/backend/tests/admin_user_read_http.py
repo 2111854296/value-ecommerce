@@ -70,7 +70,15 @@ assert d['record']==u and len(d['membership_records'])==2 and len(d['labels'])==
 assert d['membership_records'][0]['tier_name']=='CI Draft Tier'
 level=req(tiers+'?'+urllib.parse.urlencode({'keyword':'CI Draft Tier'}),200,a)
 assert level['total']==1 and level['items'][0]['tier_name']=='CI Draft Tier'
-assert level['items'][0]['record_count']=='2' and level['items'][0]['status']=='draft'
+# Fixture inserts two records for the same user, one in EACH distinct tier.
+assert level['items'][0]['tier_code']=='CI-DRAFT-TIER'
+assert level['items'][0]['record_count']=='1', ('draft tier record count',level['items'][0]['record_count'])
+assert level['items'][0]['status']=='draft'
+old_level=req(tiers+'?keyword=CI-OLD-TIER',200,a)
+assert old_level['total']==1 and old_level['items'][0]['tier_code']=='CI-OLD-TIER'
+assert old_level['items'][0]['record_count']=='1', ('old tier record count',old_level['items'][0]['record_count'])
+assert old_level['items'][0]['status']=='draft'
+assert sum(int(x['items'][0]['record_count']) for x in [level,old_level])==int(u['membership_record_count'])
 assert set(level['items'][0])=={'id','tier_code','tier_name','description','sort_order','status','created_at','updated_at','record_count'}
 assert req(tiers+'?keyword=definitely-no-tier',200,a)['items']==[]
 assert d['labels'][0]['label_name']=='CI Label'
