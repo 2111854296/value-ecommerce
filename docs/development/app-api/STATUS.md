@@ -1,17 +1,24 @@
 # C 线路实际状态
 
-日期 2026-12-06。C HEAD 8a3e840918857ead7bfb5fceac2f0a77a26c1448，父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a；B 需求固定点 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
+日期 2026-12-06。C HEAD c380a32d9450d2ff71a3c79099efc6564ad88d44，父基线 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a；B 需求固定点 8a4bb80c781f27b3dee273e4c2584a3489424223。仅在 C 分支开发，未改 A/B。
 
 ## 已完成：C-01A
 
 - ThinkPHP 自动加载 services/backend/src/route/ 中独立路由；新增 consumer.php、消费者健康控制器，不改 A 的公共 app.php 路由。
 - GET /api/app/v1/health 返回 {"data":{"status":"ok","service":"consumer-api"}} 与 Cache-Control: no-store；拒绝任何查询参数，返回 422 VALIDATION_ERROR。健康响应不查询数据库或泄露配置。
-- 未知 APP 路径及注册/登录路径当前均由 A 的 miss 规则以 404 NOT_FOUND 关闭。A 原 /api/v1/health 响应经 HTTP 回归保持不变。
+- 未知 APP 路径由 A 的 miss 规则以 404 NOT_FOUND 关闭。C-01A 期间注册/登录尚无路由，曾由 miss 返回 404；C-01B 已增加认证路由，当前默认关闭时返回 503 CAPABILITY_DISABLED。A 原 /api/v1/health 响应经 HTTP 回归保持不变。
 - 新增 services/backend/contracts/consumer-app.openapi.json 与 C 专属 .github/workflows/consumer-api.yml。真实 CI 使用 PHP 8.3、ThinkPHP 8.1.4、独立 MySQL 5.7.44 服务并启动 HTTP 服务器验证响应和路由边界。
 - 提交 8a3e840918857ead7bfb5fceac2f0a77a26c1448；[Run 47629027439](https://github.com/2111854296/value-ecommerce/actions/runs/47629027439)，Job 146017029543 成功。前置实现提交 5c225aa4a96e0a943a589608196f224b92b3a7f2 的 Run 47628844022 亦成功。CI 断言：C 健康成功及缓存头、未知 query 422、A 健康不变、未知及未启用认证路径 404；PHP lint、Composer 平台检查、OpenAPI JSON、MySQL 版本检查通过。
 
+## 已完成：C-01B
+
+- 用户确认消费者账号密码自助注册。C 增加 POST /api/app/v1/auth/register 与 /login、POST /logout、GET /me。注册只写 A 现有 users/auth_credentials 表，不创建 role；登录签发 8 小时随机 Bearer token，auth_sessions 只保存 SHA-256 哈希与 portal=consumer。每次身份请求从 session 推导用户，不接收 user_id；管理员、商家、服务商 token 在 C 均拒绝，C token 在 A 返回 403。
+- 账号密码策略：login 去除首尾空白、最多 100 字符；注册密码 8–72 字节；只接受严格 JSON 字段。认证由 CONSUMER_AUTH_ENABLED=1 显式启用，缺省关闭并返回 503。注册限 5 次/IP/小时，登录限 10 次/IP/5 分钟，并沿用 A 凭证 failed_attempts/locked_until 锁定。当前 IP 限流为单主机文件锁，生产多实例还需共享边缘限流；本次不部署、不启用生产配置。
+- 不新增或修改任何 SQL。C CI 在专用 consumer_api_ci 库实际执行 A 的 001–003 迁移，使用受限 CI DB 用户，以合成账号做 HTTP/数据库验收。
+- 代码提交 b6a8be794cda62eec581c751207c0318fdf4bc28；计数测试提交 c380a32d9450d2ff71a3c79099efc6564ad88d44；[Run 47631119444](https://github.com/2111854296/value-ecommerce/actions/runs/47631119444)，Job 146023655608 成功。OpenAPI 3 validator、PHP lint、平台检查通过。真实 HTTP 断言：C-01A 5 次；默认关闭 3 次；启用后的 C-01B 38 次；数据库额外确认凭证与 token 哈希、注销撤销、无角色分配。场景包括双消费者、并行会话、跨 portal token、禁用/过期/撤销、错误字段、账号锁定与 IP 限流。
+
 ## 上游与未完成项
 
-A 当前分支 HEAD ca3b896 尚无对应成功的 Foundation CI；最近可核实成功基线仍为 A 737ede27... / Run 47612344016。因此没有把未经验证的 A HEAD 合并进 C。B 当前 HEAD 为固定点 8a4bb80...，作为 UI 需求参考；当前 C 不导入 B 预览代码。数据库继承 A 的迁移文件，不新增或执行迁移。
+A 当前 HEAD 经 GitHub ref 实时查询为 737ede27fed9fd70b77e67e37c73ef0f66aca66a，与 C 父基线一致；对应 Foundation Run 47612344016 成功。B 当前 HEAD 为固定点 8a4bb80c781f27b3dee273e4c2584a3489424223，作为 UI 需求参考；C 不导入 B 预览代码。数据库继承 A 迁移，不新增迁移；C CI 在临时库执行 001–003，不触及其他库。
 
-C-01B 消费者鉴权、会话、注册/登录政策与双向 token 隔离均未实现。业务政策未确认前保持关闭；按 NEXT_TASKS 先核查 A 的账号与凭证策略并将阻塞项明确记录。商品、订单、支付、奖励等 API 均未实现。未部署生产、未做消费者 UI 或真机验收。
+C-02 当前阻塞：迁移 002 的 products.status 默认 0，没有正式可售定义；V2 的 published_at/review_status 与商品发布执行仍是候选，不是正式消费者目录源；A 未提供已验证的公开目录服务。需 A 明确正式可售状态谓词、公开字段投影和图片/库存来源；不读取草稿/预览或未审核目录。轮播和推荐规则也待确认。协议/隐私同意版本与存证未实现；注册功能目前默认关闭。C-03 个人资料、地址、收藏、购物车等迁移与授权待核实；订单、支付、奖励 API 均未实现。未部署生产、未做消费者 UI 或真机验收。

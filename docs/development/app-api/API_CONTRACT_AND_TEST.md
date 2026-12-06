@@ -1,6 +1,6 @@
 # 独立 APP API 规范、联调及 CI 验收
 
-当前已实现并真实验证的 C 契约只有 GET /api/app/v1/health。成功返回 {"data":{"status":"ok","service":"consumer-api"}} 并带 Cache-Control: no-store；不接受查询参数，额外参数返回 HTTP 422 {"code":"VALIDATION_ERROR","message":"VALIDATION_ERROR"}。未知/未开放路径由现有 miss 返回 HTTP 404 {"code":"NOT_FOUND","message":"Route not found"}。实现见 services/backend/contracts/consumer-app.openapi.json。A 的 /api/v1/health 只用于旧路由回归，不属于 C API。后续接口必须按下文约定逐项落入 OpenAPI 和真实 HTTP 测试，不暗改 A 契约。
+当前实现并真实验证的 C 契约见 services/backend/contracts/consumer-app.openapi.json。健康 GET /api/app/v1/health 返回 {"data":{"status":"ok","service":"consumer-api"}} + Cache-Control: no-store；查询参数返回 422 VALIDATION_ERROR。注册 POST /auth/register 接受严格 JSON login/password（注册密码 8–72 字节），只创建普通 users/auth_credentials，不赋角色；重复 login 返回 409。POST /auth/login 返回 8 小时随机 Bearer token；数据库只存 token SHA-256、portal=consumer。GET /auth/me 仅返回 session 对应 public_id；POST /auth/logout 撤销当前 session。账户接口默认由 CONSUMER_AUTH_ENABLED 关闭，未启用返回 503 CAPABILITY_DISABLED。未认证/错误 portal/过期/撤销 token 返回 401，注入查询参数或字段返回 422，限流返回 429。账号自助注册已获用户确认，但服务协议/隐私政策版本和同意存证尚未实现，因此功能保持默认关闭。A 的 /api/v1/health 与 /api/v1/auth/me 只用于旧路由及 token 隔离回归，不属于 C API。未知 C 路径由 A miss 返回 404。
 
 ## 1. HTTP 与字段
 - 公开 GET 仅健康、已批准首页/商品/内容；其他默认需要 consumer token。HTTPS Authorization: Bearer <token>，不在 URL 或日志传递；token 高熵、仅 hash 存储、有效期与撤销、重新查询当前用户及消费者权限。管理员/商家/服务商会话在 C 一律拒绝，C token 在 A 也拒绝。登录、注册、找回密码、敏感变更限流/防枚举；安全哈希与密码策略核实 A 技术规范。验证码/外部身份、账户规则未批准时关闭对应功能；不自动创建特权角色。
@@ -12,8 +12,8 @@
 每个接口提供 method/path、匿名/认证、参数与 body schema、返回字段/示例、枚举、错误码、分页、所需表/最小迁移、服务调用与授权、幂等、未完成门禁、实际测试编号。OpenAPI 真实响应逐条校验，不能只做 JSON 语法。用合成用户 A/B 与不同商家、门店、SKU、订单、过期/撤销会话构造测试；不上传客户数据或凭据。B/APP 通过公开契约及环境配置对接，不直接读数据库，不借管理员登录；未完成按钮明确不可用。禁止把 UI 预览/静态图当联调成功。
 
 ## 3. 最小 CI 门禁
-已建立独立 C workflow .github/workflows/consumer-api.yml，仅触发 C 分支与 API 相关路径。C-01A 在隔离 MySQL 5.7.44 服务环境中核验服务器版本；健康路由本身不连 DB、不声称迁移集成已测。PHP lint、Composer 平台检查、OpenAPI JSON、ThinkPHP 真实 HTTP 路由/响应验证通过：Run 47629027439 / Job 146017029543。后续涉及 schema 或业务访问时，增加独立 DB 初始化与对应真实数据隔离测试；001–015 老库 fail-closed、016–019 V2 基础及所需额外候选仍未由 C-01A 覆盖。不修改 A 原回归 Job，不在 C 调用源站 runner、生产部署/密钥。
-- 鉴权：双消费者、跨 portal token、未登录、错误密码、过期/退出、撤权、限流、并发会话、请求体角色注入。
+已建立独立 C workflow .github/workflows/consumer-api.yml，仅触发 C 分支与 API 相关路径。Run 47631119444 / Job 146023655608 对 OpenAPI 3、ThinkPHP 真实 HTTP 与隔离 MySQL 5.7.44 做验证：实际创建独立库，执行 A 的迁移 001–003，使用限制 SELECT/INSERT/UPDATE 的 CI 账号，测试 C 认证、token portal 隔离及 session 存储。C-01A HTTP 5 请求；默认关闭 3 请求；启用态 38 请求；另验凭证/会话仅存哈希、撤销写入和无角色分配。CI 未覆盖 001–015 全部旧库升级和 016–027 候选；后续触及对应迁移时再单独覆盖。不修改 A 原回归 Job，不在 C 调用源站 runner、生产部署/密钥。
+- 鉴权（C-01B 已通过）：双消费者、跨 portal token、未登录、错误密码、过期/退出、撤权、限流、并发会话、请求体角色注入。
 - 资源与商品：匿名合法读取、未上架/草稿拒绝、跨租户/跨用户、分页、参数边界、精确金额、大 ID、图片路径、空态/503。
 - 写入：地址默认、购物车/收藏唯一性、重放与冲突、独立 DB 连接并发、回滚前后快照；订单库存/支付/账本门禁不得绕过；其他用户和 A 数据不受影响。支付、奖励、真实第三方默认关闭；测试只用隔离合成回执/数据，不假造正式审批。
 - 安全：SQL 参数绑定、越权、请求大小、字段泄露、CORS/缓存及重放、日志脱敏；压测需记录实际环境/数据规模/并发/结果，不设虚构 TPS。

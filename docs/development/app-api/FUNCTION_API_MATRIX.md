@@ -1,10 +1,10 @@
 # APP 页面—API—数据—交付边界
 
-需求来源：[首页功能](../consumer-app/HOME_REQUIREMENTS.md)；B 线固定版本 [设计归档](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/docs/development/consumer-app/design/b-ui/README.md)、[pages.json](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages.json)、[页面源码](https://github.com/2111854296/value-ecommerce/tree/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages)。B 当前 pages.json 登记32页，另有 mine 等实际源码（以 JSON 与树为准）；预览 UI 不代表 API 已接通。以下 API 全部是 C 待实现的设计任务，不是已有路由或生产承诺；前缀统一 /api/app/v1。G=GET，P=POST，PATCH/DELETE 仅用于授权消费者自身资源；公开读 PUBL，身份必需 AUTH，BLOCK 表示仅评审/关闭，不允许执行真实交易或奖励。接口形态由 C OpenAPI 细化，业务变更由 A/用户批准。
+需求来源：[首页功能](../consumer-app/HOME_REQUIREMENTS.md)；B 线固定版本 [设计归档](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/docs/development/consumer-app/design/b-ui/README.md)、[pages.json](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages.json)、[页面源码](https://github.com/2111854296/value-ecommerce/tree/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages)。B 当前 pages.json 登记32页，另有 mine 等实际源码（以 JSON 与树为准）；预览 UI 不代表 API 已接通。前缀统一 /api/app/v1。C-01A/01B 的健康、注册、登录、退出、身份接口已实现并真实 CI 验证，认证默认关闭；其余矩阵仍为计划接口，不是生产承诺。G=GET，P=POST，PATCH/DELETE 仅用于授权消费者自身资源；公开读 PUBL，身份必需 AUTH，BLOCK 表示仅评审/关闭，不允许执行真实交易或奖励。
 
 | 任务 | 页面/功能（B 路径简称） | 建议请求（相对前缀） | 数据/业务依据与交付边界 |
 |---|---|---|---|
-| C-01 | account 注册/登录，settings 退出 | P /auth/register, /auth/login, /auth/logout；G /auth/me | AUTH/注册方案、密码验证、独立会话、限流；账号规则及验证码渠道未确认不得假发短信或开放任意角色 |
+| C-01 | account 注册/登录，settings 退出 | P /auth/register, /auth/login, /auth/logout；G /auth/me | 已实现账号密码注册/登录、独立 portal 会话、本人身份、限流；用户确认账号密码自助注册。缺省关闭，无角色赋权；短信/邮箱验证和重置密码未实现 |
 | C-02 | home 首页、轮播、十宫格、热门推荐 | G /home, /home/banners, /home/navigation, /home/recommendations | PUBL；商品正式可售查询；轮播/配置无完整发布模型，安全空态或不可用，不读任意系统草稿 |
 | C-02 | mall / category / search | G /catalog/categories, /products, /search | PUBL；分类、品牌、商品和门店，分页稳定、搜索参数白名单；不混入草稿 |
 | C-02 | detail 商品详情、轮播、SKU、参数、评价 | G /products/{id}, /products/{id}/reviews | PUBL；商品归属、SKU、参数/规格、媒体与已批准评价，精确价格；成本/内网路径/后台数据不得返回 |

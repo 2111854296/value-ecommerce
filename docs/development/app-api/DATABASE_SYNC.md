@@ -37,7 +37,7 @@
 | [027_merchant_catalog_drafts.sql](../../../services/backend/database/upgrade-candidates/027_merchant_catalog_drafts.sql) | 可选专项候选 | merchant_catalog_drafts, merchant_catalog_draft_revisions |
 
 ## 消费者 API 数据使用边界
-- 身份：users/auth_credentials/auth_sessions；消费者仅自己资料。现有 auth_sessions.portal VARCHAR(16)，但 AuthApi 只允许 admin/merchant/provider，不能认为已有 consumer 鉴权。注册/密码重置/会话方案先评审；不能借后台 token。
+- 身份：users/auth_credentials/auth_sessions；消费者仅自己资料。auth_sessions.portal 为 VARCHAR(16)，A AuthApi 只允许 admin/merchant/provider。用户 2026-12-06 确认账号密码自助注册；C-01B 复用已有三表，不加字段/新表，注册不分配 role，session portal 固定 consumer，C/A 跨 portal 隔离真实 HTTP 通过。CONSUMER_AUTH_ENABLED 缺省关闭。密码重置、短信/邮箱验证、协议同意存证和多主机共享限流未实现。
 - 商城：products、product_skus、inventory、merchant/store、product_categories 及 V2 平台分类、品牌、规格、参数、媒体；只读取已批准可售正式商品，不从 020/027 草稿表向公众投影。不自动把 status=1 等同所有已确认售卖规则，核对 A 正式状态与审批。图片只存路径元数据，不存二进制或 Base64；无已批准公共媒体投影时关闭对应功能。
 - 个人：user_addresses/defaults、favorites、cart、reviews、membership_records，必须使用会话用户作用域；不返回用户手机号等非必要信息、后台备注、内部成本、风险资料。
 - 订单：orders、order_items、order_status_events、order_stock_reservations、order_delivery_snapshots、order_shipments 等，按买家与商家复合归属，金额快照、支付观察/退款是候选，并不代表真实支付/配送/退款。

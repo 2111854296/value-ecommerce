@@ -5,7 +5,7 @@
 
 | 现有服务 | 实际方法或语义 | C 接法及禁止项 |
 |---|---|---|
-| [AuthApi.php](../../../services/backend/src/app/AuthApi.php) | 当前 portal 仅 admin/merchant/provider，权限每请求复核，token hash | 不能调用后台登录后伪装消费者；C 实现独立 auth，认证和角色隔离，先经 A 确认消费者凭证/会话共表方式 |
+| [AuthApi.php](../../../services/backend/src/app/AuthApi.php) | A 当前只接受 admin/merchant/provider portal；每请求复核权限，token hash 存储 | C-01B 经用户确认账号密码自助注册后，以独立 ConsumerAuthService 写入 A 已有 users/auth_credentials/auth_sessions 表；无迁移、不调用后台 API、不赋角色。C 每次仅接受 portal=consumer；A 对 C token 无权限。注册/会话默认关闭，需 CONSUMER_AUTH_ENABLED=1。 |
 | [OrderDraftService.php](../../../services/backend/src/app/OrderDraftService.php) | create(PDO,merchant,buyer,actor,store,key,items)，验证活动商家/用户/门店，最多50 SKU、每项1–1000且不重复，服务端从 SKU 价格及库存可用量计算分并写入 draft/快照、事件，幂等键与请求哈希，自有事务；不预占不扣减不支付 | C 从用户会话确定 buyer/actor，公开 ID 查内部归属，确认单商家/门店且不接受客户端总价，检查可售权限、用户同意及现有配送/优惠边界后调用。未批准的金额规则、跨店拆单不实现；若需地址快照同事务，由 A 扩展服务而非 C 事后拼接 |
 | [OrderStockService.php](../../../services/backend/src/app/OrderStockService.php) | transition(PDO,merchant,actor,public,action,key,expiresAt)，技术候选 draft→reserved→cancelled，不支付/发货，调用方需核验买家同意/商家与操作者 | 先读源码实际允许 action 与状态；按 buyer_id+merchant_id 验证；不能允许任意 action 或把预占称为已付款 |
 | [ContributionLedger.php](../../../services/backend/src/app/ContributionLedger.php) | post(PDO,ownerType,ownerId,actor,eventKey,delta)，锁账户、检查有效状态/上笔余额、revision、精确整数、幂等及非负余额；计量单位未批准 | C 第一阶段只读 user 账户和 entries，不开放 post。变动仅 A 可信批准事件，不能从观看次数/消费金额自行算 delta |
