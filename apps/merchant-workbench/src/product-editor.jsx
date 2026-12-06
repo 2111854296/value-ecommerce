@@ -4,7 +4,7 @@ import {api} from './api.mjs';
 import {blankDetail,hydrateExtensions,serializeExtensions} from './product-extensions.mjs';
 import {ProductAttributes,ProductOptions,SkuExtension} from './product-extension-fields.jsx';
 import {hydrateMedia,serializeMedia} from './product-media.mjs';
-// Merchant proposals preserve existing media metadata without platform upload or publication privileges.
+import {ProductMedia} from './product-media-fields.jsx';
 
 export const merchantDraftRoot='merchant/products/v2/drafts';
 const root=merchantDraftRoot;
@@ -36,8 +36,9 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,onBu
  const [form,setForm]=useState(null),[revision,setRevision]=useState(null),[draft,setDraft]=useState(null),[error,setError]=useState(''),[success,setSuccess]=useState(''),[retry,setRetry]=useState(0);
  const [all,setAll]=useState({merchant:[],platform_category:[]}),[tenant,setTenant]=useState({category:[],brand:[]}),[tenantFor,setTenantFor]=useState(null),[tenantRetry,setTenantRetry]=useState(0);
  const [busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[uncertain,setUncertain]=useState(false);
- const [changed,setChanged]=useState(false);
- const pending=useRef(null),heading=useRef(null),mounted=useRef(true),saving=useRef(false);
+ const [changed,setChanged]=useState(false),[imageBusy,setImageBusy]=useState(false);
+ const pending=useRef(null),heading=useRef(null),mounted=useRef(true),saving=useRef(false),imageSaving=useRef(false);
+ function uploadBusy(value){imageSaving.current=value;setImageBusy(value);onBusy(value);}
  useEffect(()=>{mounted.current=true;heading.current?.focus();return()=>{mounted.current=false;};},[]);
  useEffect(()=>{
   const ctrl=new AbortController();setError('');setForm(null);setBlocked(false);setChanged(false);
@@ -64,11 +65,11 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,onBu
   if(merchant)Promise.all([options('merchant_category',merchant,token,ctrl.signal),options('brand',merchant,token,ctrl.signal)]).then(([category,brand])=>{if(!ctrl.signal.aborted){setTenant({category,brand});setTenantFor(merchant);}}).catch(e=>{if(ctrl.signal.aborted)return;if(e.status===401)onExpired();else setError(errorText(e));});
   return()=>ctrl.abort();
  },[merchant,token,onExpired,tenantRetry]);
- function change(next){if(saving.current||uncertain)return;setForm(next);setChanged(true);setSuccess('');setError('');onDirty(true);}
+ function change(next){if(saving.current||imageSaving.current||uncertain)return;setForm(next);setChanged(true);setSuccess('');setError('');onDirty(true);}
  function field(key,value){change({...form,[key]:value});}
  function skuAt(i,key,value){change({...form,skus:form.skus.map((s,n)=>n===i?{...s,[key]:value}:s)});}
  async function save(e){
-  e.preventDefault();if(saving.current||blocked||!form||!tenantReady)return;
+  e.preventDefault();if(saving.current||imageSaving.current||blocked||!form||!tenantReady)return;
   const selected=(items,v)=>items.some(x=>x.value===v);
   if(!selected(all.merchant,form.merchant_public_id)||!selected(tenant.category,form.category_id)||!selected(all.platform_category,form.platform_category_id)||(form.brand_id&&!selected(tenant.brand,form.brand_id))){setError('请选择当前有效的商家、分类和品牌');return;}
   if(form.skus.some(s=>!money.test(s.price)||(s.list_price&&!money.test(s.list_price)))){setError('SKU金额必须为两位小数，不得四舍五入或使用科学计数法');return;}
@@ -91,15 +92,15 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,onBu
   }finally{saving.current=false;onBusy(false);if(mounted.current)setBusy(false);}
  }
  const title=route.mode==='new'?'新增商品':route.mode==='edit'?'编辑商品':'编辑商品草稿';
- const disabled=busy||blocked||uncertain;
+ const disabled=busy||blocked||uncertain||imageBusy;
  return <section className="product-detail-page catalog-editor" data-testid="merchant-catalog-editor" aria-labelledby="catalog-editor-title">
-  <div className="head"><div><h1 id="catalog-editor-title" ref={heading} tabIndex={-1}>{title}</h1><p>商品管理 / {title}</p></div><Space wrap><Tag>仅保存草稿</Tag><Button disabled={busy} onClick={onBack}>返回商品列表</Button></Space></div>
+  <div className="head"><div><h1 id="catalog-editor-title" ref={heading} tabIndex={-1}>{title}</h1><p>商品管理 / {title}</p></div><Space wrap><Tag>仅保存草稿</Tag><Button disabled={busy||imageBusy} onClick={onBack}>返回商品列表</Button></Space></div>
   <Alert type="info" showIcon message="商家独立草稿仅用于隔离验收，不修改正式商品、库存、订单或上架状态；不提交平台审核。"/>
   {error&&<Alert type="error" showIcon message={error} action={!form?<Button aria-label="重试" autoInsertSpace={false} onClick={()=>setRetry(n=>n+1)}>重试</Button>:merchant&&!tenantReady?<Button onClick={()=>setTenantRetry(n=>n+1)}>重试选项</Button>:null}/>}
   {(success||savedNotice)&&<Alert type="success" message={success||savedNotice} showIcon/>}
   {!form?!error&&<Card><Spin/> 正在读取商品资料</Card>:<form onSubmit={save}>
    {blocked&&<Alert type="warning" message="SKU记录超过100条，禁止截断保存。"/>}
-   {route.mode==='edit'&&!draft&&<Alert type="warning" message="已读取正式商品当前支持的基础资料、扩展属性、规格及图片关联。已有图片关联仅保留，不开放图片上传、预览或删除；保存仅生成商家草稿，不会发布。"/>}
+   {route.mode==='edit'&&!draft&&<Alert type="warning" message="已读取正式商品当前支持的基础资料、扩展属性、规格及图片关联。图片仅修改草稿关联，保存不会发布或删除正式商品图片。"/>}
    <Card title="基础资料" extra={<span>{draft?'草稿 '+draft+' · 版本 '+revision:'尚未保存'}</span>}>
     <fieldset disabled={disabled} className="editor-grid">
      <label className="editor-field">所属商家<input aria-label="所属商家" value={all.merchant[0]?.label||merchant||''} readOnly/></label>
@@ -121,8 +122,8 @@ export function ProductEditor({route,token,onExpired,onBack,onSaved,onDirty,onBu
      </div></div>)}
     </fieldset>
    </Card>
-   <Card title="已有图片关联"><p>图片管理待授权；不请求平台图片接口。已有主图、轮播、详情、SKU图片关联随草稿保留。</p>{form.mediaForm?<p>主图：{form.mediaForm.cover_key?'已关联':'未关联'} · 轮播 {form.mediaForm.gallery.length} 张 · 详情 {form.mediaForm.detail.length} 张 · SKU {form.skus.filter(s=>s.imageKey).length} 张</p>:<p>没有已返回的图片关联。</p>}</Card>
-   <Card><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button aria-label="取消" autoInsertSpace={false} htmlType="button" disabled={busy} onClick={onBack}>取消</Button></Space></Card>
+   <ProductMedia key={merchant||'none'} form={form} change={change} token={token} onExpired={onExpired} disabled={busy||blocked||uncertain||!tenantReady} canEnable={!form.product_id} onUploadBusy={uploadBusy}/>
+   <Card><Space wrap><Button type="primary" htmlType="submit" loading={busy} disabled={blocked||imageBusy||!tenantReady}>{uncertain?'重试原保存请求':'保存草稿'}</Button><Button aria-label="取消" autoInsertSpace={false} htmlType="button" disabled={busy||imageBusy} onClick={onBack}>取消</Button></Space></Card>
   </form>}
  </section>;
 }

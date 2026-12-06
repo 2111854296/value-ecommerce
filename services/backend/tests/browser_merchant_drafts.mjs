@@ -37,9 +37,29 @@ try{
  await panel.getByLabel('目录价格 1',{exact:true}).fill('12.50');
  assert.equal(await panel.getByLabel('所属商家',{exact:true}).getAttribute('readonly'),'');
  assert.equal(await page.locator('.ant-drawer-open').count(),0);
+ // Real image upload and authorization; no admin image endpoint from merchant.
+ const requests=[];
+ page.on('request',r=>{if(r.url().includes('/products/v2/images'))requests.push(r.url());});
+ await panel.getByRole('button',{name:'管理商品图片',exact:true}).click();
+ await panel.getByLabel('选择本地商品图片',{exact:true}).setInputFiles(join(process.env.VALUE_CI_IMAGE_FIXTURE_DIR,'front.png'));
+ const upload=page.waitForResponse(r=>r.url().endsWith('/merchant/products/v2/images/upload')&&r.request().method()==='POST');
+ await panel.getByRole('button',{name:'上传图片',exact:true}).click();
+ const response=await upload;assert.equal(response.status(),200);
+ const image=(await response.json()).data;
+ assert.match(image.object_key,/^catalog-images\/[0-9a-f]{32}\.png$/);
+ await panel.getByLabel('商品主图',{exact:true}).selectOption(image.object_key);
+ await panel.getByLabel('添加轮播图',{exact:true}).selectOption(image.object_key);
+ await panel.getByLabel('添加详情图',{exact:true}).selectOption(image.object_key);
+ await panel.getByLabel('SKU 1 图片',{exact:true}).selectOption(image.object_key);
+ await panel.getByTestId('catalog-image-preview').waitFor();
+ await panel.getByTestId('catalog-image-preview').evaluate(img=>img.decode());
+ assert.equal(await panel.getByTestId('catalog-image-preview').evaluate(img=>img.naturalWidth),32);
+ assert.ok(requests.every(u=>u.includes('/merchant/products/v2/images')&&!u.includes('merchant_public_id=')));
  await save(page);
  const draft=sql("SELECT CAST(id AS CHAR) FROM merchant_catalog_drafts WHERE merchant_id=101");
  assert.match(draft,/^[1-9][0-9]*$/);
+ assert.equal(sql("SELECT JSON_UNQUOTE(JSON_EXTRACT(payload,'$.media.cover_key')) FROM merchant_catalog_draft_revisions WHERE merchant_id=101 AND draft_id="+draft+" AND revision=1"),image.object_key);
+ assert.equal(await panel.getByLabel('商品主图',{exact:true}).inputValue(),image.object_key);
  await panel.getByLabel('商品名称',{exact:true}).fill('Merchant browser revised');
  page.once('dialog',d=>d.dismiss());
  await panel.getByRole('button',{name:'返回商品列表',exact:true}).click();
@@ -73,5 +93,6 @@ try{
  assert.equal(await editor(other).getByLabel('商品名称',{exact:true}).count(),0);
  assert.equal(sql('SELECT id,name,status FROM products ORDER BY id'),before);
  assert.equal(sql('SELECT id,revision FROM catalog_product_drafts ORDER BY id'),platform);
+ console.log('Merchant image browser: raw upload, verified preview, cover/gallery/detail/SKU draft association, merchant-only transport passed');
  console.log('Merchant catalog browser: independent routes, create, revision, cancel unsaved navigation, list restore, existing product prefill, tenant rejection, formal rows unchanged passed');
 }finally{await browser.close();}

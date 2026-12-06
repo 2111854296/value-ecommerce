@@ -75,10 +75,10 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   publication_pid="${pids[${#pids[@]}-1]}"
   kill "$publication_pid"
   wait "$publication_pid" || true
-  export VALUE_CI_MERCHANT_DRAFTS=1
+  export VALUE_CI_MERCHANT_DRAFTS=1 VALUE_CI_MERCHANT_IMAGES=1
   (cd services/backend/src && exec php -S 127.0.0.1:18761 -t public ../tests/router.php) >"$work/api-merchant-drafts.log" 2>&1 & pids+=("$!")
   for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:18761/api/v1/health >/dev/null 2>&1; then break; fi; sleep 1; done
   curl -fsS http://127.0.0.1:18761/api/v1/health >/dev/null
   node services/backend/tests/browser_merchant_drafts.mjs
-  unset VALUE_CI_MERCHANT_DRAFTS
+  unset VALUE_CI_MERCHANT_DRAFTS VALUE_CI_MERCHANT_IMAGES
 fi
