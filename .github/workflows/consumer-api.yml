@@ -1,0 +1,60 @@
+name: Consumer API CI
+
+on:
+  push:
+    branches: ['dev/c-app-api']
+    paths:
+      - 'services/backend/src/**'
+      - 'services/backend/contracts/consumer-app.openapi.json'
+      - 'services/backend/tests/consumer/**'
+      - 'docs/development/app-api/**'
+      - '.github/workflows/consumer-api.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  consumer-api:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: consumer_api_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          tools: composer:v2
+          coverage: none
+      - name: Install pinned ThinkPHP framework
+        working-directory: services/backend/src
+        run: |
+          composer validate --no-check-publish
+          composer install --no-interaction --prefer-dist --no-progress
+          composer show topthink/framework | grep -E 'versions.*8\.1\.4'
+          composer check-platform-reqs
+      - name: PHP syntax and OpenAPI JSON
+        run: |
+          find services/backend/src/public services/backend/src/route services/backend/src/app/consumer -name '*.php' -print0 | xargs -0 -n1 php -l
+          python3 -m json.tool services/backend/contracts/consumer-app.openapi.json > /dev/null
+      - name: Confirm isolated MySQL version
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          version="$(docker exec "$DB_CONTAINER" mysql -uroot -N -B -e 'SELECT VERSION()')"
+          printf '%s\n' "$version" | grep '^5\.7\.44'
+      - name: Real C and A HTTP route boundary
+        run: bash services/backend/tests/consumer/health_http.sh

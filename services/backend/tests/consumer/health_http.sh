@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+backend_dir="$(cd "$(dirname "$0")/../../src" && pwd)"
+work="$(mktemp -d)"
+pid=""
+cleanup() {
+  if test -n "$pid"; then kill "$pid" 2>/dev/null || true; fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+cd "$backend_dir"
+port="${CONSUMER_API_TEST_PORT:-18762}"
+php -S "127.0.0.1:${port}" -t public ../tests/router.php >"$work/server.log" 2>&1 &
+pid=$!
+
+for _ in $(seq 1 20); do
+  status=$(curl -sS --max-time 2 -o "$work/consumer.json" -w '%{http_code}' "http://127.0.0.1:${port}/api/app/v1/health" || true)
+  if test "$status" = 200; then break; fi
+  sleep 1
+done
+if test "$status" != 200; then cat "$work/server.log"; cat "$work/consumer.json" 2>/dev/null || true; exit 1; fi
+
+python3 - "$port" "$work" <<'PY'
+import json
+import sys
+import urllib.error
+import urllib.request
+
+port, work = sys.argv[1:]
+base = f"http://127.0.0.1:{port}"
+
+def request(path):
+    try:
+        response = urllib.request.urlopen(base + path, timeout=5)
+    except urllib.error.HTTPError as error:
+        response = error
+    return response.status, response.headers, response.read()
+
+status, headers, body = request("/api/app/v1/health")
+assert status == 200, (status, body)
+assert headers.get("Cache-Control") == "no-store", headers
+assert json.loads(body) == {"data": {"status": "ok", "service": "consumer-api"}}, body
+
+status, _, body = request("/api/v1/health")
+assert status == 200, (status, body)
+assert json.loads(body) == {"data": {"status": "ok", "service": "value-ecommerce-api"}}, body
+
+for path in ("/api/app/v1/not-found", "/api/app/v1/auth/register", "/api/app/v1/auth/login"):
+    status, _, body = request(path)
+    assert status == 404, (path, status, body)
+    assert json.loads(body).get("code") == "NOT_FOUND", (path, body)
+
+print("C-01A HTTP assertions passed: C health, no-store, unchanged A health, unknown and disabled auth paths fail closed")
+PY

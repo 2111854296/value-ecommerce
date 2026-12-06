@@ -1,0 +1,51 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Value Ecommerce Consumer APP API",
+    "version": "1.0.0",
+    "description": "C-line API foundation. Consumer authentication and business endpoints are not enabled yet."
+  },
+  "servers": [
+    { "url": "/" }
+  ],
+  "paths": {
+    "/api/app/v1/health": {
+      "get": {
+        "operationId": "getConsumerApiHealth",
+        "summary": "Consumer API health",
+        "description": "Public liveness endpoint. Does not check the database or disclose deployment configuration.",
+        "responses": {
+          "200": {
+            "description": "The consumer API process is responding.",
+            "headers": {
+              "Cache-Control": {
+                "schema": { "type": "string", "enum": ["no-store"] }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["status", "service"],
+                      "properties": {
+                        "status": { "type": "string", "enum": ["ok"] },
+                        "service": { "type": "string", "enum": ["consumer-api"] }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "example": { "data": { "status": "ok", "service": "consumer-api" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
