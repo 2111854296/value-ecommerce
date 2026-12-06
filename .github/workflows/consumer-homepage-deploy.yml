@@ -1,20 +1,15 @@
-name: Consumer APP Homepage Publish
+name: Consumer App Homepage Deploy
 on:
   workflow_dispatch:
-    inputs:
-      publish_root:
-        description: Publish the C branch consumer APP over the website root homepage
-        type: boolean
-        required: true
-        default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: value-ecommerce-homepage-publish
+  group: value-ecommerce-homepage-origin
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api' && inputs.publish_root == true
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -60,7 +55,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api' && inputs.publish_root == true
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api'
     runs-on: [self-hosted, linux]
     timeout-minutes: 12
     outputs:
@@ -106,7 +101,7 @@ jobs:
 
   public-verification:
     needs: deploy
-    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api' && inputs.publish_root == true
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -133,7 +128,7 @@ jobs:
 
   rollback:
     needs: [deploy, public-verification]
-    if: always() && needs.deploy.result == 'success' && needs.public-verification.result == 'failure' && github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api' && inputs.publish_root == true
+    if: always() && needs.deploy.result == 'success' && needs.public-verification.result == 'failure' && github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api'
     runs-on: [self-hosted, linux]
     timeout-minutes: 5
     steps:

@@ -12,7 +12,7 @@ on:
       - 'docs/development/app-api/**'
       - 'apps/consumer-app/**'
       - 'deploy/consumer-app/**'
-      - '.github/workflows/consumer-app-homepage-publish.yml'
+      - '.github/workflows/consumer-homepage-deploy.yml'
       - '.github/workflows/consumer-api.yml'
 
 permissions:
