@@ -59,7 +59,7 @@ def req(path, expected, headers=None, data=None):
     checks+=1
     return body
 assert req('/',200)==pathlib.Path('site/index.html').read_bytes()
-for path in ['/admin/','/admin/assets/unknown.js','/api/v1/health','/api/v1/admin/users','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin']:
+for path in ['/admin/','/admin/assets/unknown.js','/api/v1/health','/api/v1/admin/users','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin','/api/v1/admin/products/v2/expanded']:
     req(path,403)
 req('/api/v1/auth/login',403,{'Content-Type':'application/json'},b'{}')
 req('/admin/',403,{'X-Forwarded-User':'admin','X-Preview-Identity':'admin','Authorization':'Bearer forged'})
@@ -74,6 +74,8 @@ req('/api/v1/admin/users/v2',401,cookie)
 req('/api/v1/admin/users/v2/profile?public_id=ci-admin',401,cookie)
 req('/api/v1/admin/users/v2/business?public_id=ci-admin',401,cookie)
 req('/api/v1/admin/users/v2/unknown',404,cookie)
+req('/api/v1/admin/products/v2/expanded',401,cookie)
+req('/api/v1/admin/products/v2/expanded/extra',404,cookie)
 req('/api/v1/merchant/stores',404,cookie)
 req('/api/v1/provider/teams',404,cookie)
 print(f'Outer preview gate negative and independent app auth checks passed: {checks}')
@@ -84,7 +86,7 @@ kill "$authpid"; wait "$authpid" || true; authpid=
 python3 - <<'PY'
 import urllib.request, urllib.error, pathlib, os
 base='http://127.0.0.1:18767'
-for path in ['/admin/','/api/v1/health','/api/v1/admin/users','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin']:
+for path in ['/admin/','/api/v1/health','/api/v1/admin/users','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin','/api/v1/admin/products/v2/expanded']:
     try:
         with urllib.request.urlopen(urllib.request.Request(base+path,headers={'Cookie':'ve_preview='+os.environ['VALUE_PREVIEW_GATE_COOKIE']}),timeout=5) as r:
             raise AssertionError((path,r.status))
@@ -92,7 +94,7 @@ for path in ['/admin/','/api/v1/health','/api/v1/admin/users','/api/v1/admin/use
         assert e.code==500,(path,e.code)
 with urllib.request.urlopen(base+'/',timeout=5) as r:
     assert r.read()==pathlib.Path('site/index.html').read_bytes()
-print('Outer gate fail-closed after verifier stop: 5 protected requests blocked; homepage unchanged')
+print('Outer gate fail-closed after verifier stop: 7 protected requests blocked; homepage unchanged')
 PY
 # Simulate rollback by closing only the preview route at the outer gateway.
 # Existing homepage and inner service remain running. No origin configuration involved.
@@ -120,7 +122,7 @@ def status(path):
             return r.status
     except urllib.error.HTTPError as e:
         return e.code
-paths=['/admin/','/admin/assets/unknown.js','/api/v1/health','/api/v1/auth/login','/api/v1/admin/users','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin']
+paths=['/admin/','/admin/assets/unknown.js','/api/v1/health','/api/v1/auth/login','/api/v1/admin/users','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin','/api/v1/admin/products/v2/expanded']
 # Nginx HUP replaces workers asynchronously. A single 404 is not evidence
 # that every worker has adopted the closed configuration. During transition
 # only denied responses are allowed (the stopped verifier returns 500).
@@ -141,6 +143,6 @@ with urllib.request.urlopen(base+'/',timeout=5) as r:
     assert r.read()==pathlib.Path('site/index.html').read_bytes()
 with urllib.request.urlopen('http://127.0.0.1:18765/api/v1/health',timeout=5) as r:
     assert r.status==200
-print('Hosted route rollback proof: 7 routes closed; homepage bytes unchanged; inner service still healthy')
+print('Hosted route rollback proof: 9 routes closed; homepage bytes unchanged; inner service still healthy')
 PY
 echo 'Hosted gate proof finished; no public identity service or origin deployment'

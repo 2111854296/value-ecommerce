@@ -12,7 +12,7 @@ async function http(path,status,options={}){
 const health=await http('/api/v1/health',200);
 assert.equal((await health.json()).data.service,'value-ecommerce-api');
 const denied=await http('/api/v1/admin/users',401);
-for(const path of ['/api/v1/admin/products/v2','/api/v1/admin/products/v2/detail?record_id=101','/api/v1/admin/users/v2/detail?public_id=ci-admin','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin']){const r=await http(path,401);assert.equal((await r.json()).code,'UNAUTHENTICATED');}
+for(const path of ['/api/v1/admin/products/v2','/api/v1/admin/products/v2/expanded','/api/v1/admin/products/v2/detail?record_id=101','/api/v1/admin/users/v2/detail?public_id=ci-admin','/api/v1/admin/users/v2','/api/v1/admin/users/v2/profile?public_id=ci-admin','/api/v1/admin/users/v2/business?public_id=ci-admin']){const r=await http(path,401);assert.equal((await r.json()).code,'UNAUTHENTICATED');}
 for(const path of ['/api/v1/admin/stores/v2','/api/v1/admin/users/v2/unknown','/api/v1/admin/users/v2/profile/extra','/api/v1/admin/products/v2/unknown','/api/v1/merchant/products/v2'])await http(path,404);
 assert.equal(denied.headers.get('cache-control'),'no-store');
 assert.equal((await denied.json()).code,'UNAUTHENTICATED');
@@ -154,6 +154,13 @@ try{
   if(!await nav.isVisible())await page.getByTestId('nav-'+parentKey).click();
   await nav.click();
   await page.getByRole('cell',{name:cell,exact:true}).waitFor();
+  if(endpoint==='products'){
+   const expanded=await http('/api/v1/admin/products/v2/expanded',503,{headers:{Authorization:'Bearer '+token}});
+   assert.equal((await expanded.json()).code,'SERVICE_UNAVAILABLE');
+   const productList=page.getByTestId('admin-product-list');
+   await productList.getByText('V2商品扩展暂不可用，当前显示旧版基础资料。旧库不支持扩展筛选。',{exact:true}).waitFor();
+   assert.equal(await productList.getByRole('button',{name:'查询商品',exact:true}).isDisabled(),true);
+  }
   await page.screenshot({path:join(evidence,(gateCookie?'gate-':'')+'admin-'+endpoint+'.png'),animations:'disabled'});
   await page.getByRole('button',{name:detailButton,exact:true}).click();
   await page.getByTestId('master-detail').getByText(detailText,{exact:true}).waitFor();

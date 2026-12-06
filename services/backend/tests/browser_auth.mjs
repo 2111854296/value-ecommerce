@@ -120,6 +120,37 @@ try{
  await admin.getByRole('button',{name:'关闭基础详情',exact:true}).click();
  await admin.getByTestId('master-detail').waitFor({state:'detached'});checks++;
  await list(admin,'商品与供应链','商品管理','products','products-1','Product A');
+ const productList=admin.getByTestId('admin-product-list');
+ if(process.env.VALUE_CI_USE_V2==='1'){
+  const row=productList.getByRole('row').filter({has:admin.getByRole('cell',{name:'Product A',exact:true})});
+  await row.getByRole('cell',{name:'BROWSER-LIVE-SPU',exact:true}).waitFor();
+  await row.getByRole('cell',{name:'12.50',exact:true}).waitFor();
+  await row.getByRole('cell',{name:'Browser Brand',exact:true}).waitFor();
+  await row.getByRole('cell',{name:'1 / 1',exact:true}).waitFor();
+  await productList.getByLabel('商品关键词',{exact:true}).fill('no-matching-product-xyz');
+  await productList.getByRole('button',{name:'查询商品',exact:true}).click();
+  await productList.getByText('暂无匹配商品',{exact:true}).waitFor();
+  await productList.getByTestId('page-summary').filter({hasText:'共 0 条'}).waitFor();
+  await productList.getByLabel('商品关键词',{exact:true}).fill('BROWSER-LIVE-SPU');
+  await productList.getByLabel('商家公开编号',{exact:true}).fill('ci-shop-a');
+  await productList.getByRole('button',{name:'查询商品',exact:true}).click();
+  await productList.getByTestId('page-summary').filter({hasText:'共 1 条'}).waitFor();
+  await productList.getByRole('cell',{name:'Product A',exact:true}).waitFor();
+  assert.equal(await productList.getByRole('cell',{name:'Product B',exact:true}).count(),0);
+  assert.ok(!admin.url().includes('BROWSER-LIVE-SPU'));
+  if(process.env.VALUE_UI_EVIDENCE_DIR){
+   mkdirSync(process.env.VALUE_UI_EVIDENCE_DIR,{recursive:true});
+   for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+    await admin.setViewportSize({width,height});await productList.scrollIntoViewIfNeeded();
+    assert.ok(await productList.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}));
+    await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-product-list-'+width+'.png'),animations:'disabled',fullPage:true});
+   }
+   await admin.setViewportSize({width:1280,height:800});
+  }
+ }else{
+  await productList.getByText('V2商品扩展暂不可用，当前显示旧版基础资料。旧库不支持扩展筛选。',{exact:true}).waitFor();
+  assert.equal(await productList.getByRole('button',{name:'查询商品',exact:true}).isDisabled(),true);
+ }
  await admin.getByLabel('每页条数',{exact:true}).selectOption('20');
  await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
  await admin.getByRole('button',{name:'查看商品详情 101',exact:true}).click();
@@ -166,6 +197,16 @@ try{
  await admin.getByTestId('master-detail').waitFor({state:'detached'});
  await admin.getByRole('cell',{name:'Product A',exact:true}).waitFor();
  assert.equal(await admin.getByLabel('每页条数',{exact:true}).inputValue(),'20');checks++;
+ if(isV2){
+  assert.equal(await productList.getByLabel('商品关键词',{exact:true}).inputValue(),'BROWSER-LIVE-SPU');
+  assert.equal(await productList.getByLabel('商家公开编号',{exact:true}).inputValue(),'ci-shop-a');
+  await productList.getByTestId('page-summary').filter({hasText:'共 1 条'}).waitFor();
+  await productList.getByRole('button',{name:'重置商品筛选',exact:true}).click();
+  await productList.getByRole('cell',{name:'Product B',exact:true}).waitFor();
+  // Restore the previous page-size expectation of the existing editor test.
+  assert.equal(await productList.getByLabel('每页条数',{exact:true}).inputValue(),'20');
+ }
+ console.log('Admin expanded catalog browser: real list, literal filter, empty, route restoration or legacy fallback verified');
  // Independent product editor, using real API and isolated synthetic database.
  const merchantOptions=admin.waitForResponse(r=>{const u=new URL(r.url());return u.pathname.endsWith('/admin/products/v2/drafts/options')&&u.searchParams.get('kind')==='merchant';});
  await admin.getByRole('button',{name:'新增商品',exact:true}).click();
