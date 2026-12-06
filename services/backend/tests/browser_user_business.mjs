@@ -12,7 +12,7 @@ try{
  await page.getByRole('button',{name:'登录',exact:true}).click();
  const panel=page.getByTestId('user-business'),table=panel.getByTestId('user-business-table');
  await panel.getByText('9007199254740993',{exact:true}).waitFor();
- const voucher=panel.locator('.user-business-accounts .ant-card').filter({has:panel.getByText('代金券账户',{exact:true})});
+ const voucher=panel.locator('.user-business-accounts .ant-card').filter({has:page.getByText('代金券账户',{exact:true})});
  assert.equal(await voucher.locator('.user-business-amount').innerText(),'0');
  await table.getByRole('cell',{name:'CI-BUSINESS-A2',exact:true}).waitFor();
  await table.getByRole('cell',{name:'31.50',exact:true}).waitFor();
