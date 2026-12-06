@@ -1,0 +1,7 @@
+# 给 Codex 的 C 线路交接 Prompt
+
+继续价值电商 C 线路独立 APP API 研发。仓库 2111854296/value-ecommerce，账户 2111854296（不是 trade3403），分支 dev/c-app-api。A 正式研发 dev/initial-homepage、B UI design/b-ui 并行，禁止修改或强推 A/B、master，禁止操作其他项目。先读取本 README、AGENTS、docs/development/app-api 下全部文档，A 总计划 MASTER_PLAN.md、TECH_STACK.md、DEVELOPMENT_SCHEDULE.md、DATABASE_DESIGN.md、API_DESIGN.md、CI_CD_PLAN.md、backend STATUS/NEXT_TASKS、consumer-app HOME_REQUIREMENTS.md 和 B 固定版本 UI README/pages.json。实时获取 A/B/C HEAD、最近实际受测 SHA、CI Run/Job 及必要日志，按 SYNC_CI_PLAN 同步。初始 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a（Foundation 47612344016 成功），B 8a4bb80c781f27b3dee273e4c2584a3489424223。本分支已有完整继承的 27 份 SQL、A 核心业务源码及测试，不重新设计数据库；DATABASE_SYNC 有全量迁移与字段字典链接。 
+
+任务：C 只实现消费者 APP 的 /api/app/v1/ 独立路由、控制器、消费者鉴权、权限隔离、限流、OpenAPI、真实 HTTP/MySQL 5.7 自动化及联调说明。ThinkPHP 8.1，复用 A 已授权领域服务，严禁调用后台 API、复用管理员 token、重复实现账本/库存/支付、直接改公共表或自行假定业务公式。单独 route 文件，若框架必须接入统一入口只做最小挂载并保持 A 全量回归。数据库共享 schema，开发/CI 各自隔离库。用户 ID 从会话推导，严格作用域及字段白名单。照片只存路径及元数据，不泄露私有路径。消费 API 可以先行，但不在 C 写消费者 UI、合并 B 预览或提前发布。正式注册/商品发布/支付、券、贡献值、职级、激励、第三方、礼包等政策未确认时保持关闭并记录依赖；不得写保密方案、凭据、真实客户数据到公开仓库。
+
+从 NEXT_TASKS C-01A 开始：先实际检查仓库及 CI，完成独立路由与真实隔离测试；然后 C-01B 鉴权，再按页面矩阵逐项推进。每个批次先检查当前 CI：运行中不重复提交；失败真实分析、修复、重测；成功保存实际证据、更新 README、STATUS、NEXT_TASKS 与接口文档后继续。每次提交记录 SHA、CI Run/Job、真实测试数、失败原因和阻塞，严禁虚报。CI 只回传精简文字和普通链接，不返回图片、Base64、二进制或整份大型日志；保留 Artifact。任何公共数据库/服务变更提交 A 审批请求，确认后同步，不能自行修改 A；遇到冲突保留差异并协调。每次完成检查真实远程分支 HEAD、验证写入；窗口不足先落库接续 Prompt、真实证据及下一步。全部授权任务完成即停止，未批准合并/生产部署不得执行。

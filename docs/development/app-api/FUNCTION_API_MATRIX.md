@@ -1,0 +1,34 @@
+# APP 页面—API—数据—交付边界
+
+需求来源：[首页功能](../consumer-app/HOME_REQUIREMENTS.md)；B 线固定版本 [设计归档](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/docs/development/consumer-app/design/b-ui/README.md)、[pages.json](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages.json)、[页面源码](https://github.com/2111854296/value-ecommerce/tree/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages)。B 当前 pages.json 登记32页，另有 mine 等实际源码（以 JSON 与树为准）；预览 UI 不代表 API 已接通。以下 API 全部是 C 待实现的设计任务，不是已有路由或生产承诺；前缀统一 /api/app/v1。G=GET，P=POST，PATCH/DELETE 仅用于授权消费者自身资源；公开读 PUBL，身份必需 AUTH，BLOCK 表示仅评审/关闭，不允许执行真实交易或奖励。接口形态由 C OpenAPI 细化，业务变更由 A/用户批准。
+
+| 任务 | 页面/功能（B 路径简称） | 建议请求（相对前缀） | 数据/业务依据与交付边界 |
+|---|---|---|---|
+| C-01 | account 注册/登录，settings 退出 | P /auth/register, /auth/login, /auth/logout；G /auth/me | AUTH/注册方案、密码验证、独立会话、限流；账号规则及验证码渠道未确认不得假发短信或开放任意角色 |
+| C-02 | home 首页、轮播、十宫格、热门推荐 | G /home, /home/banners, /home/navigation, /home/recommendations | PUBL；商品正式可售查询；轮播/配置无完整发布模型，安全空态或不可用，不读任意系统草稿 |
+| C-02 | mall / category / search | G /catalog/categories, /products, /search | PUBL；分类、品牌、商品和门店，分页稳定、搜索参数白名单；不混入草稿 |
+| C-02 | detail 商品详情、轮播、SKU、参数、评价 | G /products/{id}, /products/{id}/reviews | PUBL；商品归属、SKU、参数/规格、媒体与已批准评价，精确价格；成本/内网路径/后台数据不得返回 |
+| C-03 | mine / profile / settings 个人、资料、设置 | G /profile, /settings；PATCH /profile, /settings | AUTH；users 自身允许字段与通知偏好；实名、注销、手机号改绑按政策，不接受角色、余额、状态 |
+| C-03 | 地址新增编辑默认地址 | G/P /addresses；PATCH/DELETE /addresses/{id}；P /addresses/{id}/default | AUTH；user_addresses/defaults；归属和默认唯一性、同事务 |
+| C-03 | 收藏 | G/P /favorites；DELETE /favorites/{id} | AUTH；product_favorites，唯一约束，商品失效处理 |
+| C-03 | cart 购物车 | G/P /cart/items；PATCH/DELETE /cart/items/{id} | AUTH；shopping_cart_items，SKU 归属、数量、可用性；服务端价格，不锁库存 |
+| C-04 | confirm 确认订单 | P /orders/quote, /orders/drafts | AUTH；只读报价/已授权单商家单门店草稿；库存与实际价格重验；配送、优惠、跨店拆单未批准不自行计算 |
+| C-04 | orders / order 我的订单、详情、取消 | G /orders, /orders/{id}, /orders/{id}/shipments；P /orders/{id}/cancel | AUTH；buyer_id 与商家，快照、状态、物流；取消/预占状态转换经审批，不能取消他人订单 |
+| C-05 | pay / result 支付、结果 | P /orders/{id}/payment-intents；G /orders/{id}/payment | BLOCK 写；仅经授权真实回调/服务端核验后显示状态，不能信任 APP 结果；没有渠道时不可发起 |
+| C-05 | after 售后、退款、退货、开票 | G /orders/{id}/after-sales；P /orders/{id}/refund-requests；G /refund-requests/{id} | AUTH 真实查询/候选申请；order_refund_*、return_shipment_*、invoice；政策未确认，禁止实际退款、资金或物流动作 |
+| C-06 | contribution / ledger / rules 贡献值总览、明细、规则 | G /contribution/account, /contribution/entries, /contribution/rules | AUTH（公开规则须批准）；仅自己账户与账本，单位原样整数；无批准规则时不显示虚构公式 |
+| C-06 | coupons / coupon / usage 我的代金券、详情、使用记录 | G /vouchers, /vouchers/{id}, /vouchers/usage | AUTH；voucher_accounts、lifecycle_intents 是基础，真实券实例/使用明细模型须核对 A，草稿不是到账/核销；无模型明确不可用 |
+| C-06 | mine 会员职级、推荐关系 | G /membership, /rank, /referrals | AUTH；普通会员与价值职级分开；无自动升级、分佣、奖励；绑定规则待确认 |
+| C-07 | tasks 任务中心、每日任务 | G /tasks, /tasks/{id}, /tasks/submissions；P /tasks/{id}/submissions | AUTH；只展示明确发布任务，现有任务/提交是草稿基础；证据待核验不发贡献值 |
+| C-07 | video 短视频、关联商品 | G /videos, /videos/{id}, /videos/{id}/products | PUBL 仅批准发布；现有 video 版本/审核服务无播放/上传/发布，不暴露未审视频 |
+| C-07 | reward-video 激励视频 | G /reward-video/placements；P /reward-video/reports | BLOCK 外部投放与奖励；证据上报不等于有效观看，渠道和发放规则未确认 |
+| C-08 | food 大牌点餐 | G /food/brands, /food/stores, /food/menu | BLOCK 渠道；合作、价格、履约、授权未确认；不模拟真实点餐 |
+| C-08 | local-life 本地生活 | G /local-life/categories, /local-life/stores, /local-life/services | 只读已批准公开商家、门店与服务；定位授权、经纬度数据及服务交易模型待确认 |
+| C-08 | scan-pay 扫码支付 | P /scan-pay/resolve, /scan-pay/intents | BLOCK 写；扫码内容不信任，禁止任意外部跳转或付款；支付和商家身份另行验证 |
+| C-08 | merchant-join 入驻 | G /merchant-onboarding/requirements, /merchant-onboarding/me；P /merchant-onboarding/requests | AUTH；候选表，准入材料、隐私、审核、文件上传政策需确认；不自动开商家角色 |
+| C-08 | gifts 礼包专区 | G /gifts, /gifts/{id}；P /gifts/{id}/claim | BLOCK 领取/购买；礼包模型及资格/库存/费用待批准；不把营销草稿当正式礼包 |
+| C-08 | support 客服 | G /support/channels, /support/tickets, /support/tickets/{id}；P /support/tickets, /support/tickets/{id}/messages | AUTH 自己工单；support_* 候选；客服渠道、附件政策需确认；不假造在线客服回复 |
+| C-08 | 首页铃铛/我的消息 | G /notifications, /notifications/{id}；P /notifications/{id}/read | AUTH；通知投递草稿/偏好不等于收件箱，真实模型待 A；无可用模型返回明确不可用 |
+| C-01/09 | unavailable 功能预览/错误/空态 | 无专用业务路由 | 由真实 API 返回的明确错误/能力标识驱动，不伪造 200 成功或余额 |
+
+APP 首页五栏首页/商城/视频/任务/我的与十宫格顺序严格采用 HOME_REQUIREMENTS；其余功能如会员、收藏、地址、评价来自数据库范围及商城流程规划，属于待细化研发需求，不能标成用户已批准所有字段/规则。C 每批输出路径、请求体、响应体、错误码、依赖迁移、授权、状态、测试及可供 B/APP 联调的示例（全合成）。
