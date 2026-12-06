@@ -11,6 +11,12 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < services/backend/database/upgrade-candidates/020_catalog_product_drafts.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < services/backend/database/upgrade-candidates/021_catalog_image_assets.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+UPDATE users SET nickname='Browser User Nick',display_name='Browser Display User',phone_e164='+10000000123',email='browser@example.invalid',registration_channel='synthetic' WHERE id=101;
+INSERT INTO membership_tiers(tier_code,tier_name,actor_user_id,status) VALUES('BROWSER-TIER','Browser Draft Tier',101,'draft');
+INSERT INTO membership_records(user_id,tier_id,record_key,source_kind,status,actor_user_id) SELECT 101,id,'browser-record','synthetic','draft',101 FROM membership_tiers WHERE tier_code='BROWSER-TIER';
+INSERT INTO customer_labels(label_code,label_name,actor_user_id) VALUES('BROWSER-LABEL','Browser Label',101);
+INSERT INTO customer_label_links(user_id,label_id,actor_user_id) SELECT 101,id,101 FROM customer_labels WHERE label_code='BROWSER-LABEL';
+INSERT INTO account_security_events(user_id,event_key,event_kind,outcome) VALUES(101,'browser-security','synthetic_login','success');
 UPDATE products SET summary='Browser V2 summary',cover_key='demo-products/apple.jpg' WHERE id=101;
 UPDATE product_skus SET image_key='demo-products/apple.jpg',barcode='000201',weight_grams=0,length_mm=4294967295 WHERE merchant_id=101 AND id=201;
 UPDATE products SET spu_code='BROWSER-LIVE-SPU',barcode='00012345',manufacturer_name='Browser manufacturer' WHERE merchant_id=101 AND id=101;

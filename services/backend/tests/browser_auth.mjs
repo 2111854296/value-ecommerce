@@ -59,8 +59,49 @@ try{
  checks++;
  await admin.getByRole('button',{name:'查看用户详情 ci-admin',exact:true}).click();
  await admin.getByTestId('master-detail').getByText('关联订单记录数',{exact:true}).waitFor();
- await admin.getByRole('button',{name:'关闭基础详情',exact:true}).click();
- await admin.getByTestId('master-detail').waitFor({state:'detached'});checks++;
+ assert.match(admin.url(),/#\/users\/ci-admin\?page=1&size=10$/);
+ assert.equal(await admin.locator('.ant-drawer').count(),0);
+ const userPanel=admin.getByTestId('master-detail');
+ if(process.env.VALUE_CI_USE_V2==='1'){
+  await userPanel.getByText('Browser User Nick',{exact:true}).waitFor();
+  await userPanel.getByRole('cell',{name:'Browser Draft Tier',exact:true}).waitFor();
+  await userPanel.getByRole('cell',{name:'Browser Label',exact:true}).waitFor();
+  await userPanel.getByRole('cell',{name:'synthetic_login',exact:true}).waitFor();
+  await userPanel.getByText('***0123',{exact:true}).waitFor();
+  assert.equal(await userPanel.getByText('+10000000123',{exact:true}).count(),0);
+ }else await userPanel.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();
+ if(process.env.VALUE_UI_EVIDENCE_DIR){
+  mkdirSync(process.env.VALUE_UI_EVIDENCE_DIR,{recursive:true});
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await admin.setViewportSize({width,height});
+   await userPanel.getByRole('heading',{name:'用户详情',exact:true}).scrollIntoViewIfNeeded();
+   assert.ok(await userPanel.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}));
+   await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-user-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await admin.setViewportSize({width:1280,height:800});
+ }
+ await admin.goBack();
+ await admin.getByRole('cell',{name:'ci-admin',exact:true}).waitFor();
+ await admin.goForward();
+ await userPanel.getByText('关联订单记录数',{exact:true}).waitFor();
+ await admin.getByRole('button',{name:'返回用户列表',exact:true}).click();
+ await userPanel.waitFor({state:'detached'});checks++;
+ if(process.env.VALUE_CI_USE_V2==='1'){
+  await admin.getByLabel('用户关键词',{exact:true}).fill('Browser User Nick');
+  await admin.getByLabel('用户状态筛选',{exact:true}).selectOption('1');
+  await admin.getByRole('button',{name:'查询用户',exact:true}).click();
+  await admin.getByTestId('page-summary').filter({hasText:'共 1 条'}).waitFor();
+  assert.ok(!admin.url().includes('Browser'));
+  await admin.getByRole('button',{name:'查看用户详情 ci-admin',exact:true}).click();
+  await userPanel.getByText('Browser User Nick',{exact:true}).waitFor();
+  await admin.getByRole('button',{name:'返回用户列表',exact:true}).click();
+  await admin.getByTestId('page-summary').filter({hasText:'共 1 条'}).waitFor();
+  assert.equal(await admin.getByLabel('用户关键词',{exact:true}).inputValue(),'Browser User Nick');
+  await admin.getByRole('button',{name:'重置用户筛选',exact:true}).click();
+  await admin.getByTestId('page-summary').filter({hasText:'共 13 条'}).waitFor();
+  if(process.env.VALUE_UI_EVIDENCE_DIR)await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-user-list-1280.png'),animations:'disabled',fullPage:true});
+ }
+ console.log('Admin user browser: independent detail, list restoration, schema fallback or expanded profile, and scoped filter checks passed');
  await list(admin,'商家管理','商家列表','merchants','merchants-2','Shop A');
  await admin.getByRole('button',{name:'查看商家详情 ci-shop-a',exact:true}).click();
  await admin.getByTestId('master-detail').getByText('门店记录数',{exact:true}).waitFor();

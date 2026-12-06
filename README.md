@@ -785,3 +785,8 @@ MW-CATALOG-02 实际受测 `737ede27fed9fd70b77e67e37c73ef0f66aca66a`，[Foundat
 
 ### AD-COMPLETE-01A-R2 用户详情SQL修复（提交后待CI）
 实际受测 `fa28b55b28e5e24cc097b0ce4e4dc339e4ca3c9c`，[Foundation 47640455880](https://github.com/2111854296/value-ecommerce/actions/runs/47640455880) completed/failure，8成功1失败1条件跳过。backend-api-v2 [146053411925](https://github.com/2111854296/value-ecommerce/actions/runs/47640455880/job/146053411925) 实际日志：admin_user_read_http.py:64 GET admin/users/v2/profile?public_id=ci-no-role 返回503 SERVICE_UNAVAILABLE，前序订单真实计数、会员标签、搜索与分页断言均已通过；原商家提审39项也通过。源码与001/017 SQL核对：AdminUserRead安全事件JOIN两表均有created_at却未限定，构成MySQL列歧义；服务端实际SQL异常未在日志公开，根因以源码确认，待CI实证。修复查询全部事件字段使用e.限定，新增固定合成事件时间、完整事件投影、用户注册时间不混入、空关联用户详情真实HTTP断言；保留原测试、权限、隐私、合同及数据库计数。未改表结构、其它业务、B/C、生产；无UI变更，人工视觉待验。新CI成功才进入01B独立用户列表/详情页面，不提前叠加。
+
+
+## AD-COMPLETE-01B1 管理员用户列表及独立资料详情（提交后待CI）
+01A-R2实际受测 `beed537afa21701703291d341de0191206e782b9`，[Foundation 47640901183](https://github.com/2111854296/value-ecommerce/actions/runs/47640901183) completed/success，9成功1条件跳过，backend-api-v2 146054820077实际36用户扩展HTTP、39商家提审HTTP通过；browser-integration-v2 146054820174成功。此前R1失败SQL歧义已实证修复。
+本批接入完整用户列表与独立#/users/:public_id详情（同标签，内存会话安全，不传令牌或搜索词至地址栏），真实用户字段、状态筛选、分页、重置/刷新、脱敏联系方式、最新会员记录明确非有效等级；详情按基础资料、关联计数、会员历史、标签、安全事件分区。V1仅在无筛选时503回退旧列表/详情并提示扩展不可用；加载/空/错/重试/失效清理，返回保留会话内筛选和分页，刷新后内存筛选清除。未实现资产/订单明细、用户关系、头像授权预览或管理写入，不展示虚构余额。沿用17一级菜单和现有主题；UI-01已读AGENTS、Skill v1.1.0、5适用references、源码，未直接比对批准图；UI-02–10/12待实际CI和人工视觉，UI-11 N/A。真实浏览器V1/V2回归补独立路由、前进后退、筛选恢复、脱敏/会员/标签/安全记录及三尺寸截图，新增route单测；未运行新CI，未改后端/数据库/消费者API、B/C或生产。下一批01B2补资产/消费/关系授权读取及界面（规则确认前不开放写入），再商品完整化。
