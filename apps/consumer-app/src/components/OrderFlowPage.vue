@@ -5,7 +5,7 @@
    <view class="demo-note">界面演示 · 订单信息及金额均为示例</view>
    <template v-if="mode==='confirm'">
     <view class="card address"><text class="strong">收货信息</text><text>请添加收货地址</text><HomeButton @click="message('地址服务尚未接入')">选择地址　›</HomeButton></view>
-    <view class="card"><text class="strong">商品信息</text><view class="item"><image src="/static/demo/apple.jpg" mode="aspectFill"/><view><text class="strong">红富士苹果</text><text>示例规格：5 斤装</text><text class="price">¥29.90</text></view></view></view>
+    <view class="card"><text class="strong">商品信息</text><view class="item"><image :src="demoApple" mode="aspectFill"/><view><text class="strong">红富士苹果</text><text>示例规格：5 斤装</text><text class="price">¥29.90</text></view></view></view>
     <view class="card"><view class="line"><text>配送方式</text><text>待接入　›</text></view><view class="line"><text>运费</text><text>待服务端核验</text></view><view class="line"><text>代金券</text><text>待接入　›</text></view><view class="line"><text>备注</text><input placeholder="选填" maxlength="100"/></view></view>
     <view class="bottom"><text>演示金额　¥29.90</text><HomeButton class="primary" @click="go('pay')">提交预览订单</HomeButton></view>
    </template>
@@ -19,17 +19,17 @@
    </template>
    <template v-else-if="mode==='orders'">
     <scroll-view scroll-x class="filters"><HomeButton v-for="f in filters" :key="f" :class="{active:filter===f}" @click="filter=f">{{f}}</HomeButton></scroll-view>
-    <HomeButton v-for="(o,i) in visibleOrders" :key="o" class="card order-card" @click="go('order')"><view class="line"><text>优选示例店铺</text><text class="price">{{['待付款','待发货','待收货'][i%3]}}</text></view><view class="item"><image src="/static/demo/apple.jpg" mode="aspectFill"/><view><text class="strong">{{o}}</text><text>示意商品 · 1 件</text><text class="price">¥29.90</text></view></view><view class="order-actions"><HomeButton class="outline" @click.stop="go('after')">申请售后</HomeButton><HomeButton class="primary" @click.stop="message('订单操作尚未接入')">订单操作</HomeButton></view></HomeButton>
+    <HomeButton v-for="(o,i) in visibleOrders" :key="o" class="card order-card" @click="go('order')"><view class="line"><text>优选示例店铺</text><text class="price">{{['待付款','待发货','待收货'][i%3]}}</text></view><view class="item"><image :src="demoApple" mode="aspectFill"/><view><text class="strong">{{o}}</text><text>示意商品 · 1 件</text><text class="price">¥29.90</text></view></view><view class="order-actions"><HomeButton class="outline" @click.stop="go('after')">申请售后</HomeButton><HomeButton class="primary" @click.stop="message('订单操作尚未接入')">订单操作</HomeButton></view></HomeButton>
    </template>
    <template v-else-if="mode==='order'">
     <view class="status"><text class="strong">订单状态待核验</text><text>此为订单详情布局示意</text></view>
     <view class="card"><text class="strong">物流信息</text><text>实际订单及物流信息尚未接入</text></view>
     <view class="card"><text class="strong">收货信息</text><text>登录并授权后显示</text></view>
-    <view class="card"><text class="strong">商品信息</text><view class="item"><image src="/static/demo/apple.jpg" mode="aspectFill"/><view><text class="strong">红富士苹果</text><text>示例规格</text><text class="price">¥29.90 × 1</text></view></view><view class="line"><text>订单编号</text><text>示例编号</text></view><view class="line"><text>支付方式</text><text>待核验</text></view></view>
+    <view class="card"><text class="strong">商品信息</text><view class="item"><image :src="demoApple" mode="aspectFill"/><view><text class="strong">红富士苹果</text><text>示例规格</text><text class="price">¥29.90 × 1</text></view></view><view class="line"><text>订单编号</text><text>示例编号</text></view><view class="line"><text>支付方式</text><text>待核验</text></view></view>
     <view class="bottom"><HomeButton class="outline" @click="go('after')">申请售后</HomeButton><HomeButton class="primary" @click="message('订单状态尚未接入')">订单操作</HomeButton></view>
    </template>
    <template v-else>
-    <view class="card"><view class="item"><image src="/static/demo/apple.jpg" mode="aspectFill"/><view><text class="strong">红富士苹果</text><text>示例商品，非真实订单</text></view></view></view>
+    <view class="card"><view class="item"><image :src="demoApple" mode="aspectFill"/><view><text class="strong">红富士苹果</text><text>示例商品，非真实订单</text></view></view></view>
     <view class="card"><text class="strong">售后类型</text><view class="choices"><HomeButton v-for="t in ['仅退款','退货退款','换货']" :key="t" :class="{selected:type===t}" @click="type=t">{{type===t?'●':'○'}}　{{t}}</HomeButton></view><text class="strong">问题原因</text><HomeButton class="line" @click="message('售后规则尚未接入')">{{reason||'请选择原因'}}　›</HomeButton><textarea v-model="description" maxlength="200" placeholder="填写问题描述（选填）"/><text>{{description.length}} / 200</text></view>
     <view class="bottom"><HomeButton class="primary" @click="message('售后服务尚未接入，申请未提交')">提交预览</HomeButton></view>
    </template>
@@ -41,7 +41,9 @@ import {computed,ref} from 'vue'
 import {onLoad} from '@dcloudio/uni-app'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
+import { assetUrl } from '../utils/assets.js'
 const props=defineProps({mode:{type:String,required:true}})
+const demoApple=assetUrl('static/demo/apple.jpg')
 const titles={confirm:'确认订单',pay:'支付订单',result:'支付结果',orders:'我的订单',order:'订单详情',after:'申请售后'}
 const filters=['全部','待付款','待发货','待收货','待评价','退款/售后'],filter=ref('全部'),type=ref('仅退款'),reason=ref(''),description=ref('')
 const allOrders=['红富士苹果','柔软睡眠枕','日常办公鼠标']

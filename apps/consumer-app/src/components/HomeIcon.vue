@@ -1,8 +1,9 @@
 <template>
-  <image class="home-icon" :src="'/static/icons/' + name + '.svg'" mode="aspectFit" aria-hidden="true" />
+  <image class="home-icon" :src="assetUrl('static/icons/' + name + '.svg')" mode="aspectFit" aria-hidden="true" />
 </template>
 
 <script setup>
+import { assetUrl } from '../utils/assets.js'
 defineProps({ name: { type: String, required: true } })
 </script>
 

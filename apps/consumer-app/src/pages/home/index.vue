@@ -128,6 +128,7 @@
 import HomeButton from '../../components/HomeButton.vue'
 import { computed, ref } from 'vue'
 import HomeIcon from '../../components/HomeIcon.vue'
+import { assetUrl } from '../../utils/assets.js'
 
 const headerActions = [
   { label: '扫码', icon: 'scan-white' },
@@ -165,9 +166,9 @@ const tabs = [
 const videoSubjects = ['品质好物', '美食分享', '居家生活']
 const categories = ['品质好物', '生活用品', '食品生鲜', '数码家电']
 const products = [
-  { name: '红富士苹果', description: '新鲜脆甜 · 5 斤装', price: '29.90', image: '/static/demo/apple.jpg', category: '食品生鲜' },
-  { name: '舒适睡眠枕', description: '居家用品 · 单只装', price: '39.90', image: '/static/demo/pillow.jpg', category: '生活用品' },
-  { name: '便携无线鼠标', description: '日常办公 · 单只装', price: '49.90', image: '/static/demo/mouse.jpg', category: '数码家电' },
+  { name: '红富士苹果', description: '新鲜脆甜 · 5 斤装', price: '29.90', image: assetUrl('static/demo/apple.jpg'), category: '食品生鲜' },
+  { name: '舒适睡眠枕', description: '居家用品 · 单只装', price: '39.90', image: assetUrl('static/demo/pillow.jpg'), category: '生活用品' },
+  { name: '便携无线鼠标', description: '日常办公 · 单只装', price: '49.90', image: assetUrl('static/demo/mouse.jpg'), category: '数码家电' },
 ]
 
 const keyword = ref('')

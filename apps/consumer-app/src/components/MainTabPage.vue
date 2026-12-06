@@ -45,6 +45,7 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
+import { assetUrl } from '../utils/assets.js'
 const props=defineProps({mode:{type:String,required:true}})
 const titles={mall:'商城',video:'视频',tasks:'任务',mine:'我的'}
 const title=computed(()=>titles[props.mode])
@@ -52,9 +53,9 @@ const cats=['全部分类','食品生鲜','日用百货','数码家电','服饰�
 const category=ref(props.mode==='video'?'推荐':cats[0]),keyword=ref(''),taskTab=ref('待完成')
 const taskList=computed(()=>taskTab.value==='待完成'?['每日签到','观看短视频','浏览商品','关注店铺']:['暂无已完成任务'])
 const products=[
-{name:'红富士苹果',description:'新鲜脆甜 · 5 斤装',price:'29.90',image:'/static/demo/apple.jpg'},
-{name:'舒适睡眠枕',description:'居家用品 · 单只装',price:'39.90',image:'/static/demo/pillow.jpg'},
-{name:'便携无线鼠标',description:'日常办公 · 单只装',price:'49.90',image:'/static/demo/mouse.jpg'},
+{name:'红富士苹果',description:'新鲜脆甜 · 5 斤装',price:'29.90',image:assetUrl('static/demo/apple.jpg')},
+{name:'舒适睡眠枕',description:'居家用品 · 单只装',price:'39.90',image:assetUrl('static/demo/pillow.jpg')},
+{name:'便携无线鼠标',description:'日常办公 · 单只装',price:'49.90',image:assetUrl('static/demo/mouse.jpg')},
 ]
 const tabs=[{label:'首页',key:'home',icon:'home'},{label:'商城',key:'mall',icon:'bag-muted'},{label:'视频',key:'video',icon:'video-muted'},{label:'任务',key:'tasks',icon:'task-muted'},{label:'我的',key:'mine',icon:'user-muted'}]
 function goHome(){uni.reLaunch({url:'/pages/home/index'})}

@@ -30,6 +30,8 @@ jobs:
           cache-dependency-path: apps/consumer-app/package-lock.json
       - name: Build consumer H5 homepage
         working-directory: apps/consumer-app
+        env:
+          CONSUMER_H5_BASE: /h5/
         run: |
           npm ci
           npm run build:h5
@@ -73,7 +75,7 @@ jobs:
         with:
           name: consumer-homepage-release-tool
           path: ${{ runner.temp }}/consumer-homepage-release-tool
-      - name: Confirm project origin and preserve managed site
+      - name: Confirm project origin and preserve existing routes
         shell: bash
         run: |
           set -euo pipefail
@@ -91,7 +93,6 @@ jobs:
           export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
           systemctl --user is-active --quiet value-ecommerce-nginx.service
           grep -Fxq '# value-ecommerce managed service' "$unit"
-          if test -e "$base/site/admin"; then test -d "$base/site/admin" && test ! -L "$base/site/admin"; fi
           test ! -L "$base/.publish.lock"
           exec 9>"$base/.publish.lock"
           flock -x -w 60 9
@@ -115,7 +116,7 @@ jobs:
         with:
           name: consumer-homepage-release-tool
           path: ${{ runner.temp }}/consumer-homepage-release-tool
-      - name: Verify public HTTPS homepage and built assets
+      - name: Verify public HTTPS /h5/ and built assets
         run: |
           set -euo pipefail
           echo "${{ needs.build.outputs.release_tool_sha }}  $RUNNER_TEMP/consumer-homepage-release-tool/release.py" | sha256sum -c -

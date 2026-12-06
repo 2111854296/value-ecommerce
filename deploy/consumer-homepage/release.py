@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify and publish the uni-app H5 preview at the managed site root."""
+"""Verify and publish the uni-app H5 preview under /h5/."""
 from __future__ import annotations
 
 import hashlib
@@ -16,6 +16,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+H5_BASE = "/h5/"
+
 
 def fail(message: str) -> None:
     raise RuntimeError(message)
@@ -26,6 +28,8 @@ def sha(data: bytes) -> str:
 
 
 def collect(root: pathlib.Path) -> dict[str, bytes]:
+    if root.is_symlink():
+        fail("build directory is a symlink")
     root = root.resolve(strict=True)
     if not root.is_dir():
         fail("build directory missing")
@@ -61,7 +65,10 @@ def collect(root: pathlib.Path) -> dict[str, bytes]:
         def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
             for key, value in attrs:
                 if key in ("src", "href") and value and value.startswith("/"):
-                    path = urllib.parse.urlsplit(value).path.lstrip("/")
+                    url_path = urllib.parse.urlsplit(value).path
+                    if not url_path.startswith(H5_BASE):
+                        fail("H5 entrypoint resource is outside /h5/")
+                    path = url_path[len(H5_BASE):]
                     if path:
                         self.paths.append(path)
 
@@ -115,34 +122,58 @@ def install(root: pathlib.Path, revision: str, base: pathlib.Path) -> None:
         fail("managed site directory is a symlink")
     base = base.resolve(strict=True)
     site = base / "site"
+    destination = site / "h5"
     if base.is_symlink() or not base.is_dir() or base.stat().st_uid != uid:
         fail("managed site directory owner/type mismatch")
     owned_regular(base / ".value-ecommerce-managed", uid)
     if site.is_symlink() or not site.is_dir() or site.stat().st_uid != uid:
         fail("site root owner/type mismatch")
-    if (site / "admin").exists() and ((site / "admin").is_symlink() or not (site / "admin").is_dir()):
-        fail("reserved admin path is not a managed directory")
+    if destination.is_symlink():
+        fail("/h5/ deployment path is a symlink")
+    marker = base / ".consumer-h5-managed"
+    if destination.exists():
+        if not destination.is_dir() or destination.stat().st_uid != uid or not marker.exists():
+            fail("/h5/ already exists without this project's ownership marker")
+    elif marker.exists():
+        if marker.is_symlink():
+            fail("unsafe /h5/ ownership marker")
+        owned_regular(marker, uid)
+        destination.mkdir(mode=0o755)
+    else:
+        destination.mkdir(mode=0o755)
+        atomic_write(marker, b"Value Ecommerce consumer H5 preview\n")
+    if marker.is_symlink():
+        fail("unsafe /h5/ ownership marker")
+    owned_regular(marker, uid)
 
-    old_index = site / "index.html"
-    old_bytes = owned_regular(old_index, uid)
+    old_index = destination / "index.html"
+    had_previous = old_index.exists()
+    if old_index.is_symlink():
+        fail("existing /h5/index.html is a symlink")
+    old_bytes = owned_regular(old_index, uid) if had_previous else b""
+    old_home = owned_regular(site / "index.html", uid)
     private = base / "private"
     if private.exists() and (private.is_symlink() or not private.is_dir() or private.stat().st_uid != uid):
         fail("private backup directory unsafe")
     private.mkdir(mode=0o700, exist_ok=True)
     os.chmod(private, 0o700)
-    backup = private / f"consumer-home-before-{revision[:12]}.html"
+    backup = private / f"consumer-h5-before-{revision[:12]}.html"
+    present_record = private / f"consumer-h5-before-{revision[:12]}.present"
     if backup.exists():
         owned_regular(backup, uid)
+        if owned_regular(present_record, uid) not in (b"yes\n", b"no\n"):
+            fail("invalid /h5/ backup record")
     else:
         atomic_write(backup, old_bytes, 0o600)
+        atomic_write(present_record, b"yes\n" if had_previous else b"no\n", 0o600)
 
     # Install new hashed assets first. Never overwrite a different existing path.
     for rel, data in files.items():
         if rel == "index.html":
             continue
-        target = site / pathlib.PurePosixPath(rel)
+        target = destination / pathlib.PurePosixPath(rel)
         parent = target.parent
-        cursor = site
+        cursor = destination
         for part in pathlib.PurePosixPath(rel).parts[:-1]:
             cursor = cursor / part
             if cursor.exists() or cursor.is_symlink():
@@ -159,13 +190,23 @@ def install(root: pathlib.Path, revision: str, base: pathlib.Path) -> None:
     try:
         atomic_write(old_index, files["index.html"])
         for rel, expected in files.items():
-            status, actual = request("http://127.0.0.1:8080/" + urllib.parse.quote(rel, safe="/._-"))
+            local_path = H5_BASE + ("" if rel == "index.html" else urllib.parse.quote(rel, safe="/._-"))
+            status, actual = request("http://127.0.0.1:8080" + local_path)
             if status != 200 or actual != expected:
                 fail("origin content check failed for " + rel)
+        status, actual = request("http://127.0.0.1:8080" + H5_BASE)
+        if status != 200 or actual != files["index.html"]:
+            fail("origin /h5/ directory entry check failed")
+        status, actual = request("http://127.0.0.1:8080/")
+        if status != 200 or actual != old_home:
+            fail("existing root homepage changed")
     except BaseException:
-        atomic_write(old_index, old_bytes)
+        if had_previous:
+            atomic_write(old_index, old_bytes)
+        else:
+            old_index.unlink(missing_ok=True)
         raise
-    print(f"Origin homepage updated to {revision}; {len(files)} files verified; /admin/ and Nginx configuration untouched")
+    print(f"Origin /h5/ preview installed from {revision}; {len(files)} files verified; root homepage, /admin/ and Nginx configuration untouched")
 
 
 def rollback(revision: str, deployed_index_sha: str, base: pathlib.Path) -> None:
@@ -174,20 +215,36 @@ def rollback(revision: str, deployed_index_sha: str, base: pathlib.Path) -> None
         fail("managed site directory is a symlink")
     base = base.resolve(strict=True)
     site = base / "site"
+    destination = site / "h5"
     if site.is_symlink() or not site.is_dir() or site.stat().st_uid != uid:
         fail("site root owner/type mismatch")
-    old_index = site / "index.html"
+    if destination.is_symlink() or not destination.is_dir():
+        fail("/h5/ deployment directory missing or unsafe")
+    marker = base / ".consumer-h5-managed"
+    if marker.is_symlink():
+        fail("unsafe /h5/ ownership marker")
+    owned_regular(marker, uid)
+    old_index = destination / "index.html"
     current = owned_regular(old_index, uid)
     if sha(current) != deployed_index_sha:
-        fail("current homepage differs from failed release; refusing rollback")
-    backup = base / "private" / f"consumer-home-before-{revision[:12]}.html"
+        fail("current /h5/ entry differs from failed release; refusing rollback")
+    private = base / "private"
+    backup = private / f"consumer-h5-before-{revision[:12]}.html"
     previous = owned_regular(backup, uid)
-    atomic_write(old_index, previous)
-    status, actual = request("http://127.0.0.1:8080/index.html")
-    if status != 200 or actual != previous:
+    present_record = owned_regular(private / f"consumer-h5-before-{revision[:12]}.present", uid)
+    if present_record == b"yes\n":
+        atomic_write(old_index, previous)
+        expected_status = 200
+    elif present_record == b"no\n":
+        old_index.unlink()
+        expected_status = None
+    else:
+        fail("invalid /h5/ backup record")
+    status, actual = request("http://127.0.0.1:8080" + H5_BASE)
+    if (expected_status == 200 and (status != 200 or actual != previous)) or (expected_status is None and status not in (403, 404)):
         atomic_write(old_index, current)
-        fail("rollback origin verification failed; restored attempted release index")
-    print(f"Previous homepage restored after failed public verification; backup {backup.name}")
+        fail("/h5/ rollback verification failed; restored attempted release index")
+    print(f"Previous /h5/ state restored after failed public verification; backup {backup.name}")
 
 
 def public(root: pathlib.Path, index_sha: str) -> None:
@@ -196,7 +253,7 @@ def public(root: pathlib.Path, index_sha: str) -> None:
         fail("expected index SHA does not match build artifact")
     for rel, expected in files.items():
         path = "" if rel == "index.html" else urllib.parse.quote(rel, safe="/._-")
-        url = "https://b.aikissgo.com/" + path
+        url = "https://b.aikissgo.com" + H5_BASE + path
         status, actual = 0, b""
         for attempt in range(6):
             status, actual = request(url)
@@ -207,7 +264,7 @@ def public(root: pathlib.Path, index_sha: str) -> None:
         if status != 200 or actual != expected:
             print(f"Public mismatch {rel}: HTTP {status}; expected_sha256={sha(expected)}; actual_sha256={sha(actual)}; bytes={len(actual)}")
             fail("public HTTPS content check failed for " + rel)
-    print(f"Public HTTPS homepage and {len(files) - 1} built resources match artifact; index SHA256 {index_sha}")
+    print(f"Public HTTPS /h5/ and {len(files) - 1} built resources match artifact; index SHA256 {index_sha}")
 
 
 if __name__ == "__main__":

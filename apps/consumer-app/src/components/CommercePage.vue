@@ -60,12 +60,13 @@ import { onLoad } from '@dcloudio/uni-app'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import ProductRows from './ProductRows.vue'
+import { assetUrl } from '../utils/assets.js'
 const props=defineProps({mode:{type:String,required:true}})
 const titles={category:'商品分类',search:'搜索结果',detail:'商品详情',cart:'购物车'}
 const products=[
-{name:'红富士苹果',description:'新鲜脆甜 · 5 斤装',price:'29.90',image:'/static/demo/apple.jpg'},
-{name:'舒适睡眠枕',description:'居家用品 · 单只装',price:'39.90',image:'/static/demo/pillow.jpg'},
-{name:'便携无线鼠标',description:'日常办公 · 单只装',price:'49.90',image:'/static/demo/mouse.jpg'},
+{name:'红富士苹果',description:'新鲜脆甜 · 5 斤装',price:'29.90',image:assetUrl('static/demo/apple.jpg')},
+{name:'舒适睡眠枕',description:'居家用品 · 单只装',price:'39.90',image:assetUrl('static/demo/pillow.jpg')},
+{name:'便携无线鼠标',description:'日常办公 · 单只装',price:'49.90',image:assetUrl('static/demo/mouse.jpg')},
 ]
 const cats=['推荐分类','食品生鲜','日用清洁','数码产品','家居家纺','服饰鞋包','运动户外','母婴用品','更多分类']
 const categoryTiles=['水果生鲜','蔬菜菌菇','肉禽蛋品','粮油调味','日用百货','数码家电','家居家纺','服饰鞋包']
