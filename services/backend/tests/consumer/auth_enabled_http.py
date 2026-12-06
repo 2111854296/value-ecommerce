@@ -117,9 +117,10 @@ for result in (future.result(timeout=10) for future in concurrent_defaults):
     assert result[0] == 200 and result[1].get("Cache-Control") == "no-store", result
 listed = expect(addresses, 200, token=token_a)["data"]["items"]
 assert sum(item["is_default"] for item in listed) == 1
+first_was_default = next(item["is_default"] for item in listed if item["id"] == address_id)
 expect(f"{addresses}/{second_id}", 200, method="DELETE", token=token_a)
 listed = expect(addresses, 200, token=token_a)["data"]["items"]
-assert len(listed) == 1 and listed[0]["is_default"] is False
+assert len(listed) == 1 and listed[0]["is_default"] is first_was_default
 expect(f"{addresses}/{address_id}", 200, method="DELETE", token=token_a)
 assert expect(addresses, 200, token=token_a)["data"]["items"] == []
 
