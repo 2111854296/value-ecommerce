@@ -7,6 +7,9 @@ export function parseProductRoute(hash){
  if(path!=='#/products'&&!path.startsWith('#/products/'))return null;
  const params=new URLSearchParams(query),page=pageNum(params.get('page')),size=pageSize(params.get('size'));
  if(path==='#/products')return {id:null,page,size};
+ if(path==='#/products/new'||path==='#/products/drafts')return {id:null,page,size,mode:path.endsWith('/new')?'new':'drafts'};
+ const match=path.match(/^#\/products\/(edit|draft)\/([^/]+)$/);
+ if(match)return validId(match[2])?{id:match[2],page,size,mode:match[1]}:{id:null,page,size,invalid:true};
  const id=path.slice('#/products/'.length);
  return {id:validId(id)?id:null,page,size,invalid:!validId(id)};
 }
@@ -27,4 +30,11 @@ export function parseOrderRoute(hash){
 export function orderRoute(id=null,page=1,size=10){
  if(id!==null&&!validOrder(id))throw Error('INVALID_ORDER_ID');
  return '#/orders'+(id===null?'':'/'+id)+'?page='+pageNum(page)+'&size='+pageSize(size);
+}
+
+export function productEditorRoute(mode,id=null,page=1,size=10){
+ if(!['new','drafts','edit','draft'].includes(mode))throw Error('INVALID_MODE');
+ const record=mode==='edit'||mode==='draft';
+ if(record&&!validId(id))throw Error('INVALID_RECORD');
+ return '#/products/'+mode+(record?'/'+id:'')+'?page='+pageNum(page)+'&size='+pageSize(size);
 }

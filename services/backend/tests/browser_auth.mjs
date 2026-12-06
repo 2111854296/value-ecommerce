@@ -410,6 +410,8 @@ try{
 
  await list(page,'店铺管理','门店管理','shop','shop-2','Store '+own,'Store '+other);
  await list(page,'商品管理','商品列表','products','products-1','Product '+own,'Product '+other);
+ await page.getByRole('button',{name:'新增商品草稿',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'新增商品草稿',exact:true}).isDisabled(),true);
  const productId=own==='A'?'101':'102',foreignId=own==='A'?'102':'101';
  await page.getByLabel('每页条数',{exact:true}).selectOption('20');
  await page.getByRole('cell',{name:'Product '+own,exact:true}).waitFor();
