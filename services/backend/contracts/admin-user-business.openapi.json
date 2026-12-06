@@ -1,0 +1,567 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Admin user related records",
+    "version": "0.1.0",
+    "description": "Read only. Requires baseline and 018 for full overview; balances are opaque internal units, orders are not paid totals, referral requests are drafts, memberships are direct records only."
+  },
+  "paths": {
+    "/api/v1/admin/users/v2/business": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 36
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overview",
+                "orders",
+                "contribution_entries",
+                "voucher_intents",
+                "referral_requests",
+                "team_memberships"
+              ],
+              "default": "overview"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "description": "Not allowed for overview"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": "Not allowed for overview"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "contribution_account",
+                            "voucher_account",
+                            "record_counts"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string"
+                            },
+                            "contribution_account": {
+                              "type": "object",
+                              "required": [
+                                "account_id",
+                                "balance_units",
+                                "revision",
+                                "created_at"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "account_id": {
+                                  "type": "string"
+                                },
+                                "balance_units": {
+                                  "type": "string"
+                                },
+                                "revision": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                }
+                              },
+                              "nullable": true
+                            },
+                            "voucher_account": {
+                              "type": "object",
+                              "required": [
+                                "account_id",
+                                "balance_units",
+                                "created_at"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "account_id": {
+                                  "type": "string"
+                                },
+                                "balance_units": {
+                                  "type": "string"
+                                },
+                                "created_at": {
+                                  "type": "string"
+                                }
+                              },
+                              "nullable": true
+                            },
+                            "record_counts": {
+                              "type": "object",
+                              "required": [
+                                "orders",
+                                "contribution_entries",
+                                "voucher_intents",
+                                "referral_requests",
+                                "team_memberships"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "orders": {
+                                  "type": "string"
+                                },
+                                "contribution_entries": {
+                                  "type": "string"
+                                },
+                                "voucher_intents": {
+                                  "type": "string"
+                                },
+                                "referral_requests": {
+                                  "type": "string"
+                                },
+                                "team_memberships": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "section",
+                            "items",
+                            "total",
+                            "page",
+                            "page_size"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string"
+                            },
+                            "section": {
+                              "type": "string",
+                              "enum": [
+                                "orders"
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "public_id",
+                                  "merchant_name",
+                                  "store_name",
+                                  "status",
+                                  "total_amount",
+                                  "created_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "public_id": {
+                                    "type": "string"
+                                  },
+                                  "merchant_name": {
+                                    "type": "string"
+                                  },
+                                  "store_name": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "total_amount": {
+                                    "type": "string"
+                                  },
+                                  "created_at": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "total": {
+                              "type": "integer"
+                            },
+                            "page": {
+                              "type": "integer"
+                            },
+                            "page_size": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "section",
+                            "items",
+                            "total",
+                            "page",
+                            "page_size"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string"
+                            },
+                            "section": {
+                              "type": "string",
+                              "enum": [
+                                "contribution_entries"
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "revision",
+                                  "delta_units",
+                                  "before_units",
+                                  "after_units",
+                                  "created_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "revision": {
+                                    "type": "string"
+                                  },
+                                  "delta_units": {
+                                    "type": "string"
+                                  },
+                                  "before_units": {
+                                    "type": "string"
+                                  },
+                                  "after_units": {
+                                    "type": "string"
+                                  },
+                                  "created_at": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "total": {
+                              "type": "integer"
+                            },
+                            "page": {
+                              "type": "integer"
+                            },
+                            "page_size": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "section",
+                            "items",
+                            "total",
+                            "page",
+                            "page_size"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string"
+                            },
+                            "section": {
+                              "type": "string",
+                              "enum": [
+                                "voucher_intents"
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "event_kind",
+                                  "planned_units",
+                                  "state",
+                                  "created_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "event_kind": {
+                                    "type": "string"
+                                  },
+                                  "planned_units": {
+                                    "type": "string"
+                                  },
+                                  "state": {
+                                    "type": "string"
+                                  },
+                                  "created_at": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "total": {
+                              "type": "integer"
+                            },
+                            "page": {
+                              "type": "integer"
+                            },
+                            "page_size": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "section",
+                            "items",
+                            "total",
+                            "page",
+                            "page_size"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string"
+                            },
+                            "section": {
+                              "type": "string",
+                              "enum": [
+                                "referral_requests"
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "referrer_public_id",
+                                  "source_channel",
+                                  "state",
+                                  "created_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "referrer_public_id": {
+                                    "type": "string"
+                                  },
+                                  "source_channel": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "state": {
+                                    "type": "string"
+                                  },
+                                  "created_at": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "total": {
+                              "type": "integer"
+                            },
+                            "page": {
+                              "type": "integer"
+                            },
+                            "page_size": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "public_id",
+                            "section",
+                            "items",
+                            "total",
+                            "page",
+                            "page_size"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "public_id": {
+                              "type": "string"
+                            },
+                            "section": {
+                              "type": "string",
+                              "enum": [
+                                "team_memberships"
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "team_id",
+                                  "team_name",
+                                  "provider_public_id",
+                                  "provider_status"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "team_id": {
+                                    "type": "string"
+                                  },
+                                  "team_name": {
+                                    "type": "string"
+                                  },
+                                  "provider_public_id": {
+                                    "type": "string"
+                                  },
+                                  "provider_status": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "total": {
+                              "type": "integer"
+                            },
+                            "page": {
+                              "type": "integer"
+                            },
+                            "page_size": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error 401"
+          },
+          "403": {
+            "description": "Error 403"
+          },
+          "404": {
+            "description": "Error 404"
+          },
+          "422": {
+            "description": "Error 422"
+          },
+          "503": {
+            "description": "Error 503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
