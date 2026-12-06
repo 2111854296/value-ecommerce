@@ -136,6 +136,36 @@ final class CatalogImageUpload
         return ['mime_type'=>'image/jpeg','bytes'=>$bytes];
     }
 
+    /**
+     * Read only a current, explicitly selected formal product image association.
+     * Caller supplies identifiers, never filesystem paths or merchant scope.
+     */
+    public static function readLinked(PDO $db,array $query): array
+    {
+        if (!$db->inTransaction()) throw new \LogicException('Transaction required');
+        if (array_diff(array_keys($query),['record_id','kind','target_id'])!==[]) self::invalid();
+        $validId=static fn($id)=>is_string($id)&&preg_match('/\A[1-9][0-9]{0,19}\z/D',$id)&&(strlen($id)<20||strcmp($id,'18446744073709551615')<=0);
+        $id=$query['record_id']??null;
+        $kind=$query['kind']??null;
+        $target=$query['target_id']??null;
+        if (!$validId($id)||!in_array($kind,['cover','sku','media'],true)) self::invalid();
+        if ($kind==='cover'?array_key_exists('target_id',$query):!$validId($target)) self::invalid();
+        self::q($db,'SELECT id FROM catalog_image_assets LIMIT 0');
+        $product=self::q($db,'SELECT CAST(p.merchant_id AS CHAR) AS merchant_id,p.cover_key FROM products p JOIN merchants m ON m.id=p.merchant_id AND m.status=1 WHERE p.id=CAST(? AS UNSIGNED)',[$id])->fetch();
+        if (!$product) throw new DomainException('NOT_FOUND');
+        $owner=$product['merchant_id'];
+        $key=match($kind){
+            'cover'=>$product['cover_key'],
+            'sku'=>self::q($db,'SELECT image_key FROM product_skus WHERE merchant_id=? AND product_id=? AND id=CAST(? AS UNSIGNED)',[$owner,$id,$target])->fetchColumn(),
+            'media'=>self::q($db,"SELECT object_key FROM product_media WHERE merchant_id=? AND product_id=? AND id=CAST(? AS UNSIGNED) AND media_kind='image'",[$owner,$id,$target])->fetchColumn()
+        };
+        if (!is_string($key)||$key==='') throw new DomainException('NOT_FOUND');
+        if (preg_match('/\Ademo-products\/[a-z0-9-]{1,80}\.jpg\z/D',$key)) return self::legacyContent($db,$owner,$id,$key);
+        if (!preg_match('/\Acatalog-images\/[0-9a-f]{32}\.(?:jpg|png)\z/D',$key)) throw new DomainException('NOT_FOUND');
+        $row=self::registered($db,$owner,$key);
+        return ['mime_type'=>$row['mime_type'],'bytes'=>self::checkedBytes($row)];
+    }
+
     public static function read(PDO $db,array $query,bool $content): array
     {
         $allowed=$content?['merchant_public_id','object_key','product_id']:['merchant_public_id'];

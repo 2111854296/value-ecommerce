@@ -310,3 +310,21 @@ INSERT INTO product_shipping_templates(merchant_id,product_id,template_id) VALUE
 SQL
 fi
 python3 ../tests/admin_catalog_detail_http.py
+# Formal linked-image read; only synthetic fixtures, after previous assertions.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+SET @a=(SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-A');
+SET @b=(SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-B');
+SET @c=(SELECT id FROM products WHERE merchant_id=102 AND spu_code='CI-EXPANDED-C');
+SET @key=(SELECT object_key FROM catalog_image_assets WHERE merchant_id=101 ORDER BY id DESC LIMIT 1);
+SET @foreign=(SELECT object_key FROM catalog_image_assets WHERE merchant_id=102 ORDER BY id DESC LIMIT 1);
+UPDATE products SET cover_key='demo-products/apple.jpg' WHERE id=@a;
+UPDATE products SET cover_key=@foreign WHERE id=@b;
+UPDATE product_skus SET image_key=@key WHERE merchant_id=101 AND sku_code='CI-EXPANDED-SKU-1';
+INSERT INTO product_media(merchant_id,product_id,media_kind,object_key,alt_text) VALUES
+(101,@a,'image','demo-products/apple.jpg','Linked legacy'),
+(101,@a,'video','demo-products/apple.jpg','Not an image'),
+(102,@c,'image','demo-products/banana.jpg','Other product');
+SQL
+fi
+python3 ../tests/admin_catalog_linked_image_http.py

@@ -414,7 +414,7 @@ final class AuthApi
         }
     }
 
-    public static function readCatalogImage(Request $request,bool $content): Response
+    public static function readCatalogImage(Request $request,bool $content,bool $linked=false): Response
     {
         try {
             $db=self::db();$db->beginTransaction();
@@ -423,7 +423,7 @@ final class AuthApi
             if ($s['portal']!=='admin'||$s['merchant_id']!==null) {$db->rollBack();return self::error('FORBIDDEN',403);}
             $actor=self::query($db,"SELECT CAST(u.id AS CHAR) FROM auth_sessions s JOIN users u ON u.id=s.user_id AND u.status=1 JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id AND r.scope='platform' AND r.code='platform-admin' WHERE s.token_hash=? AND s.portal='admin' AND s.merchant_id IS NULL AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",[$s['token_hash']])->fetchColumn();
             if ($actor===false) { $db->rollBack(); return self::error('FORBIDDEN',403); }
-            $data=CatalogImageUpload::read($db,$request->get(),$content);
+            $data=$linked?CatalogImageUpload::readLinked($db,$request->get()):CatalogImageUpload::read($db,$request->get(),$content);
             $db->commit();
             if (!$content) return self::ok($data);
             // Fixed trusted MIME and no-store, no direct static URL or URL credentials.

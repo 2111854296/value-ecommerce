@@ -103,6 +103,7 @@ Route::post('api/v1/admin/products/v2/images/upload', function (\think\Request $
 
 Route::get('api/v1/admin/products/v2/images', function (\think\Request $request) { return \app\AuthApi::readCatalogImage($request,false); });
 Route::get('api/v1/admin/products/v2/images/content', function (\think\Request $request) { return \app\AuthApi::readCatalogImage($request,true); });
+Route::get('api/v1/admin/products/v2/expanded/image', function (\think\Request $request) { return \app\AuthApi::readCatalogImage($request,true,true); });
 
 require_once dirname(__DIR__) . '/app/CatalogPublicationScope.php';
 require_once dirname(__DIR__) . '/app/CatalogProductCreation.php';
