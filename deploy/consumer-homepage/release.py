@@ -194,7 +194,8 @@ def public(root: pathlib.Path, index_sha: str) -> None:
     if sha(files["index.html"]) != index_sha:
         fail("expected index SHA does not match build artifact")
     for rel, expected in files.items():
-        url = "https://b.aikissgo.com/" + urllib.parse.quote(rel, safe="/._-")
+        path = "" if rel == "index.html" else urllib.parse.quote(rel, safe="/._-")
+        url = "https://b.aikissgo.com/" + path
         status, actual = request(url)
         if status != 200 or actual != expected:
             fail("public HTTPS content check failed for " + rel)
