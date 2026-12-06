@@ -159,7 +159,21 @@ try{
  assert.equal(await admin.locator('.ant-drawer').count(),0);
  await admin.getByRole('heading',{name:'商品详情',exact:true}).waitFor();
  const isV2=process.env.VALUE_CI_USE_V2==='1';
- if(isV2){await admin.getByText('Browser V2 summary',{exact:true}).waitFor();await admin.getByText('Browser Root / Browser Parent / Browser Leaf',{exact:true}).waitFor();await admin.getByText('主图：已关联（待资源发布）',{exact:true}).waitFor();}
+ if(isV2){await admin.getByText('Browser V2 summary',{exact:true}).waitFor();await admin.getByText('Browser Root / Browser Parent / Browser Leaf',{exact:true}).waitFor();await admin.getByText('主图：已关联（待资源发布）',{exact:true}).waitFor();
+  const productPanel=admin.getByTestId('master-detail');
+  await productPanel.getByText('00012345',{exact:true}).waitFor();
+  await productPanel.getByText('Browser manufacturer',{exact:true}).waitFor();
+  await productPanel.getByRole('cell',{name:'000201',exact:true}).waitFor();
+  await productPanel.getByRole('cell',{name:'4294967295',exact:true}).waitFor();
+  await admin.getByTestId('product-detail-parameters').getByRole('cell',{name:'500g',exact:true}).waitFor();
+  await admin.getByTestId('product-detail-options').getByRole('cell',{name:'Small / Large',exact:true}).waitFor();
+  await productPanel.getByRole('cell',{name:'Size：Small',exact:true}).waitFor();
+  const stock=admin.getByTestId('product-detail-inventory');
+  await stock.getByRole('cell',{name:'Store A',exact:true}).waitFor();
+  await stock.getByRole('cell',{name:'201',exact:true}).waitFor();
+  await admin.getByTestId('product-detail-shipping').getByText('Browser Shipping Template',{exact:true}).waitFor();
+  console.log('Admin expanded detail browser: exact barcodes, physical units, parameters, SKU combination, scoped store stock and template verified');
+ }
  else await admin.getByText('V2扩展资料暂不可用，当前显示旧版基础资料。',{exact:true}).waitFor();
  if(process.env.VALUE_UI_EVIDENCE_DIR){
   mkdirSync(process.env.VALUE_UI_EVIDENCE_DIR,{recursive:true});

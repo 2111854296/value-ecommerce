@@ -28,6 +28,8 @@ INSERT INTO platform_catalog_categories(id,parent_id,category_code,category_name
 INSERT INTO catalog_brands(id,merchant_id,brand_code,brand_name) VALUES(801,101,'BROWSER-BRAND','Browser Brand');
 INSERT INTO product_catalog_links(merchant_id,product_id,platform_category_id,brand_id) VALUES(101,101,703,801);
 INSERT INTO product_media(merchant_id,product_id,media_kind,object_key,alt_text) VALUES(101,101,'image','demo-products/apple.jpg','Browser image');
+INSERT INTO shipping_templates(merchant_id,template_code,revision,template_name,charge_basis,currency_code,actor_user_id) VALUES(101,'BROWSER-DETAIL-SHIP',1,'Browser Shipping Template','weight','CNY',101);
+INSERT INTO product_shipping_templates(merchant_id,product_id,template_id) SELECT 101,101,id FROM shipping_templates WHERE merchant_id=101 AND template_code='BROWSER-DETAIL-SHIP';
 SQL
 fi
 php services/backend/tests/seed_finance_reads.php
