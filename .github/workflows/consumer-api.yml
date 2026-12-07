@@ -49,6 +49,33 @@ jobs:
           bash -n ../../deploy/consumer-app/publish-homepage.sh
           node --check ../../deploy/consumer-app/verify-public-homepage.mjs
 
+      - name: Install browser for local homepage layout verification
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Verify real built H5 layout in Chromium
+        env:
+          EVIDENCE: ${{ runner.temp }}/consumer-home-layout
+          HOME_PREVIEW_URL: http://127.0.0.1:8765/
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/home-browser-root"
+          mkdir -p "$root/consumer-app/releases"
+          cp -a apps/consumer-app/dist/build/h5 "$root/consumer-app/releases/$GITHUB_SHA"
+          cp "$root/consumer-app/releases/$GITHUB_SHA/index.html" "$root/index.html"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$root" > "$RUNNER_TEMP/home-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node deploy/consumer-app/verify-home-layout.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consumer-home-layout-${{ github.run_id }}
+          path: ${{ runner.temp }}/consumer-home-layout/
+          retention-days: 7
+          if-no-files-found: warn
+
   consumer-api:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
     runs-on: ubuntu-latest

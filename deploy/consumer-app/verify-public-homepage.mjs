@@ -34,7 +34,7 @@ try {
     });
     const response = await page.goto(origin + '/?release=' + revision, { waitUntil: 'domcontentloaded', timeout: 30000 });
     assert.equal(response?.status(), 200);
-    await page.getByText('热门推荐', { exact: true }).waitFor({ state: 'visible', timeout: 20000 });
+    await page.getByText('精选好物', { exact: true }).waitFor({ state: 'visible', timeout: 20000 });
     await page.getByText('暂未获取到正式商品信息', { exact: true }).waitFor({ state: 'visible', timeout: 20000 });
     assert.match(await page.title(), /价值电商/);
     const layout = await page.evaluate(() => ({
@@ -78,7 +78,10 @@ try {
 
     await page.waitForTimeout(1000);
     assert.deepEqual(pageErrors, [], `browser errors at ${label}`);
-    const requiredAssets = releaseAssets.filter(asset => /\.(js|css|svg)$/.test(asset.path));
+    const requiredAssets = releaseAssets.filter(asset => /\.(js|css|svg|webp)$/.test(asset.path));
+    const artwork = requiredAssets.filter(asset => asset.path.includes('/static/home/') && asset.path.endsWith('.webp'));
+    assert.equal(new Set(artwork.map(asset => asset.path)).size, 10, 'all ten homepage images must load');
+    assert.ok(artwork.every(asset => asset.status === 200 && asset.mime.startsWith('image/webp')), 'homepage artwork response invalid');
     assert.ok(requiredAssets.length >= 3, `expected JS/CSS/SVG app assets, got ${JSON.stringify(releaseAssets)}`);
     assert.ok(requiredAssets.every(asset => asset.status === 200), `release assets failed: ${JSON.stringify(requiredAssets)}`);
     const icons = requiredAssets.filter(asset => asset.path.endsWith('.svg'));
