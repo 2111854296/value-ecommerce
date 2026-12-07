@@ -1,5 +1,13 @@
 # C 线路开发任务清单（Codex 执行）
 
+## C 线首页还原最新验收记录
+
+2026-12-07 C-HOME-UI-01–03：已测提交 `b4556069659935648aeb6dbfbc0a17ac6db10e62`，[CI 47793122596](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596)，APP Job 146540092067、API Job 146540092477 均成功。10 张独立参考稿裁切 WebP 已接入且仓库 Blob SHA 全部匹配；九种 Chromium 尺寸布局断言通过，[截图证据 Artifact 16047827802](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596/artifacts/16047827802)。人工视觉对比、真实商品方图验收、独立 SHA-256 回读尚待完成；不得宣称像素一致。最新候选尚未发布；现有发布工作流仅 workflow_dispatch，当前连接器不提供 dispatch，保留权限及回滚。旧线上已验证版本 67f5d63 / Run 47644133744；生产商品 API 仍待 A 线 #1，不用假数据。下一步审查截图后经授权手动发布 C 分支，再核验公网版本及页面。
+
+- [x] C-HOME-UI-01–03 结构、素材接入、九尺寸浏览器自动布局验证。
+- [ ] C-HOME-UI-04 视觉对比、发布、公网复核；等待人工视觉证据和发布触发。
+
+
 - [x] C-00 继承 A 数据库/业务基线，固定 B UI 需求版本，创建完整交接文档（仅文档，无 C CI）。
 - [x] C-01A 先读 AGENTS、C 文档、A 总计划/API/数据库/CI/源码，实时查 HEAD 与 A CI；核验路由加载，建立 /api/app/v1/health、独立路由模块、请求验证/错误、OpenAPI 及真实隔离 HTTP CI。验旧路由不变、未知 APP 路径拒绝。实际证据：提交 8a3e840918857ead7bfb5fceac2f0a77a26c1448，Run 47629027439 / Job 146017029543 成功；STATUS 与 SYNC_CI_PLAN 有测试范围和限制。
 - [x] C-01B 消费者专属鉴权、会话、个人范围、注册/登录/退出/身份接口：用户确认账号密码自助注册；认证默认关闭。代码提交 b6a8be794cda62eec581c751207c0318fdf4bc28，计数测试提交 c380a32d9450d2ff71a3c79099efc6564ad88d44；Run 47631119444 / Job 146023655608 成功。隔离 MySQL 执行 001–003；HTTP 38 请求启用态 + 3 请求默认关闭态，覆盖双消费者、并发会话、跨三端 token、C token→A 拒绝、禁用/撤销/过期、限流、锁定、输入校验；库内验证凭证/token 哈希及零角色分配。详见 STATUS、API_CONTRACT_AND_TEST。无 schema 变更。

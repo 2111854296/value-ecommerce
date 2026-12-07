@@ -1,5 +1,10 @@
 # C 线路：消费者 APP API 总体研发计划
 
+## C 线首页还原最新验收记录
+
+2026-12-07 C-HOME-UI-01–03：已测提交 `b4556069659935648aeb6dbfbc0a17ac6db10e62`，[CI 47793122596](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596)，APP Job 146540092067、API Job 146540092477 均成功。10 张独立参考稿裁切 WebP 已接入且仓库 Blob SHA 全部匹配；九种 Chromium 尺寸布局断言通过，[截图证据 Artifact 16047827802](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596/artifacts/16047827802)。人工视觉对比、真实商品方图验收、独立 SHA-256 回读尚待完成；不得宣称像素一致。最新候选尚未发布；现有发布工作流仅 workflow_dispatch，当前连接器不提供 dispatch，保留权限及回滚。旧线上已验证版本 67f5d63 / Run 47644133744；生产商品 API 仍待 A 线 #1，不用假数据。下一步审查截图后经授权手动发布 C 分支，再核验公网版本及页面。
+
+
 ## 1. 来源与范围
 用户要求 APP 请求路由不与后台混用，Codex 单独实施。以 A 737ede27fed9fd70b77e67e37c73ef0f66aca66a 的数据库/业务源码与 B 8a4bb80c781f27b3dee273e4c2584a3489424223 的 UI 需求为同步基准（详见 README）。A 负责统一 SQL、公共业务和管理端；B 负责 UI；C 负责消费者 API、契约、接口自动化。消费者 UI 与 C API 后续联调由项目负责人统一安排，不将预览数据当真实数据。
 
