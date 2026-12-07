@@ -2,6 +2,11 @@
 
 ## 2026-12-06 消费者 APP 联调状态
 
+### 2026-12-07 A 线目录进展复核
+
+- A 线当前 HEAD `ded4ba53ae1dfa11b2f89a9f2c65008345af962b`；[Foundation CI Run 47737722053](https://github.com/2111854296/value-ecommerce/actions/runs/47737722053) 与 [Admin Preview Acceptance Run 47737722074](https://github.com/2111854296/value-ecommerce/actions/runs/47737722074) 均成功。A 新增了平台管理员商品目录列表/详情/已关联图片读取能力，例如 `/api/v1/admin/products/v2/expanded`，但合同明确为 platform-admin only；源码也明确 SKU 价不是已核定销售价、库存行汇总不代表可售。它不能直接作为 APP 公共 API。
+- 商品公开任务 [#1](https://github.com/2111854296/value-ecommerce/issues/1) 仍为 OPEN 且无回复。C 生产 `/api/app/v1/products` 仍为 404，C 不会向消费者透传 admin token 或管理员字段。继续等 A 明确消费者可售谓词与公开投影后，再在 C 接入。
+
 - 2026-12-06 最新修正提交 `b690dff7dfc914fa63818bf26747d904c5fa5a9b` 的 [Consumer API CI Run 47643845461](https://github.com/2111854296/value-ecommerce/actions/runs/47643845461) 成功：APP Job 146064125178 完成 9 项 Node 测试、H5 构建和发布包检查；API Job 146064124971 完成 PHP lint、OpenAPI 3、ThinkPHP 8.1.4 与 MySQL 5.7.44 测试。真实 HTTP 合计 76 次（C-01A 5、认证默认关闭 6、启用态 65），覆盖 C 身份、本人订单列表/快照详情、跨消费者订单 404、未登录 401、查询参数拒绝、既有地址/会话/限流与 A 路由边界。测试使用隔离数据库和合成账号，不是生产账号或生产服务验收。
 - H5 在缺少 `uni.request` 时回退使用同源 `fetch`；登录后通过 `/auth/me` 显示消费者身份，“我的订单”由登录态控制；新增只读 GET `/orders` 与 `/orders/{uuid}`，后端按当前会话 `user_id` 限定订单并返回快照。首页品牌头部使用红色渐变并在滚动时 sticky 固定，公共首页发布验证器新增滚动位置/背景检查。
 - 静态首页已随 C 提交 `67f5d635e39f7f32c7df6adef863461b231419db` 发布到 `https://b.aikissgo.com/` 根路径；[部署 Run 47644133744](https://github.com/2111854296/value-ecommerce/actions/runs/47644133744) 的 build Job 146065062342、deploy Job 146065206209、公网 Chromium Job 146065312839 均成功。公网验收含手机/桌面布局、登录 UI、图标资源与滚动头部检查。生产 `/api/app/v1/health`、`/auth/me`、`/products`、`/orders` 仍返回 Nginx 404；生产登录/注册没有跑通，API 默认认证仍关闭。注册提交仍受未发布的协议/隐私文本阻断。只读订单接口虽已隔离 CI 通过，但没有部署 PHP API。
