@@ -25,11 +25,12 @@
       <view class="promotion">
         <swiper class="banner" :current="slide" :duration="0" @change="slide = $event.detail.current">
           <swiper-item v-for="item in banners" :key="item.title">
-            <view class="banner-copy">
+            <image v-if="item.art" class="banner-art" :src="assetUrl(item.art)" mode="aspectFit" :aria-label="item.title" />
+            <view v-else class="banner-copy">
               <text class="banner-title">{{ item.title }}</text>
               <text class="banner-caption">{{ item.caption }}</text>
             </view>
-            <view class="banner-mark" aria-hidden="true"><HomeIcon :name="item.icon" /></view>
+            <view v-if="!item.art" class="banner-mark" aria-hidden="true"><HomeIcon :name="item.icon" /></view>
           </swiper-item>
         </swiper>
         <view class="banner-controls">
@@ -42,7 +43,7 @@
 
       <view class="features">
         <HomeButton v-for="feature in features" :key="feature.label" class="feature" @click="activateFeature(feature)">
-          <view class="feature-icon"><HomeIcon :name="feature.icon" /></view>
+          <view class="feature-icon"><image class="feature-art" :src="assetUrl(feature.art)" mode="aspectFit" aria-hidden="true" /></view>
           <text>{{ feature.label }}</text>
         </HomeButton>
       </view>
@@ -50,13 +51,12 @@
         <view class="section-header"><text class="section-title">本地生活</text></view>
         <view class="local-cards">
           <HomeButton v-for="item in localItems" :key="item.label" class="local-card" @click="activateFeature({label:'本地生活'})">
-            <HomeIcon :name="item.icon" /><text>{{ item.label }}</text>
+            <image class="local-art" :src="assetUrl(item.art)" mode="aspectFill" aria-hidden="true" /><text>{{ item.label }}</text>
           </HomeButton>
         </view>
       </view>
       <HomeButton class="gift-banner" @click="activateFeature({label:'礼包专区'})">
-        <view><text class="gift-title">大礼包专区</text><text class="gift-caption">发现精选好礼</text></view>
-        <HomeIcon name="gift" />
+        <image class="gift-art" :src="assetUrl('static/home/gift.webp')" mode="aspectFit" aria-label="大礼包专区" />
       </HomeButton>
 
       <view class="section recommendations">
@@ -108,6 +108,7 @@ import HomeButton from '../../components/HomeButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import HomeIcon from '../../components/HomeIcon.vue'
 import { consumerApi } from '../../api/consumer.js'
+import { assetUrl } from '../../utils/assets.js'
 
 const headerActions = [
   { label: '扫码', icon: 'scan-white' },
@@ -115,21 +116,21 @@ const headerActions = [
   { label: '个人中心', icon: 'user-white' },
 ]
 const banners = [
-  { title: '消费有回馈\n好物更超值', caption: '品质优选 · 生活更省心', icon: 'bag-white' },
+  { title: '消费有回馈\n好物更超值', caption: '品质优选 · 生活更省心', icon: 'bag-white', art: 'static/home/hero.webp' },
   { title: '发现生活好物', caption: '逛商城 · 找所需', icon: 'gift' },
   { title: '探索本地生活', caption: '发现身边的服务', icon: 'store' },
 ]
 const features = [
-  { label: '贡献值', icon: 'coin' },
-  { label: '券包', icon: 'ticket' },
-  { label: '本地生活', icon: 'grid' },
-  { label: '激励视频', icon: 'clip' },
-  { label: '签到', icon: 'task' },
+  { label: '贡献值', icon: 'coin', art: 'static/home/coin.webp' },
+  { label: '券包', icon: 'ticket', art: 'static/home/ticket.webp' },
+  { label: '本地生活', icon: 'grid', art: 'static/home/location.webp' },
+  { label: '激励视频', icon: 'clip', art: 'static/home/video.webp' },
+  { label: '签到', icon: 'task', art: 'static/home/checkin.webp' },
 ]
 const localItems = [
-  { label: '附近美食', icon: 'food' },
-  { label: '酒店住宿', icon: 'store' },
-  { label: '休闲娱乐', icon: 'video' },
+  { label: '附近美食', icon: 'food', art: 'static/home/food.webp' },
+  { label: '酒店住宿', icon: 'store', art: 'static/home/hotel.webp' },
+  { label: '休闲娱乐', icon: 'video', art: 'static/home/leisure.webp' },
 ]
 const tabs = [
   { label: '首页', icon: 'home' },
@@ -258,4 +259,14 @@ function openTab(tab) {
 .catalog-state { padding: 16px 8px; line-height: 1.5; }
 .catalog-state text { display: block; }
 .retry { min-height: 48px; color: var(--brand); }
+/* Approved reference crops: independent marketing and navigation assets. */
+.promotion { aspect-ratio: 659 / 279; }
+.banner { height: 100%; min-height: 0; }
+.banner-art { display: block; width: 100%; height: 100%; }
+.feature-icon, .feature:nth-child(n) .feature-icon { background: transparent; width: 44px; height: 44px; }
+.feature-art { width: 100%; height: 100%; }
+.local-card:nth-child(n) { background: white; padding: 0 0 8px; overflow: hidden; gap: 8px; }
+.local-art { display: block; width: 100%; height: auto; aspect-ratio: 210 / 170; }
+.gift-banner { padding: 0; min-height: 0; aspect-ratio: 659 / 200; overflow: hidden; background: transparent; }
+.gift-art { display: block; width: 100%; height: 100%; }
 </style>
