@@ -40,57 +40,26 @@
         </view>
       </view>
 
-      <view class="accounts">
-        <HomeButton v-for="account in accounts" :key="account.label" class="account"
-          @click="openAccount(account)">
-          <view class="account-icon"><HomeIcon :name="account.icon" /></view>
-          <view class="account-copy">
-            <text class="account-title">{{ account.label }}</text>
-            <text class="account-state">暂未接入</text>
-          </view>
-          <HomeIcon class="chevron" name="next" />
-        </HomeButton>
-      </view>
-
       <view class="features">
         <HomeButton v-for="feature in features" :key="feature.label" class="feature" @click="activateFeature(feature)">
           <view class="feature-icon"><HomeIcon :name="feature.icon" /></view>
           <text>{{ feature.label }}</text>
         </HomeButton>
       </view>
-
-      <view class="daily">
-        <HomeIcon class="daily-icon" name="task" />
-        <view class="daily-copy">
-          <text class="section-title">每日任务</text>
-          <text class="secondary">完成任务获得贡献值</text>
-        </view>
-        <HomeButton class="pill" @click="openFeature('每日任务')">去完成</HomeButton>
-      </view>
-
-      <view class="section">
-        <view class="section-header">
-          <HomeIcon name="video" />
-          <text class="section-title">短视频带货</text>
-          <HomeButton class="more" @click="openFeature('短视频带货')">查看更多 <HomeIcon class="chevron" name="next" /></HomeButton>
-        </view>
-        <view class="cards">
-          <HomeButton v-for="(subject, index) in videoSubjects" :key="subject"
-            :class="['video-card', 'video-' + index]" :aria-label="subject + '，视频待接入'"
-            @click="openFeature(subject)">
-            <HomeIcon name="video" />
-            <text>{{ subject }}</text>
+      <view class="section local-life">
+        <view class="section-header"><text class="section-title">本地生活</text></view>
+        <view class="local-cards">
+          <HomeButton v-for="item in localItems" :key="item.label" class="local-card" @click="activateFeature({label:'本地生活'})">
+            <HomeIcon :name="item.icon" /><text>{{ item.label }}</text>
           </HomeButton>
         </view>
       </view>
+      <HomeButton class="gift-banner" @click="activateFeature({label:'礼包专区'})">
+        <view><text class="gift-title">大礼包专区</text><text class="gift-caption">发现精选好礼</text></view>
+        <HomeIcon name="gift" />
+      </HomeButton>
 
       <view class="section recommendations">
-        <view class="section-header">
-          <HomeIcon name="bag" />
-          <text class="section-title">热门推荐</text>
-          <text class="sample" v-if="catalogLoading">正在读取</text>
-          <HomeButton v-else class="more" @click="loadProducts">重新加载</HomeButton>
-        </view>
         <view class="categories">
           <HomeButton v-for="category in categories" :key="category" class="category" :aria-pressed="selectedCategory === category"
             :class="{ selected: selectedCategory === category }" @click="selectedCategory = category">{{ category }}</HomeButton>
@@ -150,21 +119,17 @@ const banners = [
   { title: '发现生活好物', caption: '逛商城 · 找所需', icon: 'gift' },
   { title: '探索本地生活', caption: '发现身边的服务', icon: 'store' },
 ]
-const accounts = [
-  { label: '我的贡献值', icon: 'coin' },
-  { label: '可用代金券', icon: 'ticket' },
-]
 const features = [
-  { label: '大牌点餐', icon: 'food' },
-  { label: '商品商城', icon: 'bag' },
-  { label: '短视频', icon: 'video' },
-  { label: '任务中心', icon: 'task' },
+  { label: '贡献值', icon: 'coin' },
+  { label: '券包', icon: 'ticket' },
   { label: '本地生活', icon: 'grid' },
   { label: '激励视频', icon: 'clip' },
-  { label: '扫码支付', icon: 'qr' },
-  { label: '商家入驻', icon: 'store' },
-  { label: '礼包专区', icon: 'gift' },
-  { label: '客服中心', icon: 'headset' },
+  { label: '签到', icon: 'task' },
+]
+const localItems = [
+  { label: '附近美食', icon: 'food' },
+  { label: '酒店住宿', icon: 'store' },
+  { label: '休闲娱乐', icon: 'video' },
 ]
 const tabs = [
   { label: '首页', icon: 'home' },
@@ -173,8 +138,7 @@ const tabs = [
   { label: '任务', icon: 'task-muted' },
   { label: '我的', icon: 'user-muted' },
 ]
-const videoSubjects = ['品质好物', '美食分享', '居家生活']
-const categories = ['品质好物', '生活用品', '食品生鲜', '数码家电']
+const categories = ['精选好物', '热门推荐', '日用百货', '食品饮品', '数码家电']
 const keyword = ref('')
 const slide = ref(0)
 const selectedCategory = ref(categories[0])
@@ -214,6 +178,8 @@ onMounted(loadProducts)
 
 function activateFeature(feature) {
   const routes = {
+    贡献值: '/pages/contribution/index',
+    券包: '/pages/coupons/index',
     大牌点餐: '/pages/food/index',
     本地生活: '/pages/local-life/index',
     激励视频: '/pages/reward-video/index',
@@ -238,7 +204,6 @@ function openFeature(title, options = {}) {
   })
 }
 
-function openAccount(account) { uni.navigateTo({ url: account.label === '我的贡献值' ? '/pages/contribution/index' : '/pages/coupons/index' }) }
 
 function search() {
   const query = keyword.value.trim()
@@ -259,3 +224,38 @@ function openTab(tab) {
 </script>
 
 <style scoped src="./home.css"></style>
+<style scoped>
+/* C-HOME-UI-01: home-only layout; shared font size for shortcuts and categories. */
+.shell { --home-label-size: 18px; }
+.content { gap: 12px; }
+.features { padding: 12px 2px; }
+.feature { font-size: var(--home-label-size); font-weight: 600; gap: 8px; min-height: 82px; }
+.feature-icon { width: 40px; height: 40px; }
+.feature:nth-child(3) .feature-icon { background: #e9f3ff; }
+.feature:nth-child(4) .feature-icon { background: #f1e8ff; }
+.feature:nth-child(5) .feature-icon { background: #fff2d6; }
+.local-life { padding: 0 10px 12px; }
+.local-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.local-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 92px; border-radius: 10px; background: #fff0e8; font-size: 15px; font-weight: 600; }
+.local-card:nth-child(2) { background: #edf4ff; }
+.local-card:nth-child(3) { background: #f2ebff; }
+.local-card .home-icon { width: 36px; height: 36px; }
+.gift-banner { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 108px; padding: 16px; box-sizing: border-box; border-radius: 12px; text-align: left; background: linear-gradient(110deg,#fff2dd,#ffdec6); color: #9c291c; }
+.gift-title,.gift-caption { display: block; }
+.gift-title { font-size: 24px; font-weight: 750; }
+.gift-caption { font-size: 15px; margin-top: 4px; }
+.gift-banner .home-icon { width: 66px; height: 66px; }
+.categories { display: flex; overflow-x: auto; gap: 16px; white-space: nowrap; scrollbar-width: none; }
+.categories::-webkit-scrollbar { display: none; }
+.category { flex: 0 0 auto; padding: 0 2px; font-size: var(--home-label-size); font-weight: 400; color: #666; }
+.categories .selected { font-size: var(--home-label-size); font-weight: 600; color: var(--brand); }
+.recommendations .cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.product-photo-wrap { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
+.product-photo-wrap .product-photo { width: 100%; height: 100%; }
+.product-placeholder { aspect-ratio: 1 / 1; }
+.product-name { font-size: 16px; }
+.price { font-size: 20px; }
+.catalog-state { padding: 16px 8px; line-height: 1.5; }
+.catalog-state text { display: block; }
+.retry { min-height: 48px; color: var(--brand); }
+</style>
