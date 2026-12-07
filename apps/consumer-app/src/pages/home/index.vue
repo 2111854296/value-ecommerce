@@ -269,4 +269,16 @@ function openTab(tab) {
 .local-art { display: block; width: 100%; height: auto; aspect-ratio: 210 / 170; }
 .gift-banner { padding: 0; min-height: 0; aspect-ratio: 659 / 200; overflow: hidden; background: transparent; }
 .gift-art { display: block; width: 100%; height: 100%; }
+
+/* Constrain intrinsic grid sizing without hiding document overflow. */
+.shell { width: 100%; box-sizing: border-box; min-width: 0; }
+.content { grid-template-columns: minmax(0, 1fr); min-width: 0; box-sizing: border-box; }
+.content > *, .section, .categories, .features, .local-cards { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.categories { width: 100%; }
+.feature, .local-card { min-width: 0; }
+.feature text { overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  .shell { --home-label-size: 15px; }
+  .brand-title { font-size: 20px; }
+}
 </style>
