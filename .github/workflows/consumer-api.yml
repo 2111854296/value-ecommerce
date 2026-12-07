@@ -21,7 +21,7 @@ permissions:
 jobs:
   consumer-app:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
