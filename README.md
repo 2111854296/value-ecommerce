@@ -1,5 +1,7 @@
 # 第三代工具价值电商平台
 
+> B1 四页设计资料（仅 design/b-ui）：[Cursor V2 统一交接](design/consumer-app/B1_CURSOR_HANDOFF.md)，85/85 PNG回读一致；原生裁切、高清定稿与正式视觉验收须区分。不改变主研发分支与门禁。
+
 研发分支：`dev/initial-homepage`。45 天目标研发周期。
 
 ## 研发交接入口（每次启动先读）

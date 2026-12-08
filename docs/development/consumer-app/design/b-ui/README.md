@@ -73,6 +73,22 @@ B6/B7 检查记录：UI-01 PASS（已复读项目 UI Skill、首页需求与直�
 验收记录：UI-01 PASS（已复读 UI Skill、移动布局、首页需求，直接查看首页和 B8 图）；UI-08 PASS（注册/登录不提交数据、不伪造用户资料）；UI-09 H5 build 完成。UI-02–07、UI-10 未做实际浏览器渲染/截图复核；UI-11 Android/iOS 真机未测；无 CI 证据，不代表正式视觉验收或身份认证可用。
 
 
-## B1 Cursor 工程交付 v0.1（2026-12-08）
+## B1 Cursor 工程交付 v0.1（历史记录，已由下方V2替代）
 
 四页工程预览规范已分别提交：[商城](B1-01-MALL-CURSOR.md) `b6a269a`、[视频](B1-02-VIDEO-CURSOR.md) `3ffefd0`、[任务](B1-03-TASK-CURSOR.md) `2eabc06`、[我的](B1-04-ME-CURSOR.md) `c3ff128`。Cursor 可读取原始组合稿及规范进行预览参数核对；不修改已完成首页，不合并设计分支。当前仅文档交付，新增具体尺寸及渐变为工程建议，并非原图采样值。独立高清稿、实际原图对照、素材提取及路径清单仍未完成；UI-01原图未重新查看，UI-02–07/10/11未验，UI-08仅规范，UI-09无本次CI。下一任务 B1-01 独立稿及素材核对，随后 B1-02/03/04，逐页记录证据。禁止标记正式视觉验收通过。
+
+
+## B1 四页 V2 原图切取交付（2026-12-08，仅 design/b-ui）
+
+历史 v0.1 工程建议已经被四页实际原图切取包替代。依据固定原始 PNG `b1-primary-tabs-v03.png`（1024×1536，1705124 bytes，SHA-256 `892e3fe73b4750cebedc25e10ee625330b7cf25053ed35bd51ab18134abde4dc`，Git Blob `c741c806e8b4e08885f5681f176b0da5e715c81f`），实际读取、核验源SHA并解码，逐页原生像素裁切，实际查看四张独立参考图。源原图未变。85张PNG（含8张参考/标注图及77张素材/参考fixture）已按manifest逐张fetch_file(base64)完整解码回读，复算SHA-256、Git Blob、字节数均匹配（85/85）。商城、视频、我的树路径及大小已逐项核验，任务16张回读一致；最新树按目录计数27/17/16/25。旧错误商城双列、纯文字分类建议作废。
+
+| 页面 | 设计包 | PNG回读 | 原生裁切 | 证据Commit |
+|---|---|---:|---|---|
+| B1-01 商城 | [mall/CURSOR_PROMPT.md](../../../../../design/consumer-app/mall/CURSOR_PROMPT.md) | 27/27 PASS | 443×773 | `1ac1c5a10045d146edb60683c4947423bf7c04cb` |
+| B1-02 视频 | [video/CURSOR_PROMPT.md](../../../../../design/consumer-app/video/CURSOR_PROMPT.md) | 17/17 PASS | 443×773 | `765c6b13d10d64bb57d9bd850d7402d2553504de` |
+| B1-03 任务 | [task/CURSOR_PROMPT.md](../../../../../design/consumer-app/task/CURSOR_PROMPT.md) | 16/16 PASS | 443×727 | `48ed87cf0783cfc216d87ba14fc6dd2164a5664e` |
+| B1-04 我的 | [me/CURSOR_PROMPT.md](../../../../../design/consumer-app/me/CURSOR_PROMPT.md) | 25/25 PASS | 443×727 | `e54abfabbea1dfa2f6335cf2bc9ce41fb18a9cc7` |
+
+每页包含reference.png、annotated-reference.png、assets/、manifest.json、copy.json、layout.json、tokens.json、reference.rpx.css、STYLE_SPEC.md、ACCEPTANCE.md、CURSOR_PROMPT.md。原生低分辨率裁切不能冒充独立高清定稿；实际像素框选约±2px，色值采样真实，字体、圆角和渐变方向/节点是工程初值。图标带背景；视频合成封面与被裁断的商品参考图不得作为正式媒体。方向确认仍不等于逐页定稿；未修改消费者代码、A/C线路或CI，H5/真机/实际页面视觉均待验。只在已有授权范围内单页交付Cursor；禁止合并设计分支或擅自push发布。
+
+统一入口：[B1_CURSOR_HANDOFF.md](../../../../../design/consumer-app/B1_CURSOR_HANDOFF.md)。下一步Cursor先核对商城本地现有实现、测试fixture及截图，再逐页处理其它三页；当前不启动正式业务开发，不跳过验收门禁。
