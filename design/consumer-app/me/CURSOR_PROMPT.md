@@ -1,0 +1,2 @@
+# Cursor B1-04 我的 V2
+先读取AGENTS、UI Skill及相关references、HOME_REQUIREMENTS、STATUS/NEXT_TASKS和实际源码。保护工作区，只读本设计包，不合并设计分支。真实打开reference.png、annotated-reference.png，校验manifest；依据layout/copy/tokens/reference.rpx.css/STYLE_SPEC。只在当前消费者样式授权内修改我的页面，不改其他页、不push、不发布。保持红品牌头、游客登录、双账户、五订单状态、五菜单、固定五栏；未登录金额为未知，不伪造业务数据；真实API、授权与路由优先。原图底部未知卡边不推测功能。按照ACCEPTANCE运行H5、截图比对，记录差异表、截图、运行路径、实测及未验项；参考图原生裁切非高清独立定稿。

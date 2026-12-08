@@ -1,0 +1,389 @@
+{
+  "source": {
+    "path": "docs/development/consumer-app/design/b-ui/b1-primary-tabs-v03.png",
+    "commit": "5a5fb4f5ef758ab8df0505cd6d30e388ae4adc6d",
+    "width": 1024,
+    "height": 1536,
+    "bytes": 1705124,
+    "gitBlob": "c741c806e8b4e08885f5681f176b0da5e715c81f",
+    "sha256": "892e3fe73b4750cebedc25e10ee625330b7cf25053ed35bd51ab18134abde4dc"
+  },
+  "files": [
+    {
+      "path": "reference.png",
+      "sourceBox": [
+        526,
+        799,
+        969,
+        1526
+      ],
+      "width": 443,
+      "height": 727,
+      "bytes": 967048,
+      "sha256": "ba6290d62d2fff4153930c73805866e4df80d9eadf7b13d5c929dfbeb57707ec",
+      "gitBlob": "66a7cf797eaecf0902d3d0e70e31fe9cefc7e2bd",
+      "usage": "reference only"
+    },
+    {
+      "path": "assets/brand.png",
+      "sourceBox": [
+        543,
+        812,
+        747,
+        856
+      ],
+      "width": 204,
+      "height": 44,
+      "bytes": 27040,
+      "sha256": "55303f0c5461c73c8b1fa6fb32f67a805da101f0d414f9ef8e36fc9e2b18f84c",
+      "gitBlob": "5ca782d9a7daeff100af5a0db0e10cebf9289498",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/settings.png",
+      "sourceBox": [
+        870,
+        817,
+        901,
+        851
+      ],
+      "width": 31,
+      "height": 34,
+      "bytes": 3264,
+      "sha256": "53191538f7c287b4397bc89259a7c5ff1edb83108a2d5d24f736f2f2bdb15404",
+      "gitBlob": "e6f2948bf0de1bf0c209238fe1ee9d2a5afaabfa",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/message.png",
+      "sourceBox": [
+        918,
+        818,
+        950,
+        851
+      ],
+      "width": 32,
+      "height": 33,
+      "bytes": 3269,
+      "sha256": "07f871f4cf4dfeba57876091854e7a314625b05a75f4a998098d322578fd23f5",
+      "gitBlob": "ab00020fbe90fb4953af9e36334211428bb4c905",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/avatar-default.png",
+      "sourceBox": [
+        556,
+        882,
+        620,
+        946
+      ],
+      "width": 64,
+      "height": 64,
+      "bytes": 12420,
+      "sha256": "54ae05ed03c4d1d8665a74e1f27e1c3036b7d8c303c88204eed74d5b796ffbe0",
+      "gitBlob": "188e591209eb828e2b6f669d7ef019e42216587b",
+      "usage": "default placeholder candidate; actual avatar via API; source background retained"
+    },
+    {
+      "path": "assets/account-contribution.png",
+      "sourceBox": [
+        564,
+        978,
+        605,
+        1019
+      ],
+      "width": 41,
+      "height": 41,
+      "bytes": 5152,
+      "sha256": "85503e881904545006ba3c16e909655e33dbc03b1f2a1b6a2f96a00d03195a09",
+      "gitBlob": "5f2e270c8d6a546d059db9f31359211f4a4c3f74",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/account-voucher.png",
+      "sourceBox": [
+        775,
+        979,
+        818,
+        1017
+      ],
+      "width": 43,
+      "height": 38,
+      "bytes": 5008,
+      "sha256": "f59ed9034312e36c82f3ada5d24c07ec60c290d13f9a4578672b533814e1e400",
+      "gitBlob": "60040b691470b3a81892c604e7c51f7cf969d42b",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/order-unpaid.png",
+      "sourceBox": [
+        569,
+        1103,
+        602,
+        1136
+      ],
+      "width": 33,
+      "height": 33,
+      "bytes": 3368,
+      "sha256": "dd773de37d80172c30206ad4af11b80056f49c1e6404b75e62304a4b28bd8cbd",
+      "gitBlob": "7df7073987e1fd70d962a64ca17ed05e0ab8732b",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/order-unshipped.png",
+      "sourceBox": [
+        650,
+        1103,
+        686,
+        1136
+      ],
+      "width": 36,
+      "height": 33,
+      "bytes": 3665,
+      "sha256": "57d03bbb54bc5723ae845109449c4aa0df181ec98e3dddce0370714a15c82b79",
+      "gitBlob": "d14d66282b38abbaf6da7f0f0951143f275dcb64",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/order-unreceived.png",
+      "sourceBox": [
+        732,
+        1103,
+        769,
+        1136
+      ],
+      "width": 37,
+      "height": 33,
+      "bytes": 3764,
+      "sha256": "360fafd5cfd7201f3a81e1816812861be5b692e1d8d8dc29ce5c88e44f4fb61c",
+      "gitBlob": "d724f725277c02089ee82c9386860ab7f4555fd9",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/order-review.png",
+      "sourceBox": [
+        814,
+        1103,
+        849,
+        1136
+      ],
+      "width": 35,
+      "height": 33,
+      "bytes": 3566,
+      "sha256": "6f60b36de87fc9cb1f82fd8f5141fc14fd13c6beea68d1886c16ec70176d50ba",
+      "gitBlob": "51fda52a74e4cfe0c13479cea82b7cfdaee10fbc",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/order-refund.png",
+      "sourceBox": [
+        895,
+        1102,
+        931,
+        1136
+      ],
+      "width": 36,
+      "height": 34,
+      "bytes": 3774,
+      "sha256": "49abc026bdcc0306e02215cda53cdfb34b38f37e574436fe85bf757b3c7e0c42",
+      "gitBlob": "79ddbbb645fee9d0e6e82d055d66bbb578e66a9c",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/menu-favorite.png",
+      "sourceBox": [
+        556,
+        1194,
+        582,
+        1221
+      ],
+      "width": 26,
+      "height": 27,
+      "bytes": 2201,
+      "sha256": "6ff04dd505d56d0b9bd3333d241193a19301e1fe195b85263b73f409852978d0",
+      "gitBlob": "9c24fa5c71698c7b053de83b2f8060f0644f9bd6",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/menu-history.png",
+      "sourceBox": [
+        556,
+        1244,
+        582,
+        1271
+      ],
+      "width": 26,
+      "height": 27,
+      "bytes": 2201,
+      "sha256": "d9a8f9db94b531c819aead07b5d27dc63d9169806262ca3f49d6192f82fb4c0d",
+      "gitBlob": "c53b62311ce1fff96da19cb3325c0aa9d1d46ae2",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/menu-address.png",
+      "sourceBox": [
+        556,
+        1293,
+        582,
+        1320
+      ],
+      "width": 26,
+      "height": 27,
+      "bytes": 2201,
+      "sha256": "879275d628fa3dd7e8346538ddbef0f1bc6bde7a546e981a5ae6570f4d4c944d",
+      "gitBlob": "a904586337f0c502adfd496e8be7a4ad5cbb35f1",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/menu-service.png",
+      "sourceBox": [
+        556,
+        1343,
+        582,
+        1371
+      ],
+      "width": 26,
+      "height": 28,
+      "bytes": 2280,
+      "sha256": "d74e6dec4a77a68e0b1b08b81878f0408229781885fea3a8318ce77c974b6a61",
+      "gitBlob": "dda8e0b948de319796fcbed9767a8bb1c41a1ab5",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/menu-help.png",
+      "sourceBox": [
+        556,
+        1393,
+        582,
+        1420
+      ],
+      "width": 26,
+      "height": 27,
+      "bytes": 2201,
+      "sha256": "8cbf02b9ee5ded4a86de591b32c388a8aa9d25cb6c12fd4e7215e19911e41559",
+      "gitBlob": "4f0f8e824895b4108f71e29bac8a2d99e4301b98",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/chevron-right.png",
+      "sourceBox": [
+        932,
+        1198,
+        946,
+        1217
+      ],
+      "width": 14,
+      "height": 19,
+      "bytes": 885,
+      "sha256": "749f83c5788118788cd6a6bdcbad78fb2ab4c13f19b1e2ad88d882ef3e90016e",
+      "gitBlob": "4ca2a3fd0a6899d4560f82e9b16c6ccd59163148",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/login-chevron.png",
+      "sourceBox": [
+        759,
+        918,
+        771,
+        934
+      ],
+      "width": 12,
+      "height": 16,
+      "bytes": 660,
+      "sha256": "a8507376369225113f01c0aa54d4522ab75c3087533cc20a7b1bb02d18249644",
+      "gitBlob": "0be8064d4ffc2774aa1ea29a29e40360681489e0",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-home.png",
+      "sourceBox": [
+        553,
+        1466,
+        584,
+        1496
+      ],
+      "width": 31,
+      "height": 30,
+      "bytes": 2888,
+      "sha256": "99e233777144755f9fe4e45c3925b181a6426cfff3a2bdb18af4adff122705b9",
+      "gitBlob": "31a5ad648675ebc02769bac0ee21c4b7d2ef8349",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-mall.png",
+      "sourceBox": [
+        642,
+        1466,
+        674,
+        1496
+      ],
+      "width": 32,
+      "height": 30,
+      "bytes": 2978,
+      "sha256": "1152fa1c272a26bb321f703c4515c408a54d1c12be3639fa41700c9f2c710dfe",
+      "gitBlob": "5dacf59562a85ddc9c439eec01da43e2bb3080ea",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-video.png",
+      "sourceBox": [
+        731,
+        1466,
+        762,
+        1496
+      ],
+      "width": 31,
+      "height": 30,
+      "bytes": 2888,
+      "sha256": "c52d530243fbdfedbc4d27df196e02534415d4e0dfca8272755ff0ebe1b09133",
+      "gitBlob": "2a200fd440b8c1929b7f3e45c15b7aafd5ac4dbb",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-task.png",
+      "sourceBox": [
+        821,
+        1466,
+        852,
+        1496
+      ],
+      "width": 31,
+      "height": 30,
+      "bytes": 2888,
+      "sha256": "f1affa6117d5ca29ef832964a4b99d4595346505d50dbd80e6e0100982002316",
+      "gitBlob": "48c8a2609aade3630ea7954624094b2902284e88",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-me-active.png",
+      "sourceBox": [
+        910,
+        1466,
+        940,
+        1496
+      ],
+      "width": 30,
+      "height": 30,
+      "bytes": 2798,
+      "sha256": "07a9b2ab7c0262429e7e89711281292bd31ba2fa2e9358a9825d6885da4b3e0c",
+      "gitBlob": "93cc59ebf084f5bbbb6217a8d4b90059ef3f1ab9",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "annotated-reference.png",
+      "sourceBox": [
+        526,
+        799,
+        969,
+        1526
+      ],
+      "width": 443,
+      "height": 727,
+      "bytes": 967048,
+      "sha256": "9884b3ea433c45417803bd56d961831e645b63437f541bdca9b4fb8c33ba9f42",
+      "gitBlob": "a4999aecd344fad2fc08840402034b66f431ab7c",
+      "usage": "reference only"
+    }
+  ],
+  "status": "native raster crop, design direction, no runtime acceptance"
+}
