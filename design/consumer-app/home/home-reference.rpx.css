@@ -1,0 +1,62 @@
+/* V2 reference implementation. Fit values, not original vector styles. Scope to home. */
+.home-v2 { --label:27rpx; color:#171717; background:linear-gradient(180deg, #CC0315 0rpx, #D40C19 167rpx, #D5111C 332rpx, #E02328 387rpx, #E54D4E 431rpx, #E97B7E 453rpx, #F2ACAD 475rpx, #F5C2C3 497rpx, #F6D2D5 519rpx, #F5DEDF 541rpx, #F8E9E9 563rpx, #F7EEEF 607rpx, #F9EFF0 1267rpx, #F9F2F2 1306rpx, #F8F8F8 1333rpx, #F9F8F9 1377rpx); width:100%; max-width:600px; margin:0 auto; box-sizing:border-box; min-width:0; padding-bottom:calc(95rpx + env(safe-area-inset-bottom,0px)); font-family:PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif; }
+.home-v2 .masthead { position:sticky; top:0; z-index:4; padding:13rpx 22rpx 20rpx; padding-top:calc(13rpx + env(safe-area-inset-top,0px)); color:#fff; background:linear-gradient(105deg, #C80414 0%, #D5121D 58%, #CB0615 100%); }
+.home-v2 .brand-row { display:flex; align-items:center; gap:12rpx; height:66rpx; }
+.home-v2 .logo { width:64rpx; height:64rpx; flex:none; }
+.home-v2 .brand-copy { flex:1; min-width:0; }
+.home-v2 .brand-title { display:block; font-size:32rpx; line-height:36rpx; font-weight:700; }
+.home-v2 .tagline { display:block; font-size:19rpx; line-height:25rpx; white-space:nowrap; }
+.home-v2 .header-actions { display:flex; align-items:center; gap:32rpx; }
+.home-v2 .header-action { width:43rpx; height:48rpx; color:#fff; }
+.home-v2 .search { display:flex; align-items:center; gap:14rpx; margin-top:24rpx; height:69rpx; border-radius:36rpx; padding:0 7rpx 0 26rpx; box-sizing:border-box; background:#FDFBFC; }
+.home-v2 .search-icon { width:30rpx; height:30rpx; color:#858585; flex:none; }
+.home-v2 .search input { flex:1; min-width:0; font-size:24rpx; color:#686868; height:56rpx; }
+.home-v2 .search-submit { width:133rpx; height:56rpx; border-radius:30rpx; color:white; font-size:25rpx; font-weight:600; background:linear-gradient(180deg, #DA1020 0%, #C90815 100%); }
+.home-v2 .content { display:grid; grid-template-columns:minmax(0,1fr); gap:16rpx; padding:0 12rpx; box-sizing:border-box; }
+.home-v2 .content > * { min-width:0; box-sizing:border-box; }
+.home-v2 .promotion { position:relative; width:100%; aspect-ratio:659/279; border-radius:23rpx; overflow:hidden; }
+.home-v2 .banner,.home-v2 .banner-art { display:block; width:100%; height:100%; }
+.home-v2 .features { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); height:169rpx; padding:20rpx 0 15rpx; border-radius:24rpx; background:#FDFDFD; box-shadow:0 4rpx 10rpx rgba(100,40,45,.05); }
+.home-v2 .feature { min-width:0; display:flex; flex-direction:column; align-items:center; gap:9rpx; font-size:var(--label); line-height:34rpx; font-weight:600; padding:0; }
+.home-v2 .feature-icon,.home-v2 .feature-art { width:88rpx; height:84rpx; background:transparent; }
+.home-v2 .local-life { padding:0 13rpx 21rpx; background:#FCFBFC; border-radius:24rpx; }
+.home-v2 .local-header { display:flex; align-items:center; height:89rpx; gap:12rpx; padding:0 7rpx; white-space:nowrap; }
+.home-v2 .local-title { color:#D20B18; font-size:34rpx; font-weight:700; }
+.home-v2 .local-divider { width:2rpx; height:24rpx; background:#D20B18; }
+.home-v2 .local-subtitle,.home-v2 .local-more { font-size:21rpx; color:#686868; }
+.home-v2 .local-more { margin-left:auto; }
+.home-v2 .local-cards { display:grid; grid-template-columns:211fr 210fr 193fr; gap:12rpx; }
+.home-v2 .local-card { position:relative; height:257rpx; padding:0; border-radius:18rpx; overflow:hidden; background:transparent; }
+.home-v2 .local-art { display:block; width:100%; height:100%; }
+.home-v2 .gift-banner { width:100%; aspect-ratio:659/200; padding:0; border-radius:24rpx; overflow:hidden; }
+.home-v2 .gift-art { width:100%; height:100%; display:block; }
+.home-v2 .recommendations { padding:0 5rpx; background:transparent; min-width:0; }
+.home-v2 .categories { display:flex; align-items:center; gap:36rpx; height:82rpx; overflow-x:auto; min-width:0; white-space:nowrap; padding:0 12rpx; scrollbar-width:none; }
+.home-v2 .categories::-webkit-scrollbar { display:none; }
+.home-v2 .category { position:relative; flex:0 0 auto; padding:0; font-size:var(--label); line-height:36rpx; color:#666; font-weight:400; border:0; }
+.home-v2 .category.selected { color:#D20B18; font-weight:600; }
+.home-v2 .category.selected::after { content:''; position:absolute; width:52rpx; height:6rpx; border-radius:6rpx; background:#D20B18; left:50%; transform:translateX(-50%); bottom:-8rpx; }
+.home-v2 .cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15rpx; }
+.home-v2 .product { position:relative; min-width:0; border:0; border-radius:16rpx; overflow:hidden; background:#fff; box-shadow:0 3rpx 8rpx rgba(30,20,20,.06); }
+.home-v2 .product-photo-wrap { width:100%; aspect-ratio:1/1; overflow:hidden; }
+.home-v2 .product-photo { width:100%; height:100%; display:block; }
+.home-v2 .product-body { position:relative; min-height:112rpx; padding:9rpx 19rpx 12rpx; box-sizing:border-box; }
+.home-v2 .product-name { font-size:24rpx; line-height:30rpx; font-weight:650; color:#171717; }
+.home-v2 .product-description { font-size:20rpx; line-height:28rpx; color:#686868; }
+.home-v2 .price { font-size:30rpx; line-height:38rpx; color:#D80B17; font-weight:750; }
+.home-v2 .product-cart { width:51rpx; height:51rpx; border-radius:50%; background:linear-gradient(145deg, #FF7773 0%, #E51D2C 52%, #CB0614 100%); color:white; }
+.home-v2 .tab-region { position:fixed; left:0; right:0; bottom:0; z-index:5; background:#FCFBFC; border-top:1px solid #F0EAEA; padding-bottom:env(safe-area-inset-bottom,0px); }
+.home-v2 .tabs { max-width:600px; margin:0 auto; height:95rpx; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.home-v2 .tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5rpx; color:#202020; font-size:20rpx; }
+.home-v2 .tab .home-icon { width:36rpx; height:36rpx; }
+.home-v2 .tab.current { color:#D20B18; font-weight:600; }
+/* Apply only after real test confirms text fits; both labels must remain identical. */
+@media(max-width:360px) { .home-v2 { --label:25rpx; } .home-v2 .tagline { font-size:18rpx; } .home-v2 .local-header { gap:8rpx; } .home-v2 .local-title { font-size:32rpx; } .home-v2 .local-subtitle,.home-v2 .local-more { font-size:19rpx; } }
+
+/* Native live-product badges only; test images already contain the reference badge art. */
+.home-v2 .product-badges { position:absolute; top:15rpx; left:15rpx; z-index:1; display:flex; flex-direction:column; align-items:flex-start; gap:5rpx; }
+.home-v2 .product-badge { display:flex; align-items:center; height:30rpx; line-height:24rpx; padding:0 12rpx; border-radius:16rpx; color:#fff; font-size:18rpx; font-weight:500; background:linear-gradient(180deg,#E94B48 0%,#CB2427 100%); }
+.home-v2 .product-cart { position:absolute; right:14rpx; bottom:12rpx; display:grid; place-items:center; }
+.home-v2 .product-cart .home-icon { width:30rpx; height:30rpx; }
+/* Preserve distinct accessible tap areas for visual glyphs; actual target >=44 CSS px wherever layout permits. */
+.home-v2 .header-action { display:grid; place-items:center; }

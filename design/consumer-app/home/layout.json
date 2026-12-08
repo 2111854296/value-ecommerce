@@ -1,0 +1,686 @@
+{
+  "version": 2,
+  "source_sha256": "5c85278992d7fe840be887b160c6f677804bd21cbd6ed65dc82ece0def76e140",
+  "reference_size_px": [
+    682,
+    2282
+  ],
+  "design_width_rpx": 750,
+  "factor": 1.099706744868035,
+  "coordinate_system": "左上原点，右下排他；人工按原图边缘定位，约±1–4源像素；rpx为算术换算；禁止绝对定位整页",
+  "status_bar": "原图顶部48px是系统状态栏示意，H5不得绘制，正文原图y减48后比较；真实安全区使用env",
+  "elements": [
+    {
+      "id": "status_mock",
+      "text_or_role": "仅参考图系统状态栏，H5 不绘制",
+      "reference_box_px": [
+        0,
+        0,
+        682,
+        48
+      ],
+      "box_rpx": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 750.0,
+        "height": 52.79
+      }
+    },
+    {
+      "id": "brand_row",
+      "text_or_role": "品牌行",
+      "reference_box_px": [
+        21,
+        60,
+        660,
+        119
+      ],
+      "box_rpx": {
+        "x": 23.09,
+        "y": 65.98,
+        "width": 702.71,
+        "height": 64.88
+      }
+    },
+    {
+      "id": "logo",
+      "text_or_role": "白底红购物袋",
+      "reference_box_px": [
+        22,
+        61,
+        80,
+        119
+      ],
+      "box_rpx": {
+        "x": 24.19,
+        "y": 67.08,
+        "width": 63.78,
+        "height": 63.78
+      }
+    },
+    {
+      "id": "brand_title",
+      "text_or_role": "价值电商",
+      "reference_box_px": [
+        92,
+        60,
+        230,
+        93
+      ],
+      "box_rpx": {
+        "x": 101.17,
+        "y": 65.98,
+        "width": 151.76,
+        "height": 36.29
+      }
+    },
+    {
+      "id": "tagline",
+      "text_or_role": "优质商品 · 价值消费 · 共享成长",
+      "reference_box_px": [
+        92,
+        99,
+        362,
+        118
+      ],
+      "box_rpx": {
+        "x": 101.17,
+        "y": 108.87,
+        "width": 296.92,
+        "height": 20.89
+      }
+    },
+    {
+      "id": "message",
+      "text_or_role": "消息",
+      "reference_box_px": [
+        549,
+        70,
+        591,
+        109
+      ],
+      "box_rpx": {
+        "x": 603.74,
+        "y": 76.98,
+        "width": 46.19,
+        "height": 42.89
+      }
+    },
+    {
+      "id": "scan",
+      "text_or_role": "扫码",
+      "reference_box_px": [
+        622,
+        70,
+        659,
+        109
+      ],
+      "box_rpx": {
+        "x": 684.02,
+        "y": 76.98,
+        "width": 40.69,
+        "height": 42.89
+      }
+    },
+    {
+      "id": "search",
+      "text_or_role": "搜索商品、品牌、服务",
+      "reference_box_px": [
+        20,
+        141,
+        662,
+        204
+      ],
+      "box_rpx": {
+        "x": 21.99,
+        "y": 155.06,
+        "width": 706.01,
+        "height": 69.28
+      }
+    },
+    {
+      "id": "search_icon",
+      "text_or_role": "放大镜",
+      "reference_box_px": [
+        46,
+        158,
+        74,
+        188
+      ],
+      "box_rpx": {
+        "x": 50.59,
+        "y": 173.75,
+        "width": 30.79,
+        "height": 32.99
+      }
+    },
+    {
+      "id": "search_text",
+      "text_or_role": "搜索商品、品牌、服务",
+      "reference_box_px": [
+        91,
+        160,
+        317,
+        185
+      ],
+      "box_rpx": {
+        "x": 100.07,
+        "y": 175.95,
+        "width": 248.53,
+        "height": 27.49
+      }
+    },
+    {
+      "id": "search_button",
+      "text_or_role": "搜索",
+      "reference_box_px": [
+        533,
+        147,
+        654,
+        198
+      ],
+      "box_rpx": {
+        "x": 586.14,
+        "y": 161.66,
+        "width": 133.06,
+        "height": 56.09
+      }
+    },
+    {
+      "id": "hero",
+      "text_or_role": "价值消费 / 让生活更有价值 / 优选好物 · 品质生活",
+      "reference_box_px": [
+        12,
+        223,
+        671,
+        502
+      ],
+      "box_rpx": {
+        "x": 13.2,
+        "y": 245.23,
+        "width": 724.71,
+        "height": 306.82
+      }
+    },
+    {
+      "id": "shortcuts",
+      "text_or_role": "五入口",
+      "reference_box_px": [
+        10,
+        518,
+        672,
+        672
+      ],
+      "box_rpx": {
+        "x": 11.0,
+        "y": 569.65,
+        "width": 728.01,
+        "height": 169.35
+      }
+    },
+    {
+      "id": "local",
+      "text_or_role": "本地生活",
+      "reference_box_px": [
+        10,
+        687,
+        672,
+        1021
+      ],
+      "box_rpx": {
+        "x": 11.0,
+        "y": 755.5,
+        "width": 728.01,
+        "height": 367.3
+      }
+    },
+    {
+      "id": "local_title",
+      "text_or_role": "本地生活",
+      "reference_box_px": [
+        30,
+        708,
+        174,
+        743
+      ],
+      "box_rpx": {
+        "x": 32.99,
+        "y": 778.59,
+        "width": 158.36,
+        "height": 38.49
+      }
+    },
+    {
+      "id": "local_separator",
+      "text_or_role": "红竖线",
+      "reference_box_px": [
+        184,
+        713,
+        187,
+        735
+      ],
+      "box_rpx": {
+        "x": 202.35,
+        "y": 784.09,
+        "width": 3.3,
+        "height": 24.19
+      }
+    },
+    {
+      "id": "local_subtitle",
+      "text_or_role": "吃喝玩乐 · 身边好店",
+      "reference_box_px": [
+        202,
+        715,
+        390,
+        737
+      ],
+      "box_rpx": {
+        "x": 222.14,
+        "y": 786.29,
+        "width": 206.74,
+        "height": 24.19
+      }
+    },
+    {
+      "id": "local_more",
+      "text_or_role": "查看更多 ›",
+      "reference_box_px": [
+        550,
+        714,
+        655,
+        738
+      ],
+      "box_rpx": {
+        "x": 604.84,
+        "y": 785.19,
+        "width": 115.47,
+        "height": 26.39
+      }
+    },
+    {
+      "id": "local_food",
+      "text_or_role": "附近美食",
+      "reference_box_px": [
+        23,
+        768,
+        234,
+        1002
+      ],
+      "box_rpx": {
+        "x": 25.29,
+        "y": 844.57,
+        "width": 232.04,
+        "height": 257.33
+      }
+    },
+    {
+      "id": "local_hotel",
+      "text_or_role": "酒店住宿",
+      "reference_box_px": [
+        245,
+        768,
+        455,
+        1002
+      ],
+      "box_rpx": {
+        "x": 269.43,
+        "y": 844.57,
+        "width": 230.94,
+        "height": 257.33
+      }
+    },
+    {
+      "id": "local_leisure",
+      "text_or_role": "休闲娱乐",
+      "reference_box_px": [
+        467,
+        768,
+        660,
+        1002
+      ],
+      "box_rpx": {
+        "x": 513.56,
+        "y": 844.57,
+        "width": 212.24,
+        "height": 257.33
+      }
+    },
+    {
+      "id": "food_pill",
+      "text_or_role": "附近美食",
+      "reference_box_px": [
+        55,
+        940,
+        204,
+        986
+      ],
+      "box_rpx": {
+        "x": 60.48,
+        "y": 1033.72,
+        "width": 163.86,
+        "height": 50.59
+      }
+    },
+    {
+      "id": "hotel_pill",
+      "text_or_role": "酒店住宿",
+      "reference_box_px": [
+        281,
+        940,
+        431,
+        986
+      ],
+      "box_rpx": {
+        "x": 309.02,
+        "y": 1033.72,
+        "width": 164.96,
+        "height": 50.59
+      }
+    },
+    {
+      "id": "leisure_pill",
+      "text_or_role": "休闲娱乐",
+      "reference_box_px": [
+        493,
+        940,
+        638,
+        986
+      ],
+      "box_rpx": {
+        "x": 542.16,
+        "y": 1033.72,
+        "width": 159.46,
+        "height": 50.59
+      }
+    },
+    {
+      "id": "gift",
+      "text_or_role": "大礼包专区 / 超值礼遇 · 限时领取 / 立即查看 ›",
+      "reference_box_px": [
+        12,
+        1036,
+        671,
+        1236
+      ],
+      "box_rpx": {
+        "x": 13.2,
+        "y": 1139.3,
+        "width": 724.71,
+        "height": 219.94
+      }
+    },
+    {
+      "id": "categories",
+      "text_or_role": "精选好物 / 热门推荐 / 日用百货 / 食品饮品 / 家居生活",
+      "reference_box_px": [
+        14,
+        1258,
+        682,
+        1318
+      ],
+      "box_rpx": {
+        "x": 15.4,
+        "y": 1383.43,
+        "width": 734.6,
+        "height": 65.98
+      }
+    },
+    {
+      "id": "category_selected",
+      "text_or_role": "精选好物",
+      "reference_box_px": [
+        27,
+        1271,
+        128,
+        1298
+      ],
+      "box_rpx": {
+        "x": 29.69,
+        "y": 1397.73,
+        "width": 111.07,
+        "height": 29.69
+      }
+    },
+    {
+      "id": "category_underline",
+      "text_or_role": "选中短线",
+      "reference_box_px": [
+        54,
+        1303,
+        102,
+        1309
+      ],
+      "box_rpx": {
+        "x": 59.38,
+        "y": 1432.92,
+        "width": 52.79,
+        "height": 6.6
+      }
+    },
+    {
+      "id": "product_1",
+      "text_or_role": "压榨一级花生油 5L",
+      "reference_box_px": [
+        16,
+        1325,
+        334,
+        1757
+      ],
+      "box_rpx": {
+        "x": 17.6,
+        "y": 1457.11,
+        "width": 349.71,
+        "height": 475.07
+      }
+    },
+    {
+      "id": "product_2",
+      "text_or_role": "全棉亲肤四件套",
+      "reference_box_px": [
+        349,
+        1325,
+        667,
+        1757
+      ],
+      "box_rpx": {
+        "x": 383.8,
+        "y": 1457.11,
+        "width": 349.71,
+        "height": 475.07
+      }
+    },
+    {
+      "id": "product_3",
+      "text_or_role": "每日坚果混合装 750g",
+      "reference_box_px": [
+        16,
+        1773,
+        334,
+        2195
+      ],
+      "box_rpx": {
+        "x": 17.6,
+        "y": 1949.78,
+        "width": 349.71,
+        "height": 464.08
+      }
+    },
+    {
+      "id": "product_4",
+      "text_or_role": "智能电饭煲 5L大容量",
+      "reference_box_px": [
+        349,
+        1773,
+        667,
+        2195
+      ],
+      "box_rpx": {
+        "x": 383.8,
+        "y": 1949.78,
+        "width": 349.71,
+        "height": 464.08
+      }
+    },
+    {
+      "id": "nav",
+      "text_or_role": "首页 / 商城 / 视频 / 任务 / 我的",
+      "reference_box_px": [
+        0,
+        2196,
+        682,
+        2282
+      ],
+      "box_rpx": {
+        "x": 0.0,
+        "y": 2414.96,
+        "width": 750.0,
+        "height": 94.57
+      }
+    },
+    {
+      "id": "shortcut_1",
+      "text_or_role": "贡献值",
+      "reference_box_px": [
+        45,
+        537,
+        122,
+        613
+      ],
+      "box_rpx": {
+        "x": 49.49,
+        "y": 590.54,
+        "width": 84.68,
+        "height": 83.58
+      }
+    },
+    {
+      "id": "shortcut_2",
+      "text_or_role": "券包",
+      "reference_box_px": [
+        171,
+        537,
+        250,
+        613
+      ],
+      "box_rpx": {
+        "x": 188.05,
+        "y": 590.54,
+        "width": 86.88,
+        "height": 83.58
+      }
+    },
+    {
+      "id": "shortcut_3",
+      "text_or_role": "本地生活",
+      "reference_box_px": [
+        306,
+        537,
+        382,
+        613
+      ],
+      "box_rpx": {
+        "x": 336.51,
+        "y": 590.54,
+        "width": 83.58,
+        "height": 83.58
+      }
+    },
+    {
+      "id": "shortcut_4",
+      "text_or_role": "激励视频",
+      "reference_box_px": [
+        435,
+        537,
+        515,
+        613
+      ],
+      "box_rpx": {
+        "x": 478.37,
+        "y": 590.54,
+        "width": 87.98,
+        "height": 83.58
+      }
+    },
+    {
+      "id": "shortcut_5",
+      "text_or_role": "签到",
+      "reference_box_px": [
+        565,
+        537,
+        641,
+        613
+      ],
+      "box_rpx": {
+        "x": 621.33,
+        "y": 590.54,
+        "width": 83.58,
+        "height": 83.58
+      }
+    },
+    {
+      "id": "product_photo_1",
+      "text_or_role": "视觉测试素材（含原图徽标）",
+      "reference_box_px": [
+        16,
+        1325,
+        334,
+        1643
+      ],
+      "box_rpx": {
+        "x": 17.6,
+        "y": 1457.11,
+        "width": 349.71,
+        "height": 349.71
+      }
+    },
+    {
+      "id": "product_photo_2",
+      "text_or_role": "视觉测试素材（含原图徽标）",
+      "reference_box_px": [
+        349,
+        1325,
+        667,
+        1643
+      ],
+      "box_rpx": {
+        "x": 383.8,
+        "y": 1457.11,
+        "width": 349.71,
+        "height": 349.71
+      }
+    },
+    {
+      "id": "product_photo_3",
+      "text_or_role": "视觉测试素材（含原图徽标）",
+      "reference_box_px": [
+        16,
+        1773,
+        334,
+        2091
+      ],
+      "box_rpx": {
+        "x": 17.6,
+        "y": 1949.78,
+        "width": 349.71,
+        "height": 349.71
+      }
+    },
+    {
+      "id": "product_photo_4",
+      "text_or_role": "视觉测试素材（含原图徽标）",
+      "reference_box_px": [
+        349,
+        1773,
+        667,
+        2091
+      ],
+      "box_rpx": {
+        "x": 383.8,
+        "y": 1949.78,
+        "width": 349.71,
+        "height": 349.71
+      }
+    }
+  ]
+}

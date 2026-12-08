@@ -1,0 +1,421 @@
+{
+  "reference_sha256": "5c85278992d7fe840be887b160c6f677804bd21cbd6ed65dc82ece0def76e140",
+  "reference_bytes": 1468148,
+  "existing_assets": [
+    {
+      "name": "hero.webp",
+      "box": [
+        12,
+        223,
+        671,
+        502
+      ],
+      "width": 659,
+      "height": 279,
+      "bytes": 162906,
+      "sha256": "580544abb856a646caa5076c8cfbd3f17f8e9167504f9096b00a4f6f4b547d73",
+      "blob": "1eea29b46a2b06b45a7c5de5156a928362fda6e7"
+    },
+    {
+      "name": "gift.webp",
+      "box": [
+        12,
+        1036,
+        671,
+        1236
+      ],
+      "width": 659,
+      "height": 200,
+      "bytes": 106806,
+      "sha256": "ae43ce6d1e7eaa9de704dee0f58703c271a4e7b94c5188616c67157b50587334",
+      "blob": "050d95f7733f29da4bbbcced9bd39bcfd2539a78"
+    },
+    {
+      "name": "food.webp",
+      "box": [
+        24,
+        769,
+        234,
+        939
+      ],
+      "width": 210,
+      "height": 170,
+      "bytes": 50158,
+      "sha256": "36755f57270e798738159389bf13488f465b0bb94cdb9ca7fd39e8cfeb768104",
+      "blob": "7dc71ab45dcb6cf20d8724d9f85fd40a81092763"
+    },
+    {
+      "name": "hotel.webp",
+      "box": [
+        247,
+        769,
+        455,
+        939
+      ],
+      "width": 208,
+      "height": 170,
+      "bytes": 35276,
+      "sha256": "9bbc4ab7de1cc574b242b9e5a64b7db13b23a573a22a9f8ab7d341695794f0be",
+      "blob": "76b0e9c745679e328a0c2e40b8645a4c259e44a4"
+    },
+    {
+      "name": "leisure.webp",
+      "box": [
+        468,
+        769,
+        660,
+        939
+      ],
+      "width": 192,
+      "height": 170,
+      "bytes": 41686,
+      "sha256": "dd9bc779b3c488ea7f7769fcbfa3b9e9c5aad48c9d25cee573e03d3b3e8558af",
+      "blob": "7f0c8ea1bafbf2b0f8947508bf10e6ad1d009581"
+    },
+    {
+      "name": "coin.webp",
+      "box": [
+        45,
+        537,
+        122,
+        613
+      ],
+      "width": 77,
+      "height": 76,
+      "bytes": 6620,
+      "sha256": "fa4eac12cbfda88fdedb5a220c47176260baed7640f4b353dadc185edb8d8291",
+      "blob": "e410ffb7f2b95db8b6ce5dc965e3fb7e9d2e5874"
+    },
+    {
+      "name": "ticket.webp",
+      "box": [
+        171,
+        537,
+        250,
+        613
+      ],
+      "width": 79,
+      "height": 76,
+      "bytes": 5190,
+      "sha256": "84887b698761e4f538e504fd05c46ad1f3b02f1162245ecf1e3bb15e446c3dcb",
+      "blob": "ef4c37c176b1f12ff6eac5d9a92a0981a2d2f17d"
+    },
+    {
+      "name": "location.webp",
+      "box": [
+        306,
+        537,
+        382,
+        613
+      ],
+      "width": 76,
+      "height": 76,
+      "bytes": 5866,
+      "sha256": "c1c56a0da771f2a001cb5df9c73c796ef3f68fe32dbfe0e2f4bdf7b91df62e3b",
+      "blob": "9f9ba07ec78fe8de518a6984212d2dd0862a932e"
+    },
+    {
+      "name": "video.webp",
+      "box": [
+        435,
+        537,
+        515,
+        613
+      ],
+      "width": 80,
+      "height": 76,
+      "bytes": 4654,
+      "sha256": "a33a129a271710aac270c4436740aed8d4e85faf3ca7873266899f8fce372e4c",
+      "blob": "a99a212d5cdbd3ceb1461f0b370b7365cfdfa921"
+    },
+    {
+      "name": "checkin.webp",
+      "box": [
+        565,
+        537,
+        641,
+        613
+      ],
+      "width": 76,
+      "height": 76,
+      "bytes": 5480,
+      "sha256": "00367acb52738d6ea164be3b7a9d221837a600ea1c924b5b1177ac545067fabf",
+      "blob": "7c7aabca1a37b7144581fc60f49c5c2347b10b46"
+    }
+  ],
+  "additional_crops": [
+    {
+      "file": "assets/visual-fixtures/logo.png",
+      "box_px": [
+        22,
+        61,
+        80,
+        119
+      ],
+      "size_px": [
+        58,
+        58
+      ],
+      "sha256": "66eb5d61da75dbc43bf678ec417aeb791cc837ff0524a9dd8a3024f75eb93161",
+      "git_blob_sha1": "319aef46710507d7c9c98ca4f23761d721ce7a44",
+      "bytes": 5147,
+      "purpose": "图标视觉对照，生产采用匹配的 SVG 或现有图标，不直接使用带底色裁切"
+    },
+    {
+      "file": "assets/visual-fixtures/message.png",
+      "box_px": [
+        549,
+        70,
+        591,
+        109
+      ],
+      "size_px": [
+        42,
+        39
+      ],
+      "sha256": "53b42ddf06014d4ae9a294fcab60c1bbe3e8977f7303dd9c0bbdea10fe8aed35",
+      "git_blob_sha1": "48836aedc5b699e793b570dbf19c93a60e62d71a",
+      "bytes": 3153,
+      "purpose": "图标视觉对照，生产采用匹配的 SVG 或现有图标，不直接使用带底色裁切"
+    },
+    {
+      "file": "assets/visual-fixtures/scan.png",
+      "box_px": [
+        622,
+        70,
+        659,
+        109
+      ],
+      "size_px": [
+        37,
+        39
+      ],
+      "sha256": "262f216a90b0785d30b83e3fe87d8e9f7f72fbd9f95be087b1830a9dab5f6dea",
+      "git_blob_sha1": "67166e469097aa00828e20370564525ac5197f97",
+      "bytes": 2382,
+      "purpose": "图标视觉对照，生产采用匹配的 SVG 或现有图标，不直接使用带底色裁切"
+    },
+    {
+      "file": "assets/visual-fixtures/search_icon.png",
+      "box_px": [
+        46,
+        158,
+        74,
+        188
+      ],
+      "size_px": [
+        28,
+        30
+      ],
+      "sha256": "3a8310084de363957f27ab52ae9db99cc6476505cb33a80c066c67a989ea9289",
+      "git_blob_sha1": "d88239c02a20ee53ad07e46448457fb14aa8dc55",
+      "bytes": 1404,
+      "purpose": "图标视觉对照，生产采用匹配的 SVG 或现有图标，不直接使用带底色裁切"
+    },
+    {
+      "file": "assets/local_food-full.png",
+      "box_px": [
+        23,
+        768,
+        234,
+        1002
+      ],
+      "size_px": [
+        211,
+        234
+      ],
+      "sha256": "00db8b89166d9866542e95ccfdec616cdb2dbbe8513a75b851c349f7be42caaf",
+      "git_blob_sha1": "851457f6ed97f393596d9e7e7897bf5e005ba161",
+      "bytes": 87908,
+      "purpose": "原图完整卡片，白色文字胶囊已烘焙；真实按钮可访问名称，禁止重复绘制文字"
+    },
+    {
+      "file": "assets/local_hotel-full.png",
+      "box_px": [
+        245,
+        768,
+        455,
+        1002
+      ],
+      "size_px": [
+        210,
+        234
+      ],
+      "sha256": "cb0dbd4308c505db3af48a3e3ee33268974aaf21fe39483020e6bc4df4ca6911",
+      "git_blob_sha1": "eb4e0b08cf57604f2b7c3614c486909c8fe07942",
+      "bytes": 66164,
+      "purpose": "原图完整卡片，白色文字胶囊已烘焙；真实按钮可访问名称，禁止重复绘制文字"
+    },
+    {
+      "file": "assets/local_leisure-full.png",
+      "box_px": [
+        467,
+        768,
+        660,
+        1002
+      ],
+      "size_px": [
+        193,
+        234
+      ],
+      "sha256": "eadd44510af4a5d350ff85e9d42b65d96e3ffef24c3a7636f583c00f1641d04a",
+      "git_blob_sha1": "4b00dc2e9798fd5b8e1939618e9d184d6987245b",
+      "bytes": 71255,
+      "purpose": "原图完整卡片，白色文字胶囊已烘焙；真实按钮可访问名称，禁止重复绘制文字"
+    },
+    {
+      "file": "assets/visual-fixtures/product_photo_1.png",
+      "box_px": [
+        16,
+        1325,
+        334,
+        1643
+      ],
+      "size_px": [
+        318,
+        318
+      ],
+      "sha256": "6f8d74c39dbbfbb664b032d6bce133ed30634cc52e7d80d750975e048a3dca7c",
+      "git_blob_sha1": "2542137f7bf54689af698802151e6e2389077376",
+      "bytes": 119443,
+      "purpose": "仅本地视觉测试，禁止生产商品数据使用"
+    },
+    {
+      "file": "assets/visual-fixtures/product_photo_2.png",
+      "box_px": [
+        349,
+        1325,
+        667,
+        1643
+      ],
+      "size_px": [
+        318,
+        318
+      ],
+      "sha256": "c5cecdd57bd49c8dfb9b8e329380c99ab62c7f50f0bee4b3ceabe5be05975d55",
+      "git_blob_sha1": "2639b5ef44757dc075bd1725e9af8a93050ccd16",
+      "bytes": 131652,
+      "purpose": "仅本地视觉测试，禁止生产商品数据使用"
+    },
+    {
+      "file": "assets/visual-fixtures/product_photo_3.png",
+      "box_px": [
+        16,
+        1773,
+        334,
+        2091
+      ],
+      "size_px": [
+        318,
+        318
+      ],
+      "sha256": "3cef060a587a0cd469e484cf328efa5c53c9c9b26a461510cba1638f1db94ff9",
+      "git_blob_sha1": "c1187c32de3130e6039690ce41a46a70d2422839",
+      "bytes": 154643,
+      "purpose": "仅本地视觉测试，禁止生产商品数据使用"
+    },
+    {
+      "file": "assets/visual-fixtures/product_photo_4.png",
+      "box_px": [
+        349,
+        1773,
+        667,
+        2091
+      ],
+      "size_px": [
+        318,
+        318
+      ],
+      "sha256": "6dda173d4642e1f0daa50a6880a97332f7d8ead6546a5cf658cdce392376ae2b",
+      "git_blob_sha1": "7c07b7dba36bae3bc37efab7b98bf228c179debf",
+      "bytes": 96011,
+      "purpose": "仅本地视觉测试，禁止生产商品数据使用"
+    },
+    {
+      "file": "assets/visual-fixtures/nav-1.png",
+      "box_px": [
+        54,
+        2207,
+        94,
+        2246
+      ],
+      "size_px": [
+        40,
+        39
+      ],
+      "sha256": "0340c5ae7b85ba583208c3ceff4a75ee0f90511b41868d20421e7a996984d9fe",
+      "git_blob_sha1": "17af51856727a14f56ddeaaa5d40a2ed6354fa23",
+      "bytes": 2285,
+      "purpose": "仅图标轮廓视觉参考：首页"
+    },
+    {
+      "file": "assets/visual-fixtures/nav-2.png",
+      "box_px": [
+        188,
+        2207,
+        228,
+        2246
+      ],
+      "size_px": [
+        40,
+        39
+      ],
+      "sha256": "3a49ec93013e977f099926fae5093826f05fd126cedf222d460db61df23a2b62",
+      "git_blob_sha1": "936552d96779d5bff0f3ae0655ea9e223d9b8a43",
+      "bytes": 2015,
+      "purpose": "仅图标轮廓视觉参考：商城"
+    },
+    {
+      "file": "assets/visual-fixtures/nav-3.png",
+      "box_px": [
+        322,
+        2207,
+        362,
+        2246
+      ],
+      "size_px": [
+        40,
+        39
+      ],
+      "sha256": "5ad9350638db2dddf3ca6c08e73309103f8a6cdf9ec2039f728ee51e6486723a",
+      "git_blob_sha1": "7f6260c3eb8d3bf1e8df76a867e407277465bec0",
+      "bytes": 1913,
+      "purpose": "仅图标轮廓视觉参考：视频"
+    },
+    {
+      "file": "assets/visual-fixtures/nav-4.png",
+      "box_px": [
+        456,
+        2207,
+        496,
+        2246
+      ],
+      "size_px": [
+        40,
+        39
+      ],
+      "sha256": "6147beccd5fc8faea81fcfe7d011b74c112e92a6ef26f4cf9ddac9d341bddddc",
+      "git_blob_sha1": "99513deed32e05752894bad9c9eff336a5296a6f",
+      "bytes": 2095,
+      "purpose": "仅图标轮廓视觉参考：任务"
+    },
+    {
+      "file": "assets/visual-fixtures/nav-5.png",
+      "box_px": [
+        591,
+        2207,
+        631,
+        2246
+      ],
+      "size_px": [
+        40,
+        39
+      ],
+      "sha256": "623ebf9a7e0132132cfd069162f25d868b4a30d5112b118dbeea5e98e42aaef9",
+      "git_blob_sha1": "d4f9c6840a4d9802ebc1f4bb8aebe10379ae70ee",
+      "bytes": 2192,
+      "purpose": "仅图标轮廓视觉参考：我的"
+    }
+  ],
+  "note": "原图字节未改；旧10素材不重编码；新增PNG裁切是派生素材，坐标人工标定后按像素裁切，不是设计图层。"
+}
