@@ -67,12 +67,16 @@ async function refreshCatalog(){
   try{
     const result=await consumerApi.products.list({page:1,page_size:12,...(category.value!==cats[0]?{category:category.value}:{})})
     if(!Array.isArray(result?.items))throw new Error('目录响应格式待确认。')
-    mallProducts.value=result.items.filter(item=>item&&typeof item.id==='string'&&typeof item.name==='string')
+    mallProducts.value=result.items.map(item=>{
+      if(!item||typeof item.name!=='string')return null
+      const id=item.id==null?'':String(item.id).trim()
+      return id?{...item,id}:null
+    }).filter(Boolean)
   }catch(error){catalogError.value=error?.status===404?'正式商品目录接口尚未开放，等待 A 线确认公开规则。':error?.message||'商品服务暂不可用。';mallProducts.value=[]}
   finally{catalogLoading.value=false}
 }
 function selectCategory(value){category.value=value;if(props.mode==='mall')refreshCatalog()}
-function openProduct(item){if(typeof item?.id==='string')go('detail',item.id)}
+function openProduct(item){const id=item?.id==null?'':String(item.id).trim();if(id)go('detail',id)}
 function select(tab){if(tab.key==='home'){goHome();return}uni.redirectTo({url:'/pages/'+tab.key+'/index'})}
 function goAccount(){uni.navigateTo({url:'/pages/account/index'})}
 function goOrders(){if(!authLoggedIn.value){goAccount();return}uni.navigateTo({url:'/pages/orders/index'})}
@@ -104,8 +108,8 @@ async function logout(){
   }
 }
 function openMineItem(label){
-  if(label==='个人资料'&&!authLoggedIn.value){goAccount();return}
-  const routes={'个人资料':'/pages/profile/index','设置':'/pages/settings/index','客服中心':'/pages/support/index'}
+  if((label==='个人资料'||label==='收货地址')&&!authLoggedIn.value){goAccount();return}
+  const routes={'个人资料':'/pages/profile/index','设置':'/pages/settings/index','客服中心':'/pages/support/index','收货地址':'/pages/addresses/index'}
   if(routes[label]){uni.navigateTo({url:routes[label]});return}
   toast(label+'服务尚未接入')
 }

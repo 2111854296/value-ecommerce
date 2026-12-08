@@ -210,6 +210,44 @@
   background: linear-gradient(120deg, #c01616, #ef6a3c);
 }
 
+.banner-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--hr) * 16);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--hr) * 14);
+  pointer-events: none;
+}
+
+.banner-control {
+  display: grid;
+  place-items: center;
+  width: calc(var(--hr) * 32);
+  height: calc(var(--hr) * 32);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.dot {
+  width: calc(var(--hr) * 24);
+  height: calc(var(--hr) * 24);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.dot.active {
+  background: #fff;
+  transform: scale(1.12);
+}
+
 .features {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

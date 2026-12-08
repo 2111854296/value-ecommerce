@@ -77,6 +77,13 @@
       }
     },
     {
+      "path": "pages/addresses/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "收货地址"
+      }
+    },
+    {
       "path": "pages/settings/index",
       "style": {
         "navigationStyle": "custom",

@@ -41,7 +41,6 @@
     </view>
 
     <view class="content">
-      <!-- hero.webp already includes copy + dots; do not overlay text/indicators -->
       <view class="promotion">
         <swiper
           class="banner"
@@ -62,6 +61,18 @@
             <view v-else class="banner-fallback" :aria-label="item.title" />
           </swiper-item>
         </swiper>
+        <view class="banner-controls" aria-hidden="false">
+          <HomeButton
+            v-for="(item, index) in banners"
+            :key="item.title"
+            class="banner-control"
+            :aria-label="'切换横幅：' + item.title"
+            :aria-pressed="slide === index"
+            @click="slide = index"
+          >
+            <view :class="['dot', { active: slide === index }]" />
+          </HomeButton>
+        </view>
       </view>
 
       <view class="features">
@@ -152,14 +163,18 @@
             </HomeButton>
           </view>
         </view>
-
-        <view v-if="usingDesignPreview" class="preview-note" role="note">
-          当前展示为设计稿视觉预览样例，非正式商品目录数据。
+        <view v-else-if="products.length" class="catalog-state" role="status">
+          <text>当前分类暂无商品</text>
+          <text class="secondary">可切换其他分类继续浏览</text>
         </view>
-        <view v-if="catalogError && !usingDesignPreview" class="catalog-state" role="status">
+        <view v-else-if="catalogError && !usingDesignPreview" class="catalog-state" role="status">
           <text>暂未获取到正式商品信息</text>
           <text class="secondary">{{ catalogError }}</text>
           <HomeButton class="retry" @click="loadProducts">重试</HomeButton>
+        </view>
+
+        <view v-if="usingDesignPreview" class="preview-note" role="note">
+          当前展示为设计稿视觉预览样例，非正式商品目录数据。
         </view>
       </view>
     </view>
@@ -281,6 +296,20 @@ const visibleProducts = computed(() => {
   return list.filter((product) => product.category_name === selectedCategory.value)
 })
 
+function normalizeProduct(item) {
+  if (!item || typeof item.name !== 'string') return null
+  const id = item.id == null ? '' : String(item.id).trim()
+  if (!id) return null
+  return { ...item, id }
+}
+
+function isCatalogUnavailable(error) {
+  return error?.status === 404
+    || error?.code === 'HTTP_404'
+    || error?.code === 'CATALOG_UNAVAILABLE'
+    || error?.code === 'NOT_FOUND'
+}
+
 async function loadProducts() {
   catalogLoading.value = true
   catalogError.value = ''
@@ -288,15 +317,20 @@ async function loadProducts() {
   try {
     const result = await consumerApi.products.list({ page: 1, page_size: 6 })
     if (!Array.isArray(result?.items)) throw new Error('商品目录返回格式尚未确认。')
-    const items = result.items.filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string')
+    const items = result.items.map(normalizeProduct).filter(Boolean)
     if (!items.length) throw new Error('正式商品目录暂无返回可展示商品。')
     products.value = items
   } catch (error) {
-    products.value = designPreviewProducts
-    usingDesignPreview.value = true
-    catalogError.value = error?.status === 404
+    catalogError.value = isCatalogUnavailable(error)
       ? '正式商品目录接口尚未开放，等待 A 线确认公开规则。'
       : error?.message || '商品目录服务暂不可用。'
+    if (isCatalogUnavailable(error)) {
+      products.value = designPreviewProducts
+      usingDesignPreview.value = true
+    } else {
+      products.value = []
+      usingDesignPreview.value = false
+    }
   } finally {
     catalogLoading.value = false
   }
@@ -307,11 +341,12 @@ function openProduct(product) {
     uni.showToast({ title: '设计预览样例，非正式商品', icon: 'none' })
     return
   }
-  if (typeof product?.id !== 'string' || !product.id) {
+  const id = product?.id == null ? '' : String(product.id).trim()
+  if (!id) {
     catalogError.value = '商品详情接口尚未提供可用商品编号。'
     return
   }
-  uni.navigateTo({ url: '/pages/detail/index?id=' + encodeURIComponent(product.id) })
+  uni.navigateTo({ url: '/pages/detail/index?id=' + encodeURIComponent(id) })
 }
 
 onMounted(loadProducts)

@@ -4,7 +4,7 @@
   <scroll-view scroll-y class="body">
    <view v-if="!['orders','order'].includes(mode)" class="demo-note">界面演示 · 订单信息及金额均为示例</view>
    <template v-if="mode==='confirm'">
-    <view class="card address"><text class="strong">收货信息</text><text>请添加收货地址</text><HomeButton @click="message('地址服务尚未接入')">选择地址　›</HomeButton></view>
+    <view class="card address"><text class="strong">收货信息</text><text>{{selectedAddressLabel}}</text><HomeButton @click="goAddresses">选择地址　›</HomeButton></view>
     <view class="card"><text class="strong">商品信息</text><view class="item"><image :src="demoApple" mode="aspectFill"/><view><text class="strong">红富士苹果</text><text>示例规格：5 斤装</text><text class="price">¥29.90</text></view></view></view>
     <view class="card"><view class="line"><text>配送方式</text><text>待接入　›</text></view><view class="line"><text>运费</text><text>待服务端核验</text></view><view class="line"><text>代金券</text><text>待接入　›</text></view><view class="line"><text>备注</text><input placeholder="选填" maxlength="100"/></view></view>
     <view class="bottom"><text>演示金额　¥29.90</text><HomeButton class="primary" @click="go('pay')">提交预览订单</HomeButton></view>
@@ -35,7 +35,7 @@
     <view v-else-if="orderError" class="card state-card" role="status"><text>{{orderError}}</text><HomeButton class="outline" @click="loadOrder">重试</HomeButton></view>
     <template v-else-if="orderRecord">
      <view class="status"><text class="strong">{{orderRecord.status}}</text><text>订单号：{{orderRecord.public_id}}</text><text>{{orderRecord.merchant_name}} · {{orderRecord.store_name}}</text></view>
-     <view class="card"><text class="strong">订单商品</text><view v-if="!orderRecord.items.length" class="empty-items">订单暂无商品明细。</view><view v-for="(item,index) in orderRecord.items" :key="index" class="order-item"><text class="strong">{{item.sku_name_snapshot}}</text><text>数量：{{item.quantity}}</text><text>下单单价：¥{{item.unit_price}}</text></view><view class="line"><text>订单金额</text><text class="price">¥{{orderRecord.total_amount}}</text></view><view class="line"><text>创建时间</text><text>{{orderRecord.created_at}}</text></view></view>
+     <view class="card"><text class="strong">订单商品</text><view v-if="!orderItems.length" class="empty-items">订单暂无商品明细。</view><view v-for="(item,index) in orderItems" :key="index" class="order-item"><text class="strong">{{item.sku_name_snapshot}}</text><text>数量：{{item.quantity}}</text><text>下单单价：¥{{item.unit_price}}</text></view><view class="line"><text>订单金额</text><text class="price">¥{{orderRecord.total_amount}}</text></view><view class="line"><text>创建时间</text><text>{{orderRecord.created_at}}</text></view></view>
     </template>
    </template>
    <template v-else>
@@ -47,7 +47,7 @@
  </view>
 </template>
 <script setup>
-import {ref} from 'vue'
+import {computed,ref} from 'vue'
 import {onLoad,onShow} from '@dcloudio/uni-app'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
@@ -59,12 +59,30 @@ const demoApple=assetUrl('static/demo/apple.jpg')
 const titles={confirm:'确认订单',pay:'支付订单',result:'支付结果',orders:'我的订单',order:'订单详情',after:'申请售后'}
 const type=ref('仅退款'),reason=ref(''),description=ref('')
 const orders=ref([]),orderRecord=ref(null),orderId=ref(''),orderLoading=ref(false),orderError=ref('')
-onLoad(q=>{orderId.value=typeof q?.id==='string'?q.id:''})
+const selectedAddress=ref(null)
+const orderItems=computed(()=>Array.isArray(orderRecord.value?.items)?orderRecord.value.items:[])
+const selectedAddressLabel=computed(()=>{
+  const a=selectedAddress.value
+  if(!a) return '请添加收货地址'
+  return `${a.recipient_name} ${a.recipient_phone} · ${a.province_name}${a.city_name}${a.district_name}${a.street_address}`
+})
+onLoad(q=>{orderId.value=q?.id==null?'':String(q.id)})
 function go(k,id=''){uni.navigateTo({url:'/pages/'+k+'/index'+(id?'?id='+encodeURIComponent(id):'')})}
 function back(){uni.navigateBack({fail:home})}
 function home(){uni.reLaunch({url:'/pages/home/index'})}
 function message(title){uni.showToast({title,icon:'none'})}
 function goAccount(){uni.navigateTo({url:'/pages/account/index'})}
+function goAddresses(){
+  if(!getConsumerToken()){goAccount();return}
+  uni.navigateTo({url:'/pages/addresses/index?select=1'})
+}
+function readSelectedAddress(){
+  try{
+    const raw=typeof uni.getStorageSync==='function'?uni.getStorageSync('consumer_selected_address'):''
+    if(!raw) return
+    selectedAddress.value=typeof raw==='string'?JSON.parse(raw):raw
+  }catch{ /* ignore malformed cache */ }
+}
 async function loadOrders(){
  if(!getConsumerToken()){orders.value=[];orderError.value='';return}
  orderLoading.value=true;orderError.value=''
@@ -80,7 +98,11 @@ async function loadOrder(){
  catch(error){orderRecord.value=null;orderError.value=error?.message||'暂时无法读取订单详情。'}
  finally{orderLoading.value=false}
 }
-onShow(()=>{if(props.mode==='orders')loadOrders();if(props.mode==='order')loadOrder()})
+onShow(()=>{
+ if(props.mode==='confirm') readSelectedAddress()
+ if(props.mode==='orders')loadOrders()
+ if(props.mode==='order')loadOrder()
+})
 </script>
 <style scoped>
 .page{height:100vh;background:#f7f6f5}.nav{height:56px;background:var(--brand);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:18px;font-weight:700}.nav button{width:48px;height:48px;display:grid;place-items:center}.body{height:calc(100vh - 56px);padding:12px;box-sizing:border-box}.demo-note{padding:10px;border-radius:8px;background:#fff4ed;color:#8b3c27;font-size:13px;margin-bottom:10px}.card{padding:12px;background:white;border-radius:10px;margin-bottom:10px}.strong{font-weight:700}.card>text{display:block;margin:5px 0;color:#595959}.item{display:flex;align-items:center;gap:10px;padding:10px 0}.item image{width:80px;height:80px;border-radius:7px}.item view{display:flex;flex-direction:column;gap:5px}.price{color:var(--brand);font-size:17px;font-weight:700}.line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid #eee}.line input{flex:1;text-align:right;min-height:44px}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:8px}.primary,.outline{min-height:48px;padding:0 16px;border-radius:24px;display:flex;align-items:center;justify-content:center}.primary{background:var(--brand);color:white}.outline{border:1px solid var(--brand);color:var(--brand)}.center{min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}.big{font-size:30px}.result-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fff0d6;color:#935c00;font-size:36px}.filters{white-space:nowrap;background:white;margin-bottom:10px}.filters button{min-height:48px;padding:0 10px}.filters .active{color:var(--brand);border-bottom:2px solid var(--brand)}.order-card{width:100%;text-align:left}.order-actions,.choices{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.status{padding:20px;color:white;background:linear-gradient(120deg,#a71916,#e95039);border-radius:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}.choices{justify-content:flex-start;margin:8px 0}.choices button{min-height:48px;padding:0 10px;border-radius:20px;background:#f7f6f5}.choices .selected{color:var(--brand);background:#fff0ea}textarea{width:100%;min-height:100px;padding:10px;background:#f7f6f5;box-sizing:border-box}.order-card .item view{flex:1;min-width:0}.state-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:104px;justify-content:center}.state-card button{align-self:flex-start}.order-card{padding:12px 14px}.order-status{padding:3px 8px;border-radius:14px;background:#fff0ea;color:var(--brand);font-size:12px}.order-item{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid #eee;color:#595959}.empty-items{padding:14px 0;color:#777}
