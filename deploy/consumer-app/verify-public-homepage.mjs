@@ -35,7 +35,18 @@ try {
     const response = await page.goto(origin + '/?release=' + revision, { waitUntil: 'domcontentloaded', timeout: 30000 });
     assert.equal(response?.status(), 200);
     await page.getByText('精选好物', { exact: true }).waitFor({ state: 'visible', timeout: 20000 });
-    await page.getByText('暂未获取到正式商品信息', { exact: true }).waitFor({ state: 'visible', timeout: 20000 });
+    // Catalog API is still blocked on A-line rules. Accept either the empty-catalog
+    // status or the design-preview fallback used for visual homepage releases.
+    const catalogEmpty = page.getByText('暂未获取到正式商品信息', { exact: true });
+    const designPreview = page.getByText('当前展示为设计稿视觉预览样例，非正式商品目录数据。', { exact: true });
+    await Promise.race([
+      catalogEmpty.waitFor({ state: 'visible', timeout: 20000 }),
+      designPreview.waitFor({ state: 'visible', timeout: 20000 }),
+    ]);
+    assert.ok(
+      (await catalogEmpty.isVisible().catch(() => false)) || (await designPreview.isVisible().catch(() => false)),
+      'homepage must show catalog empty state or design-preview note while products API is unavailable',
+    );
     assert.match(await page.title(), /价值电商/);
     const layout = await page.evaluate(() => ({
       viewport: innerWidth,
