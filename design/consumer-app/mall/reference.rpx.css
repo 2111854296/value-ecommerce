@@ -1,0 +1,28 @@
+/* B1-01 source-based initial CSS; map to existing components; engineering font/radius/gradient parameters are not vector metadata. */
+.mall-page{background:#f6f6f5;min-height:100vh;padding-bottom:calc(119rpx + env(safe-area-inset-bottom));box-sizing:border-box;color:#222;font-family:system-ui,sans-serif}
+.mall-header{background:linear-gradient(105deg,#c50d0d 0%,#d22a23 52%,#e64029 100%);min-height:200rpx;padding:20rpx 25rpx 17rpx;box-sizing:border-box}
+.mall-brand-row{display:flex;align-items:center;justify-content:space-between;min-height:74rpx}
+.mall-brand-name{font-size:36rpx;font-weight:700;line-height:1.2;color:#fff}
+.mall-brand-tagline{font-size:24rpx;line-height:1.3;color:#fff}
+.mall-search{display:flex;align-items:center;background:#feffff;border-radius:40rpx;min-height:70rpx;margin-top:10rpx;padding:4rpx 8rpx 4rpx 24rpx;box-sizing:border-box}
+.mall-search-button{background:linear-gradient(100deg,#cc1415,#d41312);color:#fff;border-radius:32rpx;min-width:120rpx;min-height:56rpx;font-size:28rpx}
+.mall-categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:25rpx 20rpx 18rpx;gap:0;text-align:center}
+.mall-category-icon{width:83rpx;height:83rpx;object-fit:contain;display:block;margin:0 auto 10rpx}
+.mall-category-label{font-size:26rpx;line-height:1.35;color:#222;font-weight:500}
+.mall-banner{margin:12rpx 19rpx 0;position:relative;aspect-ratio:422/128;border-radius:24rpx;overflow:hidden;background:linear-gradient(105deg,#bb342a 0%,#d2554d 50%,#fcad8b 100%)}
+.mall-banner-art{position:absolute;right:0;top:0;height:100%;width:40%;object-fit:cover}
+.mall-banner-copy{position:relative;padding:30rpx 40rpx;color:#fff;max-width:64%}
+.mall-banner-title{font-size:40rpx;font-weight:700;line-height:1.2}
+.mall-banner-subtitle{font-size:28rpx;line-height:1.4}
+.mall-banner-button{border-radius:24rpx;background:#ffe18b;color:#982b14;font-size:24rpx;padding:5rpx 20rpx}
+.mall-recommend-heading{display:flex;align-items:center;justify-content:space-between;margin:28rpx 22rpx 16rpx;font-size:30rpx;font-weight:600}
+.mall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17rpx 22rpx;padding:0 20rpx}
+.mall-card{min-width:0;border-radius:17rpx;overflow:hidden;background:#fdfdfd}
+.mall-product-image{width:100%;aspect-ratio:133/114;display:block;object-fit:cover}
+.mall-product-name{font-size:28rpx;font-weight:600;line-height:1.3;margin:12rpx 13rpx 0;overflow-wrap:anywhere}
+.mall-product-desc{font-size:24rpx;line-height:1.4;color:#595959;margin:4rpx 13rpx}
+.mall-price-row{display:flex;align-items:center;justify-content:space-between;padding:3rpx 13rpx 12rpx;color:#C5221F}
+.mall-bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#f8f8f8;border-top:1px solid #e4e0de;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:112rpx;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.mall-bottom-nav .active{color:#C5221F}
+/* Actual logical targets >=48px (or documented conflict), accessible text minimums and responsive layouts override optical measures. */
+.mall-action{min-height:48px;min-width:48px;display:flex;align-items:center;justify-content:center}

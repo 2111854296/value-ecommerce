@@ -1,0 +1,419 @@
+{
+  "source": {
+    "path": "docs/development/consumer-app/design/b-ui/b1-primary-tabs-v03.png",
+    "commit": "5a5fb4f5ef758ab8df0505cd6d30e388ae4adc6d",
+    "width": 1024,
+    "height": 1536,
+    "bytes": 1705124,
+    "gitBlob": "c741c806e8b4e08885f5681f176b0da5e715c81f",
+    "sha256": "892e3fe73b4750cebedc25e10ee625330b7cf25053ed35bd51ab18134abde4dc"
+  },
+  "files": [
+    {
+      "path": "reference.png",
+      "sourceBox": [
+        58,
+        6,
+        501,
+        779
+      ],
+      "width": 443,
+      "height": 773,
+      "bytes": 1028233,
+      "sha256": "0299fcb5a11a51ba4939e90e55025840c71f37b12d373b72d8b2877b2f2a0726",
+      "gitBlob": "0d7567a882f9e032410e017950c7511d72055023",
+      "usage": "reference only"
+    },
+    {
+      "path": "assets/category-all.png",
+      "sourceBox": [
+        86,
+        139,
+        136,
+        188
+      ],
+      "width": 50,
+      "height": 49,
+      "bytes": 7467,
+      "sha256": "ce96913a9b667ca719f82901a9e3479e9699200b3c17bb25861a65f4d665cbf6",
+      "gitBlob": "d85742c7afdfdc3a9f463fa2b93dadabf3f876cd",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/category-food.png",
+      "sourceBox": [
+        171,
+        139,
+        221,
+        188
+      ],
+      "width": 50,
+      "height": 49,
+      "bytes": 7467,
+      "sha256": "75d4528c0ddef8d06c2fde13b8b53f5648e27de208a5429dfbeb16d4f993713a",
+      "gitBlob": "e1a49184c7256599a9b154571e37663f543b8376",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/category-daily.png",
+      "sourceBox": [
+        256,
+        139,
+        307,
+        188
+      ],
+      "width": 51,
+      "height": 49,
+      "bytes": 7614,
+      "sha256": "2e2f9046b5aa4d26fc443f59f928d1846eea76bba588ecefb7a0306bed2c81a5",
+      "gitBlob": "5b9dba08e65411869e4ccd9dbe0ac24f3db9bc0a",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/category-digital.png",
+      "sourceBox": [
+        341,
+        139,
+        392,
+        188
+      ],
+      "width": 51,
+      "height": 49,
+      "bytes": 7614,
+      "sha256": "ea65947e421e59f810de66e494aa1fe89b7e35fb9b2a31eb70ca3486f076f910",
+      "gitBlob": "c7577e7c9bcd931089d95a4eb7f950a32ed6c552",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/category-fashion.png",
+      "sourceBox": [
+        426,
+        139,
+        477,
+        188
+      ],
+      "width": 51,
+      "height": 49,
+      "bytes": 7614,
+      "sha256": "d3836c7e248053bc5a388403759dfa7a898ba624ec56ab1b31a66f9e7d865d04",
+      "gitBlob": "82a344ddfc97b5af60f03fb1f13d64dfe9cd2f2e",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/banner-reference.png",
+      "sourceBox": [
+        69,
+        230,
+        491,
+        358
+      ],
+      "width": 422,
+      "height": 128,
+      "bytes": 162254,
+      "sha256": "bb3d12e147cd19e080f131b10c32b0e2a62632efe5849f46ea68277d3a21b7f6",
+      "gitBlob": "a142c5fef156b060e782ca4d4253c3c49a5eebf9",
+      "usage": "reference only; embedded copy"
+    },
+    {
+      "path": "assets/banner-art.png",
+      "sourceBox": [
+        298,
+        233,
+        489,
+        356
+      ],
+      "width": 191,
+      "height": 123,
+      "bytes": 70675,
+      "sha256": "f14e9f46d2c3cf256f1462240d170cb83f25bf82a1bb7bfc8372fde07db1fbb0",
+      "gitBlob": "80dfaae49f4c71c1f302f2a9124fd54ee2395792",
+      "usage": "reference only; left edge includes banner text"
+    },
+    {
+      "path": "assets/brand.png",
+      "sourceBox": [
+        75,
+        19,
+        278,
+        64
+      ],
+      "width": 203,
+      "height": 45,
+      "bytes": 27518,
+      "sha256": "8cafcefc7041522ae63c5073d94a0c2053ee17d344df559032990ddee954d87a",
+      "gitBlob": "1b04409a301244e9d1486e0cbaca84f5e96af399",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/cart.png",
+      "sourceBox": [
+        401,
+        25,
+        433,
+        56
+      ],
+      "width": 32,
+      "height": 31,
+      "bytes": 3075,
+      "sha256": "d042280582857e68003d199cbe3fbfac48fb7bdb3bcb0482c041c7f721f46aee",
+      "gitBlob": "cd894dc6c0b471170257079b233df8f01fd402aa",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/message.png",
+      "sourceBox": [
+        453,
+        25,
+        482,
+        56
+      ],
+      "width": 29,
+      "height": 31,
+      "bytes": 2796,
+      "sha256": "48382383acaa9a9294ce76e1d92834374ac7784c8d83f152d4c1181e8323925c",
+      "gitBlob": "2f188c9b1f3e624220f4bf128135fd634a30cb5a",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/search.png",
+      "sourceBox": [
+        88,
+        83,
+        106,
+        103
+      ],
+      "width": 18,
+      "height": 20,
+      "bytes": 1168,
+      "sha256": "bcecd9ded96262b235342d0a3b87a633fd2e4f7f3e57cfd1f4345cddb20da16e",
+      "gitBlob": "ec7d22ad8eb94d76ca42df8c01a29b8106a5fb28",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/recommend-fire.png",
+      "sourceBox": [
+        71,
+        375,
+        94,
+        399
+      ],
+      "width": 23,
+      "height": 24,
+      "bytes": 1748,
+      "sha256": "687b43fe85e07b69ccba0e283fff3e497e3df16aa31929085e26dc4abab00190",
+      "gitBlob": "fdabaa74a84658c65ada2a0e868faf24b7b5e469",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/visual-fixtures/product-apple.png",
+      "sourceBox": [
+        71,
+        409,
+        204,
+        523
+      ],
+      "width": 133,
+      "height": 114,
+      "bytes": 45668,
+      "sha256": "2701bcf143fbc7fb4095f1d097aca1002cb09a5c3a986ee51b03bd8180804f8d",
+      "gitBlob": "e28333514652319beb1949da3ff17232eb2022a8",
+      "usage": "test only"
+    },
+    {
+      "path": "assets/visual-fixtures/product-detergent.png",
+      "sourceBox": [
+        216,
+        409,
+        350,
+        523
+      ],
+      "width": 134,
+      "height": 114,
+      "bytes": 46010,
+      "sha256": "8fd5cb0786bb3d84546f710579724d4df14a494145ec7c5fc222acd1da4c4bc2",
+      "gitBlob": "e8da5b2f9a52d8fdaa44eea98081ab4ce5c1080e",
+      "usage": "test only"
+    },
+    {
+      "path": "assets/visual-fixtures/product-tissue.png",
+      "sourceBox": [
+        362,
+        409,
+        494,
+        523
+      ],
+      "width": 132,
+      "height": 114,
+      "bytes": 45326,
+      "sha256": "eefecbef1df747adae97a4680f5627ff4ae1347b369d05d99f4968f22216eda7",
+      "gitBlob": "d7552b190c150d8f26ac5235956d93c0bf6f503a",
+      "usage": "test only"
+    },
+    {
+      "path": "assets/visual-fixtures/product-oil-partial.png",
+      "sourceBox": [
+        71,
+        623,
+        204,
+        710
+      ],
+      "width": 133,
+      "height": 87,
+      "bytes": 34868,
+      "sha256": "7eb710c5a05c406253f12b63c66dba6dfa65bc788f8cba761111d5379b7870d4",
+      "gitBlob": "6df97c9cca254d1f4cb0dee558c9896266caf859",
+      "usage": "clipped fixture, reference only"
+    },
+    {
+      "path": "assets/visual-fixtures/product-rice-partial.png",
+      "sourceBox": [
+        216,
+        623,
+        350,
+        710
+      ],
+      "width": 134,
+      "height": 87,
+      "bytes": 35129,
+      "sha256": "76e88b3018fc55755abf333ca323176af07b86538af56367f3ca091e8441f145",
+      "gitBlob": "cc38d952f0af039b605f9c03fb8b2e762db376c5",
+      "usage": "clipped fixture, reference only"
+    },
+    {
+      "path": "assets/visual-fixtures/product-towel-partial.png",
+      "sourceBox": [
+        362,
+        623,
+        494,
+        710
+      ],
+      "width": 132,
+      "height": 87,
+      "bytes": 34607,
+      "sha256": "4cf8fac87c039ec3319672812bca453eea022f6676c4eb2f103a58737f88f895",
+      "gitBlob": "e025c11a955df6d10c0247740a05adf09536d5bc",
+      "usage": "clipped fixture, reference only"
+    },
+    {
+      "path": "assets/cart-add.png",
+      "sourceBox": [
+        159,
+        576,
+        196,
+        606
+      ],
+      "width": 37,
+      "height": 30,
+      "bytes": 3428,
+      "sha256": "6988078a85707fa8408c15133accc60f63629abd87d6a4c6ac8fe55483fe6863",
+      "gitBlob": "bc1ad50cb859b40fd462393218fca3c8e015e25f",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/nav-home.png",
+      "sourceBox": [
+        85,
+        721,
+        115,
+        749
+      ],
+      "width": 30,
+      "height": 28,
+      "bytes": 2616,
+      "sha256": "9fce0b6a218755df966ac72bf9c2f97b0854d26cceb50c467335d78a7609a06e",
+      "gitBlob": "44d66eafa4e94028ead5f5ab940bea252adff689",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/nav-mall-active.png",
+      "sourceBox": [
+        175,
+        721,
+        205,
+        749
+      ],
+      "width": 30,
+      "height": 28,
+      "bytes": 2616,
+      "sha256": "e659e44c460dea61c13fc2ba9f5f918b19a19dbf89c68f01dbaf2ad4224432c7",
+      "gitBlob": "6fa6418204a23c5a83821dac1f6bbc0fba011fcc",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/nav-video.png",
+      "sourceBox": [
+        263,
+        721,
+        294,
+        749
+      ],
+      "width": 31,
+      "height": 28,
+      "bytes": 2700,
+      "sha256": "5237ff689f4a4bf12a100f44bfd22303a9d8db61b37a5168a9c2fb4b9f614316",
+      "gitBlob": "c840f6a9e1c04500437d32f78f86fa7776ec7b08",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/nav-task.png",
+      "sourceBox": [
+        353,
+        721,
+        382,
+        749
+      ],
+      "width": 29,
+      "height": 28,
+      "bytes": 2532,
+      "sha256": "d7715e2dac689e55f8bdeecaffcd058bfe2aad03f385778088eb937881a90f33",
+      "gitBlob": "83baaa1780843cebd49ce684b5917636618fcb17",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/nav-me.png",
+      "sourceBox": [
+        442,
+        721,
+        472,
+        749
+      ],
+      "width": 30,
+      "height": 28,
+      "bytes": 2616,
+      "sha256": "2cbe3b0189132a3e51e5a794cd3c0d5f5e91775be458a9f1018f39df43f7f0de",
+      "gitBlob": "8b23acca211d634e13c2a4869bb0c2109d23b558",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "assets/banner-art-clean.png",
+      "sourceBox": [
+        321,
+        233,
+        489,
+        356
+      ],
+      "width": 168,
+      "height": 123,
+      "bytes": 62183,
+      "sha256": "945555da175088f75e8a93a5c80206d596a21a6dbaaae2db813e9392e9e48d6b",
+      "gitBlob": "809561fd155b0bcb914b2f56bb32966d8d07fa78",
+      "usage": "pixel crop with original background"
+    },
+    {
+      "path": "annotated-reference.png",
+      "sourceBox": [
+        58,
+        6,
+        501,
+        779
+      ],
+      "width": 443,
+      "height": 773,
+      "bytes": 1028233,
+      "sha256": "70bd33116ed01d584e7fd33d8383b62ddc5015cb2161f6f73b19f5d9c9bbfdf4",
+      "gitBlob": "a206f67658302242baef430917191da6495cc2e2",
+      "usage": "annotation"
+    }
+  ],
+  "status": "native raster crop, design direction, no UI runtime acceptance"
+}

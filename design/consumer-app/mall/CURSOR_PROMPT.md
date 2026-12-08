@@ -1,0 +1,2 @@
+# Cursor B1-01 商城 V2 执行指令
+先读取AGENTS.md、UI Skill及相关references、HOME_REQUIREMENTS.md、当前STATUS/NEXT_TASKS和实际源码。保护当前工作区及未提交修改；只读design/b-ui本目录，不合并设计分支。实际打开reference.png、annotated-reference.png，校验manifest.json；layout.json、copy.json、tokens.json、reference.rpx.css、STYLE_SPEC.md为当前原图切取基准。旧B1-01-MALL-CURSOR.md与本目录冲突时以本目录为准。原始设计图是方向稿，不是已批准的精确矢量定稿；边界人工框选、字体/渐变初值需真实截图微调并记录。五彩分类、三列商品、红顶栏、胶囊搜索、横幅、固定五栏导航不得改。复用现有路由及真实API，不生成未确认业务。只有明确授权当前工作区进行消费者样式任务才修改；禁止push/发布、禁止修改其他页面。按ACCEPTANCE.md执行真实H5及截图比对，输出差异表、运行地址、截图路径和实测结果；未验项明确。源图原生裁切不是高清独立新图，不得把低清图拉伸或当整页背景。
