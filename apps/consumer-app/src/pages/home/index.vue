@@ -2,9 +2,13 @@
   <view class="home-v2">
     <view class="masthead">
       <view class="brand-row">
-        <view class="logo-plate" aria-hidden="true">
-          <HomeIcon class="logo" name="bag" />
-        </view>
+        <!-- V2 brand mark from design visual-fixture (white plate + smile bag) -->
+        <image
+          class="logo"
+          :src="assetUrl('static/home/brand-logo.png')"
+          mode="aspectFit"
+          aria-hidden="true"
+        />
         <view class="brand-copy">
           <text class="brand-title">价值电商</text>
           <text class="tagline">优质商品 · 价值消费 · 共享成长</text>

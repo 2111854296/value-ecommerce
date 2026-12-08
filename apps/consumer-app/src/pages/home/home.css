@@ -77,19 +77,12 @@
   height: calc(var(--hr) * 66);
 }
 
-.logo-plate {
-  display: grid;
-  place-items: center;
+.logo {
+  display: block;
   width: calc(var(--hr) * 64);
   height: calc(var(--hr) * 64);
-  border-radius: calc(var(--hr) * 14);
-  background: #fff;
   flex: none;
-}
-
-.logo {
-  width: calc(var(--hr) * 38) !important;
-  height: calc(var(--hr) * 38) !important;
+  border-radius: calc(var(--hr) * 14);
 }
 
 .brand-copy {
