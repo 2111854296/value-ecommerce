@@ -26,6 +26,9 @@ outerbin="$outer/nginx-1.30.8/sbin/nginx"
 outerconf="$outer/conf/nginx.conf"
 admin="$HOME/.local/share/value-ecommerce-admin-preview"
 backend="$admin/release/backend"
+admin_run="$admin/run"
+innerconf="$admin_run/nginx.conf"
+innerbin="$admin/release/bin/nginx"
 service=value-ecommerce-admin-preview.service
 nginx_service=value-ecommerce-nginx.service
 
@@ -35,6 +38,8 @@ test -x "$outerbin"
 test -f "$admin/.value-ecommerce-managed"
 test -d "$backend" && test ! -L "$backend"
 test -d "$backend/route" && test -d "$backend/app"
+test -f "$innerconf" && test ! -L "$innerconf"
+test -x "$innerbin"
 test "$(stat -c %u "$outer")" = "$(id -u)"
 test "$(stat -c %u "$admin")" = "$(id -u)"
 
@@ -62,8 +67,10 @@ flock -x -w 60 9
 
 work=$(mktemp -d "$RUNNER_TEMP/consumer-api-deploy.XXXXXX")
 route_changed=0
+inner_changed=0
 files_changed=0
 backup_nginx=""
+backup_inner=""
 backup_code=""
 switched=0
 
@@ -83,6 +90,12 @@ cleanup() {
       mv -f "$outerconf.rollback" "$outerconf"
       "$outerbin" -p "$outer/" -c conf/nginx.conf -t
       "$outerbin" -p "$outer/" -c conf/nginx.conf -s reload || true
+    fi
+    if test -n "$backup_inner" && test -f "$backup_inner"; then
+      install -m 0644 "$backup_inner" "$innerconf.rollback"
+      mv -f "$innerconf.rollback" "$innerconf"
+      "$innerbin" -e "$admin_run/nginx-bootstrap.log" -p "$admin_run/" -c "$innerconf" -t || true
+      "$innerbin" -e "$admin_run/nginx-bootstrap.log" -p "$admin_run/" -c "$innerconf" -s reload || true
     fi
     if test -n "$backup_code" && test -d "$backup_code"; then
       mkdir -p "$backend/app/consumer" "$backend/route"
@@ -124,8 +137,10 @@ else
 fi
 stamp="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA}"
 backup_nginx="$backup_root/${stamp}.nginx.conf"
+backup_inner="$backup_root/${stamp}.inner-nginx.conf"
 backup_code="$backup_root/${stamp}.backend"
 install -m 0600 "$outerconf" "$backup_nginx"
+install -m 0600 "$innerconf" "$backup_inner"
 mkdir -p "$backup_code/app" "$backup_code/route"
 if test -d "$backend/app/consumer"; then
   cp -a "$backend/app/consumer" "$backup_code/app/consumer"
@@ -144,6 +159,32 @@ if test -d "$backend/runtime/cache"; then
 fi
 files_changed=1
 switched=1
+
+# Inner admin nginx currently allowlists only /api/v1/*; add /api/app/v1/ before the catch-all 404.
+if ! grep -Fq 'location ^~ /api/app/v1/' "$innerconf"; then
+  python3 - "$innerconf" "$work/new-inner-nginx.conf" <<'PY'
+import pathlib, re, sys
+src, dest = map(pathlib.Path, sys.argv[1:])
+text = src.read_text(encoding='utf-8')
+assert 'location ^~ /api/app/v1/' not in text
+m = re.search(r'location ~ \^/api/v1/.*?\{(.*?)\n        \}', text, re.S)
+assert m, 'expected existing /api/v1/ fastcgi location'
+body = m.group(1)
+block = (
+    "        location ^~ /api/app/v1/ {"
+    + body
+    + "\n        }\n"
+)
+needle = '        location / { return 404; }'
+assert text.count(needle) == 1, 'expected catch-all 404 location'
+dest.write_text(text.replace(needle, block + needle), encoding='utf-8')
+PY
+  "$innerbin" -e "$admin_run/nginx-bootstrap.log" -p "$admin_run/" -c "$work/new-inner-nginx.conf" -t
+  install -m 0644 "$work/new-inner-nginx.conf" "$innerconf.new"
+  mv -f "$innerconf.new" "$innerconf"
+  inner_changed=1
+  "$innerbin" -e "$admin_run/nginx-bootstrap.log" -p "$admin_run/" -c "$innerconf" -s reload
+fi
 
 # Direct private check before touching public nginx.
 for i in $(seq 1 20); do
@@ -204,7 +245,9 @@ auth_status=$(http_code 'http://127.0.0.1:8080/api/app/v1/auth/me')
 test "$auth_status" = 503 -o "$auth_status" = 401
 
 printf 'backup_nginx=%s\n' "$(basename "$backup_nginx")" >> "$GITHUB_OUTPUT"
+printf 'backup_inner=%s\n' "$(basename "$backup_inner")" >> "$GITHUB_OUTPUT"
 printf 'backup_code=%s\n' "$(basename "$backup_code")" >> "$GITHUB_OUTPUT"
 printf 'route_changed=%s\n' "$route_changed" >> "$GITHUB_OUTPUT"
+printf 'inner_changed=%s\n' "$inner_changed" >> "$GITHUB_OUTPUT"
 printf 'files_changed=%s\n' "$files_changed" >> "$GITHUB_OUTPUT"
 echo "Published consumer API routes for $GITHUB_SHA; preserved /admin/ HTTP $admin_status, /api/v1/health HTTP $health_status, anonymous admin API HTTP $anonymous_status; auth remains closed (HTTP $auth_status)."

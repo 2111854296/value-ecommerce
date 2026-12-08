@@ -57,8 +57,10 @@ jobs:
     timeout-minutes: 10
     outputs:
       backup_nginx: ${{ steps.publish.outputs.backup_nginx }}
+      backup_inner: ${{ steps.publish.outputs.backup_inner }}
       backup_code: ${{ steps.publish.outputs.backup_code }}
       route_changed: ${{ steps.publish.outputs.route_changed }}
+      inner_changed: ${{ steps.publish.outputs.inner_changed }}
     steps:
       - name: Confirm intended origin runner
         run: test "$RUNNER_NAME" = value-ecommerce-linux
@@ -108,6 +110,7 @@ jobs:
       - name: Restore nginx and previous consumer PHP overlay
         env:
           BACKUP_NGINX: ${{ needs.deploy.outputs.backup_nginx }}
+          BACKUP_INNER: ${{ needs.deploy.outputs.backup_inner }}
           BACKUP_CODE: ${{ needs.deploy.outputs.backup_code }}
         shell: bash
         run: |
@@ -119,10 +122,14 @@ jobs:
           outerbin="$outer/nginx-1.30.8/sbin/nginx"
           outerconf="$outer/conf/nginx.conf"
           admin="$HOME/.local/share/value-ecommerce-admin-preview"
+          admin_run="$admin/run"
+          innerconf="$admin_run/nginx.conf"
+          innerbin="$admin/release/bin/nginx"
           backend="$admin/release/backend"
           backup_nginx="$admin/private/consumer-api-backups/$BACKUP_NGINX"
+          backup_inner="$admin/private/consumer-api-backups/$BACKUP_INNER"
           backup_code="$admin/private/consumer-api-backups/$BACKUP_CODE"
-          test -f "$backup_nginx" && test -d "$backup_code"
+          test -f "$backup_nginx" && test -f "$backup_inner" && test -d "$backup_code"
           export XDG_RUNTIME_DIR="/run/user/$(id -u)"
           export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
           exec 9>"$outer/.publish.lock"
@@ -131,6 +138,10 @@ jobs:
           mv -f "$outerconf.rollback" "$outerconf"
           "$outerbin" -p "$outer/" -c conf/nginx.conf -t
           "$outerbin" -p "$outer/" -c conf/nginx.conf -s reload
+          install -m 0644 "$backup_inner" "$innerconf.rollback"
+          mv -f "$innerconf.rollback" "$innerconf"
+          "$innerbin" -e "$admin_run/nginx-bootstrap.log" -p "$admin_run/" -c "$innerconf" -t
+          "$innerbin" -e "$admin_run/nginx-bootstrap.log" -p "$admin_run/" -c "$innerconf" -s reload
           rm -rf -- "$backend/app/consumer"
           if test -d "$backup_code/app/consumer"; then cp -a "$backup_code/app/consumer" "$backend/app/consumer"; fi
           if test -f "$backup_code/route/consumer.php"; then
