@@ -8,5 +8,10 @@ defineProps({ name: { type: String, required: true } })
 </script>
 
 <style scoped>
-.home-icon { display: block; width: 24px; height: 24px; flex: none; }
+.home-icon {
+  display: block;
+  width: calc(min(100vw, 600px) / 750 * 48);
+  height: calc(min(100vw, 600px) / 750 * 48);
+  flex: none;
+}
 </style>
