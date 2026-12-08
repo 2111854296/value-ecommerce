@@ -113,7 +113,15 @@
             :aria-pressed="selectedCategory === category"
             :class="{ selected: selectedCategory === category }"
             @click="selectedCategory = category"
-          >{{ category }}</HomeButton>
+          >
+            <text class="category-label">{{ category }}</text>
+            <!-- Absolute underline: does not affect text baseline alignment -->
+            <view
+              v-if="selectedCategory === category"
+              class="category-underline"
+              aria-hidden="true"
+            />
+          </HomeButton>
         </view>
 
         <view v-if="catalogLoading" class="catalog-state" role="status">正在连接正式商品目录…</view>

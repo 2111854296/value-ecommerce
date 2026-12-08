@@ -345,9 +345,11 @@
   gap: calc(var(--hr) * 36);
   height: calc(var(--hr) * 82);
   overflow-x: auto;
+  overflow-y: hidden;
   min-width: 0;
   white-space: nowrap;
   padding: 0 calc(var(--hr) * 12);
+  box-sizing: border-box;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -363,14 +365,21 @@
   align-items: center;
   justify-content: center;
   width: auto;
+  height: calc(var(--hr) * 36);
   padding: 0;
   border: 0;
   background: transparent;
-  font-size: var(--label);
-  line-height: calc(var(--hr) * 36);
   color: #666;
   font-weight: 400;
   white-space: nowrap;
+}
+
+.category-label {
+  display: block;
+  font-size: var(--label);
+  line-height: calc(var(--hr) * 36);
+  font-weight: inherit;
+  color: inherit;
 }
 
 .category.selected {
@@ -378,16 +387,21 @@
   font-weight: 600;
 }
 
-.category.selected::after {
-  content: '';
+.category.selected .category-label {
+  font-weight: 600;
+}
+
+/* V2 selected short bar: absolute so all labels stay on one baseline */
+.category-underline {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--hr) * -8);
+  top: calc(100% + var(--hr) * 8);
   width: calc(var(--hr) * 52);
   height: calc(var(--hr) * 6);
   border-radius: calc(var(--hr) * 6);
   background: #d20b18;
   transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .cards {
