@@ -1,0 +1,269 @@
+{
+  "source": {
+    "path": "docs/development/consumer-app/design/b-ui/b1-primary-tabs-v03.png",
+    "commit": "5a5fb4f5ef758ab8df0505cd6d30e388ae4adc6d",
+    "width": 1024,
+    "height": 1536,
+    "bytes": 1705124,
+    "gitBlob": "c741c806e8b4e08885f5681f176b0da5e715c81f",
+    "sha256": "892e3fe73b4750cebedc25e10ee625330b7cf25053ed35bd51ab18134abde4dc"
+  },
+  "files": [
+    {
+      "path": "reference.png",
+      "sourceBox": [
+        526,
+        6,
+        969,
+        779
+      ],
+      "width": 443,
+      "height": 773,
+      "bytes": 1028233,
+      "sha256": "2fa841368c9286469e9220a6d1bb92a44cbeca7c06193af9945d04b323322eb9",
+      "gitBlob": "688720db16e707003a2e4de69481291ccf229d89",
+      "usage": "reference only"
+    },
+    {
+      "path": "assets/brand.png",
+      "sourceBox": [
+        543,
+        19,
+        746,
+        64
+      ],
+      "width": 203,
+      "height": 45,
+      "bytes": 27518,
+      "sha256": "08ab041f2d4460aa81a5c2fe95576e8f5c3663a04f1319f3140315f6d1fc4184",
+      "gitBlob": "2fb52d65434d5982f29e71b904709e51cb1b85c0",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/message.png",
+      "sourceBox": [
+        918,
+        25,
+        950,
+        56
+      ],
+      "width": 32,
+      "height": 31,
+      "bytes": 3075,
+      "sha256": "185744f2ed6ce586592f1aa38fdcaa8ce35734c33124503f75d425ea1ab7d08d",
+      "gitBlob": "345f4da03f12c2a1acb180fc28214e286b69e40a",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/more-chevron.png",
+      "sourceBox": [
+        937,
+        90,
+        952,
+        105
+      ],
+      "width": 15,
+      "height": 15,
+      "bytes": 758,
+      "sha256": "0e4af6a9134136c9a46ad851dfb965d58abad85d753585d85228c93beb6d214a",
+      "gitBlob": "2f2f6bcf1e51bb658ed2b899fbc4071ebc6b808f",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/visual-fixtures/video-apple-preview.png",
+      "sourceBox": [
+        542,
+        135,
+        953,
+        274
+      ],
+      "width": 411,
+      "height": 139,
+      "bytes": 171604,
+      "sha256": "8aff96ffc68151d7ca9ae3fba9dad38d6a401cdcd61d4cb9e6187657630e31a2",
+      "gitBlob": "e03626d72b789ea88e3c8a89b62190a81d3925c8",
+      "usage": "composite test fixture with play/duration baked in; not clean source cover"
+    },
+    {
+      "path": "assets/visual-fixtures/video-detergent-preview.png",
+      "sourceBox": [
+        542,
+        345,
+        953,
+        472
+      ],
+      "width": 411,
+      "height": 127,
+      "bytes": 156796,
+      "sha256": "9f4d54c469638aa798ff8865e7981ac511be83fea55cd544a25bf179033986a2",
+      "gitBlob": "a7b315d11fac151b3d73dfb04b94b97fc55a96a4",
+      "usage": "composite test fixture with play/duration baked in; not clean source cover"
+    },
+    {
+      "path": "assets/visual-fixtures/video-towel-preview.png",
+      "sourceBox": [
+        542,
+        544,
+        953,
+        653
+      ],
+      "width": 411,
+      "height": 109,
+      "bytes": 134584,
+      "sha256": "cf710d06d9a199218b5e1f161d528cd3c5ea9205a009422b93dd798e6e3fb194",
+      "gitBlob": "f46e43e42167140cf854aa4cc25fed20b0c904c8",
+      "usage": "composite test fixture with play/duration baked in; not clean source cover"
+    },
+    {
+      "path": "assets/visual-fixtures/product-apple-thumb.png",
+      "sourceBox": [
+        549,
+        281,
+        598,
+        327
+      ],
+      "width": 49,
+      "height": 46,
+      "bytes": 6876,
+      "sha256": "ee14b1b7f2e422e3282f1025503063a2f76fe10118db0bb746f59c190d13c149",
+      "gitBlob": "985f09c486966750b38bbfade34b90b065fcd8b0",
+      "usage": "test only"
+    },
+    {
+      "path": "assets/visual-fixtures/product-detergent-thumb.png",
+      "sourceBox": [
+        549,
+        480,
+        598,
+        527
+      ],
+      "width": 49,
+      "height": 47,
+      "bytes": 7024,
+      "sha256": "8d6b0ee514fec9b1b91a1224a6b9ce1f288717d6782116ff6907abe528824c05",
+      "gitBlob": "9767d7a47c1ba0cae54be26530c34a2755e9254f",
+      "usage": "test only"
+    },
+    {
+      "path": "assets/visual-fixtures/product-towel-thumb.png",
+      "sourceBox": [
+        549,
+        660,
+        598,
+        707
+      ],
+      "width": 49,
+      "height": 47,
+      "bytes": 7024,
+      "sha256": "09926f2d728e12d82fb8d0caaeb0f8705ba30b8cc253de45d4d375bd54664e6c",
+      "gitBlob": "b24c6bbd95cc8b1f0bce6f6ba37586c4424fd463",
+      "usage": "test only"
+    },
+    {
+      "path": "assets/play-overlay-reference.png",
+      "sourceBox": [
+        724,
+        188,
+        769,
+        233
+      ],
+      "width": 45,
+      "height": 45,
+      "bytes": 6188,
+      "sha256": "f32c4863d2ab1dfe0098c6e71e9ad51b2e09f37c98b71c972c7fabbc016e9b5b",
+      "gitBlob": "df5cc3778ea4048ff7312cb1832af6ebb32fbc1d",
+      "usage": "composite reference only, not transparent icon"
+    },
+    {
+      "path": "assets/nav-home.png",
+      "sourceBox": [
+        553,
+        720,
+        583,
+        750
+      ],
+      "width": 30,
+      "height": 30,
+      "bytes": 2798,
+      "sha256": "4c436e800e2038367116b6138e2f0a1d039c9e6d58eceaae0115b5b16c2a29fe",
+      "gitBlob": "c48789417daedc2d67b8af94c3f2914dd268af4a",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-mall.png",
+      "sourceBox": [
+        642,
+        720,
+        674,
+        750
+      ],
+      "width": 32,
+      "height": 30,
+      "bytes": 2978,
+      "sha256": "ed98a13e63c77027133297f88bfca44a2bfc32ef56f25299283b45512282568f",
+      "gitBlob": "21133068a314ae8f00affecb4058b0925257fe18",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-video-active.png",
+      "sourceBox": [
+        731,
+        720,
+        762,
+        750
+      ],
+      "width": 31,
+      "height": 30,
+      "bytes": 2888,
+      "sha256": "1c66677f2024cd8b07fb74f5128f51e0588fd7dcb554af4a49e98b0f2587fca0",
+      "gitBlob": "5c618d244c9bc8f87e9c81b0983cedd756bdda40",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-task.png",
+      "sourceBox": [
+        821,
+        720,
+        852,
+        750
+      ],
+      "width": 31,
+      "height": 30,
+      "bytes": 2888,
+      "sha256": "f3e92b9c7c43ea63a875c43d6e6232e9f620be8c9e1ea9f7f554ca1c377ca34b",
+      "gitBlob": "b8969496c602501d8a67c48d307248e80dd91a11",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-me.png",
+      "sourceBox": [
+        910,
+        720,
+        940,
+        750
+      ],
+      "width": 30,
+      "height": 30,
+      "bytes": 2798,
+      "sha256": "13f307a3f4bec61bffa498638f9aae115452b1bddaad0057c29684a0b5da797b",
+      "gitBlob": "5f30f5139622d0aef5e4df382b64f865c13935af",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "annotated-reference.png",
+      "sourceBox": [
+        526,
+        6,
+        969,
+        779
+      ],
+      "width": 443,
+      "height": 773,
+      "bytes": 1028233,
+      "sha256": "c34a30d0865b54d7ddb732550392ae9f10e936ebc946122f90c39ef555f73b20",
+      "gitBlob": "a8f17c03a670a2dbfaaa0dd75e7456a02dae9498",
+      "usage": "reference only"
+    }
+  ],
+  "status": "native raster crop, design direction, no UI runtime acceptance"
+}

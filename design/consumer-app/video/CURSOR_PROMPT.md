@@ -1,0 +1,2 @@
+# Cursor B1-02 视频 V2
+读取AGENTS、UI Skill及相关references、HOME_REQUIREMENTS、当前STATUS/NEXT_TASKS、已有路由和源码。只读本目录设计分支；实际打开reference.png与annotated-reference.png，校验manifest，依据layout/copy/tokens/reference.rpx.css/STYLE_SPEC执行。旧B1-02-VIDEO-CURSOR.md冲突以本包为准。仅在消费者页面现有授权范围内修改视频样式；保护未提交工作，不合并设计分支、不push、不发布、不改其他页面。保持顶部分类、单列视频商品卡、固定五栏；不要写成三列或全屏视频流。源封面是合成fixture，不是原始视频素材，禁止双重播放图标和时长、虚假交易/数据。真实API优先。按ACCEPTANCE运行并截图，输出真实差异表、截图/运行路径、实际测试、未验项。原图原生裁切非高清独立定稿。
