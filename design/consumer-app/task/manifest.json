@@ -1,0 +1,254 @@
+{
+  "source": {
+    "path": "docs/development/consumer-app/design/b-ui/b1-primary-tabs-v03.png",
+    "commit": "5a5fb4f5ef758ab8df0505cd6d30e388ae4adc6d",
+    "width": 1024,
+    "height": 1536,
+    "bytes": 1705124,
+    "gitBlob": "c741c806e8b4e08885f5681f176b0da5e715c81f",
+    "sha256": "892e3fe73b4750cebedc25e10ee625330b7cf25053ed35bd51ab18134abde4dc"
+  },
+  "files": [
+    {
+      "path": "reference.png",
+      "sourceBox": [
+        58,
+        799,
+        501,
+        1526
+      ],
+      "width": 443,
+      "height": 727,
+      "bytes": 967048,
+      "sha256": "31346545264dc92779e212420a84bc420b947f50c3a50dd3f7dfeefeef2e0740",
+      "gitBlob": "9ab1996d0042bd6136505764ce87a00d801c15cc",
+      "usage": "reference only, header includes copy"
+    },
+    {
+      "path": "assets/brand.png",
+      "sourceBox": [
+        75,
+        812,
+        279,
+        856
+      ],
+      "width": 204,
+      "height": 44,
+      "bytes": 27040,
+      "sha256": "a2354c58519d2ac6eb6ca426bbede56dc0fb8e8b8c84f412129fd7fa722861a3",
+      "gitBlob": "d521fa91e8de05989567be62fbf99ebd6b7ab4aa",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/message.png",
+      "sourceBox": [
+        453,
+        818,
+        482,
+        849
+      ],
+      "width": 29,
+      "height": 31,
+      "bytes": 2796,
+      "sha256": "54d91e47e370da57d33c3a38e86d5e0d041e505a4ac23c761f5ce1fae94b8c9c",
+      "gitBlob": "dfe814ff180daa6dcea1bc2275e7260b92487d98",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/hero-reference.png",
+      "sourceBox": [
+        58,
+        799,
+        501,
+        1000
+      ],
+      "width": 443,
+      "height": 201,
+      "bytes": 267418,
+      "sha256": "e348a72a0068202e28136ac6b3190e5a3d0aa14aadd072b692c054bd49ecec5a",
+      "gitBlob": "bd81b58a03a67dee938a3025641c533d29dfb3a9",
+      "usage": "reference only, header includes copy"
+    },
+    {
+      "path": "assets/hero-art.png",
+      "sourceBox": [
+        307,
+        864,
+        497,
+        991
+      ],
+      "width": 190,
+      "height": 127,
+      "bytes": 72590,
+      "sha256": "54ffed72ffd7c52978226199f9681b5282b9d7f73c22dee7efa8c06a8e8cc2fe",
+      "gitBlob": "a83e4e761d85fc0b79ca18aae3961d6c9c8d6276",
+      "usage": "decorative crop; original raster background and cloud edge retained"
+    },
+    {
+      "path": "assets/task-signin.png",
+      "sourceBox": [
+        87,
+        1074,
+        132,
+        1118
+      ],
+      "width": 45,
+      "height": 44,
+      "bytes": 6052,
+      "sha256": "077307c6ce1b7d85e6248dff46e854fd59aa85052a2ff2a039ecfbe6763d3e1a",
+      "gitBlob": "ac71495928f88b147fba8ce310119a905a97d016",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/task-video.png",
+      "sourceBox": [
+        87,
+        1149,
+        132,
+        1194
+      ],
+      "width": 45,
+      "height": 45,
+      "bytes": 6188,
+      "sha256": "a3f5c72ac51f7e844f145456505dc40efeffcd0d760c032213d3d72ac4aa13fa",
+      "gitBlob": "8a1121baace5eda61703e531276eecf4ac67c250",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/task-browse.png",
+      "sourceBox": [
+        87,
+        1224,
+        132,
+        1269
+      ],
+      "width": 45,
+      "height": 45,
+      "bytes": 6188,
+      "sha256": "8981c17c282fa51bc198b193dd3aee71252959010aa68468edc102a3d82dcb48",
+      "gitBlob": "249fd7b826705ec09f79a2932283963b770a6158",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/task-follow.png",
+      "sourceBox": [
+        87,
+        1298,
+        132,
+        1343
+      ],
+      "width": 45,
+      "height": 45,
+      "bytes": 6188,
+      "sha256": "51e7e87fdd0295fe452504421cefa1c596cfb0d979ae43ca9b71d918d79efb20",
+      "gitBlob": "cc7e8a2bafb742e61966f1afcdc9bb752eff58e3",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/tip-info.png",
+      "sourceBox": [
+        87,
+        1385,
+        109,
+        1408
+      ],
+      "width": 22,
+      "height": 23,
+      "bytes": 1609,
+      "sha256": "e4a371e04973ae4855e1df1eacb74c55c49241e3a238176151ab840103833540",
+      "gitBlob": "70497e24f5e653a638e6741a95d27989bbaa3f77",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-home.png",
+      "sourceBox": [
+        85,
+        1466,
+        115,
+        1496
+      ],
+      "width": 30,
+      "height": 30,
+      "bytes": 2798,
+      "sha256": "0860cc71e2b0c16ab48ab0fa468316fac8670001480c02e23c8450381d1aad27",
+      "gitBlob": "bce2a6f3ab2094a8c130b2aa07eff1780b34e302",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-mall.png",
+      "sourceBox": [
+        175,
+        1466,
+        205,
+        1496
+      ],
+      "width": 30,
+      "height": 30,
+      "bytes": 2798,
+      "sha256": "f3c5dd4fa1f4284152c2bb548da02153c9766698e7506a34d1d3766291a28b4f",
+      "gitBlob": "bd631be02334e548b1118d2e59ffa4fa4889839a",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-video.png",
+      "sourceBox": [
+        264,
+        1466,
+        295,
+        1496
+      ],
+      "width": 31,
+      "height": 30,
+      "bytes": 2888,
+      "sha256": "f40239dda5ec2007e6157f0508fb3a57c284ce789336533994f296796a75170c",
+      "gitBlob": "ee2036b75e4a7b40aec9fc86caa5c8a95b313d47",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-task-active.png",
+      "sourceBox": [
+        353,
+        1466,
+        383,
+        1496
+      ],
+      "width": 30,
+      "height": 30,
+      "bytes": 2798,
+      "sha256": "4a23bcdcb67c70866cf5e95d60ca9b1f62ccf35a904b16b9be514ff41bd41c0f",
+      "gitBlob": "35fdb12d6e721c8d4dea278a8470e2d5fc7e95ff",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "assets/nav-me.png",
+      "sourceBox": [
+        442,
+        1466,
+        472,
+        1496
+      ],
+      "width": 30,
+      "height": 30,
+      "bytes": 2798,
+      "sha256": "020d25c3bfc4129e91271d5ab0ffec295958d561885d2f19329253381a803222",
+      "gitBlob": "df832d11e3520ea34353433d902180e1fb576b33",
+      "usage": "native raster crop with original background"
+    },
+    {
+      "path": "annotated-reference.png",
+      "sourceBox": [
+        58,
+        799,
+        501,
+        1526
+      ],
+      "width": 443,
+      "height": 727,
+      "bytes": 967048,
+      "sha256": "906932afb132bcdd47eab3898392b4b6f6a7f71152bf650d3b0b31cda8a378a4",
+      "gitBlob": "5759c8da4d4f23a0b28d48d62f24c4a02070495d",
+      "usage": "reference only, header includes copy"
+    }
+  ],
+  "status": "native raster crop, design direction, no runtime acceptance"
+}

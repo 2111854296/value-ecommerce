@@ -1,0 +1,28 @@
+/* B1-03 source-based initial CSS; map onto actual uni-app components */
+.task-page{min-height:100vh;background:#f6f7f6;padding-bottom:calc(119rpx + env(safe-area-inset-bottom));box-sizing:border-box;font-family:system-ui,sans-serif;color:#222}
+.task-hero{position:relative;min-height:340rpx;background:linear-gradient(150deg,#ca1511 0%,#d52d20 48%,#f36a3f 100%);overflow:hidden;box-sizing:border-box}
+.task-brand-row{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:110rpx;padding:14rpx 26rpx}
+.task-brand-name{font-size:36rpx;font-weight:700;color:white;line-height:1.2}
+.task-brand-tagline{font-size:24rpx;color:white;line-height:1.3}
+.task-hero-copy{position:relative;z-index:2;padding:30rpx 78rpx 40rpx;max-width:65%;color:white}
+.task-hero-title{font-size:60rpx;font-weight:800;line-height:1.2;margin-bottom:8rpx}
+.task-hero-subtitle{font-size:34rpx;line-height:1.4}
+.task-hero-art{position:absolute;right:0;bottom:15rpx;width:322rpx;height:215rpx;object-fit:cover}
+.task-content{position:relative;margin-top:-15rpx;border-radius:34rpx 34rpx 0 0;background:#f6f7f6;padding:20rpx 25rpx 32rpx;box-sizing:border-box}
+.task-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:28rpx;background:#f0efef;overflow:hidden;min-height:71rpx}
+.task-tab{display:flex;align-items:center;justify-content:center;border-radius:28rpx;font-size:30rpx;font-weight:600;min-height:48px;color:#222}
+.task-tab.active{background:#db2520;color:white}
+.task-list{margin-top:23rpx;background:#fff;border-radius:20rpx;overflow:hidden}
+.task-row{display:flex;align-items:center;gap:28rpx;padding:19rpx 22rpx;min-height:126rpx;box-sizing:border-box;border-bottom:1px solid #eeeeee}
+.task-row:last-child{border-bottom:0}
+.task-icon{width:76rpx;height:76rpx;flex-shrink:0;object-fit:contain}
+.task-row-copy{min-width:0;flex:1}
+.task-title{font-size:30rpx;line-height:1.35;font-weight:600}
+.task-desc{font-size:26rpx;line-height:1.4;color:#595959}
+.task-go{flex-shrink:0;border:0;border-radius:32rpx;background:linear-gradient(100deg,#dc2b22,#db2921);color:white;padding:8rpx 23rpx;font-size:26rpx;font-weight:600;min-width:138rpx}
+.task-tip{display:flex;align-items:center;gap:12rpx;background:#f2f2f1;border-radius:20rpx;padding:20rpx 24rpx;margin-top:27rpx;min-height:78rpx;box-sizing:border-box;color:#595959;font-size:24rpx;line-height:1.4}
+.task-tip-icon{width:35rpx;height:36rpx;flex-shrink:0}
+.task-bottom-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#f8f8f9;border-top:1px solid #e4e0de;min-height:112rpx;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.task-bottom-nav .active{color:#C5221F}
+/* Enforce actual logical touch targets >=48px, do not let CTA hitboxes overlap */
+.task-action{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center}

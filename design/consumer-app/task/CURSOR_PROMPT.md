@@ -1,0 +1,2 @@
+# Cursor B1-03 任务 V2
+先读AGENTS、UI Skill及相关references、HOME_REQUIREMENTS、当前STATUS/NEXT_TASKS及实际源码。保护工作区和其他研发线，只读本目录设计资料，不合并设计分支。实际打开reference.png、annotated-reference.png，按manifest校验；按layout/copy/tokens/reference.rpx.css/STYLE_SPEC映射现有组件。保留红橙任务hero、两个状态标签、四行示例视觉、红按钮、提示及固定五栏。真实任务列表、完成状态、贡献值由现有API决定；不新增未经确认奖励规则、假成功或硬编码。只在当前已有消费者样式授权内修改本页，不改其他页、不push、不发布。按ACCEPTANCE实跑H5、截图及差异检查，记录实测/未验项；参考为原生裁切非高清独立定稿。
