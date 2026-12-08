@@ -1,0 +1,141 @@
+name: Consumer API Route Deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: value-ecommerce-consumer-api-origin
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Lint consumer PHP and package additive API files
+        shell: bash
+        run: |
+          set -euo pipefail
+          find services/backend/src/app/consumer services/backend/src/route/consumer.php -name '*.php' -print0 | xargs -0 -n1 php -l
+          package="$RUNNER_TEMP/consumer-api-package"
+          mkdir -p "$package/app" "$package/route"
+          cp -a services/backend/src/app/consumer "$package/app/consumer"
+          cp services/backend/src/route/consumer.php "$package/route/consumer.php"
+          cp deploy/consumer-api/publish-consumer-api.sh "$package/"
+          printf '%s\n' "$GITHUB_SHA" > "$package/REVISION"
+          (cd "$package" && find app route REVISION publish-consumer-api.sh -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd "$package" && sha256sum publish-consumer-api.sh > publish-consumer-api.sh.sha256)
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$package/release.tar.gz" -C "$package" app route REVISION SHA256SUMS publish-consumer-api.sh publish-consumer-api.sh.sha256
+          (cd "$package" && sha256sum release.tar.gz > release.tar.gz.sha256)
+          echo "Packaged consumer API overlay for $GITHUB_SHA ($(stat -c %s "$package/release.tar.gz") bytes)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consumer-api-overlay-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/consumer-api-package/release.tar.gz
+            ${{ runner.temp }}/consumer-api-package/release.tar.gz.sha256
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 10
+    outputs:
+      backup_nginx: ${{ steps.publish.outputs.backup_nginx }}
+      backup_code: ${{ steps.publish.outputs.backup_code }}
+      route_changed: ${{ steps.publish.outputs.route_changed }}
+    steps:
+      - name: Confirm intended origin runner
+        run: test "$RUNNER_NAME" = value-ecommerce-linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: consumer-api-overlay-${{ github.run_id }}
+          path: ${{ runner.temp }}/consumer-api-${{ github.run_id }}/
+      - name: Publish additive /api/app/v1 routes with backup
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/consumer-api-$GITHUB_RUN_ID"
+          (cd "$package" && sha256sum --check release.tar.gz.sha256)
+          mkdir -p "$package/extract"
+          tar -xzf "$package/release.tar.gz" -C "$package/extract"
+          PACKAGE_DIR="$package/extract" bash "$package/extract/publish-consumer-api.sh"
+
+  public-verification:
+    needs: deploy
+    if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify public consumer and admin API surfaces
+        env:
+          EVIDENCE: ${{ runner.temp }}/consumer-api-evidence
+        run: node deploy/consumer-api/verify-public-consumer-api.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consumer-api-public-${{ github.run_id }}
+          path: ${{ runner.temp }}/consumer-api-evidence/
+          retention-days: 3
+          if-no-files-found: warn
+
+  rollback:
+    needs: [deploy, public-verification]
+    if: always() && needs.deploy.result == 'success' && needs.public-verification.result == 'failure' && github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296' && github.ref == 'refs/heads/dev/c-app-api'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 5
+    steps:
+      - name: Restore nginx and previous consumer PHP overlay
+        env:
+          BACKUP_NGINX: ${{ needs.deploy.outputs.backup_nginx }}
+          BACKUP_CODE: ${{ needs.deploy.outputs.backup_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = value-ecommerce-linux
+          test "$(id -u)" != 0
+          ip -o -4 addr show | python3 -c 'import sys,hashlib; assert any(hashlib.sha256(l.split()[3].split("/")[0].encode()).hexdigest()=="ffaf87b7622c5638e482c1d4d5b9daa34260728f4739584258d6c0bbe4a63c36" for l in sys.stdin if len(l.split())>3), "Target host address not confirmed"'
+          outer="$HOME/.local/share/value-ecommerce-nginx"
+          outerbin="$outer/nginx-1.30.8/sbin/nginx"
+          outerconf="$outer/conf/nginx.conf"
+          admin="$HOME/.local/share/value-ecommerce-admin-preview"
+          backend="$admin/release/backend"
+          backup_nginx="$admin/private/consumer-api-backups/$BACKUP_NGINX"
+          backup_code="$admin/private/consumer-api-backups/$BACKUP_CODE"
+          test -f "$backup_nginx" && test -d "$backup_code"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          exec 9>"$outer/.publish.lock"
+          flock -x -w 60 9
+          install -m 0644 "$backup_nginx" "$outerconf.rollback"
+          mv -f "$outerconf.rollback" "$outerconf"
+          "$outerbin" -p "$outer/" -c conf/nginx.conf -t
+          "$outerbin" -p "$outer/" -c conf/nginx.conf -s reload
+          rm -rf -- "$backend/app/consumer"
+          if test -d "$backup_code/app/consumer"; then cp -a "$backup_code/app/consumer" "$backend/app/consumer"; fi
+          if test -f "$backup_code/route/consumer.php"; then
+            install -m 0644 "$backup_code/route/consumer.php" "$backend/route/consumer.php"
+          else
+            rm -f -- "$backend/route/consumer.php"
+          fi
+          if test -d "$backend/runtime/cache"; then
+            find "$backend/runtime/cache" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          fi
+          admin_status=$(curl --noproxy '*' --silent --show-error --connect-timeout 5 --max-time 15 -H 'Host: b.aikissgo.com' -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/admin/)
+          health_status=$(curl --noproxy '*' --silent --show-error --connect-timeout 5 --max-time 15 -H 'Host: b.aikissgo.com' -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/v1/health)
+          test "$admin_status" = 200
+          test "$health_status" = 200
+          echo 'Public verification failed; nginx and consumer overlay restored; admin API re-checked.'
