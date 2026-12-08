@@ -1,0 +1,203 @@
+{
+  "method": "原图 RGB，背景左边缘 x=1..6、y±2 中位数；其他取样5×5中位数；不是原设计矢量渐变定义",
+  "background_samples": [
+    {
+      "y_px": 0,
+      "y_rpx": 0.0,
+      "hex": "#C80414"
+    },
+    {
+      "y_px": 100,
+      "y_rpx": 109.97,
+      "hex": "#CA0614"
+    },
+    {
+      "y_px": 200,
+      "y_rpx": 219.94,
+      "hex": "#D40C19"
+    },
+    {
+      "y_px": 220,
+      "y_rpx": 241.94,
+      "hex": "#D70E1B"
+    },
+    {
+      "y_px": 350,
+      "y_rpx": 384.9,
+      "hex": "#D5111C"
+    },
+    {
+      "y_px": 400,
+      "y_rpx": 439.88,
+      "hex": "#E02328"
+    },
+    {
+      "y_px": 440,
+      "y_rpx": 483.87,
+      "hex": "#E54D4E"
+    },
+    {
+      "y_px": 460,
+      "y_rpx": 505.87,
+      "hex": "#E97B7E"
+    },
+    {
+      "y_px": 480,
+      "y_rpx": 527.86,
+      "hex": "#F2ACAD"
+    },
+    {
+      "y_px": 500,
+      "y_rpx": 549.85,
+      "hex": "#F5C2C3"
+    },
+    {
+      "y_px": 520,
+      "y_rpx": 571.85,
+      "hex": "#F6D2D5"
+    },
+    {
+      "y_px": 540,
+      "y_rpx": 593.84,
+      "hex": "#F5DEDF"
+    },
+    {
+      "y_px": 560,
+      "y_rpx": 615.84,
+      "hex": "#F8E9E9"
+    },
+    {
+      "y_px": 580,
+      "y_rpx": 637.83,
+      "hex": "#F9EDEF"
+    },
+    {
+      "y_px": 600,
+      "y_rpx": 659.82,
+      "hex": "#F7EEEF"
+    },
+    {
+      "y_px": 700,
+      "y_rpx": 769.79,
+      "hex": "#F7EFED"
+    },
+    {
+      "y_px": 1100,
+      "y_rpx": 1209.68,
+      "hex": "#F9EFF0"
+    },
+    {
+      "y_px": 1200,
+      "y_rpx": 1319.65,
+      "hex": "#F9EFF0"
+    },
+    {
+      "y_px": 1236,
+      "y_rpx": 1359.24,
+      "hex": "#F9F2F2"
+    },
+    {
+      "y_px": 1260,
+      "y_rpx": 1385.63,
+      "hex": "#F8F8F8"
+    },
+    {
+      "y_px": 1300,
+      "y_rpx": 1429.62,
+      "hex": "#F9F8F9"
+    }
+  ],
+  "surface_samples": {
+    "header_left": {
+      "xy_px": [
+        12,
+        85
+      ],
+      "hex": "#CC0514"
+    },
+    "header_center": {
+      "xy_px": [
+        340,
+        15
+      ],
+      "hex": "#D2111B"
+    },
+    "header_right": {
+      "xy_px": [
+        535,
+        15
+      ],
+      "hex": "#DA171E"
+    },
+    "search_surface": {
+      "xy_px": [
+        400,
+        170
+      ],
+      "hex": "#FDFBFC"
+    },
+    "search_button": {
+      "xy_px": [
+        590,
+        153
+      ],
+      "hex": "#D8131D"
+    },
+    "shortcut_surface": {
+      "xy_px": [
+        340,
+        653
+      ],
+      "hex": "#FDFDFD"
+    },
+    "local_surface": {
+      "xy_px": [
+        340,
+        1009
+      ],
+      "hex": "#FCFBFC"
+    },
+    "local_pill": {
+      "xy_px": [
+        70,
+        965
+      ],
+      "hex": "#F8F6F5"
+    },
+    "product_surface": {
+      "xy_px": [
+        210,
+        1720
+      ],
+      "hex": "#FEFEFE"
+    },
+    "nav_surface": {
+      "xy_px": [
+        7,
+        2240
+      ],
+      "hex": "#FCFBFC"
+    },
+    "page_lower": {
+      "xy_px": [
+        7,
+        1700
+      ],
+      "hex": "#F9F9F9"
+    },
+    "local_title_red": {
+      "xy_px": [
+        34,
+        715
+      ],
+      "hex": "#F08C8F"
+    },
+    "header_red_upper": {
+      "xy_px": [
+        340,
+        15
+      ],
+      "hex": "#D2111B"
+    }
+  }
+}

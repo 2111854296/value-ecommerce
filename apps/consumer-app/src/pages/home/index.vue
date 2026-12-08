@@ -1,5 +1,5 @@
 <template>
-  <view class="shell">
+  <view class="home-v2">
     <view class="masthead">
       <view class="brand-row">
         <view class="logo-plate" aria-hidden="true">
@@ -13,18 +13,17 @@
           <HomeButton
             v-for="action in headerActions"
             :key="action.label"
-            class="icon-button"
+            class="header-action"
             :aria-label="action.label"
             @click="openFeature(action.label)"
           >
             <HomeIcon :name="action.icon" />
-            <view v-if="action.badge" class="icon-badge" aria-hidden="true" />
           </HomeButton>
         </view>
       </view>
 
       <view class="search">
-        <HomeIcon name="search" />
+        <HomeIcon class="search-icon" name="search" />
         <input
           v-model="keyword"
           aria-label="搜索商品、品牌、服务"
@@ -38,8 +37,16 @@
     </view>
 
     <view class="content">
+      <!-- hero.webp already includes copy + dots; do not overlay text/indicators -->
       <view class="promotion">
-        <swiper class="banner" :current="slide" :duration="280" circular @change="slide = $event.detail.current">
+        <swiper
+          class="banner"
+          :current="slide"
+          :duration="280"
+          :indicator-dots="false"
+          circular
+          @change="slide = $event.detail.current"
+        >
           <swiper-item v-for="item in banners" :key="item.title">
             <image
               v-if="item.art"
@@ -48,24 +55,9 @@
               mode="aspectFill"
               :aria-label="item.title"
             />
-            <view v-else class="banner-copy">
-              <text class="banner-title">{{ item.title }}</text>
-              <text class="banner-caption">{{ item.caption }}</text>
-            </view>
+            <view v-else class="banner-fallback" :aria-label="item.title" />
           </swiper-item>
         </swiper>
-        <view class="banner-controls">
-          <HomeButton
-            v-for="(item, index) in banners"
-            :key="item.title"
-            class="banner-control"
-            :aria-label="'切换横幅：' + item.title"
-            :aria-pressed="slide === index"
-            @click="slide = index"
-          >
-            <view :class="['dot', { active: slide === index }]" />
-          </HomeButton>
-        </view>
       </view>
 
       <view class="features">
@@ -82,46 +74,46 @@
         </HomeButton>
       </view>
 
-      <view class="section local-life">
-        <view class="section-header">
-          <text class="section-title">本地生活</text>
-          <text class="section-sub">吃喝玩乐 · 身边好店</text>
-          <HomeButton class="section-more" @click="activateFeature({ label: '本地生活' })">查看更多 ›</HomeButton>
+      <view class="local-life">
+        <view class="local-header">
+          <text class="local-title">本地生活</text>
+          <view class="local-divider" aria-hidden="true" />
+          <text class="local-subtitle">吃喝玩乐 · 身边好店</text>
+          <HomeButton class="local-more" @click="activateFeature({ label: '本地生活' })">查看更多 ›</HomeButton>
         </view>
         <view class="local-cards">
           <HomeButton
             v-for="item in localItems"
             :key="item.label"
             class="local-card"
+            :aria-label="item.label"
             @click="activateFeature({ label: '本地生活' })"
           >
+            <!-- full crop already contains white pill labels -->
             <image class="local-art" :src="assetUrl(item.art)" mode="aspectFill" aria-hidden="true" />
-            <text class="local-label">{{ item.label }}</text>
           </HomeButton>
         </view>
       </view>
 
-      <HomeButton class="gift-banner" @click="activateFeature({ label: '礼包专区' })">
-        <image class="gift-art" :src="assetUrl('static/home/gift.webp')" mode="aspectFill" aria-label="大礼包专区" />
+      <HomeButton class="gift-banner" aria-label="大礼包专区" @click="activateFeature({ label: '礼包专区' })">
+        <image class="gift-art" :src="assetUrl('static/home/gift.webp')" mode="aspectFill" aria-hidden="true" />
       </HomeButton>
 
-      <view class="section recommendations">
+      <view class="recommendations">
         <view class="categories" role="tablist" aria-label="商品分类">
-          <view class="categories-track">
-            <HomeButton
-              v-for="category in categories"
-              :key="category"
-              class="category"
-              role="tab"
-              :aria-pressed="selectedCategory === category"
-              :class="{ selected: selectedCategory === category }"
-              @click="selectedCategory = category"
-            >{{ category }}</HomeButton>
-          </view>
+          <HomeButton
+            v-for="category in categories"
+            :key="category"
+            class="category"
+            role="tab"
+            :aria-pressed="selectedCategory === category"
+            :class="{ selected: selectedCategory === category }"
+            @click="selectedCategory = category"
+          >{{ category }}</HomeButton>
         </view>
 
         <view v-if="catalogLoading" class="catalog-state" role="status">正在连接正式商品目录…</view>
-        <view v-else class="cards">
+        <view v-else-if="visibleProducts.length" class="cards">
           <view v-for="product in visibleProducts" :key="product.id" class="product">
             <HomeButton class="product-detail" @click="openProduct(product)">
               <view class="product-photo-wrap">
@@ -132,21 +124,23 @@
                   lazy-load
                   aria-hidden="true"
                 />
-                <view v-if="product.badges?.length" class="product-badges">
+                <!-- Fixture photos already include badges; only overlay for live API products -->
+                <view v-if="!product.preview && product.badges?.length" class="product-badges">
                   <text v-for="badge in product.badges" :key="badge" class="product-badge">{{ badge }}</text>
                 </view>
               </view>
-              <text class="product-name">{{ product.name }}</text>
-              <text class="product-description">{{ product.summary }}</text>
+              <view class="product-body">
+                <text class="product-name">{{ product.name }}</text>
+                <text class="product-description">{{ product.summary }}</text>
+                <text class="price">{{ product.display_price }}</text>
+              </view>
             </HomeButton>
-            <view class="product-footer">
-              <text class="price">{{ product.display_price }}</text>
-              <HomeButton class="cart-button" :aria-label="'查看商品：' + product.name" @click="openProduct(product)">
-                <HomeIcon name="cart" />
-              </HomeButton>
-            </view>
+            <HomeButton class="product-cart" :aria-label="'查看商品：' + product.name" @click="openProduct(product)">
+              <HomeIcon name="cart" />
+            </HomeButton>
           </view>
         </view>
+
         <view v-if="usingDesignPreview" class="preview-note" role="note">
           当前展示为设计稿视觉预览样例，非正式商品目录数据。
         </view>
@@ -183,14 +177,14 @@ import { consumerApi } from '../../api/consumer.js'
 import { assetUrl } from '../../utils/assets.js'
 
 const headerActions = [
-  { label: '消息', icon: 'message-white', badge: true },
+  { label: '消息', icon: 'message-white' },
   { label: '扫码', icon: 'scan-white' },
 ]
 
 const banners = [
-  { title: '价值消费 让生活更有价值', caption: '优选好物 · 品质生活', art: 'static/home/hero.webp' },
-  { title: '发现生活好物', caption: '逛商城 · 找所需', icon: 'gift' },
-  { title: '探索本地生活', caption: '发现身边的服务', icon: 'store' },
+  { title: '价值消费 让生活更有价值', art: 'static/home/hero.webp' },
+  { title: '发现生活好物' },
+  { title: '探索本地生活' },
 ]
 
 const features = [
@@ -202,9 +196,9 @@ const features = [
 ]
 
 const localItems = [
-  { label: '附近美食', art: 'static/home/food.webp' },
-  { label: '酒店住宿', art: 'static/home/hotel.webp' },
-  { label: '休闲娱乐', art: 'static/home/leisure.webp' },
+  { label: '附近美食', art: 'static/home/local_food-full.png' },
+  { label: '酒店住宿', art: 'static/home/local_hotel-full.png' },
+  { label: '休闲娱乐', art: 'static/home/local_leisure-full.png' },
 ]
 
 const tabs = [
@@ -217,6 +211,7 @@ const tabs = [
 
 const categories = ['精选好物', '热门推荐', '日用百货', '食品饮品', '家居生活']
 
+// Visual-acceptance fixtures only (design/consumer-app/home); not official catalog.
 const designPreviewProducts = [
   {
     id: 'design-preview-1',
@@ -224,8 +219,8 @@ const designPreviewProducts = [
     summary: '非转基因 · 物理压榨',
     display_price: '¥129.00',
     category_name: '精选好物',
-    badges: ['热销推荐'],
-    cover_url: assetUrl('static/home/preview/p1-oil.jpg'),
+    badges: ['品质保障', '热销推荐'],
+    cover_url: assetUrl('static/home/visual-fixtures/product_photo_1.png'),
     preview: true,
   },
   {
@@ -234,28 +229,28 @@ const designPreviewProducts = [
     summary: '柔软透气 · 舒适睡眠',
     display_price: '¥199.00',
     category_name: '家居生活',
-    badges: ['品质保障'],
-    cover_url: assetUrl('static/home/preview/p2-bed.jpg'),
+    badges: ['纯棉面料', '品质保障'],
+    cover_url: assetUrl('static/home/visual-fixtures/product_photo_2.png'),
     preview: true,
   },
   {
     id: 'design-preview-3',
-    name: '每日坚果混合装',
-    summary: '独立小包 · 新鲜锁鲜',
-    display_price: '¥89.90',
+    name: '每日坚果混合装 750g',
+    summary: '多种坚果 · 科学配比',
+    display_price: '¥89.00',
     category_name: '食品饮品',
     badges: ['热销推荐', '营养健康'],
-    cover_url: assetUrl('static/home/preview/p3-nuts.jpg'),
+    cover_url: assetUrl('static/home/visual-fixtures/product_photo_3.png'),
     preview: true,
   },
   {
     id: 'design-preview-4',
-    name: '智能电饭煲 4L',
-    summary: '多段烹饪 · 预约保温',
-    display_price: '¥299.00',
+    name: '智能电饭煲 5L大容量',
+    summary: '多功能烹饪 · 一键操作',
+    display_price: '¥309.00',
     category_name: '日用百货',
     badges: ['品质保障', '智能烹饪'],
-    cover_url: assetUrl('static/home/preview/p4-cooker.jpg'),
+    cover_url: assetUrl('static/home/visual-fixtures/product_photo_4.png'),
     preview: true,
   },
 ]
@@ -285,7 +280,6 @@ async function loadProducts() {
     if (!items.length) throw new Error('正式商品目录暂无返回可展示商品。')
     products.value = items
   } catch (error) {
-    // Visual acceptance fallback only: design-preview samples, not official catalog.
     products.value = designPreviewProducts
     usingDesignPreview.value = true
     catalogError.value = error?.status === 404

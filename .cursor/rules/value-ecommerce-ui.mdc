@@ -1,0 +1,6 @@
+---
+description: 价值电商 H5 首页 V2 设计交付规范
+globs: apps/consumer-app/src/pages/home/**
+alwaysApply: false
+---
+读取 design/consumer-app/home/reference.png、copy.json、layout.json、color-samples.json、tokens.json、home-reference.rpx.css、REQUIREMENTS.md、ACCEPTANCE.md。V2 替换 V1。uni-app Vue3 + 750rpx；保留真实 API/路由；禁止全图背景、虚构生产商品、重复图片文字、未授权 push。真实 Chromium 截图对比，逐项记录实际差异。
