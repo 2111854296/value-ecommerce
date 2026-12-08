@@ -89,10 +89,14 @@ try {
 
     await page.waitForTimeout(1000);
     assert.deepEqual(pageErrors, [], `browser errors at ${label}`);
-    const requiredAssets = releaseAssets.filter(asset => /\.(js|css|svg|webp)$/.test(asset.path));
-    const artwork = requiredAssets.filter(asset => asset.path.includes('/static/home/') && asset.path.endsWith('.webp'));
-    assert.equal(new Set(artwork.map(asset => asset.path)).size, 10, 'all ten homepage images must load');
-    assert.ok(artwork.every(asset => asset.status === 200 && asset.mime.startsWith('image/webp')), 'homepage artwork response invalid');
+    const requiredAssets = releaseAssets.filter(asset => /\.(js|css|svg|webp|png)$/.test(asset.path));
+    // V2: hero/gift + 5 shortcut webp, and 3 local-life full PNG cards (labels baked into images).
+    const homeWebp = requiredAssets.filter(asset => asset.path.includes('/static/home/') && asset.path.endsWith('.webp'));
+    const localFull = requiredAssets.filter(asset => /\/static\/home\/local_(food|hotel|leisure)-full\.png$/.test(asset.path));
+    assert.equal(new Set(homeWebp.map(asset => asset.path)).size, 7, `expected 7 homepage webp assets, got ${JSON.stringify(homeWebp)}`);
+    assert.equal(new Set(localFull.map(asset => asset.path)).size, 3, `expected 3 local-life full PNGs, got ${JSON.stringify(localFull)}`);
+    assert.ok(homeWebp.every(asset => asset.status === 200 && asset.mime.startsWith('image/webp')), 'homepage webp response invalid');
+    assert.ok(localFull.every(asset => asset.status === 200 && asset.mime.startsWith('image/')), 'local-life PNG response invalid');
     assert.ok(requiredAssets.length >= 3, `expected JS/CSS/SVG app assets, got ${JSON.stringify(releaseAssets)}`);
     assert.ok(requiredAssets.every(asset => asset.status === 200), `release assets failed: ${JSON.stringify(requiredAssets)}`);
     const icons = requiredAssets.filter(asset => asset.path.endsWith('.svg'));
@@ -101,7 +105,7 @@ try {
     const styles = requiredAssets.filter(asset => asset.path.endsWith('.css'));
     assert.ok(scripts.length && scripts.every(asset => /javascript|ecmascript/i.test(asset.mime)), 'JavaScript assets must have a browser MIME type');
     assert.ok(styles.length && styles.every(asset => asset.mime.startsWith('text/css')), 'CSS assets must have text/css MIME type');
-    console.log(`${label}: homepage rendered; ${layout.visibleIcons}/${layout.iconCount} visible icon components and ${icons.length} loaded SVGs; ${requiredAssets.length} JS/CSS/SVG assets; no horizontal overflow`);
+    console.log(`${label}: homepage rendered; ${layout.visibleIcons}/${layout.iconCount} visible icon components and ${icons.length} loaded SVGs; ${homeWebp.length} webp + ${localFull.length} local PNG; no horizontal overflow`);
     await context.close();
   }
 } finally {
