@@ -15,7 +15,7 @@
   min-height: 100vh;
   margin: 0 auto;
   padding-bottom: calc(var(--hr) * 128 + env(safe-area-inset-bottom, 0px));
-  overflow-x: hidden;
+  /* Do not set overflow-x on .shell: it creates a scroll container and breaks sticky masthead. */
   color: var(--ink);
   background: var(--background);
 }
@@ -188,6 +188,7 @@
   padding: 0 calc(var(--hr) * 20) calc(var(--hr) * 24);
   box-sizing: border-box;
   min-width: 0;
+  overflow-x: clip;
 }
 
 .content > * {
