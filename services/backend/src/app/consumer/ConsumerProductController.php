@@ -15,66 +15,22 @@ final class ConsumerProductController
 {
     public static function listing(Request $request): Response
     {
-        $query = $request->get(false);
-        $page = isset($query['page']) ? (int) $query['page'] : 1;
-        $pageSize = isset($query['page_size']) ? (int) $query['page_size'] : 12;
-        if ($page < 1 || $pageSize < 1 || $pageSize > 50) {
-            return json([
-                'code' => 'VALIDATION_ERROR',
-                'message' => 'VALIDATION_ERROR',
-            ], 422)->header(['Cache-Control' => 'no-store']);
-        }
-
-        $allowed = ['page', 'page_size', 'category', 'keyword', 'sort', 'order'];
-        foreach (array_keys($query) as $key) {
-            if (!in_array($key, $allowed, true)) {
-                return json([
-                    'code' => 'VALIDATION_ERROR',
-                    'message' => 'VALIDATION_ERROR',
-                ], 422)->header(['Cache-Control' => 'no-store']);
-            }
-        }
-
-        $category = isset($query['category']) ? trim((string) $query['category']) : '';
-        $keyword = isset($query['keyword']) ? trim((string) $query['keyword']) : '';
-        $sort = isset($query['sort']) ? trim((string) $query['sort']) : '';
-        $order = isset($query['order']) ? trim((string) $query['order']) : '';
-
-        $items = self::listFixtures($keyword, $category, $sort, $order);
-        $total = count($items);
-        $offset = ($page - 1) * $pageSize;
-        $slice = array_slice($items, $offset, $pageSize);
-
+        // 正式消费者可售目录仍待 A 线契约；公网保持不可用，禁止 fixture 冒充正式目录。
+        // 本地 H5 UI 预览继续走 Vite fixture，不依赖本生产路由返回样例商品。
+        unset($request);
         return json([
-            'data' => [
-                'items' => $slice,
-                'page' => $page,
-                'page_size' => $pageSize,
-                'total' => $total,
-                'source' => 'ui_fixture',
-                'note' => '本地 UI 预览样例，非正式可售目录；正式价格与库存待 A 线消费者目录契约。',
-            ],
-        ])->header(['Cache-Control' => 'no-store']);
+            'code' => 'NOT_FOUND',
+            'message' => 'NOT_FOUND',
+        ], 404)->header(['Cache-Control' => 'no-store']);
     }
 
     public static function detail(Request $request): Response
     {
-        $id = trim((string) $request->param('id', ''));
-        $record = self::detailRecord($id);
-        if ($record === null) {
-            return json([
-                'code' => 'NOT_FOUND',
-                'message' => 'NOT_FOUND',
-            ], 404)->header(['Cache-Control' => 'no-store']);
-        }
-
+        unset($request);
         return json([
-            'data' => [
-                'record' => $record,
-                'source' => 'ui_fixture',
-                'note' => '本地 UI 预览样例，非正式可售目录。',
-            ],
-        ])->header(['Cache-Control' => 'no-store']);
+            'code' => 'NOT_FOUND',
+            'message' => 'NOT_FOUND',
+        ], 404)->header(['Cache-Control' => 'no-store']);
     }
 
     /** @return list<array<string,mixed>> */

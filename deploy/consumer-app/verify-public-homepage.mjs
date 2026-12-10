@@ -79,7 +79,10 @@ try {
 
     if (label === 'mobile') {
       await page.getByText('我的', { exact: true }).last().click();
-      await page.getByText('注册 / 登录', { exact: true }).click();
+      // Mine V2 uses「立即登录」; keep compatibility with older「注册 / 登录」copy.
+      const loginCta = page.getByText(/^(立即登录|注册 \/ 登录)$/).first();
+      await loginCta.waitFor({ state: 'visible', timeout: 15000 });
+      await loginCta.click();
       await page.getByText('登录', { exact: true }).first().click();
       await page.getByText('账号登录', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
       assert.ok(await page.getByLabel('账号', { exact: true }).isVisible());

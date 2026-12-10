@@ -16,7 +16,12 @@ try {
     page.on('pageerror',e=>errors.push(e.name))
     await page.goto(origin,{waitUntil:'domcontentloaded'})
     await page.locator('.categories .category').first().waitFor({state:'visible'})
-    await page.locator('.catalog-state').waitFor({state:'visible'})
+    // Accept empty-catalog state, design-preview note, or rendered product cards.
+    await Promise.race([
+      page.locator('.catalog-state').waitFor({state:'visible', timeout:20000}),
+      page.locator('.preview-note').waitFor({state:'visible', timeout:20000}),
+      page.locator('.cards .product').first().waitFor({state:'visible', timeout:20000}),
+    ])
     await page.waitForFunction(()=>['banner-art','feature-art','local-art','gift-art'].every(name=>[...document.querySelectorAll('.'+name)].some(el=>el.getBoundingClientRect().width>0)))
     await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
     const layout=await page.evaluate(()=>{
