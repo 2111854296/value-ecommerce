@@ -35,29 +35,52 @@ final class ConsumerOrderService
 
     public static function listing(Request $request): Response
     {
-        $context = self::context($request);
+        $params = $request->get(false);
+        if (trim((string) $request->getContent()) !== '' || array_diff(array_keys($params), ['page', 'page_size']) !== []) {
+            return self::error('INVALID_REQUEST', 422);
+        }
+        $page = self::positiveInt($params['page'] ?? '1', 1000000);
+        $size = self::positiveInt($params['page_size'] ?? '100', 100);
+        if ($page === null || $size === null) {
+            return self::error('INVALID_REQUEST', 422);
+        }
+        $context = ConsumerAuthService::consumerContext($request);
         if ($context instanceof Response) {
             return $context;
         }
-
         try {
+            $db = $context['db'];
             $userId = $context['session']['user_id'];
-            $query = $context['db']->prepare(
-                'SELECT o.id,CAST(o.public_id AS CHAR) AS public_id,o.status,CAST(o.total_amount AS CHAR) AS total_amount,o.created_at,m.name AS merchant_name,st.name AS store_name,CAST(COUNT(oi.id) AS CHAR) AS item_count FROM orders o JOIN merchants m ON m.id=o.merchant_id JOIN stores st ON st.merchant_id=o.merchant_id AND st.id=o.store_id LEFT JOIN order_items oi ON oi.merchant_id=o.merchant_id AND oi.order_id=o.id WHERE o.buyer_id=CAST(? AS UNSIGNED) GROUP BY o.id,o.public_id,o.status,o.total_amount,o.created_at,m.name,st.name ORDER BY o.created_at DESC,o.id DESC LIMIT 101'
-            );
+            $offset = ($page - 1) * $size;
+            $scope = ' FROM orders o JOIN merchants m ON m.id=o.merchant_id JOIN stores st ON st.merchant_id=o.merchant_id AND st.id=o.store_id WHERE o.buyer_id=CAST(? AS UNSIGNED)';
+            $count = $db->prepare('SELECT COUNT(*)' . $scope);
+            $count->execute([$userId]);
+            $total = (int) $count->fetchColumn();
+            $query = $db->prepare('SELECT CAST(o.public_id AS CHAR) AS public_id,o.status,CAST(o.total_amount AS CHAR) AS total_amount,o.created_at,m.name AS merchant_name,st.name AS store_name,CAST((SELECT COUNT(*) FROM order_items oi WHERE oi.merchant_id=o.merchant_id AND oi.order_id=o.id) AS CHAR) AS item_count' . $scope . ' ORDER BY o.created_at DESC,o.id DESC LIMIT ' . $size . ' OFFSET ' . $offset);
             $query->execute([$userId]);
-            $rows = $query->fetchAll();
-            foreach ($rows as &$row) {
-                unset($row['id']);
-            }
-            unset($row);
             return self::response(['data' => [
-                'items' => array_slice($rows, 0, 100),
-                'truncated' => count($rows) > 100,
+                'items' => $query->fetchAll(),
+                'page' => $page,
+                'page_size' => $size,
+                'total' => $total,
+                'truncated' => $total > $offset + $size,
             ]]);
         } catch (\Throwable) {
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
+    }
+
+    private static function positiveInt(mixed $value, int $max): ?int
+    {
+        if (!is_string($value) && !is_int($value)) {
+            return null;
+        }
+        $raw = (string) $value;
+        if (!preg_match('/^[1-9][0-9]{0,6}$/D', $raw)) {
+            return null;
+        }
+        $number = (int) $raw;
+        return $number <= $max ? $number : null;
     }
 
     public static function detail(Request $request): Response

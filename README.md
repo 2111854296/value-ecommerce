@@ -1,5 +1,13 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
+
+## 2026-12-10 C-05 / C-04 安全及分页接续
+- 支付安全关闭提交 7a6c4ee，测试提交 3238668；Run [48518300069](https://github.com/2111854296/value-ecommerce/actions/runs/48518300069)，API Job 149054068337 成功：原健康5、默认关闭6、启用态65及新增支付5请求；APP Job 149054067804 失败 category and feature fonts differ，交 Cursor，不降低门禁。
+- 发现 7a6c4ee 自动触发 API Route Deploy [48518243310](https://github.com/2111854296/value-ecommerce/actions/runs/48518243310)，公网 Job 149054175356 成功，日志称认证仍关闭、商品仍缺失；此前未发现该独立发布入口。eba3bad 将其改为手动触发，b0f503a 已移除 CI 自动首页发布。未授权进一步生产操作。
+- 本批候选：GET /orders 新增真实 COUNT/LIMIT/OFFSET、page(1..1000000)、page_size(1..100，默认100兼容旧客户端)、total、稳定排序及旧 truncated 字段，保留 buyer_id 隔离；OpenAPI 和真实 HTTP 测试同步，实际 CI 待核验。筛选/日期尚未实现，需核对业务枚举及日期契约。支付四路由固定503，不接受模拟成功。
+- 下一步核验本批 CI，补全商品等 fixture 安全门禁与 A 线契约，按 [APP_API_COVERAGE](docs/development/app-api/APP_API_COVERAGE.md) 继续；无前端改动。
+
+
 ## C 线首页还原最新验收记录
 
 2026-12-07 C-HOME-UI-01–03：已测提交 `b4556069659935648aeb6dbfbc0a17ac6db10e62`，[CI 47793122596](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596)，APP Job 146540092067、API Job 146540092477 均成功。10 张独立参考稿裁切 WebP 已接入且仓库 Blob SHA 全部匹配；九种 Chromium 尺寸布局断言通过，[截图证据 Artifact 16047827802](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596/artifacts/16047827802)。人工视觉对比、真实商品方图验收、独立 SHA-256 回读尚待完成；不得宣称像素一致。最新候选尚未发布；现有发布工作流仅 workflow_dispatch，当前连接器不提供 dispatch，保留权限及回滚。旧线上已验证版本 67f5d63 / Run 47644133744；生产商品 API 仍待 A 线 #1，不用假数据。下一步审查截图后经授权手动发布 C 分支，再核验公网版本及页面。

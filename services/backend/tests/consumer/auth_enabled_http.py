@@ -76,6 +76,15 @@ owner_orders = expect(orders, 200, token=owner_token)["data"]
 assert len(owner_orders["items"]) == 1 and owner_orders["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000001", owner_orders
 assert owner_orders["items"][0]["item_count"] == "1" and owner_orders["items"][0]["total_amount"] == "25.00", owner_orders
 expect(orders + "?user_id=2", 422, "INVALID_REQUEST", token=owner_token)
+assert owner_orders["total"] == 1 and owner_orders["page"] == 1 and owner_orders["page_size"] == 100, owner_orders
+first_page = expect(orders + "?page=1&page_size=1", 200, token=owner_token)["data"]
+assert first_page["total"] == 1 and len(first_page["items"]) == 1 and not first_page["truncated"], first_page
+second_page = expect(orders + "?page=2&page_size=1", 200, token=owner_token)["data"]
+assert second_page["total"] == 1 and second_page["page"] == 2 and second_page["items"] == [], second_page
+for invalid in ("page=0", "page=-1", "page=1000001", "page_size=101", "page_size=0", "page%5B%5D=1", "page=1.5"):
+    expect(orders + "?" + invalid, 422, "INVALID_REQUEST", token=owner_token)
+assert expect(orders + "?page=1&page_size=1", 200, token=other_token)["data"]["total"] == 1
+
 assert expect(orders, 200, token=other_token)["data"]["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000002"
 owned_detail = expect(orders + "/70000000-0000-4000-8000-000000000001", 200, token=owner_token)["data"]["record"]
 assert owned_detail["items"] == [{"sku_name_snapshot": "CI Snapshot Item", "quantity": "2", "unit_price": "12.50"}], owned_detail

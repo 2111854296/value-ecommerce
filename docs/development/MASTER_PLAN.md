@@ -1,5 +1,12 @@
 # 价值电商研发总计划
 
+## 2026-12-10 C-05 / C-04 安全及分页接续
+- 支付安全关闭提交 7a6c4ee，测试提交 3238668；Run [48518300069](https://github.com/2111854296/value-ecommerce/actions/runs/48518300069)，API Job 149054068337 成功：原健康5、默认关闭6、启用态65及新增支付5请求；APP Job 149054067804 失败 category and feature fonts differ，交 Cursor，不降低门禁。
+- 发现 7a6c4ee 自动触发 API Route Deploy [48518243310](https://github.com/2111854296/value-ecommerce/actions/runs/48518243310)，公网 Job 149054175356 成功，日志称认证仍关闭、商品仍缺失；此前未发现该独立发布入口。eba3bad 将其改为手动触发，b0f503a 已移除 CI 自动首页发布。未授权进一步生产操作。
+- 本批候选：GET /orders 新增真实 COUNT/LIMIT/OFFSET、page(1..1000000)、page_size(1..100，默认100兼容旧客户端)、total、稳定排序及旧 truncated 字段，保留 buyer_id 隔离；OpenAPI 和真实 HTTP 测试同步，实际 CI 待核验。筛选/日期尚未实现，需核对业务枚举及日期契约。支付四路由固定503，不接受模拟成功。
+- 下一步核验本批 CI，补全商品等 fixture 安全门禁与 A 线契约，按 [APP_API_COVERAGE](app-api/APP_API_COVERAGE.md) 继续；无前端改动。
+
+
 ## C 线 B11-02 通知详情样式（本地，未提交）
 
 2026-12-10：按 `ui资料包/B11-02-notification-detail-V2`（notice/order/error）在 `dev/c-app-api` 新增通知详情二级页（750rpx/`--or`）：系统/订单通知正文纯文本、订单授权跳转、查询失败不标已读；B11-01 入口接通；**无 TabBar**。素材 `static/notification-detail/`；`GET /messages/{id}`、`POST /messages/mark-read` UI fixture。证据 `apps/consumer-app/.visual-evidence/notification-detail/`。未部署、未提交。
