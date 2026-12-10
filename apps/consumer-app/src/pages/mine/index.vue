@@ -1,4 +1,7 @@
-<template><MainTabPage mode="mine" /></template>
+<template>
+  <MinePage />
+</template>
+
 <script setup>
-import MainTabPage from "../../components/MainTabPage.vue"
+import MinePage from '../../components/MinePage.vue'
 </script>

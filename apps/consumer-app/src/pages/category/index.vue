@@ -1,4 +1,7 @@
-<template><CommercePage mode="category" /></template>
+<template>
+  <CategoryPage />
+</template>
+
 <script setup>
-import CommercePage from "../../components/CommercePage.vue"
+import CategoryPage from '../../components/CategoryPage.vue'
 </script>

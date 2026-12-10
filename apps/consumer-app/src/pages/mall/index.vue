@@ -1,4 +1,7 @@
-<template><MainTabPage mode="mall" /></template>
+<template>
+  <MallPage />
+</template>
+
 <script setup>
-import MainTabPage from "../../components/MainTabPage.vue"
+import MallPage from '../../components/MallPage.vue'
 </script>

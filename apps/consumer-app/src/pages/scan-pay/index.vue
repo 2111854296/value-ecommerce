@@ -1,4 +1,7 @@
-<template><B6Page mode="scan" /></template>
+<template>
+  <ScanPayPage />
+</template>
+
 <script setup>
-import B6Page from '../../components/B6Page.vue'
+import ScanPayPage from '../../components/ScanPayPage.vue'
 </script>

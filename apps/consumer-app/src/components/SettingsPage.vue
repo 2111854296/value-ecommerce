@@ -1,0 +1,183 @@
+<template>
+  <view class="st-page">
+    <view class="st-chrome">
+      <view class="st-nav">
+        <HomeButton class="st-nav-btn" aria-label="返回" @click="back">
+          <image class="st-nav-icon" :src="assetUrl('static/settings/back.svg')" mode="aspectFit" />
+        </HomeButton>
+        <text class="st-nav-title">设置</text>
+        <view class="st-nav-spacer" />
+      </view>
+    </view>
+
+    <scroll-view scroll-y class="st-scroll" :show-scrollbar="false">
+      <view class="st-body">
+        <view class="st-card" role="list">
+          <HomeButton
+            v-for="item in settingItems"
+            :key="item.id"
+            class="st-row"
+            role="listitem"
+            :aria-label="`${item.title}，${item.status}`"
+            @click="onSettingClick(item)"
+          >
+            <view class="st-icon-wrap">
+              <image class="st-icon" :src="assetUrl(item.icon)" mode="aspectFit" />
+            </view>
+            <view class="st-copy">
+              <text class="st-title">{{ item.title }}</text>
+              <text class="st-subtitle">{{ item.status }}</text>
+            </view>
+            <image
+              class="st-chevron"
+              :src="assetUrl('static/settings/chevron.svg')"
+              mode="aspectFit"
+              aria-hidden="true"
+            />
+          </HomeButton>
+        </view>
+
+        <HomeButton
+          class="st-logout"
+          :class="{ 'is-disabled': !canLogout }"
+          :disabled="!canLogout || loggingOut"
+          :aria-disabled="!canLogout || loggingOut ? 'true' : 'false'"
+          :aria-label="logoutLabel"
+          @click="onLogout"
+        >
+          <view class="st-icon-wrap">
+            <image class="st-icon" :src="assetUrl('static/settings/logout.svg')" mode="aspectFit" />
+          </view>
+          <view class="st-copy">
+            <text class="st-title">退出登录</text>
+            <text class="st-subtitle">{{ logoutSubtitle }}</text>
+          </view>
+          <image
+            class="st-chevron"
+            :src="assetUrl('static/settings/chevron.svg')"
+            mode="aspectFit"
+            aria-hidden="true"
+          />
+        </HomeButton>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+import { computed, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+import HomeButton from './HomeButton.vue'
+import { consumerApi } from '../api/consumer.js'
+import { clearConsumerToken, getConsumerToken } from '../api/client.js'
+import { assetUrl } from '../utils/assets.js'
+import { openTabPage } from '../utils/tab.js'
+
+/**
+ * B8-03 设置：二级页，无底部 TabBar。
+ * 四项入口保持真实待接入状态；退出登录按会话状态启用，走既有 auth.logout，不伪造成功。
+ */
+const authenticated = ref(false)
+const authChecking = ref(false)
+const loggingOut = ref(false)
+
+const settingItems = [
+  {
+    id: 'security',
+    title: '账号与安全',
+    status: '认证服务待接入',
+    icon: 'static/settings/shield.svg',
+  },
+  {
+    id: 'notifications',
+    title: '通知偏好',
+    status: '设置项待配置',
+    icon: 'static/settings/bell.svg',
+  },
+  {
+    id: 'privacy',
+    title: '隐私政策',
+    status: '文案待发布',
+    icon: 'static/settings/lock.svg',
+  },
+  {
+    id: 'about',
+    title: '关于我们',
+    status: '信息待配置',
+    icon: 'static/settings/info.svg',
+  },
+]
+
+const canLogout = computed(() => authenticated.value && !authChecking.value && !loggingOut.value)
+const logoutSubtitle = computed(() => {
+  if (authChecking.value) return '正在确认登录状态…'
+  if (loggingOut.value) return '正在退出…'
+  if (authenticated.value) return '退出当前消费者账号'
+  return '登录后可用'
+})
+const logoutLabel = computed(() => `退出登录，${logoutSubtitle.value}`)
+
+function back() {
+  uni.navigateBack({ fail: () => openTabPage('/pages/mine/index') })
+}
+
+function toast(title) {
+  uni.showToast({ title, icon: 'none' })
+}
+
+function onSettingClick(item) {
+  toast(item.status)
+}
+
+async function refreshAuth() {
+  authChecking.value = true
+  authenticated.value = false
+  if (!getConsumerToken()) {
+    authChecking.value = false
+    return
+  }
+  try {
+    await consumerApi.auth.me()
+    authenticated.value = true
+  } catch {
+    authenticated.value = false
+  } finally {
+    authChecking.value = false
+  }
+}
+
+async function onLogout() {
+  if (!canLogout.value) return
+
+  const confirmed = await new Promise((resolve) => {
+    uni.showModal({
+      title: '退出登录',
+      content: '确认退出当前消费者账号？',
+      confirmText: '退出',
+      cancelText: '取消',
+      success: (res) => resolve(Boolean(res?.confirm)),
+      fail: () => resolve(false),
+    })
+  })
+  if (!confirmed) return
+
+  loggingOut.value = true
+  try {
+    await consumerApi.auth.logout()
+  } catch (_) {
+    /* 与我的页一致：无论远端是否成功都清理本地会话 */
+  } finally {
+    clearConsumerToken()
+    authenticated.value = false
+    loggingOut.value = false
+    toast('已退出登录')
+    openTabPage('/pages/mine/index')
+  }
+}
+
+onShow(() => {
+  refreshAuth()
+})
+</script>
+
+<style scoped src="./settings-page.css"></style>

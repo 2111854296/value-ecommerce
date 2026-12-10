@@ -1,4 +1,7 @@
-<template><MainTabPage mode="video" /></template>
+<template>
+  <VideoPage />
+</template>
+
 <script setup>
-import MainTabPage from "../../components/MainTabPage.vue"
+import VideoPage from '../../components/VideoPage.vue'
 </script>

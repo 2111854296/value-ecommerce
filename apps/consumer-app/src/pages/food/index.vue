@@ -1,4 +1,7 @@
-<template><B5Page mode="food" /></template>
+<template>
+  <FoodOrderPage />
+</template>
+
 <script setup>
-import B5Page from '../../components/B5Page.vue'
+import FoodOrderPage from '../../components/FoodOrderPage.vue'
 </script>

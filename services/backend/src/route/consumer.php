@@ -12,6 +12,13 @@ require_once dirname(__DIR__) . '/app/consumer/ConsumerAddressService.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerAddressController.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerOrderService.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerOrderController.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerProductController.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerCategoryController.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerCartController.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerPaymentController.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerVideoController.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerFoodController.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerLocalLifeController.php';
 
 Route::get('api/app/v1/health', static function (\think\Request $request) {
     return \app\consumer\HealthController::show($request);
@@ -25,6 +32,28 @@ Route::post('api/app/v1/addresses', static fn (\think\Request $request) => \app\
 Route::patch('api/app/v1/addresses/:id', static fn (\think\Request $request) => \app\consumer\ConsumerAddressController::update($request));
 Route::delete('api/app/v1/addresses/:id', static fn (\think\Request $request) => \app\consumer\ConsumerAddressController::archive($request));
 Route::post('api/app/v1/addresses/:id/default', static fn (\think\Request $request) => \app\consumer\ConsumerAddressController::makeDefault($request));
+Route::get('api/app/v1/products', static fn (\think\Request $request) => \app\consumer\ConsumerProductController::listing($request));
+Route::get('api/app/v1/products/:id', static fn (\think\Request $request) => \app\consumer\ConsumerProductController::detail($request));
+Route::get('api/app/v1/categories', static fn (\think\Request $request) => \app\consumer\ConsumerCategoryController::listing($request));
+Route::get('api/app/v1/videos', static fn (\think\Request $request) => \app\consumer\ConsumerVideoController::listing($request));
+Route::get('api/app/v1/videos/:id/products', static fn (\think\Request $request) => \app\consumer\ConsumerVideoController::products($request));
+Route::get('api/app/v1/videos/:id', static fn (\think\Request $request) => \app\consumer\ConsumerVideoController::detail($request));
+Route::get('api/app/v1/food/categories', static fn (\think\Request $request) => \app\consumer\ConsumerFoodController::categories($request));
+Route::get('api/app/v1/food/stores', static fn (\think\Request $request) => \app\consumer\ConsumerFoodController::stores($request));
+Route::get('api/app/v1/food/menu/:id', static fn (\think\Request $request) => \app\consumer\ConsumerFoodController::menu($request));
+Route::get('api/app/v1/local-life/categories', static fn (\think\Request $request) => \app\consumer\ConsumerLocalLifeController::categories($request));
+Route::get('api/app/v1/local-life/services', static fn (\think\Request $request) => \app\consumer\ConsumerLocalLifeController::services($request));
+Route::get('api/app/v1/cart', static fn (\think\Request $request) => \app\consumer\ConsumerCartController::show($request));
+Route::patch('api/app/v1/cart/items/:id', static fn (\think\Request $request) => \app\consumer\ConsumerCartController::patchItem($request));
+Route::delete('api/app/v1/cart/items/:id', static fn (\think\Request $request) => \app\consumer\ConsumerCartController::deleteItem($request));
+Route::post('api/app/v1/cart/stores/:store_id/select', static fn (\think\Request $request) => \app\consumer\ConsumerCartController::selectStore($request));
+Route::post('api/app/v1/cart/select-all', static fn (\think\Request $request) => \app\consumer\ConsumerCartController::selectAll($request));
+Route::delete('api/app/v1/cart/selected', static fn (\think\Request $request) => \app\consumer\ConsumerCartController::deleteSelected($request));
+Route::post('api/app/v1/cart/checkout-preview', static fn (\think\Request $request) => \app\consumer\ConsumerCartController::checkoutPreview($request));
+Route::get('api/app/v1/payments/preview', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::preview($request));
+Route::get('api/app/v1/payments/result', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::result($request));
+Route::post('api/app/v1/payments/select-method', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::selectMethod($request));
+Route::post('api/app/v1/payments/attempt', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::attempt($request));
 Route::get('api/app/v1/orders', static fn (\think\Request $request) => \app\consumer\ConsumerOrderController::listing($request));
 Route::get('api/app/v1/orders/:id', static fn (\think\Request $request) => \app\consumer\ConsumerOrderController::detail($request))
     ->pattern(['id' => '[a-fA-F0-9-]{36}']);

@@ -1,4 +1,7 @@
-<template><B8Page mode="profile" /></template>
+<template>
+  <ProfilePage />
+</template>
+
 <script setup>
-import B8Page from '../../components/B8Page.vue'
+import ProfilePage from '../../components/ProfilePage.vue'
 </script>

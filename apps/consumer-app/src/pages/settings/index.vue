@@ -1,4 +1,7 @@
-<template><B8Page mode="settings" /></template>
+<template>
+  <SettingsPage />
+</template>
+
 <script setup>
-import B8Page from '../../components/B8Page.vue'
+import SettingsPage from '../../components/SettingsPage.vue'
 </script>

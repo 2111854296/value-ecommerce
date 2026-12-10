@@ -1,4 +1,7 @@
-<template><MainTabPage mode="tasks" /></template>
+<template>
+  <TasksPage />
+</template>
+
 <script setup>
-import MainTabPage from "../../components/MainTabPage.vue"
+import TasksPage from '../../components/TasksPage.vue'
 </script>

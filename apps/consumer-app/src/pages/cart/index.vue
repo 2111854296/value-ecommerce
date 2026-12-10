@@ -1,4 +1,7 @@
-<template><CommercePage mode="cart" /></template>
+<template>
+  <CartPage />
+</template>
+
 <script setup>
-import CommercePage from "../../components/CommercePage.vue"
+import CartPage from '../../components/CartPage.vue'
 </script>

@@ -84,6 +84,13 @@
       }
     },
     {
+      "path": "pages/addresses/edit",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "收货地址编辑"
+      }
+    },
+    {
       "path": "pages/settings/index",
       "style": {
         "navigationStyle": "custom",
@@ -140,6 +147,20 @@
       }
     },
     {
+      "path": "pages/reviews/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "商品评价"
+      }
+    },
+    {
+      "path": "pages/write-review/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "发表评价"
+      }
+    },
+    {
       "path": "pages/cart/index",
       "style": {
         "navigationStyle": "custom",
@@ -151,6 +172,13 @@
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "确认订单"
+      }
+    },
+    {
+      "path": "pages/order-voucher/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "选择代金券"
       }
     },
     {
@@ -182,10 +210,66 @@
       }
     },
     {
+      "path": "pages/logistics/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "物流详情"
+      }
+    },
+    {
       "path": "pages/after/index",
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "申请售后"
+      }
+    },
+    {
+      "path": "pages/after-sales-records/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "售后记录"
+      }
+    },
+    {
+      "path": "pages/after-sales-progress/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "售后进度"
+      }
+    },
+    {
+      "path": "pages/favorites/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "商品收藏"
+      }
+    },
+    {
+      "path": "pages/store-favorites/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "店铺收藏"
+      }
+    },
+    {
+      "path": "pages/browsing-history/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "浏览记录"
+      }
+    },
+    {
+      "path": "pages/messages/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "消息中心"
+      }
+    },
+    {
+      "path": "pages/notification/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "通知详情"
       }
     },
     {
@@ -227,11 +311,52 @@
       "path": "pages/usage/index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "使用记录"
+        "navigationBarTitleText": "代金券使用记录"
       }
     }
   ],
   "globalStyle": {
-    "backgroundColor": "#f7f6f5"
+    "backgroundColor": "#f7f6f5",
+    "animationType": "none",
+    "animationDuration": 0
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#333333",
+    "selectedColor": "#E60012",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "static/tabbar/home-default.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/mall/index",
+        "text": "商城",
+        "iconPath": "static/tabbar/mall-default.png",
+        "selectedIconPath": "static/tabbar/mall-active.png"
+      },
+      {
+        "pagePath": "pages/video/index",
+        "text": "视频",
+        "iconPath": "static/tabbar/video-default.png",
+        "selectedIconPath": "static/tabbar/video-active.png"
+      },
+      {
+        "pagePath": "pages/tasks/index",
+        "text": "任务",
+        "iconPath": "static/tabbar/task-default.png",
+        "selectedIconPath": "static/tabbar/task-active.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "static/tabbar/me-default.png",
+        "selectedIconPath": "static/tabbar/me-active.png"
+      }
+    ]
   }
 }

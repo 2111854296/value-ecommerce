@@ -1,4 +1,7 @@
-<template><OrderFlowPage mode="orders" /></template>
+<template>
+  <OrdersPage />
+</template>
+
 <script setup>
-import OrderFlowPage from "../../components/OrderFlowPage.vue"
+import OrdersPage from '../../components/OrdersPage.vue'
 </script>

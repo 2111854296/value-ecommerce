@@ -1,4 +1,7 @@
-<template><B8Page mode="account" /></template>
+<template>
+  <AccountPage />
+</template>
+
 <script setup>
-import B8Page from '../../components/B8Page.vue'
+import AccountPage from '../../components/AccountPage.vue'
 </script>

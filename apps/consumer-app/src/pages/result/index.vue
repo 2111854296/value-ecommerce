@@ -1,4 +1,7 @@
-<template><OrderFlowPage mode="result" /></template>
+<template>
+  <PaymentResultPage />
+</template>
+
 <script setup>
-import OrderFlowPage from "../../components/OrderFlowPage.vue"
+import PaymentResultPage from '../../components/PaymentResultPage.vue'
 </script>

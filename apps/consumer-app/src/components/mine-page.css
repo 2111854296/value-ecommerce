@@ -1,0 +1,409 @@
+/* B1-04 我的：443 原图像素 × --mr（UI_SPEC） */
+
+.mine-page {
+  --mr: calc(min(100vw, 600px) / 443);
+  --mine-red-a: #b91613;
+  --mine-red-b: #dc2017;
+  --mine-red-c: #e83b26;
+  --mine-ink: #151515;
+  --mine-muted: #666666;
+  --mine-login: #c91010;
+  --mine-page-bg: #f6f6f6;
+  --mine-card: #fefefe;
+  --mine-line: #f0f0f0;
+  --mine-radius: calc(12 * var(--mr));
+  position: relative;
+  max-width: 600px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--mine-page-bg);
+  color: var(--mine-ink);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+  padding-bottom: calc(113 * var(--mr) + env(safe-area-inset-bottom, 0px));
+}
+
+.mine-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+}
+
+.mine-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+.mine-hero {
+  position: relative;
+  min-height: calc(220 * var(--mr));
+  padding:
+    calc(12 * var(--mr) + env(safe-area-inset-top, 0px))
+    calc(15 * var(--mr))
+    calc(52 * var(--mr));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 58%, rgba(246, 246, 246, 0.55) 100%),
+    linear-gradient(180deg, rgba(229, 68, 52, 0) 0%, rgba(229, 68, 52, 0.22) 100%),
+    linear-gradient(115deg, var(--mine-red-a) 0%, var(--mine-red-b) 48%, var(--mine-red-c) 100%);
+  box-sizing: border-box;
+}
+
+.mine-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: calc(44 * var(--mr));
+}
+
+.mine-brand {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--mr));
+  min-width: 0;
+  max-width: calc(290 * var(--mr));
+}
+
+.mine-brand-logo {
+  width: calc(38 * var(--mr));
+  height: calc(38 * var(--mr));
+  flex-shrink: 0;
+  border-radius: calc(8 * var(--mr));
+}
+
+.mine-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--mr));
+  min-width: 0;
+}
+
+.mine-brand-title {
+  display: block;
+  color: #fff;
+  font-size: calc(22 * var(--mr));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+.mine-brand-sub {
+  display: block;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: calc(12 * var(--mr));
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mine-top-actions {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--mr));
+  flex-shrink: 0;
+  margin-top: calc(0 * var(--mr));
+}
+
+.mine-icon-btn {
+  width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mine-top-glyph {
+  width: calc(26 * var(--mr));
+  height: calc(26 * var(--mr));
+}
+
+.mine-icon-btn :deep(.home-icon),
+.mine-top-glyph :deep(.home-icon) {
+  width: calc(26 * var(--mr));
+  height: calc(26 * var(--mr));
+}
+
+.mine-user-row {
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--mr));
+  margin-top: calc(26 * var(--mr));
+}
+
+.mine-avatar {
+  width: calc(62 * var(--mr));
+  height: calc(62 * var(--mr));
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border: calc(1.5 * var(--mr)) solid rgba(255, 255, 255, 0.55);
+  box-sizing: border-box;
+}
+
+.mine-avatar image {
+  width: 118%;
+  height: 118%;
+  margin: -9%;
+  display: block;
+  /* 裁掉素材外围红底，只保留圆形内头像 */
+}
+
+.mine-user-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--mr));
+  text-align: left;
+}
+
+.mine-user-name {
+  display: block;
+  color: #fff;
+  font-size: calc(19 * var(--mr));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mine-user-hint {
+  display: block;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: calc(13 * var(--mr));
+  line-height: 1.25;
+}
+
+.mine-login-btn {
+  flex-shrink: 0;
+  min-width: calc(93 * var(--mr));
+  height: calc(34 * var(--mr));
+  padding: 0 calc(14 * var(--mr));
+  border-radius: calc(17 * var(--mr));
+  background: #fff;
+  color: var(--mine-login);
+  font-size: calc(14 * var(--mr));
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.mine-main {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-42 * var(--mr));
+  padding: 0 calc(15 * var(--mr)) calc(24 * var(--mr));
+  display: flex;
+  flex-direction: column;
+  gap: calc(13 * var(--mr));
+}
+
+.mine-asset-card,
+.mine-order-card,
+.mine-menu-card {
+  background: var(--mine-card);
+  border-radius: var(--mine-radius);
+  box-shadow: 0 calc(4 * var(--mr)) calc(14 * var(--mr)) rgba(180, 40, 30, 0.06);
+  overflow: hidden;
+}
+
+.mine-asset-card {
+  background: linear-gradient(180deg, #fffaf9 0%, #fef8f5 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(79 * var(--mr));
+}
+
+.mine-asset-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--mr));
+  padding: calc(18 * var(--mr)) calc(12 * var(--mr)) calc(18 * var(--mr)) calc(16 * var(--mr));
+  min-height: calc(79 * var(--mr));
+  box-sizing: border-box;
+  text-align: left;
+  width: 100%;
+}
+
+.mine-asset-item + .mine-asset-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(18 * var(--mr));
+  bottom: calc(18 * var(--mr));
+  width: 1px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.mine-asset-icon {
+  width: calc(40 * var(--mr));
+  height: calc(40 * var(--mr));
+  flex-shrink: 0;
+}
+
+.mine-asset-icon :deep(.home-icon) {
+  width: calc(40 * var(--mr));
+  height: calc(40 * var(--mr));
+}
+
+.mine-asset-chevron :deep(.home-icon) {
+  width: calc(10 * var(--mr));
+  height: calc(16 * var(--mr));
+}
+
+.mine-order-icon :deep(.home-icon) {
+  width: calc(36 * var(--mr));
+  height: calc(36 * var(--mr));
+}
+
+.mine-menu-icon :deep(.home-icon) {
+  width: calc(29 * var(--mr));
+  height: calc(29 * var(--mr));
+}
+
+.mine-menu-chevron :deep(.home-icon) {
+  width: calc(13 * var(--mr));
+  height: calc(19 * var(--mr));
+}
+
+.mine-asset-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--mr));
+}
+
+.mine-asset-label {
+  display: block;
+  color: var(--mine-ink);
+  font-size: calc(14 * var(--mr));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mine-asset-value {
+  display: block;
+  color: var(--mine-muted);
+  font-size: calc(16 * var(--mr));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mine-asset-chevron {
+  width: calc(10 * var(--mr));
+  height: calc(16 * var(--mr));
+  flex-shrink: 0;
+  opacity: 0.45;
+}
+
+.mine-order-card {
+  padding: calc(16 * var(--mr)) calc(8 * var(--mr)) calc(18 * var(--mr));
+}
+
+.mine-order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(14 * var(--mr)) calc(14 * var(--mr));
+}
+
+.mine-order-title {
+  display: block;
+  color: var(--mine-ink);
+  font-size: calc(16 * var(--mr));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mine-order-all {
+  color: var(--mine-muted);
+  font-size: calc(13 * var(--mr));
+  line-height: 1.2;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mine-order-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.mine-order-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8 * var(--mr));
+  padding: calc(4 * var(--mr)) 0 0;
+  color: var(--mine-ink);
+  min-height: 48px;
+}
+
+.mine-order-icon {
+  width: calc(36 * var(--mr));
+  height: calc(36 * var(--mr));
+}
+
+.mine-order-label {
+  font-size: calc(13 * var(--mr));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.mine-menu-card {
+  padding: 0 calc(14 * var(--mr));
+}
+
+.mine-menu-row {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--mr));
+  min-height: calc(50 * var(--mr));
+  padding: calc(10 * var(--mr)) 0;
+  border-bottom: 1px solid var(--mine-line);
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.mine-menu-row:last-child {
+  border-bottom: 0;
+}
+
+.mine-menu-icon {
+  width: calc(29 * var(--mr));
+  height: calc(29 * var(--mr));
+  flex-shrink: 0;
+}
+
+.mine-menu-label {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(16 * var(--mr));
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.mine-menu-chevron {
+  width: calc(13 * var(--mr));
+  height: calc(19 * var(--mr));
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+@media (min-width: 601px) {
+  .mine-page {
+    --mr: calc(600px / 443);
+  }
+}

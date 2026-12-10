@@ -1,4 +1,7 @@
-<template><B7Page mode="support" /></template>
+<template>
+  <SupportPage />
+</template>
+
 <script setup>
-import B7Page from '../../components/B7Page.vue'
+import SupportPage from '../../components/SupportPage.vue'
 </script>

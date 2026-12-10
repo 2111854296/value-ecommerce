@@ -179,20 +179,7 @@
       </view>
     </view>
 
-    <view class="tab-region">
-      <view class="tabs">
-        <HomeButton
-          v-for="tab in tabs"
-          :key="tab.label"
-          :aria-current="tab.icon === 'home' ? 'page' : undefined"
-          :class="['tab', { current: tab.icon === 'home' }]"
-          @click="openTab(tab)"
-        >
-          <HomeIcon :name="tab.icon" />
-          <text>{{ tab.label }}</text>
-        </HomeButton>
-      </view>
-    </view>
+    <AppTabBar current="home" />
   </view>
 </template>
 
@@ -200,8 +187,11 @@
 import HomeButton from '../../components/HomeButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import HomeIcon from '../../components/HomeIcon.vue'
+import AppTabBar from '../../components/AppTabBar.vue'
 import { consumerApi } from '../../api/consumer.js'
+import { PRODUCT_UI_FIXTURES } from '../../api/product-fixtures.js'
 import { assetUrl } from '../../utils/assets.js'
+import { openTabPage } from '../../utils/tab.js'
 
 const headerActions = [
   { label: '消息', icon: 'message-white' },
@@ -228,59 +218,15 @@ const localItems = [
   { label: '休闲娱乐', art: 'static/home/local_leisure-full.png' },
 ]
 
-const tabs = [
-  { label: '首页', icon: 'home' },
-  { label: '商城', icon: 'bag-muted' },
-  { label: '视频', icon: 'video-muted' },
-  { label: '任务', icon: 'task-muted' },
-  { label: '我的', icon: 'user-muted' },
-]
-
 const categories = ['精选好物', '热门推荐', '日用百货', '食品饮品', '家居生活']
 
-// Visual-acceptance fixtures only (design/consumer-app/home); not official catalog.
-const designPreviewProducts = [
-  {
-    id: 'design-preview-1',
-    name: '压榨一级花生油 5L',
-    summary: '非转基因 · 物理压榨',
-    display_price: '¥129.00',
-    category_name: '精选好物',
-    badges: ['品质保障', '热销推荐'],
-    cover_url: assetUrl('static/home/visual-fixtures/product_photo_1.png'),
-    preview: true,
-  },
-  {
-    id: 'design-preview-2',
-    name: '全棉亲肤四件套',
-    summary: '柔软透气 · 舒适睡眠',
-    display_price: '¥199.00',
-    category_name: '家居生活',
-    badges: ['纯棉面料', '品质保障'],
-    cover_url: assetUrl('static/home/visual-fixtures/product_photo_2.png'),
-    preview: true,
-  },
-  {
-    id: 'design-preview-3',
-    name: '每日坚果混合装 750g',
-    summary: '多种坚果 · 科学配比',
-    display_price: '¥89.00',
-    category_name: '食品饮品',
-    badges: ['热销推荐', '营养健康'],
-    cover_url: assetUrl('static/home/visual-fixtures/product_photo_3.png'),
-    preview: true,
-  },
-  {
-    id: 'design-preview-4',
-    name: '智能电饭煲 5L大容量',
-    summary: '多功能烹饪 · 一键操作',
-    display_price: '¥309.00',
-    category_name: '日用百货',
-    badges: ['品质保障', '智能烹饪'],
-    cover_url: assetUrl('static/home/visual-fixtures/product_photo_4.png'),
-    preview: true,
-  },
-]
+// 目录未开放时的视觉兜底：复用已有详情 fixture id，点击可进详情（非正式可售）。
+const designPreviewProducts = PRODUCT_UI_FIXTURES.slice(0, 6).map((item, index) => ({
+  ...item,
+  cover_url: assetUrl(String(item.cover_url || '').replace(/^\//, '')),
+  category_name: index < 2 ? '精选好物' : item.category_name,
+  preview: true,
+}))
 
 const keyword = ref('')
 const slide = ref(0)
@@ -337,15 +283,12 @@ async function loadProducts() {
 }
 
 function openProduct(product) {
-  if (product?.preview) {
-    uni.showToast({ title: '设计预览样例，非正式商品', icon: 'none' })
-    return
-  }
   const id = product?.id == null ? '' : String(product.id).trim()
   if (!id) {
     catalogError.value = '商品详情接口尚未提供可用商品编号。'
     return
   }
+  // 预览样例也可进入详情页查看（详情页会标明 UI 预览）；不再拦截为 toast。
   uni.navigateTo({ url: '/pages/detail/index?id=' + encodeURIComponent(id) })
 }
 
@@ -360,12 +303,22 @@ function activateFeature(feature) {
     礼包专区: '/pages/gifts/index',
     签到: '/pages/tasks/index',
   }
-  if (feature.label === '签到') return openTab(tabs[3])
+  if (feature.label === '签到') {
+    openTabPage('/pages/tasks/index')
+    return
+  }
   if (routes[feature.label]) return uni.navigateTo({ url: routes[feature.label] })
   openFeature(feature.label)
 }
 
 function openFeature(title, options = {}) {
+  if (title === '消息') {
+    uni.navigateTo({
+      url: '/pages/messages/index',
+      fail: () => uni.showToast({ title: '暂时无法打开消息中心', icon: 'none' }),
+    })
+    return
+  }
   const params = [['title', title], ...Object.entries(options)]
     .map(([key, value]) => key + '=' + encodeURIComponent(value))
     .join('&')
@@ -384,15 +337,6 @@ function search() {
   uni.navigateTo({ url: '/pages/search/index?q=' + encodeURIComponent(query) })
 }
 
-function openTab(tab) {
-  if (tab.icon === 'home') {
-    uni.pageScrollTo({ scrollTop: 0, duration: 0 })
-    return
-  }
-  uni.navigateTo({
-    url: '/pages/' + ({ 'bag-muted': 'mall', 'video-muted': 'video', 'task-muted': 'tasks', 'user-muted': 'mine' })[tab.icon] + '/index',
-  })
-}
 </script>
 
 <style scoped src="./home.css"></style>

@@ -1,0 +1,301 @@
+.nd-page {
+  --or: calc(min(100vw, 600px) / 750);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f7f6f5;
+  color: #222222;
+  box-sizing: border-box;
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+:global(.uni-tabbar),
+:global(.uni-tabbar-bottom) {
+  display: none !important;
+  height: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.nd-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+  text-align: left;
+}
+
+.nd-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+.nd-chrome {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #bb1d1d 0%, #c92120 100%);
+  color: #fff;
+}
+
+.nd-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--or) * 112);
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--or) * 8)
+    calc(var(--or) * 16)
+    calc(var(--or) * 8);
+  box-sizing: border-box;
+}
+
+.nd-nav-btn,
+.nd-nav-spacer {
+  min-width: 48px;
+  min-height: 48px;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.nd-nav-icon {
+  width: calc(var(--or) * 48);
+  height: calc(var(--or) * 48);
+  display: block;
+}
+
+.nd-nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: calc(var(--or) * 40);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.nd-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(var(--or) * 24) calc(var(--or) * 32);
+  padding-bottom: calc(var(--or) * 24 + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
+
+.nd-card {
+  background: #ffffff;
+  border-radius: calc(var(--or) * 24);
+  padding: calc(var(--or) * 24);
+  margin-bottom: calc(var(--or) * 24);
+  box-sizing: border-box;
+  box-shadow: 0 calc(var(--or) * 4) calc(var(--or) * 16) rgba(34, 34, 34, 0.04);
+}
+
+.nd-meta {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 20);
+}
+
+.nd-icon-wrap {
+  width: calc(var(--or) * 72);
+  height: calc(var(--or) * 72);
+  border-radius: calc(var(--or) * 20);
+  background: #fff0ea;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nd-icon {
+  width: calc(var(--or) * 46);
+  height: calc(var(--or) * 46);
+  display: block;
+}
+
+.nd-meta-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--or) * 6);
+}
+
+.nd-type {
+  font-size: calc(var(--or) * 28);
+  color: #c5221f;
+  line-height: 1.3;
+}
+
+.nd-time {
+  font-size: calc(var(--or) * 24);
+  color: #595959;
+  line-height: 1.3;
+}
+
+.nd-title {
+  margin: calc(var(--or) * 32) 0 calc(var(--or) * 24);
+  font-size: calc(var(--or) * 40);
+  font-weight: 600;
+  line-height: calc(var(--or) * 56);
+  color: #222222;
+  overflow-wrap: anywhere;
+}
+
+.nd-body-text {
+  border-top: calc(var(--or) * 2) solid #e4e0de;
+  padding-top: calc(var(--or) * 32);
+  font-size: calc(var(--or) * 30);
+  line-height: calc(var(--or) * 52);
+  color: #222222;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.nd-signature {
+  display: block;
+  margin-top: calc(var(--or) * 28);
+  text-align: right;
+  font-size: calc(var(--or) * 28);
+  color: #595959;
+  line-height: 1.4;
+}
+
+.nd-order-action {
+  margin-top: calc(var(--or) * 32);
+  min-height: calc(var(--or) * 96);
+  height: calc(var(--or) * 96);
+  padding: 0 calc(var(--or) * 24);
+  border-radius: calc(var(--or) * 16);
+  background: #f7f6f5;
+  color: #c5221f;
+  font-size: calc(var(--or) * 30);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.nd-order-next {
+  width: calc(var(--or) * 32);
+  height: calc(var(--or) * 32);
+  display: block;
+  flex-shrink: 0;
+}
+
+.nd-info {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--or) * 16);
+  min-height: calc(var(--or) * 104);
+  padding: calc(var(--or) * 24);
+  border-radius: calc(var(--or) * 20);
+  background: #fff0ea;
+  box-sizing: border-box;
+  margin-bottom: calc(var(--or) * 24);
+}
+
+.nd-info-icon {
+  width: calc(var(--or) * 36);
+  height: calc(var(--or) * 36);
+  flex-shrink: 0;
+  display: block;
+  margin-top: calc(var(--or) * 2);
+}
+
+.nd-info-text {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(var(--or) * 28);
+  line-height: 1.45;
+  color: #595959;
+  overflow-wrap: anywhere;
+}
+
+.nd-state-card {
+  background: #ffffff;
+  border-radius: calc(var(--or) * 24);
+  min-height: calc(var(--or) * 420);
+  padding: calc(var(--or) * 64) calc(var(--or) * 32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  box-shadow: 0 calc(var(--or) * 4) calc(var(--or) * 16) rgba(34, 34, 34, 0.04);
+}
+
+.nd-state-icon-wrap {
+  width: calc(var(--or) * 120);
+  height: calc(var(--or) * 120);
+  border-radius: 50%;
+  background: #fff0ea;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nd-state-icon {
+  width: calc(var(--or) * 66);
+  height: calc(var(--or) * 66);
+  display: block;
+}
+
+.nd-state-title {
+  margin-top: calc(var(--or) * 24);
+  font-size: calc(var(--or) * 36);
+  font-weight: 600;
+  color: #222222;
+}
+
+.nd-state-desc {
+  margin-top: calc(var(--or) * 12);
+  font-size: calc(var(--or) * 28);
+  line-height: 1.45;
+  color: #595959;
+}
+
+.nd-state-btn {
+  margin-top: calc(var(--or) * 28);
+  min-width: calc(var(--or) * 280);
+  min-height: calc(var(--or) * 96);
+  height: calc(var(--or) * 96);
+  padding: 0 calc(var(--or) * 36);
+  border-radius: calc(var(--or) * 48);
+  background: #c5221f;
+  color: #ffffff;
+  font-size: calc(var(--or) * 30);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nd-note {
+  display: block;
+  margin-top: calc(var(--or) * 8);
+  text-align: center;
+  font-size: calc(var(--or) * 24);
+  line-height: 1.4;
+  color: #777777;
+}
+
+.nd-boot {
+  padding: calc(var(--or) * 36) calc(var(--or) * 28);
+  border-radius: calc(var(--or) * 24);
+  background: #ffffff;
+  color: #595959;
+  font-size: calc(var(--or) * 28);
+  line-height: 1.45;
+}

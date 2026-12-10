@@ -65,19 +65,14 @@
       </template>
     </scroll-view>
 
-    <view class="tab-region">
-      <view class="tabs">
-        <HomeButton v-for="tab in tabs" :key="tab.label" :aria-current="tab.active ? 'page' : undefined" :class="['tab', { current: tab.active }]" @click="selectTab(tab)">
-          <HomeIcon :name="tab.icon" /><text>{{ tab.label }}</text>
-        </HomeButton>
-      </view>
-    </view>
+    <AppTabBar current="home" />
   </view>
 </template>
 
 <script setup>
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+import AppTabBar from './AppTabBar.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 
@@ -105,14 +100,6 @@ const localItems = [
   { title: '休闲娱乐', description: '观影娱乐 · 运动休闲', icon: 'video' },
   { title: '生活服务', description: '家政保洁 · 家居服务', icon: 'grid' },
 ]
-const tabs = computed(() => [
-  { label: '首页', icon: 'home', path: 'home', active: !isFood.value },
-  { label: '商城', icon: 'bag-muted', path: 'mall', active: isFood.value },
-  { label: '视频', icon: 'video-muted', path: 'video' },
-  { label: '任务', icon: 'task-muted', path: 'tasks' },
-  { label: '我的', icon: 'user-muted', path: 'mine' },
-])
-
 onLoad(query => {
   if (typeof query?.q === 'string') keyword.value = query.q.slice(0, 80)
 })
@@ -128,15 +115,10 @@ function search() {
 function notConnected(message) {
   uni.showToast({ title: message, icon: 'none' })
 }
-
-function selectTab(tab) {
-  if (tab.active) return uni.reLaunch({ url: '/pages/home/index' })
-  uni.redirectTo({ url: '/pages/' + tab.path + '/index' })
-}
 </script>
 
 <style scoped>
-.screen { height: 100vh; max-width: 600px; margin: 0 auto; padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #f7f6f5; }
+.screen { --or: calc(min(100vw, 600px) / 750); height: 100vh; max-width: 600px; margin: 0 auto; padding-bottom: calc(var(--or) * 113 + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #f7f6f5; }
 .safe-top { padding-top: env(safe-area-inset-top, 0px); }
 .top { height: calc(56px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; justify-content: space-between; padding-right: 8px; padding-left: 8px; color: #fff; background: var(--brand); box-sizing: border-box; }
 .top-icon { width: 48px; height: 48px; display: grid; place-items: center; }
@@ -182,10 +164,6 @@ function selectTab(tab) {
 .local-art-1 { background: linear-gradient(140deg, #f8e9dc, #d6a77f); }
 .local-art-2 { background: linear-gradient(140deg, #d9dcf4, #8e82c6); }
 .local-art-3 { background: linear-gradient(140deg, #e7e6dc, #b9bb9b); }
-.tab-region { position: fixed; z-index: 3; right: 0; bottom: 0; left: 0; padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid #e4e0de; background: #fff; }
-.tabs { display: grid; max-width: 600px; margin: 0 auto; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tab { min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 0; color: #595959; font-size: 12px; }
-.tab.current { color: var(--brand); font-weight: 700; }
 @media (max-width: 360px) {
   .page-scroll { padding: 10px; }
   .listing-card, .service-card { gap: 7px; padding: 7px; }

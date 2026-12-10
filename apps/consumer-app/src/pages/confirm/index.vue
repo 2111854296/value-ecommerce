@@ -1,4 +1,7 @@
-<template><OrderFlowPage mode="confirm" /></template>
+<template>
+  <ConfirmOrderPage />
+</template>
+
 <script setup>
-import OrderFlowPage from "../../components/OrderFlowPage.vue"
+import ConfirmOrderPage from '../../components/ConfirmOrderPage.vue'
 </script>

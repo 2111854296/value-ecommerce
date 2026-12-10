@@ -1,4 +1,7 @@
-<template><B5Page mode="local" /></template>
+<template>
+  <LocalLifePage />
+</template>
+
 <script setup>
-import B5Page from '../../components/B5Page.vue'
+import LocalLifePage from '../../components/LocalLifePage.vue'
 </script>

@@ -1,4 +1,7 @@
-<template><ValuePage mode="usage" /></template>
+<template>
+  <VoucherHistoryPage />
+</template>
+
 <script setup>
-import ValuePage from "../../components/ValuePage.vue"
+import VoucherHistoryPage from '../../components/VoucherHistoryPage.vue'
 </script>

@@ -1,5 +1,173 @@
 # 价值电商研发总计划
 
+## C 线 B11-02 通知详情样式（本地，未提交）
+
+2026-12-10：按 `ui资料包/B11-02-notification-detail-V2`（notice/order/error）在 `dev/c-app-api` 新增通知详情二级页（750rpx/`--or`）：系统/订单通知正文纯文本、订单授权跳转、查询失败不标已读；B11-01 入口接通；**无 TabBar**。素材 `static/notification-detail/`；`GET /messages/{id}`、`POST /messages/mark-read` UI fixture。证据 `apps/consumer-app/.visual-evidence/notification-detail/`。未部署、未提交。
+
+## C 线 B11-01 消息中心样式（本地，未提交）
+
+2026-12-10：按 `ui资料包/B11-01-message-center-V2`（list/unread/empty/error）在 `dev/c-app-api` 新增消息中心二级页（750rpx/`--or`）：系统/订单/私信分类、全部与仅未读、全部已读（接口支持时）、B11-02 通知详情已接通、B11-03 未接入明确提示；首页消息入口接通；**无 TabBar**。素材 `static/message-center/`；`GET/POST /messages*` UI fixture。证据 `apps/consumer-app/.visual-evidence/message-center/`。未部署、未提交。
+
+## C 线 B10-03 浏览记录样式（本地，未提交）
+
+2026-12-10：按 `ui资料包/B10-03-browsing-history-V2`（list/manage/empty/error）在 `dev/c-app-api` 新增浏览记录二级页（750rpx/`--or`）：按浏览日期分组、管理选择/确认删除记录、不可访问态、空态去商城；删除≠商品/收藏/订单；「我的」入口接通；**无 TabBar**。素材 `static/browsing-history/`；`GET/POST /browsing-history*` UI fixture。证据 `apps/consumer-app/.visual-evidence/browsing-history/`。未部署、未提交。
+
+## C 线 B10-02 店铺收藏样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B10-02-store-favorites-V2`（list/manage/empty/error）在 `dev/c-app-api` 新增店铺收藏二级页（750rpx/`--or`）：列表/管理选择/确认取消收藏、不可访问态、空态去商城；「进入店铺」在 B12 未接入时明确提示；与 B10-01 商品/店铺收藏分段衔接；**无 TabBar**。素材 `static/store-favorites/`；`GET/POST /store-favorites*` UI fixture。证据 `apps/consumer-app/.visual-evidence/store-favorites/`。未部署、未提交。
+
+## C 线 B10-01 商品收藏样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B10-01-product-favorites-V2`（list/manage/empty/error）在 `dev/c-app-api` 新增商品收藏二级页（750rpx/`--or`）：列表/管理选择/确认取消收藏、不可售态、空态去商城；**无 TabBar**；「我的收藏」入口接通。素材 `static/favorites/`；`GET/POST /favorites*` UI fixture。证据 `apps/consumer-app/.visual-evidence/favorites/`。未部署、未提交。
+
+## C 线 B9-09 售后进度详情样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-09-after-sales-progress-V2`（processing/completed/error）在 `dev/c-app-api` 新增售后进度详情二级页（750rpx/`--or`）：状态/单号复制/商品、申请·核准·实际退款分立、服务端时间轴、失败仅查询重试；B9-08「查看进度」接通；**无 TabBar**。素材 `static/after-sales-progress/`；`GET /after-sales-records/{id}/progress` UI fixture。证据 `apps/consumer-app/.visual-evidence/after-sales-progress/`。未部署、未提交。
+
+## C 线 B9-08 售后记录样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-08-after-sales-records-V2`（list/empty/error）在 `dev/c-app-api` 新增售后记录二级页（750rpx/`--or`）：筛选、单号/商品/类型、申请/核准/到账金额分立、查看进度衔接 B9-09（未接入明确提示）；**无 TabBar**。素材 `static/after-sales-records/`；`GET /after-sales-records` UI fixture。证据 `apps/consumer-app/.visual-evidence/after-sales-records/`。未部署、未提交。
+
+## C 线 B9-07 发表商品评价样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-07-write-review-V2`（initial/filled/error）在 `dev/c-app-api` 新增发表评价二级页（750rpx/`--or`）：订单快照商品、评分/文字/图片草稿、提交失败保留重试；**不伪造评价成功**；订单「去评价」入口接通；**无 TabBar**。素材 `static/write-review/`；`GET/POST /orders/{id}/write-review*` UI fixture。证据 `apps/consumer-app/.visual-evidence/write-review/`。未部署、未提交。
+
+## C 线 B9-06 商品评价列表样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-06-product-reviews-V2`（list/empty/error）在 `dev/c-app-api` 新增商品评价列表二级页（750rpx/`--or`）：综合评分、接口筛选、买家评价/晒图预览/商家回复、空态与失败重试；详情评价入口接通；**无 TabBar**。素材 `static/reviews/`；`GET /products/{id}/reviews` UI fixture。证据 `apps/consumer-app/.visual-evidence/product-reviews/`。未部署、未提交。
+
+## C 线 B9-05 物流详情样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-05-logistics-V2`（transit/pending/error）在 `dev/c-app-api` 新增物流详情二级页（750rpx/`--or`）：状态/运单/轨迹、复制运单、空轨迹≠异常；订单详情入口接通；**无 TabBar**。素材 `static/logistics/`；`GET /orders/{id}/logistics` UI fixture。证据 `apps/consumer-app/.visual-evidence/logistics/`。未部署、未提交。
+
+## C 线 B9-04 订单代金券选择样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-04-order-voucher-V2`（selected/none/unavailable）在 `dev/c-app-api` 新增确认订单二级页「选择代金券」（750rpx/`--or`）：可用/不可用/不使用、服务端抵扣字段、取消不改订单；**无 TabBar**。素材 `static/order-voucher/`；`POST /cart/checkout-vouchers` UI fixture。证据 `apps/consumer-app/.visual-evidence/order-voucher/`。未部署、未提交。
+
+## C 线 B9-03 SKU 规格选择弹层样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-03-sku-selector-V2`（initial/selected/stock）在 `dev/c-app-api` 商品详情接入共用底部规格弹层（750rpx/`--sk`）：遮罩、可滚动规格、安全区确认；加购/立即购买复用；显式 `sku_selector.variants`、缺货/未选禁用确认、预览不伪造成功；**无 TabBar**。素材 `static/sku-selector/`。证据 `apps/consumer-app/.visual-evidence/sku-selector/`。未部署、未提交。
+
+## C 线 B9-02 新增／编辑收货地址样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-02-address-edit-V2`（add/edit/error）在 `dev/c-app-api` 新增独立地址表单二级页（750rpx/`--or`），与 B9-01 统一视觉；**无 TabBar**。素材 `static/address-edit/`；复用 create/update/makeDefault；防重复、失败保留输入、返回刷新、`from=select` 上下文。列表内嵌表单已迁出。证据 `apps/consumer-app/.visual-evidence/address-edit/`。未部署、未提交。
+
+## C 线 B9-01 收货地址列表样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B9-01-address-list-V2`（manage/select/empty）在 `dev/c-app-api` 仅还原收货地址列表二级页（750rpx/`--or`）：管理/选择/空态、固定新增按钮；**无 TabBar**。素材 `static/addresses/`；保留真实地址 API，删除确认，选择≠设默认。证据 `apps/consumer-app/.visual-evidence/addresses/`。未部署、未提交。
+
+## C 线 B8-03 设置样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B8-03-settings-V2`（纠正图 `settings-no-tab.png`）在 `dev/c-app-api` 仅还原设置二级页（750rpx/`--or`）：红渐变导航、白卡四行（账号与安全/通知/隐私/关于）、退出登录卡；**无 TabBar/无底栏占位**。素材 `static/settings/` production SVG；退出按真实登录态走 `auth.logout`，四项待接入不伪造。证据 `apps/consumer-app/.visual-evidence/settings/`。未部署、未提交；正式设置内容仍阻塞。
+
+## C 线 B8-02 个人资料样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B8-02-personal-profile-V2`（纠正图 `profile-no-tab.png`）在 `dev/c-app-api` 仅还原个人资料二级页（750rpx/`--or`）：红渐变导航、暖粉横幅头像插画、头像/昵称/联系方式三行、授权提示；**无 TabBar/无底栏占位**。素材 `static/profile/` production SVG；保留 `auth/me`，不伪造资料字段。证据 `apps/consumer-app/.visual-evidence/profile/`。未部署、未提交；正式资料编辑 API 仍阻塞。
+
+## C 线 B8-01 注册登录样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B8-01-account-Cursor-V2`（纠正图 `account-no-tab.png`）在 `dev/c-app-api` 仅还原注册登录二级页（750rpx/`--or`）：红渐变导航、注册/登录切换、输入行、协议区、注册禁用钮；**无 TabBar/无底栏占位**。素材 `static/account/` production SVG；保留真实登录，注册因协议未发布不可提交。证据 `apps/consumer-app/.visual-evidence/account/`。未部署、未提交；正式协议发布前注册仍阻塞。
+
+## C 线 B7-03 客服中心样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B7-03-support-V2`（纠正图 `support-no-tab.png`）在 `dev/c-app-api` 仅还原客服中心二级页（750rpx/`--or`）：红渐变导航与横幅耳机插画、三白功能卡（在线客服/工单/帮助与反馈）、禁用联系客服；**无 TabBar/无底栏占位**。素材 `static/support/` production SVG；保持待接入，不自造客服渠道/工单成功。证据 `apps/consumer-app/.visual-evidence/support/`。未部署、未提交；正式客服接口仍阻塞。
+
+## C 线 B7-02 礼包专区样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B7-02-gifts-V2`（纠正图 `gifts-no-tab.png`）在 `dev/c-app-api` 仅还原礼包专区二级页（750rpx/`--or`）：红渐变导航与横幅插画、全部/其他分类、白礼包卡、禁用领取；**无 TabBar/无底栏占位**。素材 `static/gifts/` production SVG；保持待接入，不自造礼包/领取成功。证据 `apps/consumer-app/.visual-evidence/gifts/`。未部署、未提交；正式礼包接口仍阻塞。
+
+## C 线 B7-01 商家入驻样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B7-01-merchant-entry-V2`（纠正图 `merchant-no-tab.png`）在 `dev/c-app-api` 仅还原商家入驻二级页（750rpx/`--or`）：红渐变导航与横幅插画、白信息卡、禁用申请；**无 TabBar/无底栏占位**。素材 `static/merchant-entry/` production SVG；保持待接入，不自造入驻规则。证据 `apps/consumer-app/.visual-evidence/merchant-entry/`。未部署、未提交；正式入驻接口仍阻塞。
+
+## C 线 B6-02 扫码支付样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B6-02-scan-pay-V2` 在 `dev/c-app-api` 仅还原扫码支付页（750rpx/`--or`）：红渐变导航、白扫码卡与灰扫码框、三行规则卡、禁用按钮与提示、复用 Global-TabBar-V2。素材 `static/scan-pay/` production SVG；**保持待接入**，不启摄像头/交易；未用 reference 裁片。证据 `apps/consumer-app/.visual-evidence/scan-pay/`。未部署、未提交；正式扫码支付仍阻塞。
+
+## C 线 Global-TabBar-V2 全局底栏（本地，未提交）
+
+2026-12-09：按 `ui资料包/Global-TabBar-V2` 在 `dev/c-app-api` 专项整改公共 `AppTabBar`（750rpx、112rpx 高、52rpx 图标容器、红实心/灰线框、禁止选中缩放）。素材 `static/tabbar/` 10 SVG+10 PNG；带底栏页统一复用；规范写入 UI Skill。证据 `apps/consumer-app/.visual-evidence/tabbar/`。未部署、未提交；真机待验。
+
+## C 线 B6-01 激励视频样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B6-01-reward-video-V2` 在 `dev/c-app-api` 仅还原激励视频页（750rpx/`--or`）：红渐变导航、暖橙横幅插画、白规则卡、温馨提示、禁用观看按钮、复用 `AppTabBar`。素材 `static/reward-video/` production SVG；**保持待接入**，不启用广告/奖励；未用 reference 裁片。证据 `apps/consumer-app/.visual-evidence/reward-video/`。未部署、未提交；正式激励广告与贡献值规则仍阻塞。
+
+## C 线 B5-02 本地生活样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B5-02-local-life-V2` 在 `dev/c-app-api` 仅还原本地生活页（750rpx/`--or`）：红至浅粉渐变头、定位提示卡、搜索、四分类卡、左图右文服务卡、复用 `AppTabBar`。素材 `static/local-life/` production SVG；列表走 `GET /local-life/services`；定位未授权不伪造距离；餐饮/到店/休闲复用首页运营图，家政清洁图待补；未用 reference 裁片。证据 `apps/consumer-app/.visual-evidence/local-life/`。未部署、未提交；C-08 正式服务投影仍阻塞。
+
+## C 线 B5-01 大牌点餐样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B5-01-food-order-V2` 在 `dev/c-app-api` 仅还原大牌点餐页（750rpx/`--or`）：红渐变导航+搜索、四分类胶囊、CSS 渐变横幅（无 reference 裁片）、左图右文示意卡、复用 `AppTabBar`。素材 `static/food/` production SVG；列表走 `GET /food/stores` fixture，`距离待授权`/`价格以页面为准`，菜单拦截；餐厅照片与横幅食物高清图待补。证据 `apps/consumer-app/.visual-evidence/food/`。未部署、未提交；C-08 正式渠道仍阻塞。
+
+## C 线视频列表本地预览接口（本地，未提交）
+
+2026-12-09：为视频页接通 `GET /api/app/v1/videos` UI fixture（Vite + `ConsumerVideoController`），`preview=true`，封面用已有静态图，无正式播放/不读草稿；解除 404 空态。正式 C-07 发布投影仍阻塞。
+
+## C 线 B4-06 代金券使用记录样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B4-06-voucher-history-V2` 在 `dev/c-app-api` 仅还原代金券使用记录页（750rpx/`--or`）：红渐变导航、全部/已使用/已过期红下划线、白卡（券图标+订单信息+浅绿/浅灰状态+红金额）；无五栏 Tab。素材 `static/voucher-history/` production SVG；记录取 `GET /vouchers/usage` fixture，过期不下发伪使用时间；分类切换/分页/空态保留。证据 `apps/consumer-app/.visual-evidence/voucher-history/`。未部署、未提交；正式核销规则仍阻塞。
+
+## C 线 B4-05 代金券详情样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B4-05-voucher-detail-V2` 在 `dev/c-app-api` 仅还原代金券详情页（750rpx/`--or`）：红渐变导航、粉白券面（缺口/锯齿 CSS）、使用范围/有效期/使用限制三区、立即使用与提示；无五栏 Tab。素材 `static/voucher-detail/` production SVG；金额/门槛/范围/限制取 `GET /vouchers/{id}` fixture，`can_use=false` 不伪造成功；不定义抵扣叠加规则。证据 `apps/consumer-app/.visual-evidence/voucher-detail/`。未部署、未提交；正式核销规则仍阻塞。
+
+## C 线 B4-04 我的代金券样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B4-04-my-vouchers-V2` 在 `dev/c-app-api` 仅还原我的代金券列表页（750rpx/`--or`）：红波浪头+券插画、三分类红下划线、粉白券卡（缺口/锯齿 CSS）、去使用；无五栏 Tab。素材 `static/vouchers/` production SVG；金额/门槛/状态取 `/vouchers` fixture，不定义抵扣叠加规则。证据 `apps/consumer-app/.visual-evidence/vouchers/`。未部署、未提交；正式核销规则仍阻塞。
+
+## C 线 B4-03 贡献值规则说明样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B4-03-contribution-rules-V2` 在 `dev/c-app-api` 仅还原贡献值规则说明页（750rpx/`--or`）：红渐变导航与横幅+剪贴板插画、来源/核验/记录三卡、温馨提示；无五栏 Tab。图标/插画 `static/rules/` production SVG；文案取 `/contribution/rules` fixture（无公式/不承诺收益）；仅记录查询跳转明细。证据 `apps/consumer-app/.visual-evidence/rules/`。未部署、未提交；正式规则文案仍阻塞。
+
+## C 线 B4-02 贡献值明细样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B4-02-contribution-detail-V2` 在 `dev/c-app-api` 仅还原贡献值明细页（750rpx/`--or`）：红渐变导航、四胶囊分类、白卡流水（正红负灰、已核验浅绿标签）、底部提示；无五栏 Tab。图标 `static/ledger/` production SVG；流水/分类/核验取 `/contribution/entries` fixture；筛选分页与竞态处理保留。证据 `apps/consumer-app/.visual-evidence/ledger/`。未部署、未提交；正式账本鉴权仍阻塞。
+
+## C 线 B4-01 贡献值总览样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B4-01-contribution-overview-V2` 在 `dev/c-app-api` 仅还原贡献值总览页（750rpx/`--or`）：红渐变余额区+金币插画、四快捷入口、权益横幅+礼盒、近期动态、底部提示；无五栏 Tab。图标/插画 `static/contribution/` production SVG；余额与流水取 `/contribution/overview` fixture（`preview=true`，不计算兑换/收益）；权益入口拦截。证据 `apps/consumer-app/.visual-evidence/contribution/`。未部署、未提交；正式贡献值规则与账本仍阻塞。
+
+## C 线 B3-06 申请售后样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B3-06-after-sales-V2` 在 `dev/c-app-api` 仅还原申请售后页（750rpx/`--or`）：红渐变导航、商品行、售后类型选中浅粉胶囊、问题原因、描述字数、上传凭证格、固定提交按钮；无五栏 Tab。图标 `static/after/` production SVG；商品与限制取 `/orders/{id}/after-sales` fixture（政策未确认字段）；提交/上传不伪造成功退款。证据 `apps/consumer-app/.visual-evidence/after-sales/`。未部署、未提交；正式售后政策与退款写接口仍阻塞。
+
+## C 线 B3-05 订单详情样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B3-05-order-detail-V2` 在 `dev/c-app-api` 仅还原订单详情页（750rpx/`--or`）：红渐变导航、状态区红渐变+白物流车、物流/地址白卡、店铺商品、订单编号复制/时间/支付/金额、固定底栏按接口 actions（申请售后/确认收货）；无五栏 Tab。图标 `static/order-detail/` production SVG；商品图与金额/地址/状态取 `/orders/{id}` fixture。确认收货二次确认且不伪造成功。证据 `apps/consumer-app/.visual-evidence/order-detail/`。未部署、未提交；正式详情鉴权与写接口仍阻塞。
+
+## C 线 B3-04 我的订单样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B3-04-orders-V2` 在 `dev/c-app-api` 仅还原我的订单列表页（750rpx/`--or`）：红渐变导航（返回/搜索）、五分类 Tab、单列白卡（店名左/状态右/左图右文）、右对齐描边/提醒/主色按钮；无五栏 Tab。图标 `static/orders/` production SVG；商品图用 API 返回高清路径。列表/筛选/搜索/分页与操作走 `/orders` fixture；确认收货不伪造成功。证据 `apps/consumer-app/.visual-evidence/orders/`。未部署、未提交；正式确认收货/物流 API 仍阻塞。
+
+## C 线 B3-03 支付结果样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B3-03-payment-result-V2` 在 `dev/c-app-api` 仅还原支付结果页（750rpx/`--rr`）：红渐变顶+返回、白主体圆角、服务端确认后绿勾/金额/订单号、流式「查看订单」「返回首页」（非固定底栏）；无五栏 Tab。图标 `static/result/` production SVG。结果走 `GET /payments/result`；仅 `confirmed && succeeded` 显示绿勾。证据 `apps/consumer-app/.visual-evidence/result/`。未部署、未提交；正式支付回调仍阻塞。
+
+## C 线 B3-02 支付订单样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B3-02-payment-V2` 在 `dev/c-app-api` 仅还原支付订单页（750rpx/`--pr`）：红渐变导航、应付金额卡、服务端倒计时、微信/支付宝/银行卡单选列表、底部立即支付；无五栏 Tab。通用图标用 `static/pay/` production SVG；微信/支付宝官方高清品牌标缺失，预览用中性文字标识（未用 reference 低清裁片）。金额/截止/渠道来自 `GET /payments/preview`；attempt 永不确认成功。证据 `apps/consumer-app/.visual-evidence/pay/`。未部署、未提交；正式支付渠道仍阻塞。
+
+## C 线 B3-01 确认订单样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B3-01-confirm-order-V2` 在 `dev/c-app-api` 仅还原确认订单页（750rpx/`--or`）：红渐变导航、地址卡+CSS 斜纹、商品左图右文、配送/运费/代金券/备注、固定应付/提交栏，无五栏 Tab。图标用 `assets/production` SVG（`static/confirm/`），未引入 reference 低清裁片。结算走 `POST /cart/checkout-preview`（金额/库存服务端核验）；预览态禁止假支付成功。证据目录 `apps/consumer-app/.visual-evidence/confirm/`。未部署、未提交、未跑新 CI；正式下单/支付/券规则仍阻塞。
+
+## C 线 B2-04 购物车样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B2-04-cart` 在 `dev/c-app-api` 仅还原购物车页（750rpx/`--kr`）：红渐变导航、店铺分组白卡、勾选/步进器、固定全选合计去结算，无五栏 Tab。数据用本地 cart UI fixture；合计经服务端单价×数量核验。证据目录 `apps/consumer-app/.visual-evidence/cart/`。未部署、未提交、未跑新 CI；正式购物车/优惠结算契约仍阻塞。
+
+## C 线 B2-03 搜索结果样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B2-03-search` 在 `dev/c-app-api` 仅还原搜索结果页（750rpx/`--sr`）：红渐变搜索导航、综合/销量/价格/筛选、单列左图右文、红价与红圆购物车，无五栏 Tab。数据用本地 products keyword/sort/page UI fixture。证据目录 `apps/consumer-app/.visual-evidence/search/`。未部署、未提交、未跑新 CI；正式搜索筛选契约仍阻塞于 A 线。
+
+## C 线 B2-02 商品分类样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B2-02-category` 在 `dev/c-app-api` 仅还原分类页（750rpx/`--cr`）：红渐变导航、左纵栏红竖线选中、右白卡双列子类图，左右可滚，无五栏 Tab。数据用本地 `GET /api/app/v1/categories` UI fixture（真实 fixture ID，`preview=true`）。证据目录 `apps/consumer-app/.visual-evidence/category/`。未部署、未提交、未跑新 CI；正式分类契约仍阻塞于 A 线。
+
+## C 线 B2-01 商品详情样式（本地，未提交）
+
+2026-12-09：按 `ui资料包/B2-01-product-detail` 在 `dev/c-app-api` 仅还原消费者商品详情页（750rpx/`--dr`）：红渐变导航、swiper 主图与计数、价格/销量/标签标题、保障条、规格配送、固定客服/购物车/加入购物车/立即购买底栏，无五栏 Tab。数据用本地 products fixture（`fixture-apple`，`preview=true`）。证据目录 `apps/consumer-app/.visual-evidence/detail/`。未部署、未提交、未跑新 CI；真机视觉与正式目录 API 仍阻塞于 A 线 #1。
+
 ## C 线首页还原最新验收记录
 
 2026-12-07 C-HOME-UI-01–03：已测提交 `b4556069659935648aeb6dbfbc0a17ac6db10e62`，[CI 47793122596](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596)，APP Job 146540092067、API Job 146540092477 均成功。10 张独立参考稿裁切 WebP 已接入且仓库 Blob SHA 全部匹配；九种 Chromium 尺寸布局断言通过，[截图证据 Artifact 16047827802](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596/artifacts/16047827802)。人工视觉对比、真实商品方图验收、独立 SHA-256 回读尚待完成；不得宣称像素一致。最新候选尚未发布；现有发布工作流仅 workflow_dispatch，当前连接器不提供 dispatch，保留权限及回滚。旧线上已验证版本 67f5d63 / Run 47644133744；生产商品 API 仍待 A 线 #1，不用假数据。下一步审查截图后经授权手动发布 C 分支，再核验公网版本及页面。

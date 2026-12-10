@@ -1,4 +1,7 @@
-<template><CommercePage mode="detail" /></template>
+<template>
+  <ProductDetailPage />
+</template>
+
 <script setup>
-import CommercePage from "../../components/CommercePage.vue"
+import ProductDetailPage from '../../components/ProductDetailPage.vue'
 </script>

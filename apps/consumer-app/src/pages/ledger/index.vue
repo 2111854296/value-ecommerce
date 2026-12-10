@@ -1,4 +1,7 @@
-<template><ValuePage mode="ledger" /></template>
+<template>
+  <ContributionLedgerPage />
+</template>
+
 <script setup>
-import ValuePage from "../../components/ValuePage.vue"
+import ContributionLedgerPage from '../../components/ContributionLedgerPage.vue'
 </script>

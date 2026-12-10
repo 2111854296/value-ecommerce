@@ -1,0 +1,221 @@
+.rv-page {
+  --or: calc(min(100vw, 600px) / 750);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #e72623;
+  color: #202020;
+  box-sizing: border-box;
+  padding-bottom: calc(var(--or) * 113 + env(safe-area-inset-bottom, 0px));
+}
+
+.rv-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+}
+
+.rv-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+.rv-chrome {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #e41419 0%, #f02728 100%);
+  color: #fff;
+}
+
+.rv-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--or) * 95);
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--or) * 8)
+    calc(var(--or) * 20)
+    calc(var(--or) * 12);
+  box-sizing: border-box;
+}
+
+.rv-nav-btn,
+.rv-nav-spacer {
+  width: calc(var(--or) * 72);
+  height: calc(var(--or) * 72);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rv-nav-icon {
+  width: calc(var(--or) * 42);
+  height: calc(var(--or) * 42);
+}
+
+.rv-nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: calc(var(--or) * 44);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.rv-scroll {
+  flex: 1;
+  min-height: 0;
+  height: 0;
+  background: #f7f4f3;
+  border-radius: calc(var(--or) * 28) calc(var(--or) * 28) 0 0;
+}
+
+.rv-body {
+  box-sizing: border-box;
+  padding:
+    calc(var(--or) * 40)
+    calc(var(--or) * 28)
+    calc(var(--or) * 50);
+  background: #f7f4f3;
+  border-radius: calc(var(--or) * 28) calc(var(--or) * 28) 0 0;
+}
+
+.rv-banner {
+  position: relative;
+  height: calc(var(--or) * 406);
+  border-radius: calc(var(--or) * 30);
+  overflow: hidden;
+  background: #f9b19a;
+}
+
+.rv-banner-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rv-banner-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--or) * 36);
+  text-align: center;
+  color: #fff;
+  font-size: calc(var(--or) * 36);
+  font-weight: 600;
+  line-height: 1.3;
+  text-shadow: 0 calc(var(--or) * 2) calc(var(--or) * 8) rgba(120, 40, 20, 0.25);
+  pointer-events: none;
+}
+
+.rv-rules {
+  margin-top: calc(var(--or) * 31);
+  padding: calc(var(--or) * 12) calc(var(--or) * 38);
+  background: #fefefe;
+  border-radius: calc(var(--or) * 28);
+  box-sizing: border-box;
+}
+
+.rv-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 32);
+  min-height: calc(var(--or) * 114);
+  box-sizing: border-box;
+}
+
+.rv-row + .rv-row {
+  border-top: 1px solid #e9e9e9;
+  min-height: calc(var(--or) * 100);
+}
+
+.rv-icon-box {
+  width: calc(var(--or) * 102);
+  height: calc(var(--or) * 86);
+  background: #fcece9;
+  border-radius: calc(var(--or) * 19);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rv-icon {
+  width: calc(var(--or) * 54);
+  height: calc(var(--or) * 54);
+}
+
+.rv-divider {
+  width: 1px;
+  height: calc(var(--or) * 48);
+  background: #ddd;
+  flex-shrink: 0;
+}
+
+.rv-row-text {
+  flex: 1;
+  min-width: 0;
+  color: #1a1a1a;
+  font-size: calc(var(--or) * 36);
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.rv-hint {
+  margin-top: calc(var(--or) * 34);
+  min-height: calc(var(--or) * 68);
+  background: #f0eeee;
+  border-radius: calc(var(--or) * 18);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 22);
+  padding: calc(var(--or) * 12) calc(var(--or) * 32);
+  box-sizing: border-box;
+  color: #555;
+}
+
+.rv-hint-icon {
+  width: calc(var(--or) * 34);
+  height: calc(var(--or) * 34);
+  flex-shrink: 0;
+}
+
+.rv-hint-text {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(var(--or) * 30);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.rv-disabled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: calc(var(--or) * 40);
+  width: 100%;
+  height: calc(var(--or) * 96);
+  border-radius: calc(var(--or) * 30);
+  background: #dedede !important;
+  color: #777 !important;
+  font-size: calc(var(--or) * 36);
+  font-weight: 600;
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+@media (max-width: 360px) {
+  .rv-row-text {
+    font-size: calc(var(--or) * 32);
+  }
+
+  .rv-hint-text {
+    font-size: calc(var(--or) * 28);
+  }
+}

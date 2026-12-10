@@ -1,4 +1,7 @@
-<template><ValuePage mode="coupons" /></template>
+<template>
+  <MyVouchersPage />
+</template>
+
 <script setup>
-import ValuePage from "../../components/ValuePage.vue"
+import MyVouchersPage from '../../components/MyVouchersPage.vue'
 </script>

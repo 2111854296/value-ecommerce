@@ -53,23 +53,19 @@
       </template>
     </scroll-view>
 
-    <view class="tab-region">
-      <view class="tabs">
-        <HomeButton v-for="tab in tabs" :key="tab.label" :aria-current="tab.label === '我的' ? 'page' : undefined" :class="['tab', { current: tab.label === '我的' }]" @click="selectTab(tab)">
-          <HomeIcon :name="tab.icon" /><text>{{ tab.label }}</text>
-        </HomeButton>
-      </view>
-    </view>
+    <AppTabBar current="mine" />
   </view>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppTabBar from './AppTabBar.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken, isConsumerApiConfigured } from '../api/client.js'
+import { openTabPage } from '../utils/tab.js'
 
 const props = defineProps({ mode: { type: String, required: true } })
 const titles = { account: '注册账号', profile: '个人资料', settings: '设置' }
@@ -98,16 +94,8 @@ const settingItems = [
   { title: '隐私政策', status: '文案待发布', icon: 'clip' },
   { title: '关于我们', status: '信息待配置', icon: 'grid' },
 ]
-const tabs = [
-  { label: '首页', icon: 'home', path: 'home' },
-  { label: '商城', icon: 'bag-muted', path: 'mall' },
-  { label: '视频', icon: 'video-muted', path: 'video' },
-  { label: '任务', icon: 'task-muted', path: 'tasks' },
-  { label: '我的', icon: 'user-muted', path: 'mine' },
-]
-
 function back() {
-  uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/mine/index' }) })
+  uni.navigateBack({ fail: () => openTabPage('/pages/mine/index') })
 }
 
 async function refreshProfile() {
@@ -146,7 +134,7 @@ async function submitAccount() {
     await consumerApi.auth.me()
     accountMessage.value = '登录成功。'
     uni.showToast({ title: '登录成功', icon: 'success' })
-    uni.reLaunch({ url: '/pages/mine/index' })
+    openTabPage('/pages/mine/index')
   } catch (error) {
     accountMessage.value = error?.message || '登录失败，请稍后重试。'
   } finally {
@@ -154,16 +142,11 @@ async function submitAccount() {
   }
 }
 
-function selectTab(tab) {
-  if (tab.path === 'home') return uni.reLaunch({ url: '/pages/home/index' })
-  uni.redirectTo({ url: '/pages/' + tab.path + '/index' })
-}
-
 onShow(() => { if (props.mode === 'profile') refreshProfile() })
 </script>
 
 <style scoped>
-.screen { height: 100vh; max-width: 600px; margin: 0 auto; padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #f7f6f5; }
+.screen { --or: calc(min(100vw, 600px) / 750); height: 100vh; max-width: 600px; margin: 0 auto; padding-bottom: calc(var(--or) * 113 + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #f7f6f5; }
 .safe-top { padding-top: env(safe-area-inset-top, 0px); }
 .top { height: calc(56px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; color: #fff; background: var(--brand); box-sizing: border-box; }
 .top-icon { width: 48px; height: 48px; display: grid; place-items: center; }
@@ -205,10 +188,6 @@ onShow(() => { if (props.mode === 'profile') refreshProfile() })
 .setting-status { margin-top: 4px; color: #595959; font-size: 13px; }
 .logout { margin-top: 10px; border-bottom: 0; border-radius: 10px; background: #f1f0ef; }
 .disabled-row .row-title, .disabled-row .setting-status { color: #777; }
-.tab-region { position: fixed; z-index: 3; right: 0; bottom: 0; left: 0; padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid #e4e0de; background: #fff; }
-.tabs { display: grid; max-width: 600px; margin: 0 auto; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tab { min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 0; color: #595959; font-size: 12px; }
-.tab.current { color: var(--brand); font-weight: 700; }
 @media (max-width: 360px) {
   .page-scroll { padding: 10px; }
   .account-card { padding: 10px; }

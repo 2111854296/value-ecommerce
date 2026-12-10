@@ -1,0 +1,426 @@
+.ov-page {
+  --or: calc(min(100vw, 600px) / 750);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f7f6f5;
+  color: #222222;
+  box-sizing: border-box;
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+.ov-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+  text-align: left;
+}
+
+.ov-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+.ov-chrome {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #bb1d1d 0%, #c92120 100%);
+  color: #fff;
+}
+
+.ov-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--or) * 112);
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--or) * 8)
+    calc(var(--or) * 20)
+    calc(var(--or) * 8);
+  box-sizing: border-box;
+}
+
+.ov-nav-btn,
+.ov-nav-spacer {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ov-nav-icon {
+  width: calc(var(--or) * 48);
+  height: calc(var(--or) * 48);
+  display: block;
+}
+
+.ov-nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: calc(var(--or) * 40);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ov-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 24);
+  box-sizing: border-box;
+}
+
+.ov-note {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--or) * 12);
+  min-height: calc(var(--or) * 94);
+  padding: calc(var(--or) * 24);
+  border-radius: calc(var(--or) * 18);
+  background: #fff0ea;
+  box-sizing: border-box;
+}
+
+.ov-note-icon {
+  width: calc(var(--or) * 32);
+  height: calc(var(--or) * 32);
+  margin-top: calc(var(--or) * 2);
+  flex-shrink: 0;
+  display: block;
+}
+
+.ov-note-text {
+  flex: 1;
+  font-size: calc(var(--or) * 27);
+  line-height: 1.45;
+  color: #595959;
+}
+
+.ov-none {
+  margin-top: calc(var(--or) * 24);
+  min-height: calc(var(--or) * 112);
+  padding: 0 calc(var(--or) * 28);
+  border-radius: calc(var(--or) * 24);
+  background: #ffffff;
+  border: calc(var(--or) * 2) solid #e4e0de;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--or) * 16);
+  box-sizing: border-box;
+}
+
+.ov-none.is-selected {
+  border-color: #c5221f;
+}
+
+.ov-none-label {
+  font-size: calc(var(--or) * 32);
+  font-weight: 600;
+  color: #222222;
+}
+
+.ov-radio {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ov-radio-icon {
+  width: calc(var(--or) * 44);
+  height: calc(var(--or) * 44);
+  display: block;
+}
+
+.ov-section {
+  margin-top: calc(var(--or) * 40);
+}
+
+.ov-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--or) * 16);
+  margin-bottom: calc(var(--or) * 20);
+}
+
+.ov-section-title {
+  font-size: calc(var(--or) * 32);
+  font-weight: 600;
+  color: #222222;
+}
+
+.ov-section-badge {
+  font-size: calc(var(--or) * 24);
+  color: #777777;
+}
+
+.ov-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: calc(var(--or) * 224);
+  margin-bottom: calc(var(--or) * 24);
+  border-radius: calc(var(--or) * 24);
+  border: calc(var(--or) * 2) solid #e4e0de;
+  background: #ffffff;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ov-card.is-selected {
+  border-color: #c5221f;
+}
+
+.ov-card.is-disabled {
+  pointer-events: none;
+}
+
+.ov-amount {
+  position: relative;
+  width: calc(var(--or) * 188);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--or) * 6);
+  background: #fff0ea;
+  color: #c5221f;
+  box-sizing: border-box;
+}
+
+.ov-card.is-disabled .ov-amount {
+  background: #f0efee;
+  color: #595959;
+}
+
+.ov-amount::before,
+.ov-amount::after {
+  content: '';
+  position: absolute;
+  right: calc(var(--or) * -10);
+  width: calc(var(--or) * 20);
+  height: calc(var(--or) * 20);
+  border-radius: 50%;
+  background: #f7f6f5;
+  z-index: 2;
+}
+
+.ov-amount::before {
+  top: calc(var(--or) * -10);
+}
+
+.ov-amount::after {
+  bottom: calc(var(--or) * -10);
+}
+
+.ov-perforation {
+  position: absolute;
+  top: calc(var(--or) * 16);
+  bottom: calc(var(--or) * 16);
+  right: 0;
+  width: 0;
+  border-right: calc(var(--or) * 2) dashed #e8d6d0;
+  z-index: 1;
+}
+
+.ov-card.is-disabled .ov-perforation {
+  border-right-color: #d9d7d5;
+}
+
+.ov-face {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--or) * 2);
+}
+
+.ov-face-currency {
+  font-size: calc(var(--or) * 32);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ov-face-value {
+  font-size: calc(var(--or) * 58);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ov-face-label {
+  font-size: calc(var(--or) * 26);
+  line-height: 1.2;
+}
+
+.ov-copy {
+  flex: 1;
+  min-width: 0;
+  padding: calc(var(--or) * 24) calc(var(--or) * 12) calc(var(--or) * 24) calc(var(--or) * 24);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--or) * 10);
+  box-sizing: border-box;
+}
+
+.ov-card-title {
+  font-size: calc(var(--or) * 32);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #222222;
+  overflow-wrap: anywhere;
+}
+
+.ov-card.is-disabled .ov-card-title {
+  color: #595959;
+}
+
+.ov-card-meta {
+  font-size: calc(var(--or) * 27);
+  line-height: 1.4;
+  color: #595959;
+  overflow-wrap: anywhere;
+}
+
+.ov-card-expiry {
+  font-size: calc(var(--or) * 25);
+  line-height: 1.35;
+  color: #777777;
+}
+
+.ov-card-reason {
+  font-size: calc(var(--or) * 27);
+  line-height: 1.4;
+  color: #595959;
+  overflow-wrap: anywhere;
+}
+
+.ov-card-radio {
+  align-self: center;
+  margin-right: calc(var(--or) * 12);
+}
+
+.ov-empty {
+  margin-top: calc(var(--or) * 24);
+  padding: calc(var(--or) * 48) calc(var(--or) * 32);
+  border-radius: calc(var(--or) * 24);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.ov-empty-icon {
+  width: calc(var(--or) * 96);
+  height: calc(var(--or) * 96);
+  display: block;
+}
+
+.ov-empty-title {
+  margin-top: calc(var(--or) * 24);
+  font-size: calc(var(--or) * 32);
+  font-weight: 600;
+  color: #222222;
+}
+
+.ov-empty-line {
+  margin-top: calc(var(--or) * 12);
+  font-size: calc(var(--or) * 27);
+  line-height: 1.45;
+  color: #595959;
+}
+
+.ov-state {
+  margin-top: calc(var(--or) * 24);
+  padding: calc(var(--or) * 36) calc(var(--or) * 28);
+  border-radius: calc(var(--or) * 24);
+  background: #ffffff;
+  color: #595959;
+  font-size: calc(var(--or) * 28);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--or) * 16);
+}
+
+.ov-retry {
+  min-height: 48px;
+  padding: 0 calc(var(--or) * 28);
+  border-radius: calc(var(--or) * 36);
+  background: #c5221f;
+  color: #ffffff;
+  font-size: calc(var(--or) * 28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+}
+
+.ov-footer {
+  flex-shrink: 0;
+  background: #ffffff;
+  border-top: calc(var(--or) * 2) solid #e4e0de;
+  padding:
+    calc(var(--or) * 20)
+    calc(var(--or) * 32)
+    calc(var(--or) * 20 + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
+
+.ov-estimate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--or) * 16);
+  margin-bottom: calc(var(--or) * 16);
+}
+
+.ov-estimate-label {
+  font-size: calc(var(--or) * 28);
+  color: #595959;
+}
+
+.ov-estimate-value {
+  font-size: calc(var(--or) * 32);
+  font-weight: 600;
+  color: #c5221f;
+}
+
+.ov-confirm {
+  width: 100%;
+  min-height: calc(var(--or) * 100);
+  height: calc(var(--or) * 100);
+  border-radius: calc(var(--or) * 50);
+  background: #c5221f;
+  color: #ffffff;
+  font-size: calc(var(--or) * 34);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ov-confirm.is-disabled {
+  background: #e4e0de;
+  color: #595959;
+  pointer-events: none;
+}

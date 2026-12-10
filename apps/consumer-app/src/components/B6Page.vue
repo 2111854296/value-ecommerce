@@ -55,43 +55,26 @@
       </template>
     </scroll-view>
 
-    <view class="tab-region">
-      <view class="tabs">
-        <HomeButton v-for="tab in tabs" :key="tab.label" :aria-current="tab.label === '首页' ? 'page' : undefined" :class="['tab', { current: tab.label === '首页' }]" @click="selectTab(tab)">
-          <HomeIcon :name="tab.icon" /><text>{{ tab.label }}</text>
-        </HomeButton>
-      </view>
-    </view>
+    <AppTabBar current="home" />
   </view>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import AppTabBar from './AppTabBar.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 
 const props = defineProps({ mode: { type: String, required: true } })
 const isReward = computed(() => props.mode === 'reward')
-const tabs = [
-  { label: '首页', icon: 'home', path: 'home' },
-  { label: '商城', icon: 'bag-muted', path: 'mall' },
-  { label: '视频', icon: 'video-muted', path: 'video' },
-  { label: '任务', icon: 'task-muted', path: 'tasks' },
-  { label: '我的', icon: 'user-muted', path: 'mine' },
-]
 
 function back() {
   uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/home/index' }) })
 }
-
-function selectTab(tab) {
-  if (tab.path === 'home') return uni.reLaunch({ url: '/pages/home/index' })
-  uni.redirectTo({ url: '/pages/' + tab.path + '/index' })
-}
 </script>
 
 <style scoped>
-.screen { height: 100vh; max-width: 600px; margin: 0 auto; padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #f7f6f5; }
+.screen { --or: calc(min(100vw, 600px) / 750); height: 100vh; max-width: 600px; margin: 0 auto; padding-bottom: calc(var(--or) * 113 + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #f7f6f5; }
 .safe-top { padding-top: env(safe-area-inset-top, 0px); }
 .top { height: calc(56px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0; color: #fff; background: var(--brand); box-sizing: border-box; }
 .top-icon { width: 48px; height: 48px; display: grid; place-items: center; }
@@ -123,10 +106,6 @@ function selectTab(tab) {
 .payment-info { margin-top: 12px; }
 .payment-info .info-row { min-height: 58px; font-size: 14px; }
 .transaction-note { justify-content: center; margin-top: 2px; background: transparent; }
-.tab-region { position: fixed; z-index: 3; right: 0; bottom: 0; left: 0; padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid #e4e0de; background: #fff; }
-.tabs { display: grid; max-width: 600px; margin: 0 auto; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tab { min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 0; color: #595959; font-size: 12px; }
-.tab.current { color: var(--brand); font-weight: 700; }
 @media (max-width: 360px) {
   .page-scroll { padding: 10px; }
   .video-preview { min-height: 210px; }

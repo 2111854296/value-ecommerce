@@ -1,4 +1,7 @@
-<template><ValuePage mode="rules" /></template>
+<template>
+  <ContributionRulesPage />
+</template>
+
 <script setup>
-import ValuePage from "../../components/ValuePage.vue"
+import ContributionRulesPage from '../../components/ContributionRulesPage.vue'
 </script>

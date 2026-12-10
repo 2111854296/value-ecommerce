@@ -1,4 +1,7 @@
-<template><B6Page mode="reward" /></template>
+<template>
+  <RewardVideoPage />
+</template>
+
 <script setup>
-import B6Page from '../../components/B6Page.vue'
+import RewardVideoPage from '../../components/RewardVideoPage.vue'
 </script>

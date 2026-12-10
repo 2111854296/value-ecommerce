@@ -1,4 +1,7 @@
-<template><CommercePage mode="search" /></template>
+<template>
+  <SearchPage />
+</template>
+
 <script setup>
-import CommercePage from "../../components/CommercePage.vue"
+import SearchPage from '../../components/SearchPage.vue'
 </script>

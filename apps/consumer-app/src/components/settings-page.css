@@ -1,0 +1,195 @@
+.st-page {
+  --or: calc(min(100vw, 600px) / 750);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f6f3f3;
+  color: #202020;
+  box-sizing: border-box;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.st-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+  text-align: left;
+}
+
+.st-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+.st-chrome {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #e81519 0%, #f02727 100%);
+  color: #fff;
+  border-radius: 0 0 calc(var(--or) * 28) calc(var(--or) * 28);
+}
+
+.st-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--or) * 120);
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--or) * 8)
+    calc(var(--or) * 16)
+    calc(var(--or) * 8);
+  box-sizing: border-box;
+}
+
+.st-nav-btn,
+.st-nav-spacer {
+  width: calc(var(--or) * 96);
+  height: calc(var(--or) * 96);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-nav-icon {
+  width: calc(var(--or) * 52);
+  height: calc(var(--or) * 52);
+}
+
+.st-nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: calc(var(--or) * 48);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.st-scroll {
+  flex: 1;
+  min-height: 0;
+  height: 0;
+  background: #f6f3f3;
+}
+
+.st-body {
+  box-sizing: border-box;
+  padding: calc(var(--or) * 42) calc(var(--or) * 26) calc(var(--or) * 32);
+  border-radius: calc(var(--or) * 28) calc(var(--or) * 28) 0 0;
+}
+
+.st-card {
+  padding: 0 calc(var(--or) * 32);
+  border-radius: calc(var(--or) * 30);
+  background: #fff;
+  box-shadow: 0 calc(var(--or) * 6) calc(var(--or) * 20) rgba(0, 0, 0, 0.025);
+}
+
+.st-row,
+.st-logout {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 30);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.st-row {
+  min-height: calc(var(--or) * 168);
+  padding: calc(var(--or) * 20) 0;
+  border-bottom: calc(var(--or) * 1) solid #eee;
+}
+
+.st-row:last-child {
+  border-bottom: 0;
+}
+
+.st-icon-wrap {
+  width: calc(var(--or) * 106);
+  height: calc(var(--or) * 106);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--or) * 22);
+  background: linear-gradient(135deg, #fff4f1, #fbe7e5);
+}
+
+.st-icon {
+  width: calc(var(--or) * 64);
+  height: calc(var(--or) * 64);
+  display: block;
+}
+
+.st-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.st-title {
+  display: block;
+  color: #171717;
+  font-size: calc(var(--or) * 38);
+  line-height: calc(var(--or) * 54);
+  font-weight: 600;
+}
+
+.st-subtitle {
+  display: block;
+  margin-top: calc(var(--or) * 2);
+  color: #666;
+  font-size: calc(var(--or) * 34);
+  line-height: calc(var(--or) * 48);
+}
+
+.st-chevron {
+  width: calc(var(--or) * 32);
+  height: calc(var(--or) * 32);
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.st-logout {
+  min-height: calc(var(--or) * 162);
+  margin-top: calc(var(--or) * 46);
+  padding: calc(var(--or) * 20) calc(var(--or) * 32);
+  border-radius: calc(var(--or) * 28);
+  background: #fff;
+  box-shadow: 0 calc(var(--or) * 6) calc(var(--or) * 20) rgba(0, 0, 0, 0.025);
+}
+
+.st-logout.is-disabled,
+.st-logout[disabled] {
+  background: #e6e4e4 !important;
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+.st-logout.is-disabled .st-icon-wrap,
+.st-logout[disabled] .st-icon-wrap {
+  background: #e0dede;
+}
+
+.st-logout.is-disabled .st-title,
+.st-logout.is-disabled .st-subtitle,
+.st-logout[disabled] .st-title,
+.st-logout[disabled] .st-subtitle {
+  color: #666;
+}
+
+@media (max-width: 360px) {
+  .st-title {
+    font-size: calc(var(--or) * 34);
+    line-height: calc(var(--or) * 48);
+  }
+
+  .st-subtitle {
+    font-size: calc(var(--or) * 30);
+    line-height: calc(var(--or) * 42);
+  }
+}
