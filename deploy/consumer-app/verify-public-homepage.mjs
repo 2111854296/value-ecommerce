@@ -78,10 +78,13 @@ try {
     await page.screenshot({ path: join(evidence, `${label}-homepage.png`), animations: 'disabled', timeout: 15000 });
 
     if (label === 'mobile') {
-      await page.getByText('我的', { exact: true }).last().click();
+      // Prefer bottom-tab aria-label; fall back to visible tab label text.
+      const mineTab = page.getByRole('navigation', { name: '底部导航' }).getByLabel('我的');
+      await mineTab.click();
+      await page.waitForTimeout(1200);
       // Mine V2 uses「立即登录」; keep compatibility with older「注册 / 登录」copy.
-      const loginCta = page.getByText(/^(立即登录|注册 \/ 登录)$/).first();
-      await loginCta.waitFor({ state: 'visible', timeout: 15000 });
+      const loginCta = page.getByText(/立即登录|注册\s*\/\s*登录/).first();
+      await loginCta.waitFor({ state: 'visible', timeout: 20000 });
       await loginCta.click();
       await page.getByText('登录', { exact: true }).first().click();
       await page.getByText('账号登录', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });

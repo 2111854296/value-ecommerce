@@ -29,7 +29,24 @@ try {
       const rect=e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height}}
       const size=e=>getComputedStyle(e).fontSize
       const category=one('.categories'), selected=one('.category.selected')
-      return {width:innerWidth,documentWidth:document.documentElement.scrollWidth,features:all('.feature').map(e=>({text:e.textContent.trim(),font:size(e),...rect(e)})),categories:all('.category').map(e=>({text:e.textContent.trim(),font:size(e),weight:getComputedStyle(e).fontWeight})),selected:!!selected,scrollWidth:category.scrollWidth,clientWidth:category.clientWidth,overflow:getComputedStyle(category).overflowX,local:all('.local-card').length,gift:rect(one('.gift-banner')),banner:rect(one('.promotion')),tab:rect(one('.tab-region')),images:all('.banner-art,.feature-art,.local-art,.gift-art').map(e=>({class:e.className,...rect(e)}))}
+      const tabEl = one('.bottom-tab-bar') || one('.tab-region')
+      const giftEl = one('.gift-banner')
+      const bannerEl = one('.promotion')
+      return {
+        width: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        features: all('.feature').map(e => ({ text: e.textContent.trim(), font: size(e), ...rect(e) })),
+        categories: all('.category').map(e => ({ text: e.textContent.trim(), font: size(e), weight: getComputedStyle(e).fontWeight })),
+        selected: !!selected,
+        scrollWidth: category?.scrollWidth || 0,
+        clientWidth: category?.clientWidth || 0,
+        overflow: category ? getComputedStyle(category).overflowX : '',
+        local: all('.local-card').length,
+        gift: giftEl ? rect(giftEl) : { w: 0, h: 0 },
+        banner: bannerEl ? rect(bannerEl) : { w: 0, h: 0 },
+        tab: tabEl ? rect(tabEl) : { w: 0, h: 0 },
+        images: all('.banner-art,.feature-art,.local-art,.gift-art').map(e => ({ class: e.className, ...rect(e) })),
+      }
     })
     assert.equal(layout.features.length,5)
     assert.equal(layout.local,3)
@@ -41,6 +58,7 @@ try {
     assert.ok(['auto','scroll'].includes(layout.overflow))
     assert.ok(layout.images.length>=10,'missing reference artwork elements')
     assert.ok(layout.gift.w>0&&layout.gift.h>0&&layout.banner.w>0&&layout.banner.h>0)
+    assert.ok(layout.tab.w>0&&layout.tab.h>0,'bottom tab bar missing')
     assert.deepEqual(errors,[])
     results.push(layout)
     await page.screenshot({path:join(evidence,width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
