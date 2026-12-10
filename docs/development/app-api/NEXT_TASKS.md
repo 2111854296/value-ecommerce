@@ -1,5 +1,13 @@
 # C 线路开发任务清单（Codex 执行）
 
+## 2026-12-10 后端独立推进：订单筛选与 fixture 安全门禁
+- 9cda4c2 [Run 48519539212](https://github.com/2111854296/value-ecommerce/actions/runs/48519539212) API Job 149058346824 成功；日志 5健康+5支付+6默认关闭+75启用态=91真实HTTP；OpenAPI及存储不变量通过。前端独立由 Cursor 负责，不阻止 C 后端开发。
+- A HEAD 77b2abc8c3d501f431a5d037370f1cae2589b4e3；商品公开 issue #1 仍 open、0评论，继续阻塞真实目录。
+- 本批候选：订单 status 精确存储状态过滤（不定义新业务状态），date_from/date_to 数据库日历含首尾，sort newest/oldest 同时按时间和内部ID稳定排序；参数严格校验、COUNT 同一过滤条件、本人归属。未实现跨请求一致性或日期时区转换。
+- 18 条商品/分类/视频/点餐/本地生活/购物车 fixture 路由统一503 CAPABILITY_DISABLED，保留旧控制器仅作为代码参考，不允许公网路由执行。正式数据源与权限规则待 A；Cursor 应展示不可用状态而非成功。OpenAPI 和真实 HTTP 回归同步，CI待验。未修改前端、数据库或部署。
+- 接续：检查本批 API Job；优先核实 A 的私信、收藏等真实模型及贡献值单位公开规则，不能将内部技术单位冒充用户余额。
+
+
 ## 2026-12-10 C-05 / C-04 安全及分页接续
 - 支付安全关闭提交 7a6c4ee，测试提交 3238668；Run [48518300069](https://github.com/2111854296/value-ecommerce/actions/runs/48518300069)，API Job 149054068337 成功：原健康5、默认关闭6、启用态65及新增支付5请求；APP Job 149054067804 失败 category and feature fonts differ，交 Cursor，不降低门禁。
 - 发现 7a6c4ee 自动触发 API Route Deploy [48518243310](https://github.com/2111854296/value-ecommerce/actions/runs/48518243310)，公网 Job 149054175356 成功，日志称认证仍关闭、商品仍缺失；此前未发现该独立发布入口。eba3bad 将其改为手动触发，b0f503a 已移除 CI 自动首页发布。未授权进一步生产操作。

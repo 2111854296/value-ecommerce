@@ -515,7 +515,7 @@
       "get": {
         "operationId": "listConsumerOrders",
         "summary": "List orders owned by the authenticated consumer",
-        "description": "Database-backed page of the authenticated consumer's orders, ordered by created_at and id descending. No order state changes. Counts can change between requests.",
+        "description": "Database-backed owned orders; optional exact stored status, inclusive database-calendar date range, stable created_at/id ordering. No state mapping or writes. Counts may change across requests.",
         "security": [
           {
             "consumerBearer": []
@@ -573,6 +573,45 @@
               "minimum": 1,
               "maximum": 100,
               "default": 100
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,23}$"
+            },
+            "description": "Exact stored status; unknown well-formed status returns empty results."
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive date in the database calendar (no timezone conversion)."
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive date in the database calendar (no timezone conversion)."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ],
+              "default": "newest"
             }
           }
         ]
@@ -673,6 +712,308 @@
         "operationId": "disabledPaymentAttempt",
         "summary": "Payment capability disabled",
         "description": "Always rejects with CAPABILITY_DISABLED; no payment, state change or synthetic success.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/products": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_products",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/products/{id}": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_products__id",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/categories": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_categories",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/videos": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_videos",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/videos/{id}/products": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_videos__id_products",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/videos/{id}": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_videos__id",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/food/categories": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_food_categories",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/food/stores": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_food_stores",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/food/menu/{id}": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_food_menu__id",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/local-life/categories": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_local_life_categories",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/local-life/services": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_local_life_services",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/cart": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_cart",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/cart/items/{id}": {
+      "patch": {
+        "operationId": "disabledpatchapi_app_v1_cart_items__id",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "disableddeleteapi_app_v1_cart_items__id",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/cart/stores/{store_id}/select": {
+      "post": {
+        "operationId": "disabledpostapi_app_v1_cart_stores__store_id_select",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "store_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/cart/select-all": {
+      "post": {
+        "operationId": "disabledpostapi_app_v1_cart_select_all",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/cart/selected": {
+      "delete": {
+        "operationId": "disableddeleteapi_app_v1_cart_selected",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/cart/checkout-preview": {
+      "post": {
+        "operationId": "disabledpostapi_app_v1_cart_checkout_preview",
+        "summary": "Unapproved capability disabled",
+        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
         "security": [],
         "responses": {
           "503": {

@@ -75,4 +75,16 @@ for method, suffix in (("GET", "/payments/preview?order_id=fixture-pay-success")
         assert response.headers.get("Cache-Control") == "no-store"
         assert body == {"code": "CAPABILITY_DISABLED", "message": "CAPABILITY_DISABLED"}, (suffix, body)
 print("C-05 payment fail-closed HTTP assertions passed (5 requests)")
+for method, path in (("GET", "/api/app/v1/products"), ("GET", "/api/app/v1/products/fixture-test"), ("GET", "/api/app/v1/categories"), ("GET", "/api/app/v1/videos"), ("GET", "/api/app/v1/videos/fixture-test/products"), ("GET", "/api/app/v1/videos/fixture-test"), ("GET", "/api/app/v1/food/categories"), ("GET", "/api/app/v1/food/stores"), ("GET", "/api/app/v1/food/menu/fixture-test"), ("GET", "/api/app/v1/local-life/categories"), ("GET", "/api/app/v1/local-life/services"), ("GET", "/api/app/v1/cart"), ("PATCH", "/api/app/v1/cart/items/fixture-test"), ("DELETE", "/api/app/v1/cart/items/fixture-test"), ("POST", "/api/app/v1/cart/stores/fixture-test/select"), ("POST", "/api/app/v1/cart/select-all"), ("DELETE", "/api/app/v1/cart/selected"), ("POST", "/api/app/v1/cart/checkout-preview")):
+    req = urllib.request.Request(base + path, data=b'{}' if method in ("POST", "PATCH") else None, method=method, headers={"Content-Type": "application/json"})
+    try:
+        response = urllib.request.urlopen(req, timeout=5)
+    except urllib.error.HTTPError as error:
+        response = error
+    with response:
+        body = json.loads(response.read())
+        assert response.status == 503, (path, response.status, body)
+        assert response.headers.get("Cache-Control") == "no-store"
+        assert body == {"code": "CAPABILITY_DISABLED", "message": "CAPABILITY_DISABLED"}, (path, body)
+print("C fixture public-route fail-closed HTTP assertions passed (18 requests)")
 PY

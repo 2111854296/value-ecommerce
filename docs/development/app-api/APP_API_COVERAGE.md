@@ -1,4 +1,13 @@
 # APP API 覆盖清单（2026-12-10 初版）
+
+## 2026-12-10 后端独立推进：订单筛选与 fixture 安全门禁
+- 9cda4c2 [Run 48519539212](https://github.com/2111854296/value-ecommerce/actions/runs/48519539212) API Job 149058346824 成功；日志 5健康+5支付+6默认关闭+75启用态=91真实HTTP；OpenAPI及存储不变量通过。前端独立由 Cursor 负责，不阻止 C 后端开发。
+- A HEAD 77b2abc8c3d501f431a5d037370f1cae2589b4e3；商品公开 issue #1 仍 open、0评论，继续阻塞真实目录。
+- 本批候选：订单 status 精确存储状态过滤（不定义新业务状态），date_from/date_to 数据库日历含首尾，sort newest/oldest 同时按时间和内部ID稳定排序；参数严格校验、COUNT 同一过滤条件、本人归属。未实现跨请求一致性或日期时区转换。
+- 18 条商品/分类/视频/点餐/本地生活/购物车 fixture 路由统一503 CAPABILITY_DISABLED，保留旧控制器仅作为代码参考，不允许公网路由执行。正式数据源与权限规则待 A；Cursor 应展示不可用状态而非成功。OpenAPI 和真实 HTTP 回归同步，CI待验。未修改前端、数据库或部署。
+- 接续：检查本批 API Job；优先核实 A 的私信、收藏等真实模型及贡献值单位公开规则，不能将内部技术单位冒充用户余额。
+
+本批更新：下表既有 F/B 行的所有公开路由改为 D/B（安全关闭）；历史 fixture 源码仍在。订单筛选参数已实现，待本批CI。
 基于 C 实际路由及源码核验；不把 UI fixture 或设计图当真实 API。前缀 /api/app/v1。正式已实现接口参数/字段见 [OpenAPI](../../../services/backend/contracts/consumer-app.openapi.json)。下表是初步覆盖，未实现项仅为需求，不能据此调用；A 最新模型和每页字段仍需逐项核实。
 状态：R=真实实现（隔离测试，不代表生产可用）；F=fixture 非正式；M=缺路由；B=依赖业务/A；D=安全关闭。
 | 页面/编号 | 方法及路径（相对前缀） | 数据/权限/分页/缺口 | 状态 |

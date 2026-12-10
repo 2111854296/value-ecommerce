@@ -84,6 +84,17 @@ assert second_page["total"] == 1 and second_page["page"] == 2 and second_page["i
 for invalid in ("page=0", "page=-1", "page=1000001", "page_size=101", "page_size=0", "page%5B%5D=1", "page=1.5"):
     expect(orders + "?" + invalid, 422, "INVALID_REQUEST", token=owner_token)
 assert expect(orders + "?page=1&page_size=1", 200, token=other_token)["data"]["total"] == 1
+assert expect(orders + "?status=reserved", 200, token=owner_token)["data"]["total"] == 1
+assert expect(orders + "?status=draft", 200, token=owner_token)["data"]["total"] == 0
+assert expect(orders + "?status=reserved", 200, token=other_token)["data"]["total"] == 0
+assert expect(orders + "?status=draft", 200, token=other_token)["data"]["total"] == 1
+order_day = owner_orders["items"][0]["created_at"][:10]
+assert expect(orders + "?date_from=" + order_day + "&date_to=" + order_day, 200, token=owner_token)["data"]["total"] == 1
+assert expect(orders + "?date_to=2000-01-01", 200, token=owner_token)["data"]["total"] == 0
+assert expect(orders + "?sort=oldest", 200, token=owner_token)["data"]["items"] == owner_orders["items"]
+for invalid in ("sort=random", "status=reserved%27", "status%5B%5D=draft", "date_from=2026-02-30", "date_from=2026-12-02&date_to=2026-12-01", "date_to%5B%5D=2026-12-10"):
+    expect(orders + "?" + invalid, 422, "INVALID_REQUEST", token=owner_token)
+
 
 assert expect(orders, 200, token=other_token)["data"]["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000002"
 owned_detail = expect(orders + "/70000000-0000-4000-8000-000000000001", 200, token=owner_token)["data"]["record"]

@@ -36,12 +36,23 @@ final class ConsumerOrderService
     public static function listing(Request $request): Response
     {
         $params = $request->get(false);
-        if (trim((string) $request->getContent()) !== '' || array_diff(array_keys($params), ['page', 'page_size']) !== []) {
+        if (trim((string) $request->getContent()) !== '' || array_diff(array_keys($params), ['page', 'page_size', 'status', 'date_from', 'date_to', 'sort']) !== []) {
             return self::error('INVALID_REQUEST', 422);
         }
         $page = self::positiveInt($params['page'] ?? '1', 1000000);
         $size = self::positiveInt($params['page_size'] ?? '100', 100);
         if ($page === null || $size === null) {
+            return self::error('INVALID_REQUEST', 422);
+        }
+        $status = $params['status'] ?? null;
+        $from = $params['date_from'] ?? null;
+        $to = $params['date_to'] ?? null;
+        $sort = $params['sort'] ?? 'newest';
+        if (($status !== null && (!is_string($status) || !preg_match('/^[a-z][a-z0-9_]{0,23}$/D', $status)))
+            || ($from !== null && !self::validDate($from))
+            || ($to !== null && !self::validDate($to))
+            || ($from !== null && $to !== null && $from > $to)
+            || !in_array($sort, ['newest', 'oldest'], true)) {
             return self::error('INVALID_REQUEST', 422);
         }
         $context = ConsumerAuthService::consumerContext($request);
@@ -53,11 +64,25 @@ final class ConsumerOrderService
             $userId = $context['session']['user_id'];
             $offset = ($page - 1) * $size;
             $scope = ' FROM orders o JOIN merchants m ON m.id=o.merchant_id JOIN stores st ON st.merchant_id=o.merchant_id AND st.id=o.store_id WHERE o.buyer_id=CAST(? AS UNSIGNED)';
+            $bindings = [$userId];
+            if ($status !== null) {
+                $scope .= ' AND o.status = ?';
+                $bindings[] = $status;
+            }
+            if ($from !== null) {
+                $scope .= ' AND o.created_at >= ?';
+                $bindings[] = $from . ' 00:00:00';
+            }
+            if ($to !== null) {
+                $scope .= ' AND o.created_at <= ?';
+                $bindings[] = $to . ' 23:59:59';
+            }
+            $direction = $sort === 'oldest' ? 'ASC' : 'DESC';
             $count = $db->prepare('SELECT COUNT(*)' . $scope);
-            $count->execute([$userId]);
+            $count->execute($bindings);
             $total = (int) $count->fetchColumn();
-            $query = $db->prepare('SELECT CAST(o.public_id AS CHAR) AS public_id,o.status,CAST(o.total_amount AS CHAR) AS total_amount,o.created_at,m.name AS merchant_name,st.name AS store_name,CAST((SELECT COUNT(*) FROM order_items oi WHERE oi.merchant_id=o.merchant_id AND oi.order_id=o.id) AS CHAR) AS item_count' . $scope . ' ORDER BY o.created_at DESC,o.id DESC LIMIT ' . $size . ' OFFSET ' . $offset);
-            $query->execute([$userId]);
+            $query = $db->prepare('SELECT CAST(o.public_id AS CHAR) AS public_id,o.status,CAST(o.total_amount AS CHAR) AS total_amount,o.created_at,m.name AS merchant_name,st.name AS store_name,CAST((SELECT COUNT(*) FROM order_items oi WHERE oi.merchant_id=o.merchant_id AND oi.order_id=o.id) AS CHAR) AS item_count' . $scope . ' ORDER BY o.created_at ' . $direction . ',o.id ' . $direction . ' LIMIT ' . $size . ' OFFSET ' . $offset);
+            $query->execute($bindings);
             return self::response(['data' => [
                 'items' => $query->fetchAll(),
                 'page' => $page,
@@ -68,6 +93,14 @@ final class ConsumerOrderService
         } catch (\Throwable) {
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
+    }
+
+    private static function validDate(mixed $value): bool
+    {
+        if (!is_string($value) || !preg_match('/^([1-9][0-9]{3})-([0-9]{2})-([0-9]{2})$/D', $value, $parts)) {
+            return false;
+        }
+        return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }
 
     private static function positiveInt(mixed $value, int $max): ?int
