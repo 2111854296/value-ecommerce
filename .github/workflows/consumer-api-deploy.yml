@@ -1,13 +1,6 @@
 name: Consumer API Route Deploy
 on:
   workflow_dispatch:
-  push:
-    branches: ['dev/c-app-api']
-    paths:
-      - '.github/workflows/consumer-api-deploy.yml'
-      - 'deploy/consumer-api/**'
-      - 'services/backend/src/app/consumer/**'
-      - 'services/backend/src/route/consumer.php'
 permissions:
   contents: read
   actions: read
