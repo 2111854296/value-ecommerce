@@ -61,4 +61,18 @@ for path in ("/api/app/v1/not-found", "/api/app/v1/auth/reset-password"):
     assert json.loads(body).get("code") == "NOT_FOUND", (path, body)
 
 print(f"C-01A HTTP contract assertions passed ({http_requests} requests): C health, query validation, error/cache contract, unchanged A health, unknown C paths fail closed")
+# Unapproved payment capabilities must never report a synthetic success.
+for method, suffix in (("GET", "/payments/preview?order_id=fixture-pay-success"), ("GET", "/payments/result?status=success"), ("GET", "/payments/result?order_id=fixture-pay-success"), ("POST", "/payments/select-method"), ("POST", "/payments/attempt")):
+    payload = json.dumps({"order_id": "fixture-pay-success", "method_id": "wechat", "action": "pay"}).encode() if method == "POST" else None
+    req = urllib.request.Request(base + "/api/app/v1" + suffix, data=payload, method=method, headers={"Content-Type": "application/json"})
+    try:
+        response = urllib.request.urlopen(req, timeout=5)
+    except urllib.error.HTTPError as error:
+        response = error
+    with response:
+        body = json.loads(response.read())
+        assert response.status == 503, (suffix, response.status, body)
+        assert response.headers.get("Cache-Control") == "no-store"
+        assert body == {"code": "CAPABILITY_DISABLED", "message": "CAPABILITY_DISABLED"}, (suffix, body)
+print("C-05 payment fail-closed HTTP assertions passed (5 requests)")
 PY
