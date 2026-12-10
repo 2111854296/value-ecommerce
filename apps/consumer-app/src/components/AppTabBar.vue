@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
@@ -52,6 +53,13 @@ let iconExt = 'svg'
 iconExt = 'png'
 // #endif
 
+onMounted(() => {
+  // pages.json 已 custom:true；H5 仍可能残留 uni-tabbar 盖住自定义底栏拦截点击
+  if (typeof uni !== 'undefined' && typeof uni.hideTabBar === 'function') {
+    uni.hideTabBar({ animation: false })
+  }
+})
+
 function iconSrc(tab) {
   const state = tab.key === props.current ? 'active' : 'default'
   return assetUrl(`static/tabbar/${tab.icon}-${state}.${iconExt}`)
@@ -65,6 +73,15 @@ function open(tab) {
 </script>
 
 <style scoped>
+/* H5 custom tabBar 残留节点：隐藏并禁止拦截指针 */
+:global(.uni-tabbar),
+:global(.uni-tabbar-bottom) {
+  display: none !important;
+  height: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* 对齐 docs/tabbar.rpx.css；750 设计基准 */
 .bottom-tab-bar {
   --or: calc(min(100vw, 600px) / 750);
