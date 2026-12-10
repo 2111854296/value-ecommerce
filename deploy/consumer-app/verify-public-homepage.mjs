@@ -85,8 +85,11 @@ try {
       const loginCta = page.getByText(/立即登录|注册\s*\/\s*登录/).first();
       await loginCta.waitFor({ state: 'visible', timeout: 20000 });
       await loginCta.click();
-      await page.getByText('登录', { exact: true }).first().click();
-      await page.getByText('账号登录', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+      // B8-01 AccountPage defaults to register; switch to login tab (no「账号登录」heading).
+      const loginTab = page.getByRole('tab', { name: '登录' });
+      await loginTab.waitFor({ state: 'visible', timeout: 15000 });
+      await loginTab.click();
+      await page.getByText('登录密码', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
       assert.ok(await page.getByLabel('账号', { exact: true }).isVisible());
       assert.ok(await page.getByLabel('密码', { exact: true }).isVisible());
       await page.screenshot({ path: join(evidence, 'mobile-login.png'), animations: 'disabled', timeout: 15000 });
