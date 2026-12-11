@@ -239,6 +239,25 @@ assert expect(notice+"/unread-count", 200, token=other_token)["data"] == {"notif
 assert expect(hist+"/ci-msg-1/read", 200, method="PATCH", token=owner_token)["data"] == mr
 expect(batch_chat+"?user_id=1", 422, "INVALID_REQUEST", method="PATCH", token=owner_token)
 expect(notice+"/read-all", 422, "INVALID_REQUEST", method="PATCH", body={"user_id":1}, token=owner_token)
+contrib = "/api/app/v1/contribution"
+expect(contrib+"/account", 401, "UNAUTHENTICATED")
+acct = expect(contrib+"/account", 200, token=owner_token)["data"]
+assert set(acct) == {"balance_units","revision","created_at"} and acct["balance_units"] == "90" and acct["revision"] == "2"
+assert expect(contrib+"/account", 200, token=other_token)["data"]["balance_units"] == "7"
+expect(contrib+"/account", 404, "NOT_FOUND", token=token_a)
+expect(contrib+"/entries", 404, "NOT_FOUND", token=token_a)
+e1 = expect(contrib+"/entries?page_size=1", 200, token=owner_token)["data"]
+assert e1["total"] == "2" and e1["items"][0]["delta_units"] == "-10"
+assert set(e1["items"][0]) == {"revision","delta_units","before_units","after_units","created_at"}
+assert expect(contrib+"/entries?page=2&page_size=1", 200, token=owner_token)["data"]["items"][0]["delta_units"] == "100"
+assert expect(contrib+"/entries?page=3&page_size=1", 200, token=owner_token)["data"]["items"] == []
+assert expect(contrib+"/entries?sort=oldest", 200, token=owner_token)["data"]["items"][0]["revision"] == "1"
+assert expect(contrib+"/entries?date_from=2026-01-02&date_to=2026-01-02", 200, token=owner_token)["data"]["total"] == "1"
+assert expect(contrib+"/entries", 200, token=other_token)["data"]["total"] == "1"
+expect(contrib+"/rules", 503, "CAPABILITY_DISABLED", token=owner_token)
+expect(contrib+"/account?user_id=1", 422, "INVALID_REQUEST", token=owner_token)
+for bad in ("page=0","page_size=101","sort=bad","date_from=2026-02-30","date_from=2026-02-01&date_to=2026-01-01","account_id=901"):
+    expect(contrib+"/entries?"+bad, 422, "INVALID_REQUEST", token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

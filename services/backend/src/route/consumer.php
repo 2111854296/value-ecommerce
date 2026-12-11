@@ -88,3 +88,8 @@ Route::patch('api/app/v1/chat/sessions/:id/messages/:message_id/read', static fn
 Route::post('api/app/v1/chat/sessions/:id/messages', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'disabled'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
 
 Route::patch('api/app/v1/chat/sessions/:id/read-all', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'read_all_chat'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
+
+require_once dirname(__DIR__) . '/app/consumer/ConsumerContributionController.php';
+Route::get('api/app/v1/contribution/account', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'account'));
+Route::get('api/app/v1/contribution/entries', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'entries'));
+Route::get('api/app/v1/contribution/rules', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'rules'));

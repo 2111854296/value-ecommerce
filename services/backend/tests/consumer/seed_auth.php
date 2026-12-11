@@ -70,3 +70,9 @@ $pdo->exec("INSERT INTO app_private_messages(public_id,conversation_id,sender_us
 
 $pdo->exec("INSERT INTO app_notifications(id,public_id,publisher_user_id,publish_key,title,body_text) SELECT 902,'ci-notice-batch',id,'ci-notice-2','CI batch notice','CI synthetic batch' FROM users WHERE public_id='ci-order-other'");
 $pdo->exec("INSERT INTO app_notification_inbox(user_id,notification_id) SELECT id,902 FROM users WHERE public_id='ci-order-other'");
+
+$pdo->exec("INSERT INTO contribution_accounts(id,user_id,balance_units,revision) SELECT 901,id,90,2 FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO contribution_accounts(id,user_id,balance_units,revision) SELECT 902,id,7,1 FROM users WHERE public_id='ci-order-other'");
+$pdo->exec("INSERT INTO contribution_entries(account_id,revision,event_key,actor_user_id,delta_units,before_units,after_units,created_at) SELECT 901,1,'ci-credit',id,100,0,100,'2026-01-01 00:00:00' FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO contribution_entries(account_id,revision,event_key,actor_user_id,delta_units,before_units,after_units,created_at) SELECT 901,2,'ci-debit',id,-10,100,90,'2026-01-02 00:00:00' FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO contribution_entries(account_id,revision,event_key,actor_user_id,delta_units,before_units,after_units,created_at) SELECT 902,1,'ci-credit',id,7,0,7,'2026-01-01 00:00:00' FROM users WHERE public_id='ci-order-other'");

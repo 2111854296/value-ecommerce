@@ -1,5 +1,11 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
+## 2026-12-11 C09-1 本人贡献值账户及账本候选（正式任务 C-06）
+- 最新实际受测 dec4c243 [Run 48746655964 / Job 149851875945](https://github.com/2111854296/value-ecommerce/actions/runs/48746655964/job/149851875945) 后端254项计数HTTP、OpenAPI及原有库内不变量通过；前端独立Job失败。C07-2 adc8a61b 已验并交付Cursor。
+- 按 FUNCTION_API_MATRIX C-06 及007技术账本契约实现 GET /contribution/account、GET /contribution/entries；仅认证本人且merchant_id为空的账户，缺账户404不虚构余额，所有单位/修订/总数保持十进制字符串；真实分页、日期、排序及事务内一致读取，不暴露内部账户、操作者或事件键。GET /contribution/rules 默认503，未确认公式、单位换算、发放、兑换一律不开放。隔离合成测试及OpenAPI已提交，CI待验。
+- C10代金券仍缺正式券实例与使用明细，不将008草稿意向当到账；后续核实A正式契约及其它独立模块。未修改A、B、前端或生产。
+
+
 ## 2026-12-11 C07-2 FIX1
 - 实际失败基线 6a3cb1c8 [Run 48741363900 / Job 149834153128](https://github.com/2111854296/value-ecommerce/actions/runs/48741363900/job/149834153128)：OpenAPI及前置43项计数HTTP通过，启用态第235行会话批量已读返回503，未完成后续测试。日志未公开SQL异常，推定INSERT SELECT自连接中的ON DUPLICATE KEY UPDATE read_at=read_at存在歧义。
 - 删除冗余ON DUPLICATE子句，保留同actor行锁、成员锁、LEFT JOIN排除已有回执、事务回滚、唯一键约束及全部原有断言。所有现有单条/批量已读共享actor锁，重放不插入旧记录。新CI待验证，不宣称根因已证实，不降低权限、不开放发送、不部署。前端失败由Cursor负责。

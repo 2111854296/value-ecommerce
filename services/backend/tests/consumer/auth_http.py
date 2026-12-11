@@ -52,4 +52,6 @@ expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001/after-sales/901"
 expect("/api/app/v1/account/sessions", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/messages", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/chat/sessions", 503, "CAPABILITY_DISABLED")
+expect("/api/app/v1/contribution/account", 503, "CAPABILITY_DISABLED")
+expect("/api/app/v1/contribution/entries", 503, "CAPABILITY_DISABLED")
 print(f"C-01B default-off auth gate passed ({http_requests} requests)")

@@ -3333,6 +3333,238 @@
           }
         }
       }
+    },
+    "/api/app/v1/contribution/account": {
+      "get": {
+        "operationId": "consumerContribution_account",
+        "summary": "Read own contribution account",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Own ledger, opaque integer units; no conversion or issuance rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "balance_units": {
+                          "type": "string",
+                          "pattern": "^[0-9]+$"
+                        },
+                        "revision": {
+                          "type": "string",
+                          "pattern": "^[0-9]+$"
+                        },
+                        "created_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "balance_units",
+                        "revision",
+                        "created_at"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "No own consumer ledger account"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/contribution/entries": {
+      "get": {
+        "operationId": "consumerContribution_entries",
+        "summary": "Read own contribution entries",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ]
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own ledger, opaque integer units; no conversion or issuance rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "revision": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "delta_units": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$"
+                              },
+                              "before_units": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "after_units": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "revision",
+                              "delta_units",
+                              "before_units",
+                              "after_units",
+                              "created_at"
+                            ]
+                          }
+                        },
+                        "total": {
+                          "type": "string",
+                          "pattern": "^[0-9]+$"
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "total",
+                        "page",
+                        "page_size"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "No own consumer ledger account"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/contribution/rules": {
+      "get": {
+        "operationId": "consumerContribution_rules",
+        "summary": "Rules disabled pending approval",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "No own consumer ledger account"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
