@@ -385,6 +385,29 @@ final class AuthApi
     }
 
 
+    public static function readNotifications(Request $request,bool $detail=false): Response
+    {
+        try {
+            $db=self::db();$db->beginTransaction();
+            $s=self::session($db,$request);
+            if(!$s){$db->rollBack();return self::error('UNAUTHENTICATED',401);}
+            if($s['portal']!=='admin'||$s['merchant_id']!==null){$db->rollBack();return self::error('FORBIDDEN',403);}
+            $actor=self::query($db,"SELECT CAST(u.id AS CHAR) FROM auth_sessions s JOIN users u ON u.id=s.user_id AND u.status=1 JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id AND r.scope='platform' AND r.code='platform-admin' WHERE s.token_hash=? AND s.portal='admin' AND s.merchant_id IS NULL AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",[$s['token_hash']])->fetchColumn();
+            if($actor===false){$db->rollBack();return self::error('FORBIDDEN',403);}
+            $data=AdminNotificationRead::read($db,$request->get(),$detail);
+            $db->commit();return self::ok($data);
+        }catch(\InvalidArgumentException $e){
+            if(isset($db)&&$db->inTransaction())$db->rollBack();
+            return self::error('INVALID_REQUEST',422);
+        }catch(\DomainException $e){
+            if(isset($db)&&$db->inTransaction())$db->rollBack();
+            return self::error('NOT_FOUND',404);
+        }catch(\Throwable $e){
+            if(isset($db)&&$db->inTransaction())$db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function readCatalogDraft(Request $request,string $action): Response
     {
         try {

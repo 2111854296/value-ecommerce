@@ -337,3 +337,17 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/app_messaging_concurrency.php
   bash ../tests/app_messaging_restore.sh
 fi
+
+# A-MSG-05A: run after the prior full candidate restore proof.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+INSERT INTO app_notifications(public_id,publisher_user_id,publish_key,title,body_text,published_at) VALUES
+('admin-notice-literal',992001,'admin-literal','CI %_! notice','Synthetic literal body','2090-01-01 00:00:00'),
+('admin-notice-zero',992001,'admin-zero','CI Zero','Synthetic zero body','2090-01-01 00:00:00');
+INSERT INTO app_notification_inbox(user_id,notification_id,read_at)
+SELECT 992002,id,'2026-01-01 00:00:00' FROM app_notifications WHERE public_id='admin-notice-literal';
+INSERT INTO app_notification_inbox(user_id,notification_id)
+SELECT 992003,id FROM app_notifications WHERE public_id='admin-notice-literal';
+SQL
+fi
+python3 ../tests/admin_notification_http.py

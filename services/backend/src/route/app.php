@@ -132,3 +132,6 @@ Route::get('api/v1/merchant/products/v2/review-candidates/detail', function (\th
 Route::post('api/v1/merchant/products/v2/review-candidates/submit', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'merchant','submit'); });
 Route::get('api/v1/admin/products/v2/review-candidates', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'admin','list'); });
 Route::get('api/v1/admin/products/v2/review-candidates/detail', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'admin','detail'); });
+
+Route::get('api/v1/admin/notifications', function (\think\Request $request) { return \app\AuthApi::readNotifications($request); });
+Route::get('api/v1/admin/notifications/detail', function (\think\Request $request) { return \app\AuthApi::readNotifications($request,true); });
