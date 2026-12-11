@@ -226,7 +226,7 @@ export const consumerApi = {
     list: (params = {}) => consumerRequest(`/browsing-history${queryString(params)}`),
     remove: (data) => consumerRequest('/browsing-history/remove', { method: 'POST', data }),
   },
-  /** C07-1：本人通知 / 未读计数 / 已读（OpenAPI；生产 029 未确认） */
+  /** C07-1/C07-2：本人通知 / 未读计数 / 单条与全部已读（OpenAPI；生产 029 未确认） */
   messages: {
     list: (params = {}) => consumerRequest(`/messages${queryString(params)}`),
     detail: (id) => consumerRequest(`/messages/${encodeURIComponent(id)}`),
@@ -234,7 +234,7 @@ export const consumerApi = {
     markRead: (id) => consumerRequest(`/messages/${encodeURIComponent(id)}/read`, { method: 'PATCH' }),
     markAllRead: () => consumerRequest('/messages/read-all', { method: 'PATCH' }),
   },
-  /** C07-1：私信会话 / 历史游标 / 单条已读；发送固定 503 CAPABILITY_DISABLED */
+  /** C07-1/C07-2：私信会话 / 历史游标 / 单条与会话批量已读；发送固定 503 CAPABILITY_DISABLED */
   chatSessions: {
     list: (params = {}) => consumerRequest(`/chat/sessions${queryString(params)}`),
     messages: (sessionId, params = {}) => consumerRequest(

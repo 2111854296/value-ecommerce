@@ -193,6 +193,23 @@ test('C07-1 messaging client uses notification and chat paths with string counts
   assert.equal(lastRequest.method, 'PATCH')
 })
 
+test('C07-2 bulk read-all client returns decimal updated counts', async () => {
+  storedToken = TOKEN
+  setResponse(200, { data: { updated: '3' } })
+  const notices = await consumerApi.messages.markAllRead()
+  assert.equal(lastRequest.url, '/api/app/v1/messages/read-all')
+  assert.equal(lastRequest.method, 'PATCH')
+  assert.equal(lastRequest.data, undefined)
+  assert.equal(notices.updated, '3')
+
+  setResponse(200, { data: { updated: '0' } })
+  const chat = await consumerApi.chatSessions.markAllRead('sess_1')
+  assert.equal(lastRequest.url, '/api/app/v1/chat/sessions/sess_1/read-all')
+  assert.equal(lastRequest.method, 'PATCH')
+  assert.equal(lastRequest.data, undefined)
+  assert.equal(chat.updated, '0')
+})
+
 test('missing production API route is reported as unavailable, not as a browser error', async () => {
   const previousUni = globalThis.uni
   const previousFetch = globalThis.fetch

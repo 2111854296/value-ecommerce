@@ -5,6 +5,9 @@
 - 按 FUNCTION_API_MATRIX C-06 及007技术账本契约实现 GET /contribution/account、GET /contribution/entries；仅认证本人且merchant_id为空的账户，缺账户404不虚构余额，所有单位/修订/总数保持十进制字符串；真实分页、日期、排序及事务内一致读取，不暴露内部账户、操作者或事件键。GET /contribution/rules 默认503，未确认公式、单位换算、发放、兑换一律不开放。隔离合成测试及OpenAPI已提交，CI待验。
 - C10代金券仍缺正式券实例与使用明细，不将008草稿意向当到账；后续核实A正式契约及其它独立模块。未修改A、B、前端或生产。
 
+## 2026-12-11 C07-2 批量已读（前端对接）
+- 后端 Commit `adc8a61` [Run 48742492730 / Job 149837890585](https://github.com/2111854296/value-ecommerce/actions/runs/48742492730/job/149837890585) 254项计数HTTP通过。
+- Cursor 前端已对接：B11-01 `PATCH /messages/read-all`；B11-04 进页 `PATCH /chat/sessions/{id}/read-all`；`updated` 十进制字符串；成功后刷新未读/列表；不重复改 C07-1 七接口；发送仍 503。生产 029/API 未确认。
 
 ## 2026-12-11 C07-2 FIX1
 - 实际失败基线 6a3cb1c8 [Run 48741363900 / Job 149834153128](https://github.com/2111854296/value-ecommerce/actions/runs/48741363900/job/149834153128)：OpenAPI及前置43项计数HTTP通过，启用态第235行会话批量已读返回503，未完成后续测试。日志未公开SQL异常，推定INSERT SELECT自连接中的ON DUPLICATE KEY UPDATE read_at=read_at存在歧义。

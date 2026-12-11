@@ -1,5 +1,31 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C07-2 消息批量已读（B11-01 / B11-04）
+
+分支 `dev/c-app-api`。对接后端 Commit `adc8a61beb380c338d2a5c87c1a2991d9427712d`（CI Job 149837890585，254 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `PATCH /messages/read-all` | B11-01 | 导航「全部已读」；`updated` 十进制字符串；成功后刷新未读角标与列表 |
+| `PATCH /chat/sessions/{id}/read-all` | B11-04 | 进入会话后批量已读接收消息；不含本人发送；会话列表 onShow 刷新未读 |
+
+不重复改动 C07-1 七接口；发送/建会话仍关闭。生产 029 未确认。证据：`.visual-evidence/c07-2-bulk-read/`。
+
+### 页面验收（UI Skill 1.1.0）
+| ID | 结果 | 说明 |
+|---|---|---|
+| UI-01 | PASS | 保留 B11 布局；未新增控件样式 |
+| UI-02 | PASS | 复用既有 `mc/cd-*` |
+| UI-03 | N/A | 无新增媒资 |
+| UI-04 | PASS | 触控高度保留 |
+| UI-05 | NOT TESTED | 系统大字未本批测 |
+| UI-06 | PASS | 二级页无 TabBar |
+| UI-07 | PASS | 批量已读失败 toast；401/403/404/422/503 |
+| UI-08 | PASS | 不编造已读时间；不伪发送成功 |
+| UI-09 | PARTIAL | 本地 `consumer-api` 17 通过含 C07-2；CI 待本提交 |
+| UI-10 | PENDING | 截图见 `.visual-evidence/c07-2-bulk-read/`；人工对照待完成 |
+| UI-11 | NOT TESTED | 真机未测 |
+
 ## 2026-12-11 C07-1 消息与私信（B11-01～04）
 
 分支 `dev/c-app-api`。对接后端 Commit `cbdc889d95dcf75375c0212b85347471a0fb4679`（CI Job 149807848630，240 项计数 HTTP；后续含 bulk-read）：

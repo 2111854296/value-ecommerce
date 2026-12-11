@@ -343,6 +343,7 @@ function openMessage(item) {
   })
 }
 
+/** C07-2：本人全部通知已读；updated 为十进制字符串；成功后刷新未读角标与列表 */
 async function markAllRead() {
   if (!canMarkAll.value) {
     toast('暂无可标记的未读通知')

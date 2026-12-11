@@ -133,7 +133,7 @@ import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
 
 /**
- * B11-04 / C07-1：私信历史（服务端倒序 → 前端正序）+ 单条已读。
+ * B11-04 / C07-1+C07-2：私信历史（倒序→正序）+ 进页会话批量已读。
  * 发送接口 503 CAPABILITY_DISABLED，禁止伪造成功。
  */
 const PAGE_SIZE = 20
@@ -148,6 +148,7 @@ const nextBefore = ref(null)
 const draft = ref('')
 const scrollIntoView = ref('')
 const nearBottom = ref(true)
+const lastBulkUpdated = ref('0')
 let listRequestSeq = 0
 let historyRequestSeq = 0
 let markingRead = false
@@ -276,6 +277,7 @@ function syncDebug() {
     hasMore: hasMore.value,
     nextBefore: nextBefore.value,
     myPublicId: myPublicId.value,
+    lastBulkUpdated: lastBulkUpdated.value,
     sendSupported: false,
   }
 }
@@ -290,26 +292,17 @@ async function ensureMe() {
   }
 }
 
-async function markIncomingUnread(list) {
-  if (markingRead || !sessionId.value || !myPublicId.value) return
-  const targets = list.filter((row) => (
-    row
-    && !row.read_at
-    && row.sender_public_id
-    && row.sender_public_id !== myPublicId.value
-  ))
-  if (!targets.length) return
+/** C07-2：会话内本人可见接收消息批量已读；不含本人发送；幂等保留首次已读时间 */
+async function markSessionReadAll() {
+  if (markingRead || !sessionId.value) return
   markingRead = true
   try {
-    await Promise.allSettled(
-      targets.map((row) => consumerApi.chatSessions.markMessageRead(sessionId.value, row.public_id)),
-    )
-    const nowMarked = new Set(targets.map((row) => row.public_id))
-    messages.value = messages.value.map((row) => (
-      nowMarked.has(row.public_id) && !row.read_at
-        ? { ...row, read_at: row.read_at || 'marked' }
-        : row
-    ))
+    const result = await consumerApi.chatSessions.markAllRead(sessionId.value)
+    lastBulkUpdated.value = result?.updated == null ? '0' : String(result.updated)
+    /* 气泡 UI 不展示 read_at；真实已读时间由服务端保留，会话列表 onShow 刷新未读 */
+    syncDebug()
+  } catch {
+    /* 批量已读失败不阻断聊天浏览 */
   } finally {
     markingRead = false
   }
@@ -356,7 +349,7 @@ async function fetchLatest() {
       ? null
       : String(data.next_before)
     scrollToLatest()
-    await markIncomingUnread(chrono)
+    await markSessionReadAll()
     syncDebug()
   } catch (err) {
     if (seq !== listRequestSeq) return
@@ -395,7 +388,6 @@ async function loadOlder() {
     nextBefore.value = data.next_before == null || data.next_before === ''
       ? null
       : String(data.next_before)
-    await markIncomingUnread(older)
 
     if (anchorId) {
       scrollIntoView.value = ''
