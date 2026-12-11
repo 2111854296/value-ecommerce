@@ -26,3 +26,7 @@
 
 ## 2026-12-11 A-MSG-02B 已验 / A-MSG-03 综合候选待CI
 实际受测74c2e3746367109a6fcc0f7633204390e0e8607b，[Foundation 48716018056](https://github.com/2111854296/value-ecommerce/actions/runs/48716018056) 9成功1条件跳过，backend-api-v2 Job149750629096日志04:49:47Z确认41项读取+32项写入真实MySQL通过。A-MSG-03新增独立PHP/PDO连接竞争测试：同一actor锁真实竞争（SHOW FULL PROCESSLIST观察）、同键发送/通知/已读、不同内容冲突、唯一持久化及第三用户隔离；随后在同一完整V2合成库上备份恢复，核验全部SQL dump逐字节一致、表字段外键总数、消息持久化及源库不变。仅测试环境，未改部署脚本、生产数据或B/C；未证明所有不同actor交叉锁死锁场景、真实HTTP鉴权、生产授权与限流。待本轮CI真实通过后优先A-MSG-04向C提供已验读取和已读契约，写入继续默认禁止，生产迁移及开放权限另验。未确认会话创建、发送对象、保留及管理员读取私信规则不擅定。
+
+
+## 2026-12-11 A-MSG-03-FIX1（待CI）
+受测f84d41685744d427c0da6ac91d3b9143db8ef4f5，[Run 48717078886](https://github.com/2111854296/value-ecommerce/actions/runs/48717078886) failure，8成功1失败1跳过；backend-api-v2 Job149754137565 04:58:26Z真实41+32项读写通过，04:58:29Z并发测试失败于 independent transaction reached actor lock，尚未执行后续恢复。原SHOW PROCESSLIST仅接受Query及SQL文本匹配，native PDO可能显示Execute，不能据此判断业务锁失效；本批改用独立连接ID与MySQL5.7 INNODB_LOCK_WAITS/INNODB_TRX直接核验等待事务和阻塞事务确切关系，CI容器root仅观察元数据，不扩大应用账户权限，不删减并发断言。连接ID通过原子文件传递，保留四组竞争、唯一持久化、冲突、备份恢复；延长观察及锁等待界限。业务代码不变，新CI待证实，C07仍待交付，不部署、不改B/C。

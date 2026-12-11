@@ -8,7 +8,7 @@ if(PHP_SAPI!=='cli'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('RUN
 function connect(): PDO {
     $db=new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT').';dbname='.getenv('VALUE_DB_NAME').';charset=utf8mb4',getenv('VALUE_DB_USER'),getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
     $db->exec("SET time_zone='+00:00'");
-    $db->exec('SET SESSION innodb_lock_wait_timeout=8');
+    $db->exec('SET SESSION innodb_lock_wait_timeout=15');
     return $db;
 }
 function check(bool $ok,string $label): void {
@@ -24,7 +24,8 @@ if(($argv[1]??'')==='worker'){
     try{
         // Parent already owns the actor lock. Signal immediately before the
         // conflicting SELECT FOR UPDATE in the actual service, not a fake result.
-        file_put_contents($dir.'/ready','1');
+        file_put_contents($dir.'/ready.tmp',(string)$db->query('SELECT CONNECTION_ID()')->fetchColumn());
+        rename($dir.'/ready.tmp',$dir.'/ready');
         $result=match($mode){
             'send'=>Write::send($db,'992001','concurrent-conv','same-send','concurrent body',$policy),
             'publish'=>Write::publish($db,'992001','same-publish','Concurrent notice','body',['concurrent-b'],$policy),
@@ -64,17 +65,23 @@ function race(PDO $db,string $dir,string $mode,callable $first): array {
         $deadline=microtime(true)+4;
         while(!is_file($dir.'/ready')&&microtime(true)<$deadline)usleep(20000);
         check(is_file($dir.'/ready'),'worker reached competing call');
-        // Require observed lock wait rather than just two sequential requests.
-        $observed=false;$deadline=microtime(true)+3;
+        // Native prepared statements can show Execute, not Query, in PROCESSLIST.
+        // Prove the exact waiting/blocking transaction pair via InnoDB metadata.
+        $workerId=trim(file_get_contents($dir.'/ready'));
+        $parentId=(string)$db->query('SELECT CONNECTION_ID()')->fetchColumn();
+        $container=getenv('DB_CONTAINER');
+        check(is_string($container)&&preg_match('/\A[a-f0-9]{12,64}\z/D',$container)===1,'isolated CI container ID');
+        check(ctype_digit($workerId)&&ctype_digit($parentId)&&$workerId!==$parentId,'distinct MySQL connections');
+        $sql='SELECT COUNT(*) FROM information_schema.innodb_lock_waits w JOIN information_schema.innodb_trx r ON r.trx_id=w.requesting_trx_id JOIN information_schema.innodb_trx b ON b.trx_id=w.blocking_trx_id WHERE r.trx_mysql_thread_id='.$workerId.' AND b.trx_mysql_thread_id='.$parentId;
+        $observed=false;$deadline=microtime(true)+5;
         while(microtime(true)<$deadline){
-            foreach($db->query('SHOW FULL PROCESSLIST')->fetchAll(PDO::FETCH_ASSOC) as $row){
-                if((int)$row['Id']===(int)$db->query('SELECT CONNECTION_ID()')->fetchColumn())continue;
-                if($row['Command']==='Query'&&str_contains((string)$row['Info'],'SELECT id FROM users WHERE id=')
-                    &&str_contains((string)$row['Info'],'FOR UPDATE')){$observed=true;break 2;}
-            }
-            usleep(30000);
+            $lines=[];$status=1;
+            exec('docker exec '.escapeshellarg($container).' mysql -uroot -N -B -e '.escapeshellarg($sql),$lines,$status);
+            check($status===0,'InnoDB metadata query succeeded');
+            if(trim(implode("\n",$lines))==='1'){$observed=true;break;}
+            usleep(100000);
         }
-        check($observed,'independent transaction reached actor lock');
+        check($observed,'independent transaction waited on exact parent transaction');
         $db->commit();
         stream_set_timeout($pipes[1],12);
         stream_set_timeout($pipes[2],12);
