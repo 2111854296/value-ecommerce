@@ -99,6 +99,15 @@ for invalid in ("sort=random", "status=reserved%27", "status%5B%5D=draft", "date
 assert expect(orders, 200, token=other_token)["data"]["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000002"
 owned_detail = expect(orders + "/70000000-0000-4000-8000-000000000001", 200, token=owner_token)["data"]["record"]
 assert owned_detail["items"] == [{"sku_name_snapshot": "CI Snapshot Item", "quantity": "2", "unit_price": "12.50"}], owned_detail
+assert owned_detail["items_total"] == 1 and owned_detail["items_page"] == 1 and owned_detail["items_page_size"] == 100 and owned_detail["items_truncated"] is False
+order_detail_path = orders + "/70000000-0000-4000-8000-000000000001"
+assert expect(order_detail_path+"?page=1&page_size=1", 200, token=owner_token)["data"]["record"]["items"] == owned_detail["items"]
+empty_order_page = expect(order_detail_path+"?page=2&page_size=1", 200, token=owner_token)["data"]["record"]
+assert empty_order_page["items_total"] == 1 and empty_order_page["items"] == [] and empty_order_page["items_truncated"] is False
+expect(order_detail_path+"?page=1&page_size=1", 404, "NOT_FOUND", token=other_token)
+for bad in ("page=0","page_size=101","page_size%5B%5D=1","buyer_id=1"):
+    expect(order_detail_path+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
+
 expect(orders + "/70000000-0000-4000-8000-000000000001", 404, "NOT_FOUND", token=other_token)
 invalid_order_status, _, _ = request(orders + "/not-a-uuid", token=owner_token)
 assert invalid_order_status == 404, invalid_order_status

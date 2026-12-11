@@ -648,7 +648,7 @@
       "get": {
         "operationId": "getConsumerOrder",
         "summary": "Read an order owned by the authenticated consumer",
-        "description": "Returns order and item snapshots only when the authenticated consumer owns the order. Other users' orders return 404. Query parameters are rejected.",
+        "description": "Owned order and paginated item snapshots. Default 100 items preserves prior response size. Other users return 404.",
         "security": [
           {
             "consumerBearer": []
@@ -687,7 +687,29 @@
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100
+            }
+          }
+        ]
       }
     },
     "/api/app/v1/payments/preview": {
@@ -3019,7 +3041,11 @@
           "created_at",
           "merchant_name",
           "store_name",
-          "items"
+          "items",
+          "items_page",
+          "items_page_size",
+          "items_total",
+          "items_truncated"
         ],
         "properties": {
           "public_id": {
@@ -3049,6 +3075,22 @@
             "items": {
               "$ref": "#/components/schemas/OrderItemSnapshot"
             }
+          },
+          "items_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "items_page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "items_total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items_truncated": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

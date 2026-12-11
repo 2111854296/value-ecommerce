@@ -118,7 +118,14 @@ final class ConsumerOrderService
 
     public static function detail(Request $request): Response
     {
-        $context = self::context($request);
+        $params = $request->get(false);
+        if (array_diff(array_keys($params), ['page','page_size']) !== [] || trim((string) $request->getContent()) !== '') {
+            return self::error('INVALID_REQUEST', 422);
+        }
+        $page = self::positiveInt($params['page'] ?? '1', 1000000);
+        $size = self::positiveInt($params['page_size'] ?? '100', 100);
+        if ($page === null || $size === null) { return self::error('INVALID_REQUEST',422); }
+        $context = ConsumerAuthService::consumerContext($request);
         if ($context instanceof Response) {
             return $context;
         }
@@ -129,22 +136,33 @@ final class ConsumerOrderService
 
         try {
             $db = $context['db'];
+            $db->beginTransaction();
             $query = $db->prepare(
                 'SELECT o.id,o.merchant_id,CAST(o.public_id AS CHAR) AS public_id,o.status,CAST(o.total_amount AS CHAR) AS total_amount,o.created_at,m.name AS merchant_name,st.name AS store_name FROM orders o JOIN merchants m ON m.id=o.merchant_id JOIN stores st ON st.merchant_id=o.merchant_id AND st.id=o.store_id WHERE o.public_id=? AND o.buyer_id=CAST(? AS UNSIGNED) LIMIT 1'
             );
             $query->execute([$publicId, $context['session']['user_id']]);
             $order = $query->fetch();
             if (!$order) {
+                $db->rollBack();
                 return self::error('NOT_FOUND', 404);
             }
+            $count = $db->prepare('SELECT COUNT(*) FROM order_items WHERE merchant_id=? AND order_id=?');
+            $count->execute([$order['merchant_id'], $order['id']]);
+            $total = (int) $count->fetchColumn();
             $items = $db->prepare(
-                'SELECT sku_name_snapshot,CAST(quantity AS CHAR) AS quantity,CAST(unit_price AS CHAR) AS unit_price FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY id LIMIT 100'
+                'SELECT sku_name_snapshot,CAST(quantity AS CHAR) AS quantity,CAST(unit_price AS CHAR) AS unit_price FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY id LIMIT ' . $size . ' OFFSET ' . (($page - 1) * $size)
             );
             $items->execute([$order['merchant_id'], $order['id']]);
             $order['items'] = $items->fetchAll();
+            $order['items_page'] = $page;
+            $order['items_page_size'] = $size;
+            $order['items_total'] = $total;
+            $order['items_truncated'] = $total > ($page - 1) * $size + count($order['items']);
+            $db->commit();
             unset($order['id'], $order['merchant_id']);
             return self::response(['data' => ['record' => $order]]);
         } catch (\Throwable) {
+            if (isset($db) && $db->inTransaction()) { $db->rollBack(); }
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
     }
