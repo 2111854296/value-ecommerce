@@ -70,6 +70,8 @@ import {
 } from './home-extension-fixtures.js'
 import { buildVideoDetail, buildVideoList } from './video-fixtures.js'
 import { buildTaskDetail, buildTaskRecords } from './task-fixtures.js'
+import { buildProductFixtureDetail, buildProductFixtureList } from './product-fixtures.js'
+import { buildProductReviews } from './review-fixtures.js'
 const TOKEN_KEY = 'consumer_app_session_token'
 const DEMO_TOKEN = 'a'.repeat(64)
 
@@ -170,6 +172,36 @@ export function resolveDemoFallback(path, method = 'GET', body = undefined) {
   }
   if (verb === 'DELETE' && /^\/favorites\/[^/]+\/[^/]+$/.test(pathname)) {
     return { removed: true, preview: true }
+  }
+
+  // 商品目录（A 线未开放时线上演示）
+  if (pathname === '/products' && verb === 'GET') {
+    return buildProductFixtureList({
+      page: num(params, 'page', 1),
+      pageSize: num(params, 'page_size', 12),
+      category: params.category || '',
+      keyword: params.keyword || params.q || '',
+      sort: params.sort || '',
+      order: params.order || '',
+    })
+  }
+  {
+    const m = pathname.match(/^\/products\/([^/]+)\/reviews$/)
+    if (m && verb === 'GET') {
+      return buildProductReviews(decodeURIComponent(m[1]), {
+        page: num(params, 'page', 1),
+        pageSize: num(params, 'page_size', 20),
+      })
+    }
+  }
+  {
+    const m = pathname.match(/^\/products\/([^/]+)$/)
+    if (m && verb === 'GET') {
+      const id = decodeURIComponent(m[1])
+      const record = buildProductFixtureDetail(id) || buildProductFixtureDetail('fixture-apple')
+      if (!record) return undefined
+      return { record, preview: true }
+    }
   }
 
   if (pathname === '/account/sessions' && verb === 'GET') {
