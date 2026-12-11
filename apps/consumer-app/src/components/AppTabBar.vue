@@ -29,7 +29,7 @@
 import { onMounted } from 'vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
-import { openTabPage } from '../utils/tab.js'
+import { openTabPage, safeHideTabBar } from '../utils/tab.js'
 
 const props = defineProps({
   current: { type: String, required: true },
@@ -55,9 +55,7 @@ iconExt = 'png'
 
 onMounted(() => {
   // pages.json 已 custom:true；H5 仍可能残留 uni-tabbar 盖住自定义底栏拦截点击
-  if (typeof uni !== 'undefined' && typeof uni.hideTabBar === 'function') {
-    uni.hideTabBar({ animation: false })
-  }
+  safeHideTabBar()
 })
 
 function iconSrc(tab) {

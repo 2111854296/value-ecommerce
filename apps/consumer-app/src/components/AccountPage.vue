@@ -139,7 +139,7 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { isConsumerApiConfigured } from '../api/client.js'
 import { assetUrl } from '../utils/assets.js'
-import { openTabPage } from '../utils/tab.js'
+import { openTabPage, safeHideTabBar } from '../utils/tab.js'
 
 /**
  * B8-01 / B15-01：注册登录共用页，无 TabBar。
@@ -238,9 +238,7 @@ async function submitAccount() {
 }
 
 onLoad((query) => {
-  try {
-    if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
-  } catch { /* */ }
+  safeHideTabBar()
   if (query?.mode === 'register') accountMode.value = 'register'
   if (query?.mode === 'login') accountMode.value = 'login'
 })

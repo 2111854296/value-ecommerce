@@ -22,3 +22,20 @@ export function openTabPage(url) {
 export function isTabPage(url) {
   return TAB_PATHS.has(String(url || '').split('?')[0])
 }
+
+/**
+ * H5 custom tabBar: hide native bar when present.
+ * Non-tab pages reject with `{ errMsg: 'hideTabBar:fail not TabBar page' }` —
+ * that plain object becomes an unhandled rejection / pageerror if fail is omitted.
+ */
+export function safeHideTabBar() {
+  if (typeof uni === 'undefined' || typeof uni.hideTabBar !== 'function') return
+  try {
+    uni.hideTabBar({
+      animation: false,
+      fail: () => { /* expected on non-tab routes */ },
+    })
+  } catch {
+    /* sync environments without tabBar */
+  }
+}
