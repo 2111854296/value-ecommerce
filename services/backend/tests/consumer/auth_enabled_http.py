@@ -196,7 +196,7 @@ notice = "/api/app/v1/messages"
 chat = "/api/app/v1/chat/sessions"
 expect(notice, 401, "UNAUTHENTICATED")
 assert expect(notice, 200, token=owner_token)["data"]["total"] == "1"
-assert expect(notice, 200, token=other_token)["data"]["total"] == "0"
+assert expect(notice, 200, token=other_token)["data"]["total"] == "1"
 assert expect(notice+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
 assert expect(notice+"/unread-count", 200, token=owner_token)["data"] == {"notifications":"1","private_messages":"1"}
 expect(notice+"/ci-notice-owner", 404, "NOT_FOUND", token=other_token)
@@ -223,6 +223,22 @@ expect(hist, 404, "NOT_FOUND", token=token_a)
 expect(notice+"/ci-notice-owner/read", 404, "NOT_FOUND", method="PATCH", token=other_token)
 for bad in ("page=0","page_size=101","user_id=1","unread_only=true"):
     expect(notice+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
+# Batch read is scoped to the authenticated recipient and current membership.
+expect(notice+"/read-all", 401, "UNAUTHENTICATED", method="PATCH")
+assert expect(notice+"/read-all", 200, method="PATCH", token=owner_token)["data"]["updated"] == "0"
+assert expect(notice+"/unread-count", 200, token=other_token)["data"] == {"notifications":"1","private_messages":"1"}
+assert expect(notice+"/read-all", 200, method="PATCH", token=other_token)["data"]["updated"] == "1"
+assert expect(notice+"/read-all", 200, method="PATCH", token=other_token)["data"]["updated"] == "0"
+assert expect(notice+"/ci-notice-owner", 200, token=owner_token)["data"]["read_at"] == read1
+batch_chat = chat+"/ci-chat-owner/read-all"
+expect(batch_chat, 404, "NOT_FOUND", method="PATCH", token=token_a)
+assert expect(batch_chat, 200, method="PATCH", token=owner_token)["data"]["updated"] == "0"
+assert expect(batch_chat, 200, method="PATCH", token=other_token)["data"]["updated"] == "1"
+assert expect(batch_chat, 200, method="PATCH", token=other_token)["data"]["updated"] == "0"
+assert expect(notice+"/unread-count", 200, token=other_token)["data"] == {"notifications":"0","private_messages":"0"}
+assert expect(hist+"/ci-msg-1/read", 200, method="PATCH", token=owner_token)["data"] == mr
+expect(batch_chat+"?user_id=1", 422, "INVALID_REQUEST", method="PATCH", token=owner_token)
+expect(notice+"/read-all", 422, "INVALID_REQUEST", method="PATCH", body={"user_id":1}, token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

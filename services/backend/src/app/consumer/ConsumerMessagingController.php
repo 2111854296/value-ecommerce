@@ -34,6 +34,26 @@ final class ConsumerMessagingController
         }
         return $value;
     }
+    /** Caller owns the transaction; same active-actor lock as the A read service. */
+    private static function readAll(\PDO $db,string $actor,?string $conversation): array
+    {
+        $lock=$db->prepare('SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE');
+        $lock->execute([$actor]);
+        if ($lock->fetchColumn()===false) throw new \DomainException('FORBIDDEN');
+        if ($conversation===null) {
+            $q=$db->prepare('UPDATE app_notification_inbox SET read_at=UTC_TIMESTAMP() WHERE user_id=? AND read_at IS NULL');
+            $q->execute([$actor]);
+            return ['updated'=>(string)$q->rowCount()];
+        }
+        $q=$db->prepare('SELECT CAST(c.id AS CHAR) AS id,p.joined_at FROM app_private_conversations c JOIN app_private_members p ON p.conversation_id=c.id WHERE c.public_id=? AND p.user_id=? FOR UPDATE');
+        $q->execute([$conversation,$actor]);
+        $member=$q->fetch(\PDO::FETCH_ASSOC);
+        if (!$member) throw new \DomainException('NOT_FOUND');
+        $q=$db->prepare('INSERT INTO app_private_message_receipts(conversation_id,message_id,user_id,read_at) SELECT m.conversation_id,m.id,?,UTC_TIMESTAMP() FROM app_private_messages m LEFT JOIN app_private_message_receipts r ON r.conversation_id=m.conversation_id AND r.message_id=m.id AND r.user_id=? WHERE m.conversation_id=? AND m.created_at>=? AND m.sender_user_id<>? AND r.message_id IS NULL ON DUPLICATE KEY UPDATE read_at=read_at');
+        $q->execute([$actor,$actor,$member['id'],$member['joined_at'],$actor]);
+        return ['updated'=>(string)$q->rowCount()];
+    }
+
     public static function handle(Request $request,string $action): Response
     {
         $ctx=ConsumerAuthService::consumerContext($request);
@@ -63,6 +83,8 @@ final class ConsumerMessagingController
                 'history'=>AppMessagingService::history($db,$actor,self::key($request->route('id')),isset($p['before'])?self::key($p['before']):null,$size),
                 'read_message'=>AppMessagingService::readMessage($db,$actor,self::key($request->route('id')),self::key($request->route('message_id'))),
                 'unread'=>AppMessagingService::unread($db,$actor),
+                'read_all_notices'=>self::readAll($db,$actor,null),
+                'read_all_chat'=>self::readAll($db,$actor,self::key($request->route('id'))),
                 default=>throw new \DomainException('CAPABILITY_DISABLED'),
             };
             $db->commit();

@@ -67,3 +67,6 @@ $pdo->exec("INSERT INTO app_private_conversations(id,public_id,creator_user_id) 
 $pdo->exec("INSERT INTO app_private_members(conversation_id,user_id,joined_at) SELECT 901,id,'2026-01-01 00:00:00' FROM users WHERE public_id IN ('ci-order-owner','ci-order-other')");
 $pdo->exec("INSERT INTO app_private_messages(public_id,conversation_id,sender_user_id,request_key,body_text,created_at) SELECT 'ci-msg-1',901,id,'ci-msg-1','CI synthetic message','2026-01-02 00:00:00' FROM users WHERE public_id='ci-order-other'");
 $pdo->exec("INSERT INTO app_private_messages(public_id,conversation_id,sender_user_id,request_key,body_text,created_at) SELECT 'ci-msg-2',901,id,'ci-msg-2','CI own message','2026-01-03 00:00:00' FROM users WHERE public_id='ci-order-owner'");
+
+$pdo->exec("INSERT INTO app_notifications(id,public_id,publisher_user_id,publish_key,title,body_text) SELECT 902,'ci-notice-batch',id,'ci-notice-2','CI batch notice','CI synthetic batch' FROM users WHERE public_id='ci-order-other'");
+$pdo->exec("INSERT INTO app_notification_inbox(user_id,notification_id) SELECT id,902 FROM users WHERE public_id='ci-order-other'");
