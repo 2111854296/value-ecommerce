@@ -1,0 +1,32 @@
+---
+description: C 线消费者前端按仓库契约与 STATUS 主动同步联调，不依赖用户粘贴大段接口说明
+alwaysApply: true
+---
+
+# C 线前端联调同步（dev/c-app-api）
+
+用户不再每次粘贴完整接口契约。接口代码、请求参数、返回字段、权限规则与研发进度已在 GitHub `dev/c-app-api`。
+
+## 会话开始或接到「同步 / 联调」时
+
+1. 仅操作本仓库 `dev/c-app-api`；先 `git fetch` / `git pull --rebase`（有本地提交先 rebase，禁止强推）。
+2. 必读（以仓库文件为准，勿用历史对话摘要替代）：
+   - `services/backend/contracts/consumer-app.openapi.json`
+   - `docs/development/app-api/STATUS.md`
+   - `docs/development/app-api/NEXT_TASKS.md`
+   - `docs/development/app-api/APP_API_COVERAGE.md`
+   - 必要时 `README.md`、`AGENTS.md`、`docs/development/app-api/CODEX_HANDOFF.md`
+3. 用 `gh` 核对最新受测 Commit 的 **consumer-api** Job：成功且文档标明交付/通过后，再做前端对接；**consumer-app** 失败由 Cursor 负责，不阻塞后端已通过接口的前端联调。
+4. 区分四态，不得混称：
+   - 代码完成（已提交）
+   - CI 通过（隔离 consumer-api 计数 HTTP）
+   - 生产部署（须单独确认；默认未发布）
+   - 前端联调（本职责）
+
+## 前端对接要求
+
+- 新接口前缀 `/api/app/v1`，消费者 Bearer；字段/错误码严格按 OpenAPI。
+- 删除对应页面模拟数据；保持已确认 UI；不伪造未交付能力（如发送成功、到账、开店授权）。
+- 处理 401/403/404/422/503 与网络异常；计数字段与契约一致（字符串或整数以 OpenAPI 为准）。
+- 完成后更新 consumer-app 与 app-api 的 STATUS/NEXT_TASKS/APP_API_COVERAGE，落视觉证据，提交并推送。
+- 不修改 A/B 分支；共同文件最小改动；生产迁移/API 发布未确认前不宣称线上可用。
