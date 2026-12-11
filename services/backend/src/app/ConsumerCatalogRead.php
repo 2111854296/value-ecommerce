@@ -117,4 +117,14 @@ final class ConsumerCatalogRead
         $items=self::q($db,'SELECT '.$select.$from.$group.' LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args)->fetchAll(PDO::FETCH_ASSOC);
         return ['items'=>$items,'total'=>$total,'page'=>$page,'page_size'=>$size];
     }
+
+    /** Internal cart/checkout selector. Locks exact current eligible SKU/store rows. */
+    public static function offer(PDO $db,string $sku,string $store): ?array
+    {
+        if(!$db->inTransaction())throw new \LogicException('Transaction required');
+        self::id($sku);self::id($store);
+        $from=str_replace(' WHERE p.status=1'," JOIN product_skus ds ON ds.merchant_id=p.merchant_id AND ds.product_id=p.id AND ds.sale_status=1 AND ds.archived_at IS NULL JOIN inventory di ON di.merchant_id=ds.merchant_id AND di.sku_id=ds.id AND di.quantity>di.reserved_quantity JOIN stores dt ON dt.merchant_id=di.merchant_id AND dt.id=di.store_id AND dt.status=1 AND dt.closed_at IS NULL WHERE p.status=1",self::FROM_SQL);
+        $row=self::q($db,"SELECT CAST(p.merchant_id AS CHAR) AS merchant_id,m.public_id AS merchant_public_id,CAST(p.id AS CHAR) AS product_id,p.name,ds.spec_label,CAST(ds.price AS CHAR) AS price,CAST(di.quantity-di.reserved_quantity AS CHAR) AS available_quantity".$from.' AND ds.id=CAST(? AS UNSIGNED) AND dt.id=CAST(? AS UNSIGNED) FOR UPDATE',[$sku,$store])->fetch(PDO::FETCH_ASSOC);
+        return $row?:null;
+    }
 }

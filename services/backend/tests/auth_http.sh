@@ -392,3 +392,8 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   python3 ../tests/consumer_directory_http.py revoked
 fi
 unset VALUE_PUBLIC_CATALOG_ENABLED
+
+# A-CATALOG-03A isolated real MySQL, no public write routes.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  php ../tests/consumer_cart.php
+fi
