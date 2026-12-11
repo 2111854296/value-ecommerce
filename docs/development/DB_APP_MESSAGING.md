@@ -30,3 +30,7 @@
 
 ## 2026-12-11 A-MSG-03-FIX1（待CI）
 受测f84d41685744d427c0da6ac91d3b9143db8ef4f5，[Run 48717078886](https://github.com/2111854296/value-ecommerce/actions/runs/48717078886) failure，8成功1失败1跳过；backend-api-v2 Job149754137565 04:58:26Z真实41+32项读写通过，04:58:29Z并发测试失败于 independent transaction reached actor lock，尚未执行后续恢复。原SHOW PROCESSLIST仅接受Query及SQL文本匹配，native PDO可能显示Execute，不能据此判断业务锁失效；本批改用独立连接ID与MySQL5.7 INNODB_LOCK_WAITS/INNODB_TRX直接核验等待事务和阻塞事务确切关系，CI容器root仅观察元数据，不扩大应用账户权限，不删减并发断言。连接ID通过原子文件传递，保留四组竞争、唯一持久化、冲突、备份恢复；延长观察及锁等待界限。业务代码不变，新CI待证实，C07仍待交付，不部署、不改B/C。
+
+
+## 2026-12-11 A-MSG-03 已验 / A-MSG-04 契约归档
+实际受测f31c802e558479c942e293a41e0363b05d116757，[Run 48718177166](https://github.com/2111854296/value-ecommerce/actions/runs/48718177166) 9成功1条件跳过；backend-api-v2 Job149757774348 真实日志05:07:30–34Z确认41读取+32写入+4组独立连接锁竞争，160表1520列314外键完整候选库dump逐字节恢复、源库不变。A-MSG-04 [C07交付契约](C07_MESSAGING_HANDOFF.md) 已归档；C读取及已读服务可开始隔离接入，C07全项未完成，真实HTTP鉴权/会话创建/生产发送授权/限流/迁移/保留规则仍待。不改C/B，未部署。仅文档提交不新增CI需求，实际受测基线仍为上述SHA。下一步A-MSG-05平台通知管理候选，按AGENTS与UI技能执行，默认禁止发布、不得开放私信内容管理。
