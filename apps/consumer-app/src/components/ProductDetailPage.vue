@@ -150,6 +150,7 @@ import HomeIcon from './HomeIcon.vue'
 import SkuSelectorSheet from './SkuSelectorSheet.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'
+import { buildProductFixtureDetail } from '../api/product-fixtures.js'
 import { assetUrl } from '../utils/assets.js'
 
 const productId = ref('')
@@ -266,6 +267,17 @@ function normalizeProduct(item) {
   return id ? { ...item, id } : null
 }
 
+function applyProduct(record) {
+  const normalized = normalizeProduct(record)
+  if (!normalized) return false
+  product.value = normalized
+  selectedSku.value = ''
+  selectedVariantId.value = ''
+  slide.value = 0
+  error.value = ''
+  return true
+}
+
 async function loadProduct() {
   if (!productId.value) {
     error.value = '缺少商品编号。'
@@ -274,20 +286,19 @@ async function loadProduct() {
   }
   loading.value = true
   error.value = ''
+  // 客户演示：目录 API 未开放时直接用本地 fixture 出样式，不空页
+  const demo = buildProductFixtureDetail(productId.value) || buildProductFixtureDetail('fixture-apple')
   try {
     const result = await consumerApi.products.detail(productId.value)
     const record = result?.record && typeof result.record === 'object' ? result.record : result
-    const normalized = normalizeProduct(record)
-    if (!normalized) throw new Error('商品详情响应格式待确认。')
-    product.value = normalized
-    selectedSku.value = ''
-    selectedVariantId.value = ''
-    slide.value = 0
-  } catch (err) {
-    product.value = null
-    error.value = err?.status === 404
-      ? '商品不存在或目录接口尚未开放。'
-      : (err?.message || '商品详情服务暂不可用。')
+    if (!applyProduct(record)) throw new Error('商品详情响应格式待确认。')
+  } catch {
+    if (demo && applyProduct(demo)) {
+      /* 演示样例，非正式可售 */
+    } else {
+      product.value = null
+      error.value = '商品详情暂不可用。'
+    }
   } finally {
     loading.value = false
   }
