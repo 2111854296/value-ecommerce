@@ -258,6 +258,20 @@ expect(contrib+"/rules", 503, "CAPABILITY_DISABLED", token=owner_token)
 expect(contrib+"/account?user_id=1", 422, "INVALID_REQUEST", token=owner_token)
 for bad in ("page=0","page_size=101","sort=bad","date_from=2026-02-30","date_from=2026-02-01&date_to=2026-01-01","account_id=901"):
     expect(contrib+"/entries?"+bad, 422, "INVALID_REQUEST", token=owner_token)
+security_events = "/api/app/v1/account/security-events"
+expect(security_events, 401, "UNAUTHENTICATED")
+se1 = expect(security_events+"?page_size=1", 200, token=owner_token)["data"]
+assert se1["total"] == "2" and se1["items"][0]["event_kind"] == "session_revoke"
+assert set(se1["items"][0]) == {"event_kind","outcome","channel","created_at"} and se1["items"][0]["channel"] is None
+assert expect(security_events+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"][0]["event_kind"] == "password_change"
+assert expect(security_events+"?page=3&page_size=1", 200, token=owner_token)["data"]["items"] == []
+assert expect(security_events+"?sort=oldest", 200, token=owner_token)["data"]["items"][0]["event_kind"] == "password_change"
+assert expect(security_events+"?date_from=2026-01-02&date_to=2026-01-02", 200, token=owner_token)["data"]["total"] == "1"
+se2 = expect(security_events, 200, token=other_token)["data"]
+assert se2["total"] == "1" and se2["items"][0]["outcome"] == "failure"
+assert expect(security_events, 200, token=token_a)["data"]["total"] == "0"
+for bad in ("page=0","page_size=101","sort=bad","date_from=2026-02-30","date_from=2026-02-01&date_to=2026-01-01","user_id=901"):
+    expect(security_events+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

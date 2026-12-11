@@ -122,6 +122,35 @@ final class ConsumerProfileController
         } catch (\Throwable) { return self::error('SERVICE_UNAVAILABLE',503); }
     }
 
+    public static function securityEvents(Request $request): Response
+    {
+        $p=$request->get(false);
+        if (array_diff(array_keys($p),['page','page_size','date_from','date_to','sort'])!==[] || trim((string)$request->getContent())!=='') return self::error('INVALID_REQUEST',422);
+        $page=self::number($p['page']??'1',1000000);
+        $size=self::number($p['page_size']??'20',100);
+        $from=$p['date_from']??null; $to=$p['date_to']??null; $sort=$p['sort']??'newest';
+        if ($page===null || $size===null || !in_array($sort,['newest','oldest'],true) || ($from!==null&&!self::date($from)) || ($to!==null&&!self::date($to)) || ($from!==null&&$to!==null&&$from>$to)) return self::error('INVALID_REQUEST',422);
+        $ctx=ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) return $ctx;
+        $db=$ctx['db'];
+        try {
+            $db->beginTransaction();
+            $scope=' FROM account_security_events WHERE user_id=CAST(? AS UNSIGNED)';
+            $args=[$ctx['session']['user_id']];
+            if ($from!==null) {$scope.=' AND created_at>=?';$args[]=$from.' 00:00:00';}
+            if ($to!==null) {$scope.=' AND created_at<=?';$args[]=$to.' 23:59:59';}
+            $q=$db->prepare('SELECT COUNT(*)'.$scope);$q->execute($args);$total=(string)$q->fetchColumn();
+            $dir=$sort==='oldest'?'ASC':'DESC';
+            $q=$db->prepare('SELECT event_kind,outcome,channel,created_at'.$scope.' ORDER BY created_at '.$dir.',id '.$dir.' LIMIT '.$size.' OFFSET '.(($page-1)*$size));
+            $q->execute($args);$items=$q->fetchAll(\PDO::FETCH_ASSOC);
+            $db->commit();
+            return self::reply(['data'=>['items'=>$items,'total'=>$total,'page'=>$page,'page_size'=>$size]]);
+        } catch (\Throwable) {
+            if ($db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     private static function id(mixed $v): bool
     {
         return is_string($v) && preg_match('/^[1-9][0-9]{0,19}$/D', $v)

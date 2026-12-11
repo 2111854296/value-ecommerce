@@ -93,3 +93,5 @@ require_once dirname(__DIR__) . '/app/consumer/ConsumerContributionController.ph
 Route::get('api/app/v1/contribution/account', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'account'));
 Route::get('api/app/v1/contribution/entries', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'entries'));
 Route::get('api/app/v1/contribution/rules', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'rules'));
+
+Route::get('api/app/v1/account/security-events', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::securityEvents($r));
