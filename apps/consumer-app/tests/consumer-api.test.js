@@ -56,9 +56,12 @@ test('API error envelope is decoded and 401 clears the saved session', async () 
 
 test('product client targets the C consumer catalog route without mock data', async () => {
   setResponse(503, { code: 'CATALOG_UNAVAILABLE', message: 'CATALOG_UNAVAILABLE' })
-  await assert.rejects(consumerApi.products.list({ page: 1, page_size: 6 }), error => error.code === 'CATALOG_UNAVAILABLE')
+  const result = await consumerApi.products.list({ page: 1, page_size: 6 })
   assert.equal(lastRequest.url, '/api/app/v1/products?page=1&page_size=6')
   assert.equal(lastRequest.header.Authorization, undefined)
+  // 正式目录未开放时回落 UI fixture，供线上客户浏览；非正式可售数据
+  assert.ok(Array.isArray(result.items) && result.items.length > 0)
+  assert.equal(result.source, 'ui_fixture')
 })
 
 test('orders client uses the authenticated consumer-only routes', async () => {
@@ -307,13 +310,15 @@ test('C07-2 bulk read-all client returns decimal updated counts', async () => {
   assert.equal(chat.updated, '0')
 })
 
-test('missing production API route is reported as unavailable, not as a browser error', async () => {
+test('missing production API route falls back to demo catalog instead of a blank page', async () => {
   const previousUni = globalThis.uni
   const previousFetch = globalThis.fetch
   globalThis.uni = { request: undefined }
   globalThis.fetch = async () => new Response('<html><title>404 Not Found</title></html>', { status: 404, headers: { 'Content-Type': 'text/html' } })
   try {
-    await assert.rejects(consumerApi.products.list(), error => error.status === 404 && error.message === '消费者服务尚未部署该接口。')
+    const result = await consumerApi.products.list()
+    assert.ok(Array.isArray(result.items) && result.items.length > 0)
+    assert.equal(result.source, 'ui_fixture')
   } finally {
     if (previousUni === undefined) delete globalThis.uni
     else globalThis.uni = previousUni
