@@ -63,6 +63,44 @@
           </view>
         </view>
 
+        <view v-if="activeShipment?.id" class="lg-card">
+          <text class="lg-card-title">发货商品</text>
+          <text class="lg-line-hint">仅展示本包裹已落库明细；数量为快照字符串，不重算金额、不推断签收</text>
+          <view v-if="lineItemsLoading && !lineItems.length" class="lg-empty">
+            <text class="lg-empty-desc">正在加载商品明细…</text>
+          </view>
+          <view v-else-if="lineItemsError" class="lg-empty">
+            <text class="lg-empty-title">商品明细加载失败</text>
+            <text class="lg-empty-desc">{{ lineItemsError }}</text>
+            <HomeButton class="lg-retry" @click="reloadLineItems">重新查询</HomeButton>
+          </view>
+          <view v-else-if="!lineItems.length" class="lg-empty">
+            <text class="lg-empty-title">暂无发货商品</text>
+            <text class="lg-empty-desc">本包裹暂无已记录商品明细</text>
+          </view>
+          <view v-else class="lg-line-list">
+            <view
+              v-for="(item, index) in lineItems"
+              :key="`${item.order_item_id}-${index}`"
+              class="lg-line-row"
+            >
+              <text class="lg-line-name">{{ item.sku_name_snapshot || '—' }}</text>
+              <text class="lg-line-meta">数量 {{ item.quantity || '—' }}</text>
+              <text class="lg-line-meta">明细 {{ item.order_item_id || '—' }} · {{ item.created_at || '' }}</text>
+            </view>
+          </view>
+          <AppPagination
+            v-if="showLineItemsPager"
+            :page="lineItemsPage"
+            :page-size="lineItemsPageSize"
+            :total="lineItemsTotal"
+            :has-more="lineItemsHasMore"
+            :disabled="lineItemsLoading"
+            @prev="goLineItemsPrev"
+            @next="goLineItemsNext"
+          />
+        </view>
+
         <view class="lg-card">
           <text class="lg-card-title">物流轨迹</text>
 
@@ -169,10 +207,11 @@ import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
 
 /**
- * B9-05 物流详情：对接真实
+ * B9-05 / C04-2 物流详情：
  * GET /orders/{id}/logistics
  * GET /orders/{id}/logistics/{shipment_id}/events
- * 不使用模拟物流；ID 保持字符串；状态原样展示。
+ * GET /orders/{id}/logistics/{shipment_id}/items
+ * 不使用模拟物流；ID 保持字符串；状态原样展示；不推断签收。
  */
 const orderId = ref('')
 const bootLoading = ref(false)
@@ -192,8 +231,15 @@ const eventsTotal = ref(0)
 const eventsLoading = ref(false)
 const eventsLoadingMore = ref(false)
 const eventsError = ref('')
+const lineItems = ref([])
+const lineItemsPage = ref(1)
+const lineItemsPageSize = 20
+const lineItemsTotal = ref(0)
+const lineItemsLoading = ref(false)
+const lineItemsError = ref('')
 let eventsSeq = 0
 let shipmentsSeq = 0
+let lineItemsSeq = 0
 
 const activeShipment = computed(() => shipments.value[packageIndex.value] || null)
 const carrierName = computed(() => {
@@ -218,8 +264,15 @@ const statusDesc = computed(() => {
 const statusIcon = computed(() => (events.value.length ? 'truck' : 'package'))
 const shipmentsHasMore = computed(() => shipmentsPage.value * shipmentsPageSize < shipmentsTotal.value)
 const eventsHasMore = computed(() => eventsPage.value * eventsPageSize < eventsTotal.value)
+const lineItemsHasMore = computed(() => lineItemsPage.value * lineItemsPageSize < lineItemsTotal.value)
 const showShipmentsPager = computed(() => !bootLoading.value && !loadError.value && (shipments.value.length > 0 || shipmentsPage.value > 1) && shipmentsTotal.value > shipmentsPageSize)
 const showEventsPager = computed(() => !eventsLoading.value && !eventsError.value && events.value.length > 0 && eventsTotal.value > eventsPageSize)
+const showLineItemsPager = computed(() => (
+  !lineItemsLoading.value
+  && !lineItemsError.value
+  && lineItems.value.length > 0
+  && lineItemsTotal.value > lineItemsPageSize
+))
 
 function icon(name) {
   const key = String(name || 'truck').replace(/[^a-z0-9_-]/gi, '') || 'truck'
@@ -273,21 +326,65 @@ async function loadShipments(page = 1) {
         shipmentCount: shipments.value.length,
         total: shipmentsTotal.value,
         activeShipmentId: shipments.value[0]?.id || null,
+        lineItems: lineItems.value.length,
+        lineItemsTotal: lineItemsTotal.value,
       }
     }
-    if (shipments.value.length) await loadEvents(1)
-    else {
+    if (shipments.value.length) {
+      await Promise.all([loadEvents(1), loadLineItems(1)])
+    } else {
       events.value = []
       eventsTotal.value = 0
       eventsError.value = ''
+      lineItems.value = []
+      lineItemsTotal.value = 0
+      lineItemsError.value = ''
     }
   } catch (err) {
     if (seq !== shipmentsSeq) return
     shipments.value = []
     events.value = []
+    lineItems.value = []
     loadError.value = mapApiError(err, '物流查询失败，请稍后重试。')
   } finally {
     if (seq === shipmentsSeq) bootLoading.value = false
+  }
+}
+
+async function loadLineItems(page = 1) {
+  const shipmentId = activeShipment.value?.id
+  if (!orderId.value || !shipmentId) {
+    lineItems.value = []
+    lineItemsTotal.value = 0
+    lineItemsError.value = ''
+    return
+  }
+  const seq = ++lineItemsSeq
+  lineItemsLoading.value = true
+  lineItemsError.value = ''
+  try {
+    const data = await consumerApi.orders.logisticsItems(orderId.value, shipmentId, {
+      page,
+      page_size: lineItemsPageSize,
+      sort: 'newest',
+    })
+    if (seq !== lineItemsSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('发货商品响应格式无法识别。')
+    lineItems.value = data.items.map((row) => ({
+      order_item_id: row?.order_item_id == null ? '' : String(row.order_item_id),
+      sku_name_snapshot: row?.sku_name_snapshot == null ? '' : String(row.sku_name_snapshot),
+      created_at: row?.created_at == null ? '' : String(row.created_at),
+      quantity: row?.quantity == null ? '' : String(row.quantity),
+    })).filter((row) => row.order_item_id)
+    lineItemsPage.value = Number(data.page) || page
+    lineItemsTotal.value = Number.isFinite(Number(data.total)) ? Number(data.total) : lineItems.value.length
+  } catch (err) {
+    if (seq !== lineItemsSeq) return
+    lineItems.value = []
+    lineItemsTotal.value = 0
+    lineItemsError.value = err?.message || '发货商品查询失败，请稍后重试。'
+  } finally {
+    if (seq === lineItemsSeq) lineItemsLoading.value = false
   }
 }
 
@@ -333,6 +430,21 @@ function selectPackage(index) {
   if (index === packageIndex.value) return
   packageIndex.value = index
   reloadEvents()
+  reloadLineItems()
+}
+
+function reloadLineItems() {
+  loadLineItems(1)
+}
+
+function goLineItemsPrev() {
+  if (lineItemsPage.value <= 1 || lineItemsLoading.value) return
+  loadLineItems(lineItemsPage.value - 1)
+}
+
+function goLineItemsNext() {
+  if (lineItemsLoading.value || !lineItemsHasMore.value) return
+  loadLineItems(lineItemsPage.value + 1)
 }
 
 function reloadAll() {

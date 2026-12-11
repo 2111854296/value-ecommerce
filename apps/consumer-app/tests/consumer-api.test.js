@@ -72,6 +72,61 @@ test('orders client uses the authenticated consumer-only routes', async () => {
   assert.equal(lastRequest.url, '/api/app/v1/orders/70000000-0000-4000-8000-000000000001')
 })
 
+test('C04-2 logistics and after-sales line items keep snapshot strings', async () => {
+  storedToken = TOKEN
+  const orderId = '70000000-0000-4000-8000-000000000001'
+  setResponse(200, {
+    data: {
+      items: [{
+        order_item_id: '901',
+        sku_name_snapshot: 'CI Snapshot Item',
+        created_at: '2026-01-01 00:00:00',
+        quantity: '1',
+      }],
+      page: 1,
+      page_size: 20,
+      total: 1,
+    },
+  })
+  const ship = await consumerApi.orders.logisticsItems(orderId, '901', {
+    page: 1,
+    page_size: 20,
+    sort: 'newest',
+  })
+  assert.equal(
+    lastRequest.url,
+    `/api/app/v1/orders/${orderId}/logistics/901/items?page=1&page_size=20&sort=newest`,
+  )
+  assert.equal(ship.items[0].quantity, '1')
+  assert.equal(ship.total, 1)
+
+  setResponse(200, {
+    data: {
+      items: [{
+        order_item_id: '901',
+        sku_name_snapshot: 'CI Snapshot Item',
+        created_at: '2026-01-01 00:00:00',
+        requested_quantity: '1',
+        requested_amount: '12.50',
+      }],
+      page: 1,
+      page_size: 20,
+      total: 1,
+    },
+  })
+  const refund = await consumerApi.orders.afterSalesItems(orderId, '901', {
+    page: 1,
+    page_size: 20,
+    sort: 'newest',
+  })
+  assert.equal(
+    lastRequest.url,
+    `/api/app/v1/orders/${orderId}/after-sales/901/items?page=1&page_size=20&sort=newest`,
+  )
+  assert.equal(refund.items[0].requested_amount, '12.50')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+})
+
 test('C03-2 order status-events client lists transitions without inventing outcomes', async () => {
   storedToken = TOKEN
   const orderId = '70000000-0000-4000-8000-000000000001'

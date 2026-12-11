@@ -340,8 +340,8 @@ function consumerCatalogFixturePlugin() {
               && (
                 /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/status-events$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/events)?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/(?:events|items))?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/(?:events|items))?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
               )
             ) {
@@ -1327,8 +1327,8 @@ export default defineConfig({
               const real = (
                 /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/status-events$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/events)?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/(?:events|items))?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/(?:events|items))?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
               )
               return real ? undefined : req.url

@@ -83,6 +83,36 @@
         </view>
 
         <view class="asp-card">
+          <text class="asp-heading">申请商品</text>
+          <text class="asp-amount-note">仅展示已提交申请的商品明细；申请数量/金额不等于退款到账</text>
+          <view v-if="lineItemsLoading && !lineItems.length" class="asp-empty-events">正在加载商品明细…</view>
+          <view v-else-if="lineItemsError" class="asp-empty-events">{{ lineItemsError }}</view>
+          <view v-else-if="!lineItems.length" class="asp-empty-events">暂无申请商品明细</view>
+          <view v-else class="asp-line-list">
+            <view
+              v-for="(item, index) in lineItems"
+              :key="`${item.order_item_id}-${index}`"
+              class="asp-line-row"
+            >
+              <text class="asp-line-name">{{ item.sku_name_snapshot || '—' }}</text>
+              <text class="asp-line-meta">申请数量 {{ item.requested_quantity || '—' }}</text>
+              <text class="asp-line-meta">申请金额 {{ item.requested_amount || '—' }}</text>
+              <text class="asp-line-meta">明细 {{ item.order_item_id || '—' }} · {{ item.created_at || '' }}</text>
+            </view>
+          </view>
+          <AppPagination
+            v-if="showLineItemsPager"
+            :page="lineItemsPage"
+            :page-size="lineItemsPageSize"
+            :total="lineItemsTotal"
+            :has-more="lineItemsHasMore"
+            :disabled="lineItemsLoading"
+            @prev="goLineItemsPrev"
+            @next="goLineItemsNext"
+          />
+        </view>
+
+        <view class="asp-card">
           <text class="asp-heading">处理进度</text>
           <view v-if="events.length" class="asp-timeline">
             <view
@@ -142,9 +172,10 @@ import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
 
 /**
- * B9-09 / C06-1 售后进度：
+ * B9-09 / C06-1 / C04-2 售后进度：
  * GET /orders/{id}/after-sales/{refund_id}
  * GET /orders/{id}/after-sales/{refund_id}/events
+ * GET /orders/{id}/after-sales/{refund_id}/items
  * 仅展示服务端字段；申请金额≠到账；不暴露内部审核备注。
  */
 const orderId = ref('')
@@ -158,10 +189,24 @@ const events = ref([])
 const page = ref(1)
 const pageSize = 20
 const totalCount = ref(0)
+const lineItems = ref([])
+const lineItemsPage = ref(1)
+const lineItemsPageSize = 20
+const lineItemsTotal = ref(0)
+const lineItemsLoading = ref(false)
+const lineItemsError = ref('')
 let requestSeq = 0
+let lineItemsSeq = 0
 
 const hasMore = computed(() => page.value * pageSize < totalCount.value)
 const showPager = computed(() => !bootLoading.value && !fatalError.value && events.value.length > 0 && totalCount.value > pageSize)
+const lineItemsHasMore = computed(() => lineItemsPage.value * lineItemsPageSize < lineItemsTotal.value)
+const showLineItemsPager = computed(() => (
+  !lineItemsLoading.value
+  && !lineItemsError.value
+  && lineItems.value.length > 0
+  && lineItemsTotal.value > lineItemsPageSize
+))
 const displayRefundId = computed(() => (detail.value?.id ? String(detail.value.id) : refundId.value))
 const displayOrderId = computed(() => (detail.value?.order_id ? String(detail.value.order_id) : orderId.value))
 const latestState = computed(() => {
@@ -234,6 +279,53 @@ async function fetchDetail() {
   if (record.id) refundId.value = record.id
 }
 
+async function fetchLineItems(nextPage = 1) {
+  if (!orderId.value || !refundId.value) {
+    lineItems.value = []
+    lineItemsTotal.value = 0
+    lineItemsError.value = ''
+    return
+  }
+  const seq = ++lineItemsSeq
+  lineItemsLoading.value = true
+  lineItemsError.value = ''
+  try {
+    const data = await consumerApi.orders.afterSalesItems(orderId.value, refundId.value, {
+      page: nextPage,
+      page_size: lineItemsPageSize,
+      sort: 'newest',
+    })
+    if (seq !== lineItemsSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('售后商品响应格式无法识别。')
+    lineItems.value = data.items.map((row) => ({
+      order_item_id: row?.order_item_id == null ? '' : String(row.order_item_id),
+      sku_name_snapshot: row?.sku_name_snapshot == null ? '' : String(row.sku_name_snapshot),
+      created_at: row?.created_at == null ? '' : String(row.created_at),
+      requested_quantity: row?.requested_quantity == null ? '' : String(row.requested_quantity),
+      requested_amount: row?.requested_amount == null ? '' : String(row.requested_amount),
+    })).filter((row) => row.order_item_id)
+    lineItemsPage.value = Number(data.page) || nextPage
+    lineItemsTotal.value = Number.isFinite(Number(data.total)) ? Number(data.total) : lineItems.value.length
+  } catch (err) {
+    if (seq !== lineItemsSeq) return
+    lineItems.value = []
+    lineItemsTotal.value = 0
+    lineItemsError.value = err?.message || '售后商品查询失败'
+  } finally {
+    if (seq === lineItemsSeq) lineItemsLoading.value = false
+  }
+}
+
+function goLineItemsPrev() {
+  if (lineItemsPage.value <= 1 || lineItemsLoading.value) return
+  fetchLineItems(lineItemsPage.value - 1)
+}
+
+function goLineItemsNext() {
+  if (lineItemsLoading.value || !lineItemsHasMore.value) return
+  fetchLineItems(lineItemsPage.value + 1)
+}
+
 async function fetchPage(nextPage, { append = false } = {}) {
   if (!orderId.value || !refundId.value) {
     fatalError.value = {
@@ -253,6 +345,8 @@ async function fetchPage(nextPage, { append = false } = {}) {
   try {
     if (!append) {
       await fetchDetail()
+      if (seq !== requestSeq) return
+      await fetchLineItems(1)
       if (seq !== requestSeq) return
     }
 
@@ -285,6 +379,8 @@ async function fetchPage(nextPage, { append = false } = {}) {
         count: events.value.length,
         total: totalCount.value,
         latest: latestState.value,
+        lineItems: lineItems.value.length,
+        lineItemsTotal: lineItemsTotal.value,
       }
     }
   } catch (err) {
@@ -292,6 +388,7 @@ async function fetchPage(nextPage, { append = false } = {}) {
     if (!append) {
       detail.value = null
       events.value = []
+      lineItems.value = []
       fatalError.value = mapApiError(err)
     } else {
       toast(mapApiError(err).description)

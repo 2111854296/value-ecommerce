@@ -444,3 +444,33 @@
   color: #c5221f;
   border: calc(var(--or) * 2) solid #c5221f;
 }
+
+.asp-line-list {
+  margin-top: calc(var(--or) * 8);
+}
+
+.asp-line-row {
+  padding: calc(var(--or) * 20) 0;
+  border-bottom: calc(var(--or) * 1) solid #f0eeed;
+}
+
+.asp-line-row:last-child {
+  border-bottom: 0;
+}
+
+.asp-line-name {
+  display: block;
+  font-size: calc(var(--or) * 28);
+  font-weight: 600;
+  color: #222;
+  overflow-wrap: anywhere;
+}
+
+.asp-line-meta {
+  display: block;
+  margin-top: calc(var(--or) * 6);
+  font-size: calc(var(--or) * 24);
+  color: #595959;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}

@@ -150,6 +150,10 @@ export const consumerApi = {
     logisticsEvents: (orderId, shipmentId, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(String(orderId))}/logistics/${encodeURIComponent(String(shipmentId))}/events${queryString(params)}`,
     ),
+    /** C04-2：指定发货记录的商品明细（不重算金额、不推断签收） */
+    logisticsItems: (orderId, shipmentId, params = {}) => consumerRequest(
+      `/orders/${encodeURIComponent(String(orderId))}/logistics/${encodeURIComponent(String(shipmentId))}/items${queryString(params)}`,
+    ),
     action: (id, actionId) => consumerRequest(
       `/orders/${encodeURIComponent(id)}/actions/${encodeURIComponent(actionId)}`,
       { method: 'POST' },
@@ -177,6 +181,10 @@ export const consumerApi = {
     /** B9-09：本人售后申请状态事件（真实分页） */
     afterSalesEvents: (orderId, refundId, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(String(orderId))}/after-sales/${encodeURIComponent(String(refundId))}/events${queryString(params)}`,
+    ),
+    /** C04-2：售后申请商品明细（requested_amount≠到账） */
+    afterSalesItems: (orderId, refundId, params = {}) => consumerRequest(
+      `/orders/${encodeURIComponent(String(orderId))}/after-sales/${encodeURIComponent(String(refundId))}/items${queryString(params)}`,
     ),
     /** C06-1：本人已提交售后详情（申请金额≠到账） */
     afterSalesDetail: (orderId, refundId) => consumerRequest(

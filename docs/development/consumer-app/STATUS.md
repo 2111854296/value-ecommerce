@@ -1,5 +1,31 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C04-2 物流/售后商品明细
+
+分支 `dev/c-app-api`。对接后端 Commit `87f21a0dd1d4dac98576cdbd44b28913325bfe7f`（CI Job 149902502199，322 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /orders/{id}/logistics/{shipment_id}/items` | 物流详情「发货商品」 | 快照 `quantity` 字符串；不重算金额 |
+| `GET /orders/{id}/after-sales/{refund_id}/items` | 售后进度「申请商品」 | `requested_quantity`/`requested_amount` 字符串；≠到账 |
+
+生产未确认。证据：`.visual-evidence/c04-2-line-items/`。
+
+### 页面验收（UI Skill 1.1.0）
+| ID | 结果 | 说明 |
+|---|---|---|
+| UI-01 | PASS | 保留物流/售后既有卡片，仅增明细区 |
+| UI-02 | PASS | 复用 `lg-*` / `asp-*` |
+| UI-03 | N/A | 无新增媒资 |
+| UI-04 | PASS | 分页触控保留 |
+| UI-05 | NOT TESTED | 系统大字未本批测 |
+| UI-06 | PASS | 二级页无 TabBar |
+| UI-07 | PASS | 空/加载/错误态 |
+| UI-08 | PASS | 不宣称签收/退款到账 |
+| UI-09 | PARTIAL | 本地单测含 C04-2；CI 待本提交 |
+| UI-10 | PENDING | 截图见 `.visual-evidence/c04-2-line-items/`；人工对照待完成 |
+| UI-11 | NOT TESTED | 真机未测 |
+
 ## 2026-12-11 C03-2 订单状态历史（订单详情）
 
 分支 `dev/c-app-api`。对接后端 Commit `2ce5b4676bc2d7ff5315f2a1e23a82e923b08fcb`（CI Job 149871319059，304 项计数 HTTP）：

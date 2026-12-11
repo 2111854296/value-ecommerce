@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "base": "http://localhost:5179",
+  "backend_commit": "87f21a0dd1d4dac98576cdbd44b28913325bfe7f",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48761552636/job/149902502199",
+  "notes": [
+    "Local H5 without production API; source wiring verified."
+  ],
+  "sourceWired": true,
+  "checks": {
+    "logistics": "物流详情\n记录不存在或不可访问\n请返回后重试，不展示受限资料是否存在。\n返回上一页\n返回首页\n返回订单详情",
+    "afterSales": "售后进度\n记录不存在或不可访问\n请返回后重试，不展示受限资料是否存在。\n返回上一页\n返回首页\n返回售后记录"
+  }
+}

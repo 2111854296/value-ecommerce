@@ -1,5 +1,9 @@
 # C 线路实际状态
 
+## 2026-12-11 C04-2 物流及售后商品明细（前端对接）
+- 后端 Commit `87f21a0` [Run 48761552636 / Job 149902502199](https://github.com/2111854296/value-ecommerce/actions/runs/48761552636/job/149902502199) 322项计数HTTP通过。
+- Cursor 前端已对接：物流详情 `GET .../logistics/{shipment_id}/items`；售后进度 `GET .../after-sales/{refund_id}/items`；快照字符串；不重算金额；不宣称签收/退款到账。生产未确认。
+
 ## 2026-12-11 C20-1 本人商家入驻申请进度候选（正式 C-08）
 - C04-2 实际受测 87f21a0d [Run 48761552636 / Job 149902502199](https://github.com/2111854296/value-ecommerce/actions/runs/48761552636/job/149902502199) 后端322项计数HTTP、OpenAPI及原有数据库不变量通过，已提供Cursor交付；前端独立Job失败。
 - 本批 GET /merchant-onboarding/me 使用016既有申请表，严格本人且已提交、非draft，返回申请ID、主体名称、类型、原始审核状态及提交/审核时间，真实分页、日期及排序，排除联系方式、审核内部理由、审核者、附件。不提交申请、不授予商家角色、不将审核状态当作正式开店授权。新增16项计数HTTP断言及OpenAPI，CI待验。
