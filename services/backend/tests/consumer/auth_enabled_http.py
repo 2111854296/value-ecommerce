@@ -153,6 +153,26 @@ expect(favorites+"/901/901", 200, method="DELETE", token=owner_token)
 assert expect(favorites, 200, token=owner_token)["data"]["total"] == 0
 assert expect(favorites, 200, token=other_token)["data"]["total"] == 1
 expect(favorites+"/901/18446744073709551616", 404, "NOT_FOUND", method="DELETE", token=owner_token)
+reviews = orders + "/70000000-0000-4000-8000-000000000001/reviews"
+expect(reviews, 401, "UNAUTHENTICATED")
+expect(reviews, 404, "NOT_FOUND", token=other_token)
+own_reviews = expect(reviews+"?page_size=1", 200, token=owner_token)["data"]
+assert own_reviews["total"] == 1 and own_reviews["items"][0]["review_text"] == "CI own review", own_reviews
+assert own_reviews["items"][0]["moderation_status"] == "pending"
+assert "buyer_id" not in own_reviews["items"][0] and "object_key" not in own_reviews["items"][0]
+assert expect(reviews+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
+assert expect(orders+"/70000000-0000-4000-8000-000000000002/reviews", 200, token=other_token)["data"]["total"] == 0
+for bad in ("page=0","page_size=101","buyer_id=1","date_from=2026-02-30","state=pending"):
+    expect(reviews+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
+refund_detail = events.removesuffix("/events")
+expect(refund_detail, 401, "UNAUTHENTICATED")
+expect(refund_detail, 404, "NOT_FOUND", token=other_token)
+detail = expect(refund_detail, 200, token=owner_token)["data"]["record"]
+assert detail["buyer_explanation"] == "CI buyer explanation" and detail["requested_amount"] == "12.50", detail
+assert "review_note" not in detail and "reviewer_user_id" not in detail
+expect(refund_detail.removesuffix("901")+"902", 404, "NOT_FOUND", token=owner_token)
+expect(refund_detail.removesuffix("901")+"999", 404, "NOT_FOUND", token=owner_token)
+expect(refund_detail+"?buyer_id=1", 422, "INVALID_REQUEST", token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

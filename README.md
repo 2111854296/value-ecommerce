@@ -1,5 +1,11 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
+## 2026-12-11 C06-1 评价/售后详情只读候选
+- C05-1 53c4fc26 [Run 48696963593 / Job 149686526265](https://github.com/2111854296/value-ecommerce/actions/runs/48696963593/job/149686526265) 及 Cursor 后续 HEAD 521aab13 [Run 48699899357 / Job 149696569940](https://github.com/2111854296/value-ecommerce/actions/runs/48699899357/job/149696569940) 后端均通过167项计数HTTP、OpenAPI及库内不变量；整体前端Job独立处理。
+- 本批新增 GET /orders/{id}/reviews（本人订单未归档评价，分页/日期/排序，非公开评价；不返回资源键）及 GET /orders/{id}/after-sales/{refund_id}（本人已提交申请，买家说明与申请金额，不暴露内部审批，不代表退款到账）。复用017，CI待验，生产未发布。保留 Cursor 全部提交。
+- 公开评价、发表/上传评价、申请/撤销售后及资金执行仍需A确认业务规则；不伪造成功。下一批核实消息/私信及本人账户安全可读模型。
+
+
 ## 2026-12-11 交付批次 C05-1（不覆盖正式任务编号）
 - 上批 d498e819 [Run 48694879790](https://github.com/2111854296/value-ecommerce/actions/runs/48694879790/job/149679344946) 后端成功，145项计数HTTP通过。
 - 本批候选 GET/PATCH /profile（仅本人基础资料与昵称）、GET /favorites（本人真实分页、日期、排序，仅收藏引用，禁止未发布商品详情）、DELETE /favorites/{merchant_id}/{product_id}（本人、幂等）。016/017既有表；隔离测试最小新增 DELETE 授权仅 product_favorites。CI待验，生产未发布。

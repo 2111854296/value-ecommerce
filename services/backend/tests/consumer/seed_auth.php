@@ -57,3 +57,6 @@ $pdo->exec("INSERT INTO order_refund_requests (id,merchant_id,order_id,buyer_id,
 $pdo->exec("INSERT INTO refund_request_events (merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,to_state) SELECT 901,901,901,buyer_id,'ci-submitted','submit','submitted' FROM orders WHERE id=901");
 
 $pdo->exec("INSERT INTO product_favorites (user_id,merchant_id,product_id) SELECT id,901,901 FROM users WHERE public_id IN ('ci-order-owner','ci-order-other')");
+
+$pdo->exec("INSERT INTO product_reviews (merchant_id,order_id,order_item_id,buyer_id,product_id,sku_id,product_rating,review_text,moderation_status) SELECT 901,901,i.id,o.buyer_id,901,901,5,'CI own review','pending' FROM order_items i JOIN orders o ON o.id=i.order_id AND o.merchant_id=i.merchant_id WHERE o.id=901");
+$pdo->exec("UPDATE order_refund_requests SET buyer_explanation='CI buyer explanation',review_note='CI private internal note' WHERE id=901");

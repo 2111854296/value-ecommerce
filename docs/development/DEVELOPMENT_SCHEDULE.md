@@ -1,5 +1,11 @@
 # 价值电商 V1.0 研发进度表（用户确认）
 
+## 2026-12-11 C06-1 评价/售后详情只读候选
+- C05-1 53c4fc26 [Run 48696963593 / Job 149686526265](https://github.com/2111854296/value-ecommerce/actions/runs/48696963593/job/149686526265) 及 Cursor 后续 HEAD 521aab13 [Run 48699899357 / Job 149696569940](https://github.com/2111854296/value-ecommerce/actions/runs/48699899357/job/149696569940) 后端均通过167项计数HTTP、OpenAPI及库内不变量；整体前端Job独立处理。
+- 本批新增 GET /orders/{id}/reviews（本人订单未归档评价，分页/日期/排序，非公开评价；不返回资源键）及 GET /orders/{id}/after-sales/{refund_id}（本人已提交申请，买家说明与申请金额，不暴露内部审批，不代表退款到账）。复用017，CI待验，生产未发布。保留 Cursor 全部提交。
+- 公开评价、发表/上传评价、申请/撤销售后及资金执行仍需A确认业务规则；不伪造成功。下一批核实消息/私信及本人账户安全可读模型。
+
+
 ## C 线首页还原最新验收记录
 
 2026-12-07 C-HOME-UI-01–03：已测提交 `b4556069659935648aeb6dbfbc0a17ac6db10e62`，[CI 47793122596](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596)，APP Job 146540092067、API Job 146540092477 均成功。10 张独立参考稿裁切 WebP 已接入且仓库 Blob SHA 全部匹配；九种 Chromium 尺寸布局断言通过，[截图证据 Artifact 16047827802](https://github.com/2111854296/value-ecommerce/actions/runs/47793122596/artifacts/16047827802)。人工视觉对比、真实商品方图验收、独立 SHA-256 回读尚待完成；不得宣称像素一致。最新候选尚未发布；现有发布工作流仅 workflow_dispatch，当前连接器不提供 dispatch，保留权限及回滚。旧线上已验证版本 67f5d63 / Run 47644133744；生产商品 API 仍待 A 线 #1，不用假数据。下一步审查截图后经授权手动发布 C 分支，再核验公网版本及页面。

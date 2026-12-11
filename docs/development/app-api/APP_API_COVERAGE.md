@@ -1,5 +1,11 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## 2026-12-11 C06-1 评价/售后详情只读候选
+- C05-1 53c4fc26 [Run 48696963593 / Job 149686526265](https://github.com/2111854296/value-ecommerce/actions/runs/48696963593/job/149686526265) 及 Cursor 后续 HEAD 521aab13 [Run 48699899357 / Job 149696569940](https://github.com/2111854296/value-ecommerce/actions/runs/48699899357/job/149696569940) 后端均通过167项计数HTTP、OpenAPI及库内不变量；整体前端Job独立处理。
+- 本批新增 GET /orders/{id}/reviews（本人订单未归档评价，分页/日期/排序，非公开评价；不返回资源键）及 GET /orders/{id}/after-sales/{refund_id}（本人已提交申请，买家说明与申请金额，不暴露内部审批，不代表退款到账）。复用017，CI待验，生产未发布。保留 Cursor 全部提交。
+- 公开评价、发表/上传评价、申请/撤销售后及资金执行仍需A确认业务规则；不伪造成功。下一批核实消息/私信及本人账户安全可读模型。
+
+
 ## 2026-12-11 交付批次 C05-1（不覆盖正式任务编号）
 - 上批 d498e819 [Run 48694879790](https://github.com/2111854296/value-ecommerce/actions/runs/48694879790/job/149679344946) 后端成功，145项计数HTTP通过。
 - 本批候选 GET/PATCH /profile（仅本人基础资料与昵称）、GET /favorites（本人真实分页、日期、排序，仅收藏引用，禁止未发布商品详情）、DELETE /favorites/{merchant_id}/{product_id}（本人、幂等）。016/017既有表；隔离测试最小新增 DELETE 授权仅 product_favorites。CI待验，生产未发布。
@@ -40,8 +46,8 @@
 | 我的订单、详情 | GET /orders, /orders/{id} | orders/order_items/merchants/stores，认证 buyer_id，列表本批新增 page/page_size/total/truncated，排序 created_at/id DESC；详情 UUID；金额字符串；筛选日期待做；本批CI待验 | R |
 | B9-04 订单代金券选择 | 无 | 核销及抵扣规则待 A | M/B |
 | B9-05 物流详情 | 无 | 本人订单归属、物流来源待核实 | M/B |
-| B9-06/07 评价/发表 | 无 | 公开评价与本人订单写入规则、审核及图片待 A | M/B |
-| B9-08/09 售后记录/进度；申请售后 | 无 | 本人订单、真实退款状态、分页，禁止未批准退款 | M/B |
+| B9-06/07 评价/发表 | GET /orders/{id}/reviews | 本人订单未归档评价，分页/日期/排序；CI待验；公开评价与写入/图片待 A | D/B |
+| B9-08/09 售后记录/进度；申请售后 | GET /after-sales-records；GET /orders/{id}/after-sales/{refund_id}；GET /orders/{id}/after-sales/{refund_id}/events | 本人已提交申请，记录/事件分页；详情CI待验；禁止未批准退款，写入待 A | D/B |
 | B10-01 商品收藏 | 无 | 本人收藏、真实商品公开契约、唯一键与分页 | M/B |
 | B10-02 店铺收藏 | 无 | 本人收藏、店铺公开契约、分页 | M/B |
 | B10-03 浏览记录 | 无 | 本人记录、保留政策、真实日期分页 | M/B |
