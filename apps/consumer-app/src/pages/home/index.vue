@@ -261,30 +261,27 @@ function isCatalogUnavailable(error) {
 async function loadProducts() {
   catalogLoading.value = true
   catalogError.value = ''
-  usingDesignPreview.value = false
+  // 客户看样式：先出本地样例，不堵在未部署的目录 API
+  products.value = designPreviewProducts
+  usingDesignPreview.value = true
+  catalogLoading.value = false
   try {
     const result = await consumerApi.products.list({ page: 1, page_size: 6 })
-    if (!Array.isArray(result?.items)) throw new Error('商品目录返回格式尚未确认。')
+    if (!Array.isArray(result?.items)) return
     const items = result.items.map(normalizeProduct).filter(Boolean)
-    if (!items.length) throw new Error('正式商品目录暂无返回可展示商品。')
-    products.value = items
-    // 演示回落 / UI fixture：展示商品卡，同时保留非正式目录提示（公网验收依赖此文案）
-    usingDesignPreview.value = result.source === 'ui_fixture'
+    if (!items.length) return
+    const isPreview = result.source === 'ui_fixture'
       || result.preview === true
       || items.some((item) => item.preview === true)
+    products.value = items
+    usingDesignPreview.value = isPreview
+    catalogError.value = ''
   } catch (error) {
     catalogError.value = isCatalogUnavailable(error)
       ? '正式商品目录接口尚未开放，等待 A 线确认公开规则。'
       : error?.message || '商品目录服务暂不可用。'
-    if (isCatalogUnavailable(error)) {
-      products.value = designPreviewProducts
-      usingDesignPreview.value = true
-    } else {
-      products.value = []
-      usingDesignPreview.value = false
-    }
-  } finally {
-    catalogLoading.value = false
+    products.value = designPreviewProducts
+    usingDesignPreview.value = true
   }
 }
 
