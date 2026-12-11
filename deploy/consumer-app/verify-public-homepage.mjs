@@ -85,17 +85,26 @@ try {
       // Custom AppTabBar; force bypasses any leftover H5 uni-tabbar overlay.
       const mineTab = page.getByRole('navigation', { name: '底部导航' }).getByLabel('我的');
       await mineTab.click({ force: true, timeout: 15000 });
-      // Mine V2 uses「立即登录」; keep compatibility with older「注册 / 登录」copy.
+      // Offline customer demo may preseed a session (shows「退出」); otherwise open login.
       const loginCta = page.getByText(/立即登录|注册\s*\/\s*登录/).first();
-      await loginCta.waitFor({ state: 'visible', timeout: 20000 });
-      await loginCta.click();
-      // B8-01 AccountPage defaults to register; switch to login tab (no「账号登录」heading).
-      const loginTab = page.getByRole('tab', { name: '登录' });
-      await loginTab.waitFor({ state: 'visible', timeout: 15000 });
-      await loginTab.click();
-      await page.getByText('登录密码', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
-      assert.ok(await page.getByLabel('账号', { exact: true }).isVisible());
-      assert.ok(await page.getByLabel('密码', { exact: true }).isVisible());
+      const logoutCta = page.getByText('退出', { exact: true }).first();
+      await Promise.race([
+        loginCta.waitFor({ state: 'visible', timeout: 20000 }),
+        logoutCta.waitFor({ state: 'visible', timeout: 20000 }),
+      ]);
+      if (await loginCta.isVisible().catch(() => false)) {
+        await loginCta.click();
+        // B8-01 AccountPage defaults to register; switch to login tab (no「账号登录」heading).
+        const loginTab = page.getByRole('tab', { name: '登录' });
+        await loginTab.waitFor({ state: 'visible', timeout: 15000 });
+        await loginTab.click();
+        await page.getByText('登录密码', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+        assert.ok(await page.getByLabel('账号', { exact: true }).isVisible());
+        assert.ok(await page.getByLabel('密码', { exact: true }).isVisible());
+      } else {
+        assert.ok(await logoutCta.isVisible().catch(() => false), 'mine page must show login or logout for demo session');
+        assert.ok(await page.getByText('我的订单', { exact: true }).isVisible());
+      }
       await page.screenshot({ path: join(evidence, 'mobile-login.png'), animations: 'disabled', timeout: 15000 });
     }
 
