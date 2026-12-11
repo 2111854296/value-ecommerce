@@ -1,5 +1,10 @@
 # 价值电商 V1.0 研发进度表（用户确认）
 
+## 2026-12-11 C03 地址分页完善（独立交付候选）
+- 本批 GET /addresses 真实COUNT/LIMIT/OFFSET，默认100兼容原列表，page 1..1000000、page_size 1..100，保留items/truncated及新增page/page_size/total；本人未归档记录，稳定ID倒序，事务内计数和列表。新增分页、空页、跨用户、非法参数回归，CI待验。
+- C08-1 e2110a0 [Run 48703117541 / Job 149707404182](https://github.com/2111854296/value-ecommerce/actions/runs/48703117541/job/149707404182) 195项计数HTTP通过。C07依赖A正式消息模型；C09/10单位/券实例待确认。未修改前端、迁移、生产。
+
+
 ## 2026-12-11 C08-1 本人账户会话只读候选
 - C06-1 c6248f3 [Run 48700913602 / Job 149699987858](https://github.com/2111854296/value-ecommerce/actions/runs/48700913602/job/149699987858) 及 f6e09c3 [Run 48702483963 / Job 149705284633](https://github.com/2111854296/value-ecommerce/actions/runs/48702483963/job/149705284633) 后端185项计数HTTP通过，OpenAPI及存储不变量通过。
 - C07阻塞：019通知投递、偏好、客服均草稿态；无正式收件箱/会话成员/已读契约，不将草稿冒充消息。待A确认并补正式模型。

@@ -192,7 +192,7 @@ identity_b = expect(me, 200, token=token_b)["data"]
 assert identity_a["public_id"] != identity_b["public_id"], (identity_a, identity_b)
 
 addresses = "/api/app/v1/addresses"
-assert expect(addresses, 200, token=token_a)["data"] == {"items": [], "truncated": False}
+assert expect(addresses, 200, token=token_a)["data"] == {"items": [], "truncated": False, "page": 1, "page_size": 100, "total": 0}
 expect(addresses + "?user_id=1", 422, "INVALID_REQUEST", token=token_a)
 address_body = {
     "recipient_name": "Consumer A",
@@ -215,6 +215,16 @@ second_address = {**address_body, "street_address": "2 Test Road", "is_default":
 second_id = expect(addresses, 201, method="POST", body=second_address, token=token_a)["data"]["record"]["id"]
 listed = expect(addresses, 200, token=token_a)["data"]["items"]
 assert len(listed) == 2 and sum(item["is_default"] for item in listed) == 1
+address_page1 = expect(addresses+"?page=1&page_size=1", 200, token=token_a)["data"]
+address_page2 = expect(addresses+"?page=2&page_size=1", 200, token=token_a)["data"]
+assert address_page1["total"] == address_page2["total"] == 2
+assert address_page1["truncated"] is True and address_page2["truncated"] is False
+assert address_page1["items"][0]["id"] == second_id and address_page2["items"][0]["id"] == address_id
+assert expect(addresses+"?page=3&page_size=1", 200, token=token_a)["data"]["items"] == []
+assert expect(addresses+"?page_size=1", 200, token=token_b)["data"]["total"] == 0
+for bad in ("page=0","page=1000001","page_size=101","page_size%5B%5D=1","sort=bad"):
+    expect(addresses+"?"+bad, 422, "INVALID_REQUEST", token=token_a)
+
 assert expect(addresses, 200, token=token_b)["data"]["items"] == []
 expect(f"{addresses}/{address_id}", 404, "NOT_FOUND", method="PATCH", body={"street_address": "Intrusion"}, token=token_b)
 expect(f"{addresses}/{address_id}", 404, "NOT_FOUND", method="DELETE", token=token_b)

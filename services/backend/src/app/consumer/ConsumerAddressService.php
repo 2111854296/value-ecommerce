@@ -172,26 +172,49 @@ final class ConsumerAddressService
 
     public static function listing(Request $request): Response
     {
-        $context = self::context($request);
+        $params = $request->get(false);
+        if (array_diff(array_keys($params), ['page', 'page_size']) !== [] || trim((string) $request->getContent()) !== '') {
+            return self::error('INVALID_REQUEST', 422);
+        }
+        $page = $params['page'] ?? '1';
+        $size = $params['page_size'] ?? '100';
+        foreach ([[$page,1000000],[$size,100]] as [$value,$maximum]) {
+            if ((!is_string($value) && !is_int($value)) || !preg_match('/^[1-9][0-9]{0,6}$/D', (string) $value) || (int) $value > $maximum) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+        }
+        $page = (int) $page;
+        $size = (int) $size;
+        $context = ConsumerAuthService::consumerContext($request);
         if ($context instanceof Response) {
             return $context;
         }
         try {
             $userId = $context['session']['user_id'];
-            $query = $context['db']->prepare(
-                'SELECT CAST(a.id AS CHAR) AS id,a.recipient_name,a.recipient_phone,a.country_code,a.province_name,a.city_name,a.district_name,a.street_address,a.postal_code,a.address_label,CASE WHEN d.address_id IS NULL THEN 0 ELSE 1 END AS is_default FROM user_addresses a LEFT JOIN user_address_defaults d ON d.user_id=a.user_id AND d.address_id=a.id WHERE a.user_id=? AND a.archived_at IS NULL ORDER BY a.id DESC LIMIT 101'
+            $db = $context['db'];
+            $db->beginTransaction();
+            $count = $db->prepare('SELECT COUNT(*) FROM user_addresses WHERE user_id=? AND archived_at IS NULL');
+            $count->execute([$userId]);
+            $total = (int) $count->fetchColumn();
+            $query = $db->prepare(
+                'SELECT CAST(a.id AS CHAR) AS id,a.recipient_name,a.recipient_phone,a.country_code,a.province_name,a.city_name,a.district_name,a.street_address,a.postal_code,a.address_label,CASE WHEN d.address_id IS NULL THEN 0 ELSE 1 END AS is_default FROM user_addresses a LEFT JOIN user_address_defaults d ON d.user_id=a.user_id AND d.address_id=a.id WHERE a.user_id=? AND a.archived_at IS NULL ORDER BY a.id DESC LIMIT ' . $size . ' OFFSET ' . (($page - 1) * $size)
             );
             $query->execute([$userId]);
             $rows = $query->fetchAll();
+            $db->commit();
             foreach ($rows as &$row) {
                 $row['is_default'] = (bool) $row['is_default'];
             }
             unset($row);
             return self::response(['data' => [
-                'items' => array_slice($rows, 0, 100),
-                'truncated' => count($rows) > 100,
+                'items' => $rows,
+                'truncated' => $total > ($page - 1) * $size + count($rows),
+                'page' => $page,
+                'page_size' => $size,
+                'total' => $total,
             ]]);
         } catch (\Throwable) {
+            if (isset($db) && $db->inTransaction()) { $db->rollBack(); }
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
     }
