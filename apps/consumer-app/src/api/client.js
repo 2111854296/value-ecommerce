@@ -1,3 +1,9 @@
+import {
+  ensureDemoSession,
+  isApiUnavailableError,
+  resolveDemoFallback,
+} from './demo-client-fallback.js'
+
 const TOKEN_KEY = 'consumer_app_session_token'
 const APP_ENV = import.meta.env || {}
 const API_BASE = String(APP_ENV.VITE_CONSUMER_API_BASE_URL || '/api/app/v1').trim().replace(/\/+$/, '')
@@ -95,13 +101,12 @@ async function fetchResponse(options) {
   }
 }
 
-async function tryDemoFallback(path, method, data, cause) {
+function tryDemoFallback(path, method, data, cause) {
   try {
-    const mod = await import('./demo-client-fallback.js')
-    if (cause && !mod.isApiUnavailableError(cause, cause.__response)) return undefined
-    const payload = mod.resolveDemoFallback(path, method, data)
+    if (cause && !isApiUnavailableError(cause, cause.__response)) return undefined
+    const payload = resolveDemoFallback(path, method, data)
     if (payload === undefined) return undefined
-    mod.ensureDemoSession()
+    ensureDemoSession()
     return payload
   } catch {
     return undefined
@@ -160,10 +165,9 @@ export function consumerRequest(path, { method = 'GET', data, headers = {}, auth
 
   return new Promise((resolve, reject) => {
     const failToDemo = (err) => {
-      tryDemoFallback(path, method, data, err).then((demo) => {
-        if (demo !== undefined) resolve(demo)
-        else reject(err)
-      })
+      const demo = tryDemoFallback(path, method, data, err)
+      if (demo !== undefined) resolve(demo)
+      else reject(err)
     }
     if (typeof globalThis.uni?.request === 'function') {
       globalThis.uni.request({

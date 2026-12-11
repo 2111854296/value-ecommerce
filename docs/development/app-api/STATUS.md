@@ -4,6 +4,7 @@
 - C09-1 后端 `4e0a27b2` consumer-api [Job 149853736913](https://github.com/2111854296/value-ecommerce/actions/runs/48747206245/job/149853736913) 成功；前端已接贡献值 `account`/`entries`（规则 503 友好空态），本地无后端仍可用 overview fixture 浏览。
 - C20-1 后端 `d605c0c9` consumer-api [Job 149911064458](https://github.com/2111854296/value-ecommerce/actions/runs/48764039146/job/149911064458) 成功；前端入驻进度优先 `GET /merchant-onboarding/me`，失败回退预览 fixture。
 - 首页扫码→扫码支付；我的菜单/订单分态/贡献值/代金券/商家入驻等入口可进页查看；生产 API 未确认。
+- 线上静态站（PHP API 未部署）客户演示：客户端在 404/网络失败时同步回落演示数据；动态 import 分片在公网加载失败，已改为静态打入主包后再发 Homepage Deploy。演示数据非正式业务，不承诺发送/到账/开店。
 
 ## 2026-12-11 C04-2 物流及售后商品明细（前端对接）
 - 后端 Commit `87f21a0` [Run 48761552636 / Job 149902502199](https://github.com/2111854296/value-ecommerce/actions/runs/48761552636/job/149902502199) 322项计数HTTP通过。
