@@ -274,6 +274,8 @@ export const consumerApi = {
     changePasswordMeta: (params = {}) => consumerRequest(`/account/security/change-password${queryString(params)}`, { auth: false }),
     changePhoneMeta: (params = {}) => consumerRequest(`/account/security/change-phone${queryString(params)}`, { auth: false }),
     deleteAccountMeta: (params = {}) => consumerRequest(`/account/security/delete-account${queryString(params)}`, { auth: false }),
+    /** C08-1：本人消费者会话历史（无 token/设备/IP；不可强制退出） */
+    sessions: (params = {}) => consumerRequest(`/account/sessions${queryString(params)}`),
     agreement: (params = {}) => consumerRequest(`/legal/agreement${queryString(params)}`, { auth: false }),
     privacy: (params = {}) => consumerRequest(`/legal/privacy${queryString(params)}`, { auth: false }),
     about: (params = {}) => consumerRequest(`/about${queryString(params)}`, { auth: false }),

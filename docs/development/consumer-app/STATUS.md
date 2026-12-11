@@ -1,5 +1,30 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C08-1 账户会话只读对接（B15-05）
+
+分支 `dev/c-app-api`。对接已验收后端 Commit `e2110a0e177857509126c2bf0794f36771a35243`（CI Job 149707404182，195 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /account/sessions` | B15-05 账户与安全「登录会话」 | 真实 `page`/`page_size`/`total`；仅 `created_at`/`expires_at`/`revoked_at`/`state`；状态文案 active=有效会话、expired=已过期、revoked=已撤销 |
+
+不编造设备型号、登录地点、当前设备标识；不提供/不模拟指定会话强制退出。安全中心密码/手机/注销行仍走既有预览契约。Vite 将本接口 `next→proxy` 至 `CONSUMER_API_ORIGIN`。客户端单测已覆盖。生产 PHP API 未确认，不得宣称公网联调成功。证据：`.visual-evidence/c08-1-account-sessions/`。
+
+### 页面验收（UI Skill 1.1.0）
+| ID | 结果 | 说明 |
+|---|---|---|
+| UI-01 | PASS | 保留 B15-05 原卡片行，仅增会话分区 |
+| UI-02 | PASS | 复用 `sec-*` 字号/间距/品牌色 |
+| UI-03 | N/A | 无新增媒资 |
+| UI-04 | PASS | 分页按钮沿用 `AppPagination` 触控高度 |
+| UI-05 | NOT TESTED | 系统大字/深色未本批测 |
+| UI-06 | PASS | 二级页无 TabBar；长列表可滚动 |
+| UI-07 | PASS | 空/加载/401/422/503/网络映射 |
+| UI-08 | PASS | 不虚构设备/强制退出；仅本人会话字段 |
+| UI-09 | PENDING | 客户端单测 13 通过；Consumer API CI 待本提交 |
+| UI-10 | PENDING | 截图证据目录已建；人工对照待完成 |
+| UI-11 | NOT TESTED | 真机未测 |
+
 ## 2026-12-11 C06-1 本人订单评价与售后详情对接
 
 分支 `dev/c-app-api`。对接已验收后端 Commit `c6248f3a2994aed99e71f10681407c0cd2d80bdc`（CI Job 149699987858，185 项计数 HTTP）：

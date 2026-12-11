@@ -39,6 +39,66 @@
           </HomeButton>
         </view>
         <text v-if="previewNote" class="sec-note">{{ previewNote }}</text>
+
+        <!-- C08-1：本人会话历史（仅 state/时间；无设备/IP/强制退出） -->
+        <view class="sec-section">
+          <text class="sec-section-title">登录会话</text>
+          <text class="sec-section-hint">仅展示本人会话状态与时间，不含设备型号、登录地点或当前设备标识</text>
+
+          <AppListState
+            v-if="sessionsLoading && !sessionItems.length"
+            kind="loading"
+            title="正在加载会话…"
+          />
+          <AppListState
+            v-else-if="sessionsError"
+            kind="error"
+            :title="sessionsError.title"
+            :description="sessionsError.description"
+            :icon-src="icon('info')"
+            :action-label="sessionsError.retryable !== false ? '重新加载' : ''"
+            @action="reloadSessions"
+          />
+          <AppListState
+            v-else-if="sessionsEmpty"
+            kind="empty"
+            title="暂无会话记录"
+            description="登录后将在此显示本人会话状态"
+            :icon-src="icon('shield')"
+          />
+          <template v-else>
+            <view class="sec-card sec-sessions">
+              <view
+                v-for="(session, index) in sessionItems"
+                :key="sessionKey(session, index)"
+                class="sec-session"
+              >
+                <view class="sec-session-head">
+                  <text class="sec-session-state" :class="`is-${session.state}`">
+                    {{ stateLabel(session.state) }}
+                  </text>
+                </view>
+                <text class="sec-session-meta">创建时间 {{ session.created_at || '—' }}</text>
+                <text class="sec-session-meta">到期时间 {{ session.expires_at || '—' }}</text>
+                <text v-if="session.revoked_at" class="sec-session-meta">
+                  撤销时间 {{ session.revoked_at }}
+                </text>
+              </view>
+            </view>
+            <AppListState v-if="sessionsLoading" kind="more" title="正在加载…" />
+            <AppPagination
+              v-if="showSessionsPager"
+              :page="sessionsPage"
+              :page-size="SESSIONS_PAGE_SIZE"
+              :total="sessionsTotal"
+              :has-more="sessionsHasMore"
+              :disabled="sessionsLoading"
+              @prev="goSessionsPrev"
+              @next="goSessionsNext"
+            />
+          </template>
+          <text class="sec-note">暂不支持指定会话强制退出；不展示设备或地理位置。</text>
+        </view>
       </template>
     </view>
   </AppPageLayout>
@@ -50,14 +110,30 @@ import { onLoad, onShow } from '@dcloudio/uni-app'
 import AppListState from './AppListState.vue'
 import AppNavBar from './AppNavBar.vue'
 import AppPageLayout from './AppPageLayout.vue'
+import AppPagination from './AppPagination.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { classifyApiError } from '../utils/global-state.js'
+
+const SESSIONS_PAGE_SIZE = 20
+const STATE_LABELS = {
+  active: '有效会话',
+  expired: '已过期',
+  revoked: '已撤销',
+}
 
 const bootLoading = ref(true)
 const payload = ref(null)
 const forceQueryFailed = ref(false)
 const forceUnavailable = ref(false)
+
+const sessionsLoading = ref(false)
+const sessionsError = ref(null)
+const sessionItems = ref([])
+const sessionsPage = ref(1)
+const sessionsTotal = ref(0)
+let sessionsSeq = 0
 
 const item = computed(() => payload.value?.item || null)
 const previewNote = computed(() => (payload.value?.preview ? (payload.value.note || '') : ''))
@@ -70,6 +146,18 @@ const fatalError = computed(() => {
     description: err?.description || '请检查网络后重试',
   }
 })
+
+const sessionsEmpty = computed(() => (
+  !sessionsLoading.value
+  && !sessionsError.value
+  && sessionItems.value.length === 0
+  && sessionsTotal.value === 0
+))
+const sessionsHasMore = computed(() => sessionsPage.value * SESSIONS_PAGE_SIZE < sessionsTotal.value)
+const showSessionsPager = computed(() => (
+  !sessionsError.value
+  && sessionsTotal.value > SESSIONS_PAGE_SIZE
+))
 
 const rows = computed(() => {
   if (!item.value) return []
@@ -108,6 +196,120 @@ function icon(name) {
   return assetUrl(`static/security/${String(name || 'back').replace(/[^a-z0-9_-]/gi, '') || 'back'}.svg`)
 }
 
+function stateLabel(state) {
+  const key = String(state || '')
+  return STATE_LABELS[key] || '未知状态'
+}
+
+function sessionKey(session, index) {
+  return [
+    session?.created_at || '',
+    session?.expires_at || '',
+    session?.revoked_at || '',
+    session?.state || '',
+    String(index),
+  ].join('|')
+}
+
+function normalizeSession(row) {
+  const state = String(row?.state || '')
+  return {
+    created_at: row?.created_at == null ? '' : String(row.created_at),
+    expires_at: row?.expires_at == null ? '' : String(row.expires_at),
+    revoked_at: row?.revoked_at == null || row.revoked_at === '' ? null : String(row.revoked_at),
+    state: ['active', 'expired', 'revoked'].includes(state) ? state : '',
+  }
+}
+
+function mapSessionsError(err) {
+  if (err?.status === 422 || err?.code === 'INVALID_REQUEST' || err?.code === 'HTTP_422') {
+    return {
+      title: '请求参数不正确',
+      description: err?.message || '请调整分页后重试',
+      retryable: true,
+    }
+  }
+  if (err?.status === 404 || err?.code === 'HTTP_404' || err?.code === 'NOT_FOUND') {
+    return {
+      title: '会话接口尚未开放',
+      description: err?.message || '生产环境可能尚未发布该接口；隔离联调需配置 CONSUMER_API_ORIGIN',
+      retryable: true,
+    }
+  }
+  const mapped = classifyApiError(err)
+  if (mapped) {
+    return {
+      title: mapped.title,
+      description: mapped.description,
+      retryable: mapped.primaryAction === 'retry' || mapped.kind === 'session',
+    }
+  }
+  return {
+    title: '会话加载失败',
+    description: err?.message || '请检查网络后重试',
+    retryable: true,
+  }
+}
+
+function syncDebug() {
+  if (typeof window === 'undefined') return
+  window.__securityCenterDebug = {
+    queryOk: payload.value?.query_ok,
+    rowCount: rows.value.length,
+    preview: payload.value?.preview === true,
+    sessions: {
+      count: sessionItems.value.length,
+      total: sessionsTotal.value,
+      page: sessionsPage.value,
+      error: sessionsError.value?.title || null,
+    },
+  }
+}
+
+async function fetchSessions(nextPage = 1) {
+  const seq = ++sessionsSeq
+  sessionsLoading.value = true
+  sessionsError.value = null
+  try {
+    const data = await consumerApi.accountSecurity.sessions({
+      page: nextPage,
+      page_size: SESSIONS_PAGE_SIZE,
+    })
+    if (seq !== sessionsSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('会话响应格式无法识别。')
+
+    sessionItems.value = data.items.map(normalizeSession).filter((row) => row.state)
+    sessionsPage.value = Number(data.page) || nextPage
+    sessionsTotal.value = Number.isFinite(Number(data.total))
+      ? Number(data.total)
+      : sessionItems.value.length
+    syncDebug()
+  } catch (err) {
+    if (seq !== sessionsSeq) return
+    sessionItems.value = []
+    sessionsTotal.value = 0
+    sessionsPage.value = nextPage
+    sessionsError.value = mapSessionsError(err)
+    syncDebug()
+  } finally {
+    if (seq === sessionsSeq) sessionsLoading.value = false
+  }
+}
+
+function reloadSessions() {
+  return fetchSessions(1)
+}
+
+function goSessionsPrev() {
+  if (sessionsPage.value <= 1 || sessionsLoading.value) return
+  fetchSessions(sessionsPage.value - 1)
+}
+
+function goSessionsNext() {
+  if (!sessionsHasMore.value || sessionsLoading.value) return
+  fetchSessions(sessionsPage.value + 1)
+}
+
 async function reload() {
   bootLoading.value = true
   try {
@@ -116,12 +318,13 @@ async function reload() {
       unavailable: forceUnavailable.value ? 1 : undefined,
     })
     payload.value = data
-    if (typeof window !== 'undefined') {
-      window.__securityCenterDebug = {
-        queryOk: data?.query_ok,
-        rowCount: rows.value.length,
-        preview: data?.preview === true,
-      }
+    syncDebug()
+    if (data?.query_ok === true && data?.item) {
+      await fetchSessions(1)
+    } else {
+      sessionItems.value = []
+      sessionsTotal.value = 0
+      sessionsError.value = null
     }
   } catch (err) {
     payload.value = {
@@ -132,6 +335,9 @@ async function reload() {
         retryable: true,
       },
     }
+    sessionItems.value = []
+    sessionsTotal.value = 0
+    sessionsError.value = null
   } finally {
     bootLoading.value = false
   }

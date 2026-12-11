@@ -38,3 +38,49 @@
   display: block; max-width: calc(var(--or) * 686); margin: calc(var(--or) * 24) auto 0;
   text-align: center; font-size: calc(var(--or) * 24); color: var(--sec-muted); line-height: calc(var(--or) * 36);
 }
+.sec-section {
+  max-width: calc(var(--or) * 686);
+  margin: calc(var(--or) * 40) auto 0;
+}
+.sec-section-title {
+  display: block;
+  font-size: calc(var(--or) * 30);
+  font-weight: 600;
+  color: var(--sec-ink);
+}
+.sec-section-hint {
+  display: block;
+  margin-top: calc(var(--or) * 8);
+  margin-bottom: calc(var(--or) * 20);
+  font-size: calc(var(--or) * 24);
+  color: var(--sec-muted);
+  line-height: calc(var(--or) * 36);
+}
+.sec-sessions { margin-top: 0; }
+.sec-session {
+  padding: calc(var(--or) * 24);
+  border-bottom: calc(var(--or) * 1) solid #f0eeed;
+  box-sizing: border-box;
+}
+.sec-session:last-child { border-bottom: 0; }
+.sec-session-head {
+  display: flex;
+  align-items: center;
+  min-height: max(calc(var(--or) * 40), 24px);
+  margin-bottom: calc(var(--or) * 8);
+}
+.sec-session-state {
+  font-size: calc(var(--or) * 28);
+  font-weight: 600;
+  color: var(--sec-ink);
+}
+.sec-session-state.is-active { color: #1f7a3f; }
+.sec-session-state.is-expired { color: var(--sec-muted); }
+.sec-session-state.is-revoked { color: var(--sec-brand); }
+.sec-session-meta {
+  display: block;
+  margin-top: calc(var(--or) * 4);
+  font-size: calc(var(--or) * 24);
+  color: var(--sec-muted);
+  line-height: calc(var(--or) * 36);
+}

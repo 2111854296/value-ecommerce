@@ -105,6 +105,10 @@ report.checks.security = await shot(
   '/#/pages/security/index',
   () => ({
     rows: document.querySelectorAll('.sec-row').length,
+    sessionRows: document.querySelectorAll('.sec-session').length,
+    sessionSection: !!(document.querySelector('.sec-section-title')?.textContent || '').includes('登录会话'),
+    inventedDevice: /我的 iPhone|登录 IP|当前位置|已强制退出|强制退出成功/.test(document.body?.innerText || ''),
+    disclaimer: /不含设备型号|不展示设备|暂不支持指定会话强制退出/.test(document.body?.innerText || ''),
     debug: window.__securityCenterDebug || null,
     tabVisible: [...document.querySelectorAll('uni-tabbar,.uni-tabbar-bottom,.app-tabbar')].some((el) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 8),
   }),

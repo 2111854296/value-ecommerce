@@ -215,6 +215,39 @@ test('C06-1 order reviews and after-sales detail clients keep string ids', async
   assert.equal(detail.record.id, '99')
 })
 
+test('C08-1 account sessions client lists own history with pagination only', async () => {
+  storedToken = TOKEN
+  setResponse(200, {
+    data: {
+      items: [{
+        created_at: '2026-12-01 00:00:00',
+        expires_at: '2026-12-01 08:00:00',
+        revoked_at: null,
+        state: 'expired',
+      }, {
+        created_at: '2026-12-11 01:00:00',
+        expires_at: '2026-12-11 09:00:00',
+        revoked_at: null,
+        state: 'active',
+      }],
+      page: 1,
+      page_size: 20,
+      total: 2,
+    },
+  })
+  const list = await consumerApi.accountSecurity.sessions({ page: 1, page_size: 20 })
+  assert.equal(lastRequest.url, '/api/app/v1/account/sessions?page=1&page_size=20')
+  assert.equal(lastRequest.method, 'GET')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(list.items.length, 2)
+  assert.equal(list.items[0].state, 'expired')
+  assert.equal(list.items[1].state, 'active')
+  assert.equal(list.items[1].revoked_at, null)
+  assert.equal(list.total, 2)
+  assert.equal(list.page, 1)
+  assert.equal(list.page_size, 20)
+})
+
 test('C05-1 favorites client lists references and deletes by merchant/product ids as strings', async () => {
   storedToken = TOKEN
   setResponse(200, {

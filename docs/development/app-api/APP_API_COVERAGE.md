@@ -1,9 +1,9 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
-## 2026-12-11 C08-1 本人账户会话只读候选
-- C06-1 c6248f3 [Run 48700913602 / Job 149699987858](https://github.com/2111854296/value-ecommerce/actions/runs/48700913602/job/149699987858) 及 f6e09c3 [Run 48702483963 / Job 149705284633](https://github.com/2111854296/value-ecommerce/actions/runs/48702483963/job/149705284633) 后端185项计数HTTP通过，OpenAPI及存储不变量通过。
-- C07阻塞：019通知投递、偏好、客服均草稿态；无正式收件箱/会话成员/已读契约，不将草稿冒充消息。待A确认并补正式模型。
-- 本批 GET /account/sessions：本人consumer会话历史，真实COUNT分页，仅created_at/expires_at/revoked_at/state；不返回token/hash/内部用户ID，不宣称设备或登录审计。状态根据真实到期和撤销推导。CI待验，生产未发布；不改前端。会员等级正式状态规则仍待确认。
+## 2026-12-11 C08-1 本人账户会话只读
+- 后端 `e2110a0e` [Run 48703117541 / Job 149707404182](https://github.com/2111854296/value-ecommerce/actions/runs/48703117541/job/149707404182) 195项计数HTTP通过。
+- 前端 B15-05 已对接 GET /account/sessions（分页+状态；无设备审计/强制退出）。生产未发布。
+- C07 消息模型仍阻塞。
 
 
 ## 2026-12-11 C06-1 评价/售后详情只读候选

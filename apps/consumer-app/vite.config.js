@@ -385,6 +385,12 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
+            // C08-1：本人账户会话历史走真实后端（无设备/IP/强制退出）
+            if (method === 'GET' && pathOnly === '/api/app/v1/account/sessions') {
+              next()
+              return
+            }
+
             const detailMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)$/)
             if (method === 'GET' && detailMatch) {
               try {
@@ -1517,6 +1523,10 @@ export default defineConfig({
             changeOrigin: true,
           },
           '/api/app/v1/favorites': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/account/sessions': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },
