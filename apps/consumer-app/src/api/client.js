@@ -95,6 +95,19 @@ async function fetchResponse(options) {
   }
 }
 
+async function tryDemoFallback(path, method, data, cause) {
+  try {
+    const mod = await import('./demo-client-fallback.js')
+    if (cause && !mod.isApiUnavailableError(cause, cause.__response)) return undefined
+    const payload = mod.resolveDemoFallback(path, method, data)
+    if (payload === undefined) return undefined
+    mod.ensureDemoSession()
+    return payload
+  } catch {
+    return undefined
+  }
+}
+
 export function consumerRequest(path, { method = 'GET', data, headers = {}, auth = true } = {}) {
   if (!API_BASE) return Promise.reject(new ConsumerApiError('API_NOT_CONFIGURED'))
   const requestHeaders = { Accept: 'application/json', ...headers }
@@ -140,14 +153,42 @@ export function consumerRequest(path, { method = 'GET', data, headers = {}, auth
               .catch(() => { /* optional host */ })
           })
         }
-        reject(apiError(response))
+        const err = apiError(response)
+        err.__response = response
+        reject(err)
   }
 
   return new Promise((resolve, reject) => {
+    const failToDemo = (err) => {
+      tryDemoFallback(path, method, data, err).then((demo) => {
+        if (demo !== undefined) resolve(demo)
+        else reject(err)
+      })
+    }
     if (typeof globalThis.uni?.request === 'function') {
-      globalThis.uni.request({ ...options, success: response => finish(response, resolve, reject), fail: () => reject(new ConsumerApiError('NETWORK_ERROR')) })
+      globalThis.uni.request({
+        ...options,
+        success: (response) => {
+          const body = response?.data
+          if (response.statusCode >= 200 && response.statusCode < 300 && body && typeof body === 'object' && body.data !== undefined) {
+            resolve(body.data)
+            return
+          }
+          finish(response, resolve, failToDemo)
+        },
+        fail: () => failToDemo(new ConsumerApiError('NETWORK_ERROR')),
+      })
       return
     }
-    fetchResponse(options).then(response => finish(response, resolve, reject)).catch(() => reject(new ConsumerApiError('NETWORK_ERROR')))
+    fetchResponse(options)
+      .then((response) => {
+        const body = response?.data
+        if (response.statusCode >= 200 && response.statusCode < 300 && body && typeof body === 'object' && body.data !== undefined) {
+          resolve(body.data)
+          return
+        }
+        finish(response, resolve, failToDemo)
+      })
+      .catch(() => failToDemo(new ConsumerApiError('NETWORK_ERROR')))
   })
 }

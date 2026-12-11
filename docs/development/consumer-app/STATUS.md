@@ -1,8 +1,10 @@
 # 消费者 APP — STATUS
 
-## 2026-12-11 客户演示预览数据
+## 2026-12-11 客户演示预览数据（含线上）
 
-本地 H5（未设 `CONSUMER_API_ORIGIN`）对消息/收藏/地址/会话/安全事件/售后/物流等返回 `preview` 样例；localhost 自动写入演示会话。配置真实后端后仍走 proxy。非正式生产数据。
+- 本地 Vite：未设 `CONSUMER_API_ORIGIN` 时中间件返回 preview 样例。
+- **线上静态站**：`client.js` 在接口 404/网络/非 JSON 时回落 `demo-client-fallback` 虚拟数据；启动写入演示会话。真实 API 可用后优先真实响应。
+- 一律 `preview` 标注；不伪造成功写操作/到账。生产 PHP API 仍未确认部署。
 
 ## 2026-12-11 C09/C20 + 客户浏览联通
 
