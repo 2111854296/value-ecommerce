@@ -49,7 +49,7 @@ final class ConsumerMessagingController
         $q->execute([$conversation,$actor]);
         $member=$q->fetch(\PDO::FETCH_ASSOC);
         if (!$member) throw new \DomainException('NOT_FOUND');
-        $q=$db->prepare('INSERT INTO app_private_message_receipts(conversation_id,message_id,user_id,read_at) SELECT m.conversation_id,m.id,?,UTC_TIMESTAMP() FROM app_private_messages m LEFT JOIN app_private_message_receipts r ON r.conversation_id=m.conversation_id AND r.message_id=m.id AND r.user_id=? WHERE m.conversation_id=? AND m.created_at>=? AND m.sender_user_id<>? AND r.message_id IS NULL ON DUPLICATE KEY UPDATE read_at=read_at');
+        $q=$db->prepare('INSERT INTO app_private_message_receipts(conversation_id,message_id,user_id,read_at) SELECT m.conversation_id,m.id,?,UTC_TIMESTAMP() FROM app_private_messages m LEFT JOIN app_private_message_receipts r ON r.conversation_id=m.conversation_id AND r.message_id=m.id AND r.user_id=? WHERE m.conversation_id=? AND m.created_at>=? AND m.sender_user_id<>? AND r.message_id IS NULL');
         $q->execute([$actor,$actor,$member['id'],$member['joined_at'],$actor]);
         return ['updated'=>(string)$q->rowCount()];
     }

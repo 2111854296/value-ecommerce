@@ -1,5 +1,10 @@
 # 价值电商 V1.0 研发进度表（用户确认）
 
+## 2026-12-11 C07-2 FIX1
+- 实际失败基线 6a3cb1c8 [Run 48741363900 / Job 149834153128](https://github.com/2111854296/value-ecommerce/actions/runs/48741363900/job/149834153128)：OpenAPI及前置43项计数HTTP通过，启用态第235行会话批量已读返回503，未完成后续测试。日志未公开SQL异常，推定INSERT SELECT自连接中的ON DUPLICATE KEY UPDATE read_at=read_at存在歧义。
+- 删除冗余ON DUPLICATE子句，保留同actor行锁、成员锁、LEFT JOIN排除已有回执、事务回滚、唯一键约束及全部原有断言。所有现有单条/批量已读共享actor锁，重放不插入旧记录。新CI待验证，不宣称根因已证实，不降低权限、不开放发送、不部署。前端失败由Cursor负责。
+
+
 ## 2026-12-11 C07-2 批量已读候选
 - C07-1 实际受测 cbdc889d95dcf75375c0212b85347471a0fb4679，[Run 48733388773 / Job 149807848630](https://github.com/2111854296/value-ecommerce/actions/runs/48733388773/job/149807848630)，240项计数HTTP、OpenAPI及原有库内不变量通过；7接口Cursor交付已发，前端独立Job失败。尚未验生产迁移或联调。
 - 新增 PATCH /messages/read-all 与 PATCH /chat/sessions/{id}/read-all：本人通知及已加入会话中可见的他人消息批量已读，沿用A actor锁和事务，保留首次已读时间、幂等、排除自己发送及加入前消息；返回data.updated十进制字符串。无正文及查询参数。新增HTTP回归，CI待验。不修改A服务原件、前端、生产。批量语义为工程默认，待业务验收；发送权限、会话创建及资料投影仍待确认，发送默认503。
