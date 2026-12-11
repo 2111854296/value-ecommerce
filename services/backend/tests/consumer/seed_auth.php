@@ -83,3 +83,8 @@ $pdo->exec("INSERT INTO account_security_events(user_id,event_key,event_kind,out
 
 $pdo->exec("INSERT INTO order_status_events(merchant_id,order_id,actor_user_id,event_key,from_status,to_status,created_at) SELECT merchant_id,id,buyer_id,'ci-order-created',NULL,'draft','2026-01-01 00:00:00' FROM orders WHERE id=901");
 $pdo->exec("INSERT INTO order_status_events(merchant_id,order_id,actor_user_id,event_key,from_status,to_status,created_at) SELECT merchant_id,id,buyer_id,'ci-order-reserved','draft','reserved','2026-01-02 00:00:00' FROM orders WHERE id=901");
+
+$pdo->exec("INSERT INTO order_shipment_items(merchant_id,order_id,shipment_id,order_item_id,quantity) SELECT merchant_id,order_id,901,id,1 FROM order_items WHERE merchant_id=901 AND order_id=901");
+$pdo->exec("INSERT INTO order_refund_items(merchant_id,order_id,refund_request_id,order_item_id,requested_quantity,requested_amount) SELECT merchant_id,order_id,901,id,1,12.50 FROM order_items WHERE merchant_id=901 AND order_id=901");
+$pdo->exec("INSERT INTO order_shipment_items(merchant_id,order_id,shipment_id,order_item_id,quantity) SELECT merchant_id,order_id,902,id,1 FROM order_items WHERE merchant_id=901 AND order_id=901");
+$pdo->exec("INSERT INTO order_refund_items(merchant_id,order_id,refund_request_id,order_item_id,requested_quantity,requested_amount) SELECT merchant_id,order_id,902,id,1,10.00 FROM order_items WHERE merchant_id=901 AND order_id=901");

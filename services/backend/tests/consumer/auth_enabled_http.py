@@ -285,6 +285,20 @@ assert expect(events_path+"?date_from=2026-01-02&date_to=2026-01-02", 200, token
 assert expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000002/status-events", 200, token=other_token)["data"]["total"] == 0
 for bad in ("page=0","page_size=101","sort=bad","date_from=2026-02-30","buyer_id=1"):
     expect(events_path+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
+line_base = "/api/app/v1/orders/70000000-0000-4000-8000-000000000001"
+for part, fields in (("logistics", {"quantity":"1"}), ("after-sales", {"requested_quantity":"1","requested_amount":"12.50"})):
+    line_path = line_base+"/"+part+"/901/items"
+    expect(line_path, 401, "UNAUTHENTICATED")
+    expect(line_path, 404, "NOT_FOUND", token=other_token)
+    expect(line_base+"/"+part+"/902/items", 404, "NOT_FOUND", token=owner_token)
+    expect(line_base+"/"+part+"/999/items", 404, "NOT_FOUND", token=owner_token)
+    lines = expect(line_path+"?page_size=1", 200, token=owner_token)["data"]
+    assert lines["total"] == 1 and lines["items"][0]["sku_name_snapshot"] == "CI Snapshot Item"
+    assert set(lines["items"][0]) == {"order_item_id","sku_name_snapshot","created_at"} | set(fields)
+    assert all(lines["items"][0][k] == v for k,v in fields.items())
+    assert expect(line_path+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
+    expect(line_path+"?page=0", 422, "INVALID_REQUEST", token=owner_token)
+    expect(line_path+"?buyer_id=1", 422, "INVALID_REQUEST", token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

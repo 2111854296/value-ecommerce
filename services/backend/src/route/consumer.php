@@ -97,3 +97,7 @@ Route::get('api/app/v1/contribution/rules', static fn (\think\Request $r) => \ap
 Route::get('api/app/v1/account/security-events', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::securityEvents($r));
 
 Route::get('api/app/v1/orders/:id/status-events', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::orderEvents($r))->pattern(['id'=>'[a-fA-F0-9-]{36}']);
+
+Route::get('api/app/v1/orders/:id/logistics/:shipment_id/items', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::shipmentItems($r))->pattern(['id'=>'[a-fA-F0-9-]{36}','shipment_id'=>'[0-9]{1,20}']);
+
+Route::get('api/app/v1/orders/:id/after-sales/:refund_id/items', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::refundItems($r))->pattern(['id'=>'[a-fA-F0-9-]{36}','refund_id'=>'[0-9]{1,20}']);

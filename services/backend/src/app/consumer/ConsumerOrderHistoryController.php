@@ -88,6 +88,24 @@ final class ConsumerOrderHistoryController
                     $q->execute([$order['merchant_id'], $order['id'], $child]);
                     if (!$q->fetchColumn()) { return self::error('NOT_FOUND', 404); }
                     break;
+                case 'shipment_items':
+                case 'refund_items':
+                    $shipment = $kind === 'shipment_items';
+                    $child = $request->route($shipment ? 'shipment_id' : 'refund_id');
+                    if (!self::validId($child)) { return self::error('NOT_FOUND',404); }
+                    $parent = $shipment ? 'order_shipments' : 'order_refund_requests';
+                    $parentCheck = $shipment ? 'shipped_at IS NOT NULL' : 'submitted_at IS NOT NULL AND buyer_id=CAST(? AS UNSIGNED)';
+                    $args = [$order['merchant_id'],$order['id'],$child];
+                    if (!$shipment) { $args[]=$buyer; }
+                    $q=$db->prepare('SELECT 1 FROM '.$parent.' WHERE merchant_id=? AND order_id=? AND id=CAST(? AS UNSIGNED) AND '.$parentCheck);
+                    $q->execute($args);
+                    if (!$q->fetchColumn()) { return self::error('NOT_FOUND',404); }
+                    $table=$shipment?'order_shipment_items':'order_refund_items';
+                    $fk=$shipment?'shipment_id':'refund_request_id';
+                    $fields='CAST(r.order_item_id AS CHAR) AS order_item_id,i.sku_name_snapshot,r.created_at,'.($shipment?'CAST(r.quantity AS CHAR) AS quantity':'CAST(r.requested_quantity AS CHAR) AS requested_quantity,CAST(r.requested_amount AS CHAR) AS requested_amount');
+                    $scope=' FROM '.$table.' r JOIN '.$parent.' p ON p.merchant_id=r.merchant_id AND p.order_id=r.order_id AND p.id=r.'.$fk.' JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id JOIN order_items i ON i.merchant_id=r.merchant_id AND i.order_id=r.order_id AND i.id=r.order_item_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=? AND p.id=CAST(? AS UNSIGNED) AND '.($shipment?'p.shipped_at IS NOT NULL':'p.submitted_at IS NOT NULL AND p.buyer_id=o.buyer_id');
+                    $bindings=[$buyer,$order['id'],$order['merchant_id'],$child];
+                    break;
                 case 'order_events':
                     $fields = 'r.from_status,r.to_status,r.created_at';
                     $scope = ' FROM order_status_events r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=?';
@@ -120,13 +138,16 @@ final class ConsumerOrderHistoryController
             $q->execute($bindings);
             $total = (int) $q->fetchColumn();
             $dir = $sort === 'oldest' ? 'ASC' : 'DESC';
-            $q = $db->prepare('SELECT ' . $fields . $scope . ' ORDER BY r.created_at ' . $dir . ',r.id ' . $dir . ' LIMIT ' . $size . ' OFFSET ' . (($page - 1) * $size));
+            $q = $db->prepare('SELECT ' . $fields . $scope . ' ORDER BY r.created_at ' . $dir . ',r.' . (in_array($kind,['shipment_items','refund_items'],true)?'order_item_id':'id') . ' ' . $dir . ' LIMIT ' . $size . ' OFFSET ' . (($page - 1) * $size));
             $q->execute($bindings);
             return json(['data' => ['items' => $q->fetchAll(), 'page' => $page, 'page_size' => $size, 'total' => $total]])->header(['Cache-Control' => 'no-store']);
         } catch (\Throwable) {
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
     }
+
+    public static function shipmentItems(Request $request): Response { return self::read($request, 'shipment_items'); }
+    public static function refundItems(Request $request): Response { return self::read($request, 'refund_items'); }
 
     public static function orderEvents(Request $request): Response { return self::read($request, 'order_events'); }
 
