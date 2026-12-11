@@ -87,4 +87,6 @@ for method, path in (("GET", "/api/app/v1/products"), ("GET", "/api/app/v1/produ
         assert response.headers.get("Cache-Control") == "no-store"
         assert body == {"code": "CAPABILITY_DISABLED", "message": "CAPABILITY_DISABLED"}, (path, body)
 print("C fixture public-route fail-closed HTTP assertions passed (18 requests)")
+status, _, body = request("/api/app/v1/products/invalid%21id")
+assert status == 404 and json.loads(body).get("code") == "NOT_FOUND", (status, body)
 PY
