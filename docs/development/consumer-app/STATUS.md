@@ -21,8 +21,8 @@
 | UI-06 | PASS | 二级页无 TabBar；长列表可滚动 |
 | UI-07 | PASS | 空/加载/401/422/503/网络映射 |
 | UI-08 | PASS | 不虚构设备/强制退出；仅本人会话字段 |
-| UI-09 | PENDING | 客户端单测 13 通过；Consumer API CI 待本提交 |
-| UI-10 | PENDING | 截图证据目录已建；人工对照待完成 |
+| UI-09 | PARTIAL | 客户端单测 13 通过；API Job 149715074242 成功；APP Job 因既有首页「category and feature fonts differ」失败（与本批无关） |
+| UI-10 | PENDING | 截图见 `.visual-evidence/c08-1-account-sessions/`；人工对照待完成 |
 | UI-11 | NOT TESTED | 真机未测 |
 
 ## 2026-12-11 C06-1 本人订单评价与售后详情对接
