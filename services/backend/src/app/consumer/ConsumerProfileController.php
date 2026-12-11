@@ -102,6 +102,26 @@ final class ConsumerProfileController
         } catch (\Throwable) { return self::error('SERVICE_UNAVAILABLE', 503); }
     }
 
+    public static function sessions(Request $request): Response
+    {
+        $p = $request->get(false);
+        if (array_diff(array_keys($p), ['page','page_size']) !== [] || trim((string) $request->getContent()) !== '') { return self::error('INVALID_REQUEST',422); }
+        $page = self::number($p['page'] ?? '1', 1000000);
+        $size = self::number($p['page_size'] ?? '20', 100);
+        if ($page === null || $size === null) { return self::error('INVALID_REQUEST',422); }
+        $ctx = ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) { return $ctx; }
+        try {
+            $scope = ' FROM auth_sessions WHERE user_id=CAST(? AS UNSIGNED) AND portal="consumer" AND merchant_id IS NULL';
+            $args = [$ctx['session']['user_id']];
+            $q = $ctx['db']->prepare('SELECT COUNT(*)'.$scope);
+            $q->execute($args); $total = (int) $q->fetchColumn();
+            $q = $ctx['db']->prepare('SELECT created_at,expires_at,revoked_at,CASE WHEN revoked_at IS NOT NULL THEN "revoked" WHEN expires_at<=UTC_TIMESTAMP() THEN "expired" ELSE "active" END AS state'.$scope.' ORDER BY created_at DESC,token_hash DESC LIMIT '.$size.' OFFSET '.(($page-1)*$size));
+            $q->execute($args);
+            return self::reply(['data'=>['items'=>$q->fetchAll(),'page'=>$page,'page_size'=>$size,'total'=>$total]]);
+        } catch (\Throwable) { return self::error('SERVICE_UNAVAILABLE',503); }
+    }
+
     private static function id(mixed $v): bool
     {
         return is_string($v) && preg_match('/^[1-9][0-9]{0,19}$/D', $v)

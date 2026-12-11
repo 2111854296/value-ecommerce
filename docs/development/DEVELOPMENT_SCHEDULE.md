@@ -1,5 +1,11 @@
 # 价值电商 V1.0 研发进度表（用户确认）
 
+## 2026-12-11 C08-1 本人账户会话只读候选
+- C06-1 c6248f3 [Run 48700913602 / Job 149699987858](https://github.com/2111854296/value-ecommerce/actions/runs/48700913602/job/149699987858) 及 f6e09c3 [Run 48702483963 / Job 149705284633](https://github.com/2111854296/value-ecommerce/actions/runs/48702483963/job/149705284633) 后端185项计数HTTP通过，OpenAPI及存储不变量通过。
+- C07阻塞：019通知投递、偏好、客服均草稿态；无正式收件箱/会话成员/已读契约，不将草稿冒充消息。待A确认并补正式模型。
+- 本批 GET /account/sessions：本人consumer会话历史，真实COUNT分页，仅created_at/expires_at/revoked_at/state；不返回token/hash/内部用户ID，不宣称设备或登录审计。状态根据真实到期和撤销推导。CI待验，生产未发布；不改前端。会员等级正式状态规则仍待确认。
+
+
 ## 2026-12-11 C06-1 评价/售后详情只读候选
 - C05-1 53c4fc26 [Run 48696963593 / Job 149686526265](https://github.com/2111854296/value-ecommerce/actions/runs/48696963593/job/149686526265) 及 Cursor 后续 HEAD 521aab13 [Run 48699899357 / Job 149696569940](https://github.com/2111854296/value-ecommerce/actions/runs/48699899357/job/149696569940) 后端均通过167项计数HTTP、OpenAPI及库内不变量；整体前端Job独立处理。
 - 本批新增 GET /orders/{id}/reviews（本人订单未归档评价，分页/日期/排序，非公开评价；不返回资源键）及 GET /orders/{id}/after-sales/{refund_id}（本人已提交申请，买家说明与申请金额，不暴露内部审批，不代表退款到账）。复用017，CI待验，生产未发布。保留 Cursor 全部提交。
