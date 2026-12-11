@@ -8,6 +8,7 @@ on:
       - 'services/backend/database/migrations/**'
       - 'services/backend/database/upgrade-candidates/016_commerce_master_data.sql'
       - 'services/backend/database/upgrade-candidates/017_commerce_operations.sql'
+      - 'services/backend/database/upgrade-candidates/029_app_messaging.sql'
       - 'services/backend/contracts/consumer-app.openapi.json'
       - 'services/backend/tests/consumer/**'
       - 'docs/development/app-api/**'
@@ -126,7 +127,7 @@ jobs:
           PY
       - name: Consumer-only session policy
         run: php -d zend.assertions=1 -d assert.exception=1 services/backend/tests/consumer/session_policy.php
-      - name: Initialize isolated 001-017 schema and restricted DB user
+      - name: Initialize isolated 001-017 and 029 schema and restricted DB user
         shell: bash
         run: |
           set -euo pipefail
@@ -137,6 +138,7 @@ jobs:
           done
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/016_commerce_master_data.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/017_commerce_operations.sql
+          docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/029_app_messaging.sql
           db_password="$(openssl rand -hex 24)"
           docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.user_address_defaults TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.product_favorites TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"
           db_port="$(docker port "$db_container" 3306/tcp | head -n1 | awk -F: '{print $NF}')"

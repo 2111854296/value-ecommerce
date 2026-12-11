@@ -1,5 +1,11 @@
 # C 线路开发任务清单（Codex 执行）
 
+## 2026-12-11 C07-1 站内通知/私信读取与逐条已读候选
+- 最新 C 基线 885cbe52 [Run 48711887910 / Job 149736946229](https://github.com/2111854296/value-ecommerce/actions/runs/48711887910/job/149736946229) 后端211项计数HTTP通过；前端Job失败独立由Cursor负责。
+- 按 A docs/development/C07_MESSAGING_HANDOFF.md 精确引入受测 f31c802e 的029及服务、测试源文件；A仅候选隔离验收，C新增真实HTTP接入，CI待验。GET /messages、/messages/unread-count、/messages/{id}、/chat/sessions、/chat/sessions/{id}/messages；PATCH /messages/{id}/read、/chat/sessions/{id}/messages/{message_id}/read。UTC ISO时间、公开ID、十进制字符串计数、历史游标；本人归属与事务回滚。POST聊天发送默认503，不开放全允许策略；批量已读、创建会话、头像/摘要投影、发送权限及正式迁移仍待。A原测试文件保留，C本轮运行独立HTTP回归，不宣称已重跑全部A测试。未修改前端、A分支或生产。
+- 下一批优先完成C07已读批处理及经确认的会话展示；并行核查C09/10及商品、店铺、购物车可交付契约，不重复优化已验收分页。
+
+
 ## 2026-12-11 C04 订单详情商品明细分页（前端对接）
 - 后端 `0fcd78c9` [Run 48710026274 / Job 149730684930](https://github.com/2111854296/value-ecommerce/actions/runs/48710026274/job/149730684930) 211项计数HTTP通过。
 - 前端已接明细加载更多与金额字符串展示；生产未发布。

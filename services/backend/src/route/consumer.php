@@ -74,3 +74,14 @@ Route::get('api/app/v1/orders/:id/reviews', static fn (\think\Request $request) 
 Route::get('api/app/v1/orders/:id/after-sales/:refund_id', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refundDetail($request))->pattern(['id'=>'[a-fA-F0-9-]{36}','refund_id'=>'[0-9]{1,20}']);
 
 Route::get('api/app/v1/account/sessions', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::sessions($r));
+
+require_once dirname(__DIR__) . '/app/AppMessagingService.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerMessagingController.php';
+Route::get('api/app/v1/messages', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'inbox'));
+Route::get('api/app/v1/messages/unread-count', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'unread'));
+Route::get('api/app/v1/messages/:id', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'notice'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
+Route::patch('api/app/v1/messages/:id/read', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'read_notice'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
+Route::get('api/app/v1/chat/sessions', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'conversations'));
+Route::get('api/app/v1/chat/sessions/:id/messages', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'history'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
+Route::patch('api/app/v1/chat/sessions/:id/messages/:message_id/read', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'read_message'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}','message_id'=>'[A-Za-z0-9_-]{1,36}']);
+Route::post('api/app/v1/chat/sessions/:id/messages', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'disabled'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);

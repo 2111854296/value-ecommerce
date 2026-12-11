@@ -1,5 +1,11 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## 2026-12-11 C07-1 站内通知/私信读取与逐条已读候选
+- 最新 C 基线 885cbe52 [Run 48711887910 / Job 149736946229](https://github.com/2111854296/value-ecommerce/actions/runs/48711887910/job/149736946229) 后端211项计数HTTP通过；前端Job失败独立由Cursor负责。
+- 按 A docs/development/C07_MESSAGING_HANDOFF.md 精确引入受测 f31c802e 的029及服务、测试源文件；A仅候选隔离验收，C新增真实HTTP接入，CI待验。GET /messages、/messages/unread-count、/messages/{id}、/chat/sessions、/chat/sessions/{id}/messages；PATCH /messages/{id}/read、/chat/sessions/{id}/messages/{message_id}/read。UTC ISO时间、公开ID、十进制字符串计数、历史游标；本人归属与事务回滚。POST聊天发送默认503，不开放全允许策略；批量已读、创建会话、头像/摘要投影、发送权限及正式迁移仍待。A原测试文件保留，C本轮运行独立HTTP回归，不宣称已重跑全部A测试。未修改前端、A分支或生产。
+- 下一批优先完成C07已读批处理及经确认的会话展示；并行核查C09/10及商品、店铺、购物车可交付契约，不重复优化已验收分页。
+
+
 ## 2026-12-11 C04 订单详情商品明细分页
 - 后端 `0fcd78c9` [Run 48710026274 / Job 149730684930](https://github.com/2111854296/value-ecommerce/actions/runs/48710026274/job/149730684930) 211项计数HTTP。
 - 前端订单详情已对接 items_* 分页；金额不重算。生产未发布。
@@ -66,8 +72,8 @@
 | B10-01 商品收藏 | 无 | 本人收藏、真实商品公开契约、唯一键与分页 | M/B |
 | B10-02 店铺收藏 | 无 | 本人收藏、店铺公开契约、分页 | M/B |
 | B10-03 浏览记录 | 无 | 本人记录、保留政策、真实日期分页 | M/B |
-| B11-01/02 消息/通知 | 无 | 本人收件箱、已读权限、分页筛选 | M/B |
-| B11-03/04 私信 | 无 | 会话成员权限、历史游标、发送规则 | M/B |
+| B11-01/02 消息/通知 | GET /messages、/messages/unread-count、/messages/{id}；PATCH /messages/{id}/read | 029本人收件箱、真实分页、逐条幂等已读；CI待验；批量已读待 | D/B |
+| B11-03/04 私信 | GET /chat/sessions、/chat/sessions/{id}/messages；PATCH /chat/sessions/{id}/messages/{message_id}/read | 029成员权限、历史游标、逐条已读；CI待验；发送503 | D/B |
 | B12-01/02/03/04 店铺首页/商品/分类/详情 | 无 | 公开店铺与商品投影、真实分页 | M/B |
 | 贡献值总览/明细/规则 | 无 | 自身账户及账本、真实分页，不自定公式 | M/B |
 | 代金券列表/详情/使用记录 | 无 | 真实实例及核销记录、分页，不读意向冒充余额 | M/B |

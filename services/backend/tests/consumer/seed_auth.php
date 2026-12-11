@@ -60,3 +60,10 @@ $pdo->exec("INSERT INTO product_favorites (user_id,merchant_id,product_id) SELEC
 
 $pdo->exec("INSERT INTO product_reviews (merchant_id,order_id,order_item_id,buyer_id,product_id,sku_id,product_rating,review_text,moderation_status) SELECT 901,901,i.id,o.buyer_id,901,901,5,'CI own review','pending' FROM order_items i JOIN orders o ON o.id=i.order_id AND o.merchant_id=i.merchant_id WHERE o.id=901");
 $pdo->exec("UPDATE order_refund_requests SET buyer_explanation='CI buyer explanation',review_note='CI private internal note' WHERE id=901");
+
+$pdo->exec("INSERT INTO app_notifications(id,public_id,publisher_user_id,publish_key,title,body_text) SELECT 901,'ci-notice-owner',id,'ci-notice-1','CI notice','CI private notice' FROM users WHERE public_id='ci-order-other'");
+$pdo->exec("INSERT INTO app_notification_inbox(user_id,notification_id) SELECT id,901 FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO app_private_conversations(id,public_id,creator_user_id) SELECT 901,'ci-chat-owner',id FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO app_private_members(conversation_id,user_id,joined_at) SELECT 901,id,'2026-01-01 00:00:00' FROM users WHERE public_id IN ('ci-order-owner','ci-order-other')");
+$pdo->exec("INSERT INTO app_private_messages(public_id,conversation_id,sender_user_id,request_key,body_text,created_at) SELECT 'ci-msg-1',901,id,'ci-msg-1','CI synthetic message','2026-01-02 00:00:00' FROM users WHERE public_id='ci-order-other'");
+$pdo->exec("INSERT INTO app_private_messages(public_id,conversation_id,sender_user_id,request_key,body_text,created_at) SELECT 'ci-msg-2',901,id,'ci-msg-2','CI own message','2026-01-03 00:00:00' FROM users WHERE public_id='ci-order-owner'");

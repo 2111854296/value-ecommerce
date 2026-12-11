@@ -192,6 +192,37 @@ assert expect(sessions+"?page=2&page_size=1", 200, token=owner_token)["data"]["i
 assert expect(sessions, 200, token=other_token)["data"]["total"] == 1
 for bad in ("page=0","page_size=101","user_id=2","portal=admin"):
     expect(sessions+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
+notice = "/api/app/v1/messages"
+chat = "/api/app/v1/chat/sessions"
+expect(notice, 401, "UNAUTHENTICATED")
+assert expect(notice, 200, token=owner_token)["data"]["total"] == "1"
+assert expect(notice, 200, token=other_token)["data"]["total"] == "0"
+assert expect(notice+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
+assert expect(notice+"/unread-count", 200, token=owner_token)["data"] == {"notifications":"1","private_messages":"1"}
+expect(notice+"/ci-notice-owner", 404, "NOT_FOUND", token=other_token)
+assert expect(notice+"/ci-notice-owner", 200, token=owner_token)["data"]["body_text"] == "CI private notice"
+read1 = expect(notice+"/ci-notice-owner/read", 200, method="PATCH", token=owner_token)["data"]["read_at"]
+assert read1.endswith("Z")
+assert expect(notice+"/ci-notice-owner/read", 200, method="PATCH", token=owner_token)["data"]["read_at"] == read1
+assert expect(notice+"?unread_only=1", 200, token=owner_token)["data"]["total"] == "0"
+assert expect(chat, 200, token=owner_token)["data"]["items"][0]["unread_count"] == "1"
+hist = chat+"/ci-chat-owner/messages"
+p1 = expect(hist+"?page_size=1", 200, token=owner_token)["data"]
+assert p1["items"][0]["public_id"] == "ci-msg-2" and p1["next_before"] == "ci-msg-2"
+p2 = expect(hist+"?page_size=1&before=ci-msg-2", 200, token=owner_token)["data"]
+assert p2["items"][0]["public_id"] == "ci-msg-1" and p2["next_before"] is None
+expect(hist+"?before=unknown", 404, "NOT_FOUND", token=owner_token)
+expect(hist+"/ci-msg-2/read", 422, "INVALID_REQUEST", method="PATCH", token=owner_token)
+mr = expect(hist+"/ci-msg-1/read", 200, method="PATCH", token=owner_token)["data"]
+assert expect(hist+"/ci-msg-1/read", 200, method="PATCH", token=owner_token)["data"] == mr
+assert expect(notice+"/unread-count", 200, token=owner_token)["data"] == {"notifications":"0","private_messages":"0"}
+assert expect(chat, 200, token=other_token)["data"]["items"][0]["unread_count"] == "1"
+expect(hist, 503, "CAPABILITY_DISABLED", method="POST", token=owner_token, body={"body_text":"CI disabled"})
+expect(chat+"/unknown/messages", 404, "NOT_FOUND", token=owner_token)
+expect(hist, 404, "NOT_FOUND", token=token_a)
+expect(notice+"/ci-notice-owner/read", 404, "NOT_FOUND", method="PATCH", token=other_token)
+for bad in ("page=0","page_size=101","user_id=1","unread_only=true"):
+    expect(notice+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)
