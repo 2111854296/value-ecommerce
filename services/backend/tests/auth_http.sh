@@ -333,4 +333,5 @@ python3 ../tests/admin_catalog_linked_image_http.py
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/029_app_messaging.sql
   php ../tests/app_messaging_service.php
+  php ../tests/app_messaging_write.php
 fi

@@ -18,3 +18,7 @@
 
 ## 2026-12-11 A-MSG-02A-FIX1（待重测）
 实际受测e8824b057c274435901b6f4dfe6b347fe24f0353，[Foundation 48709505084](https://github.com/2111854296/value-ecommerce/actions/runs/48709505084) completed/failure，8成功1失败1条件跳过。backend-api-v2 Job149728942404，2026-12-11T03:57:25Z：MySQL 5.7 SQLSTATE[42S22] 1054 Unknown column 'p.user_id' in 'on clause'，AppMessagingService.php:19，测试app_messaging_service.php:44 conversations。根因是相关子查询 JOIN ON 引用外层p别名，MySQL 5.7不可见。修复为绑定已认证actor作为内层回执user_id，同时外层成员WHERE继续绑定同一actor；保留加入时间、发送者排除、成员授权与公开字段。新增A、C会话未读和隔离断言，不降低原测试。029迁移及其他回归仍通过。新CI待验证，不开放路由/发送、不部署、不改B/C；C07仍待服务验收与契约交接，成功后再推进。
+
+
+## 2026-12-11 A-MSG-02A 已验 / A-MSG-02B 写入候选待CI
+实际受测2c960ca9d9be356cbfda1f7ecd81d0c682160985，[Foundation 48711893469](https://github.com/2111854296/value-ecommerce/actions/runs/48711893469) 9成功1条件跳过，backend-api-v2 Job149736965241日志04:16:42Z：41项真实MySQL消息读取服务通过。A-MSG-02B新增内部AppMessagingWrite，明确受众的站内通知原子入库、已有双人会话纯文本发送、活动用户/成员校验、请求键重复返回原公开ID、不同内容/受众冲突拒绝、调用方事务回滚。默认无授权策略即关闭，策略必须是可信服务端回调并对精确目标授权，不能从HTTP请求构造；CI合成策略不是生产授权。保守技术上限：单次100收件人、标题200/通知10000/私信4000字符（待产品确认），非广播，不发外部渠道，未创建会话、未开放路由、未新增生产权限、未接真实消费者/管理员鉴权或限流。测试为真实MySQL及读写集成，尚待CI；并发专项、组合迁移、完整HTTP、发送对象及保留规则仍待。C07未解除全部阻塞，后续先验收本批，再补并发及读侧交付；仅A分支，不部署。
