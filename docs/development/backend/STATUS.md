@@ -764,3 +764,7 @@ MW-002B 实际受测 `cfaab10f6cf41d0c19186f1a995acb3f6bb29ffd`，[Foundation 47
 
 ## 2026-12-11 A-CATALOG-01A（Issue #1，优先解除C线阻塞，待CI）
 A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 48756066306 9成功1跳过；backend-api 149883706905 19项、backend-api-v2 149883706992 27项通知HTTP通过。按用户新优先级暂缓05B及非紧急后台UI。新增ConsumerCatalogRead内部只读候选，复用016正式商品/商家/门店/分类/SKU/库存字段，严格正向审核、上架、可售SKU、有效门店及未预留库存过滤，排除未知/草稿/未启用/归档/预售，金额精确字符串、真实分页、字面搜索、SKU门店组合，不暴露成本/私有图片键。此为保守候选谓词：approved、visibility=1、sale_status=1须业务确认，未开启生产或对外路由、未自动审核或上架、未假定币种/成交价/配送资格。新增隔离MySQL专项；CI待验。下一批01B受控HTTP/图片及OpenAPI，成功后向C交付受测SHA，紧接分类店铺、购物车、订单结算、正式券实例；不改B/C，不部署，不把本批候选称为Issue #1完成。
+
+
+## 2026-12-11 A-CATALOG-01B（Issue #1，待CI）
+01A实际受测771cc18450ff45267fe2f08dd33a04733ff55b8e / Foundation 48765477611 9成功1条件跳过，backend-api-v2 Job149915965428 10:38:57Z 真实MySQL 28项通过。新增匿名候选GET /api/v1/public/catalog/products、/detail?id=、/cover?id=；VALUE_PUBLIC_CATALOG_ENABLED严格默认关闭，隔离CI才开启，旧库503、字面搜索分页、同一可售谓词、下架后详情及图片404；仅当前正式商品主图关联+同商家注册原始JPEG/PNG校验，拒绝历史demo、私有路径及直接对象键，不公开SKU/图库图片。列表与详情cover_url为空或同源注册关联路径（不保证文件可用，读取时校验原字节）；金额原始DECIMAL字符串、不声明币种或最终成交价，不开放交易。OpenAPI consumer-public-catalog.openapi.json；保守审核枚举仍待业务确认，公开生产启用、限流、性能、C实际路由映射与部署尚待；本批CI验证后交接C，分类店铺为下一优先，不改B/C或生产。

@@ -136,3 +136,8 @@ Route::get('api/v1/admin/products/v2/review-candidates/detail', function (\think
 require_once dirname(__DIR__) . '/app/AdminNotificationRead.php';
 Route::get('api/v1/admin/notifications', function (\think\Request $request) { return \app\AuthApi::readNotifications($request); });
 Route::get('api/v1/admin/notifications/detail', function (\think\Request $request) { return \app\AuthApi::readNotifications($request,true); });
+
+require_once dirname(__DIR__) . '/app/ConsumerCatalogRead.php';
+Route::get('api/v1/public/catalog/products', function (\think\Request $request) { return \app\AuthApi::publicCatalog($request,'list'); });
+Route::get('api/v1/public/catalog/detail', function (\think\Request $request) { return \app\AuthApi::publicCatalog($request,'detail'); });
+Route::get('api/v1/public/catalog/cover', function (\think\Request $request) { return \app\AuthApi::publicCatalog($request,'cover'); });

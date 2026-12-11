@@ -356,3 +356,36 @@ python3 ../tests/admin_notification_http.py
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/consumer_catalog_read.php
 fi
+
+# A-CATALOG-01B isolated HTTP, first verify default closed.
+python3 ../tests/consumer_catalog_http.py disabled
+kill "$pid"
+wait "$pid" 2>/dev/null || true
+export VALUE_PUBLIC_CATALOG_ENABLED=1
+php -S 127.0.0.1:18761 -t public ../tests/router.php >"$work/server-catalog.log" 2>&1 &
+pid=$!
+for i in $(seq 1 15); do if curl -fsS -H 'Accept: application/json' http://127.0.0.1:18761/api/v1/health >/dev/null 2>&1; then break; fi; sleep 1; done
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+UPDATE merchants SET status=1,review_status='approved',approved_at='2020-01-01',closed_at=NULL WHERE id=101;
+UPDATE product_categories c JOIN products p ON p.merchant_id=c.merchant_id AND p.category_id=c.id SET c.visibility=1 WHERE p.merchant_id=101 AND p.spu_code='CI-EXPANDED-A';
+SET @a=(SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-A');
+SET @b=(SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-B');
+SET @s=(SELECT id FROM product_skus WHERE merchant_id=101 AND sku_code='CI-EXPANDED-SKU-1');
+SET @key=(SELECT image_key FROM product_skus WHERE id=@s);
+UPDATE products SET status=1,review_status='approved',published_at='2020-01-01',cover_key=@key WHERE id=@a;
+UPDATE products SET status=0,review_status='approved',published_at='2020-01-01',cover_key=@key WHERE id=@b;
+UPDATE product_skus SET sale_status=1 WHERE id=@s;
+UPDATE stores SET status=1,closed_at=NULL WHERE merchant_id=101 AND id=101;
+UPDATE inventory SET quantity=8,reserved_quantity=2 WHERE merchant_id=101 AND store_id=101 AND sku_id=@s;
+SQL
+  export VALUE_CI_PUBLIC_PRODUCT="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-A'")"
+  export VALUE_CI_HIDDEN_PRODUCT="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT id FROM products WHERE merchant_id=101 AND spu_code='CI-EXPANDED-B'")"
+  export VALUE_CI_PUBLIC_SHA="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT a.content_sha256 FROM catalog_image_assets a JOIN products p ON p.merchant_id=a.merchant_id AND BINARY p.cover_key=a.object_key WHERE p.id=$VALUE_CI_PUBLIC_PRODUCT")"
+fi
+python3 ../tests/consumer_catalog_http.py enabled
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE products SET status=0 WHERE id=$VALUE_CI_PUBLIC_PRODUCT"
+  python3 ../tests/consumer_catalog_http.py revoked
+fi
+unset VALUE_PUBLIC_CATALOG_ENABLED

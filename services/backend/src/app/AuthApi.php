@@ -385,6 +385,32 @@ final class AuthApi
     }
 
 
+
+    public static function publicCatalog(Request $request,string $action): Response
+    {
+        if(getenv('VALUE_PUBLIC_CATALOG_ENABLED')!=='1')return self::error('CAPABILITY_DISABLED',503);
+        try{
+            $db=self::db();$db->beginTransaction();
+            $data=$action==='cover'?ConsumerCatalogRead::cover($db,$request->get()):ConsumerCatalogRead::read($db,$request->get(),$action==='detail');
+            $db->commit();
+            if($action!=='cover')return self::ok($data);
+            return Response::create($data['bytes'],'html',200)->header([
+                'Content-Type'=>$data['mime_type'],'Content-Length'=>(string)strlen($data['bytes']),
+                'Cache-Control'=>'no-store','X-Content-Type-Options'=>'nosniff',
+                'Content-Disposition'=>'inline','Cross-Origin-Resource-Policy'=>'same-origin'
+            ]);
+        }catch(\InvalidArgumentException $e){
+            if(isset($db)&&$db->inTransaction())$db->rollBack();
+            return self::error('INVALID_REQUEST',422);
+        }catch(\DomainException $e){
+            if(isset($db)&&$db->inTransaction())$db->rollBack();
+            return $e->getMessage()==='NOT_FOUND'?self::error('NOT_FOUND',404):self::error('SERVICE_UNAVAILABLE',503);
+        }catch(\Throwable $e){
+            if(isset($db)&&$db->inTransaction())$db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function readNotifications(Request $request,bool $detail=false): Response
     {
         try {

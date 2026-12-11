@@ -31,7 +31,7 @@ final class ConsumerCatalogRead
         $allowed=$detail?['id']:['page','page_size','keyword','category_id','merchant_public_id'];
         if(array_diff(array_keys($query),$allowed)!==[])throw new InvalidArgumentException('INVALID_REQUEST');
         $from=self::FROM_SQL.' AND EXISTS (SELECT 1'.self::SKU_SQL.')';
-        $fields="CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,CAST(c.id AS CHAR) AS category_id,c.name AS category_name,p.name,p.subtitle,p.summary,p.unit_name,p.published_at,CAST((SELECT MIN(s.price)".self::SKU_SQL.") AS CHAR) AS min_price,CAST((SELECT MAX(s.price)".self::SKU_SQL.") AS CHAR) AS max_price";
+        $fields="CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,CAST(c.id AS CHAR) AS category_id,c.name AS category_name,p.name,p.subtitle,p.summary,p.unit_name,p.published_at,(SELECT CASE WHEN a.object_key IS NOT NULL THEN CONCAT('/api/v1/public/catalog/cover?id=',CAST(p.id AS CHAR)) END FROM catalog_image_assets a WHERE a.merchant_id=p.merchant_id AND BINARY a.object_key=p.cover_key LIMIT 1) AS cover_url,CAST((SELECT MIN(s.price)".self::SKU_SQL.") AS CHAR) AS min_price,CAST((SELECT MAX(s.price)".self::SKU_SQL.") AS CHAR) AS max_price";
         $args=[];
         if($detail){
             $id=self::id($query['id']??null);
@@ -56,5 +56,17 @@ final class ConsumerCatalogRead
         $total=(string)self::q($db,'SELECT COUNT(*)'.$from,$args)->fetchColumn();
         $items=self::q($db,'SELECT '.$fields.$from.' ORDER BY p.published_at DESC,p.id DESC LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args)->fetchAll(PDO::FETCH_ASSOC);
         return ['items'=>$items,'total'=>$total,'page'=>$page,'page_size'=>$size];
+    }
+
+    /** Only registered current formal covers; never accept an object key. */
+    public static function cover(PDO $db,array $query): array
+    {
+        if(!$db->inTransaction())throw new \LogicException('Transaction required');
+        if(array_diff(array_keys($query),['id'])!==[])throw new InvalidArgumentException('INVALID_REQUEST');
+        $id=self::id($query['id']??null);
+        $row=self::q($db,'SELECT CAST(p.merchant_id AS CHAR) AS owner,p.cover_key'.self::FROM_SQL.' AND EXISTS (SELECT 1'.self::SKU_SQL.') AND p.id=CAST(? AS UNSIGNED)',[$id])->fetch(PDO::FETCH_ASSOC);
+        if(!$row||!is_string($row['cover_key'])||!preg_match('/\Acatalog-images\/[0-9a-f]{32}\.(?:jpg|png)\z/D',$row['cover_key']))throw new DomainException('NOT_FOUND');
+        $asset=CatalogImageUpload::registered($db,$row['owner'],$row['cover_key']);
+        return ['mime_type'=>$asset['mime_type'],'bytes'=>CatalogImageUpload::checkedBytes($asset)];
     }
 }
