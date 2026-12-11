@@ -1,5 +1,30 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C04 订单详情商品明细分页
+
+分支 `dev/c-app-api`。对接后端 Commit `0fcd78c9bd538bbc9b0cbd5096ca4b2345603e3c`（CI Job 149730684930，211 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /orders/{id}?page&page_size` | 订单详情 | `items_*` 分页元数据；加载更多；`total_amount` 字符串原样展示，不按当前页重算 |
+
+去掉订单详情 Vite fixture。401/404/422/503/空页/网络已映射。生产 PHP API 未确认。证据：`.visual-evidence/c04-order-items-pagination/`。
+
+### 页面验收（UI Skill 1.1.0）
+| ID | 结果 | 说明 |
+|---|---|---|
+| UI-01 | PASS | 保留原详情布局，仅增明细加载 |
+| UI-02 | PASS | 复用 `od-*` |
+| UI-03 | N/A | 无新增媒资 |
+| UI-04 | PASS | 加载更多触控高度 ≥48 |
+| UI-05 | NOT TESTED | 系统大字未本批测 |
+| UI-06 | PASS | 二级页无 TabBar |
+| UI-07 | PASS | 空页/加载/错误态 |
+| UI-08 | PASS | 金额不重算；无模拟订单 |
+| UI-09 | PENDING | 客户端单测；CI 待本提交 |
+| UI-10 | PENDING | 截图证据；人工对照待完成 |
+| UI-11 | NOT TESTED | 真机未测 |
+
 ## 2026-12-11 C03 收货地址列表真实分页（B9-01 / B9-02 / B3-01）
 
 分支 `dev/c-app-api`。对接后端 Commit `fd8daa7eb5379ff5885b056394e157aff03d0d67`（CI Job 149724774006，204 项计数 HTTP）：

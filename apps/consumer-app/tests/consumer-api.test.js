@@ -72,6 +72,41 @@ test('orders client uses the authenticated consumer-only routes', async () => {
   assert.equal(lastRequest.url, '/api/app/v1/orders/70000000-0000-4000-8000-000000000001')
 })
 
+test('C04 order detail client paginates item snapshots without recalculating totals', async () => {
+  storedToken = TOKEN
+  const orderId = '70000000-0000-4000-8000-000000000001'
+  setResponse(200, {
+    data: {
+      record: {
+        public_id: orderId,
+        status: 'paid',
+        total_amount: '199.99',
+        created_at: '2026-12-01 00:00:00',
+        merchant_name: '商家A',
+        store_name: '门店A',
+        items: [{
+          sku_name_snapshot: 'SKU-1',
+          quantity: '2',
+          unit_price: '10.00',
+        }],
+        items_page: 1,
+        items_page_size: 20,
+        items_total: 21,
+        items_truncated: true,
+      },
+    },
+  })
+  const detail = await consumerApi.orders.detail(orderId, { page: 1, page_size: 20 })
+  assert.equal(lastRequest.url, `/api/app/v1/orders/${orderId}?page=1&page_size=20`)
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(detail.record.total_amount, '199.99')
+  assert.equal(detail.record.items_page, 1)
+  assert.equal(detail.record.items_page_size, 20)
+  assert.equal(detail.record.items_total, 21)
+  assert.equal(detail.record.items_truncated, true)
+  assert.equal(detail.record.items[0].unit_price, '10.00')
+})
+
 test('missing production API route is reported as unavailable, not as a browser error', async () => {
   const previousUni = globalThis.uni
   const previousFetch = globalThis.fetch

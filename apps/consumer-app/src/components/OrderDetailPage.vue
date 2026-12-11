@@ -10,10 +10,17 @@
     </template>
 
     <view class="od-scroll-inner">
-        <view v-if="loading" class="od-state">正在读取订单详情…</view>
-        <view v-else-if="error" class="od-state">
-          <text>{{ error }}</text>
-          <HomeButton class="od-retry" @click="loadDetail">重试</HomeButton>
+        <view v-if="loading && !record" class="od-state">正在读取订单详情…</view>
+        <view v-else-if="error && !record" class="od-state">
+          <text class="od-state-title">{{ error.title }}</text>
+          <text v-if="error.description" class="od-state-desc">{{ error.description }}</text>
+          <HomeButton
+            v-if="error.retryable !== false"
+            class="od-retry"
+            @click="reload"
+          >
+            重试
+          </HomeButton>
         </view>
         <template v-else-if="record">
           <view class="od-status">
@@ -78,9 +85,13 @@
               <text class="od-shop-name">{{ storeName }}</text>
             </view>
 
+            <text v-if="itemsTotal > 0" class="od-items-summary">
+              商品明细 {{ items.length }} / {{ itemsTotal }}
+            </text>
+
             <view
               v-for="(item, index) in items"
-              :key="`${record.public_id}-item-${index}`"
+              :key="itemKey(item, index)"
               class="od-goods"
             >
               <image
@@ -96,6 +107,23 @@
                   <text class="od-goods-qty">×{{ item.quantity || 1 }}</text>
                 </view>
               </view>
+            </view>
+
+            <view v-if="!items.length" class="od-items-empty">本页暂无商品明细</view>
+            <view v-if="loadingMore" class="od-items-hint">正在加载更多明细…</view>
+            <HomeButton
+              v-else-if="hasMoreItems"
+              class="od-load-more"
+              :disabled="loading || loadingMore"
+              @click="loadMoreItems"
+            >
+              加载更多商品
+            </HomeButton>
+            <view
+              v-else-if="items.length && itemsTotal > PAGE_SIZE"
+              class="od-items-hint"
+            >
+              已加载全部明细
             </view>
 
             <view class="od-meta">
@@ -116,7 +144,7 @@
               </view>
               <view class="od-meta-row">
                 <text class="od-meta-label">订单金额</text>
-                <text class="od-meta-amount">{{ record.display_total || formatPrice(record.total_amount) }}</text>
+                <text class="od-meta-amount">{{ orderAmountLabel }}</text>
               </view>
             </view>
           </view>
@@ -188,22 +216,42 @@ import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { classifyApiError } from '../utils/global-state.js'
 
+/**
+ * 订单详情：C04 商品明细真实分页（items_page / items_total / items_truncated）。
+ * 订单金额仅展示后端 total_amount 字符串，不按当前页明细重算。
+ */
+const PAGE_SIZE = 20
 const orderId = ref('')
 const loading = ref(false)
+const loadingMore = ref(false)
 const busy = ref(false)
-const error = ref('')
+const error = ref(null)
 const record = ref(null)
 const previewNote = ref('')
+const items = ref([])
+const itemsPage = ref(1)
+const itemsTotal = ref(0)
+const itemsTruncated = ref(false)
 const ownReviews = ref([])
 const reviewsLoading = ref(false)
 const reviewsError = ref('')
+let requestSeq = 0
 
-const items = computed(() => (Array.isArray(record.value?.items) ? record.value.items : []))
 const footerActions = computed(() => (Array.isArray(record.value?.actions) ? record.value.actions : []))
 const storeName = computed(() => record.value?.store_name || record.value?.merchant_name || '店铺')
 const orderNo = computed(() => record.value?.order_no || record.value?.public_id || '')
 const shopIconUrl = computed(() => assetUrl('static/order-detail/shop.svg'))
+const hasMoreItems = computed(() => {
+  if (itemsTruncated.value) return true
+  return itemsPage.value * PAGE_SIZE < itemsTotal.value
+})
+/** 金额：优先服务端字符串 total_amount，禁止用当前页 items 重算 */
+const orderAmountLabel = computed(() => {
+  if (record.value?.display_total) return String(record.value.display_total)
+  return formatPrice(record.value?.total_amount)
+})
 
 const logisticsAvailable = computed(() => Boolean(record.value?.logistics?.available))
 const logisticsTitle = computed(() => record.value?.logistics?.title || '物流信息')
@@ -241,7 +289,7 @@ onLoad((query) => {
 })
 
 onShow(() => {
-  loadDetail()
+  reload()
 })
 
 function actionClass(action) {
@@ -256,10 +304,9 @@ function resolveCover(url) {
   return assetUrl(String(url).replace(/^\/+/, ''))
 }
 
+/** 保持金额字符串精度，不做 Number 重算 */
 function formatPrice(value) {
   if (value == null || value === '') return '¥ —'
-  const num = Number(value)
-  if (Number.isFinite(num)) return `¥${num.toFixed(2)}`
   const text = String(value)
   return text.startsWith('¥') ? text : `¥${text}`
 }
@@ -268,6 +315,71 @@ function maskPhone(phone) {
   const digits = String(phone || '').replace(/\D/g, '')
   if (digits.length < 7) return String(phone || '')
   return `${digits.slice(0, 3)}****${digits.slice(-4)}`
+}
+
+function itemKey(item, index) {
+  return [
+    item?.sku_name_snapshot || '',
+    item?.unit_price || '',
+    item?.quantity || '',
+    String(index),
+  ].join('|')
+}
+
+function normalizeItem(row) {
+  if (!row || typeof row !== 'object') return null
+  return {
+    sku_name_snapshot: row.sku_name_snapshot == null ? '' : String(row.sku_name_snapshot),
+    quantity: row.quantity == null ? '' : String(row.quantity),
+    unit_price: row.unit_price == null ? '' : String(row.unit_price),
+    name: row.name == null ? '' : String(row.name),
+    spec_label: row.spec_label == null ? '' : String(row.spec_label),
+    cover_url: row.cover_url == null ? '' : String(row.cover_url),
+    display_price: row.display_price == null ? '' : String(row.display_price),
+  }
+}
+
+function mapApiError(err) {
+  if (err?.status === 422 || err?.code === 'INVALID_REQUEST' || err?.code === 'HTTP_422') {
+    return {
+      title: '请求参数不正确',
+      description: err?.message || '请调整分页后重试',
+      retryable: true,
+    }
+  }
+  if (err?.status === 404 || err?.code === 'NOT_FOUND' || err?.code === 'HTTP_404') {
+    return {
+      title: '订单不存在或无权查看',
+      description: err?.message || '请返回订单列表后重试',
+      retryable: false,
+    }
+  }
+  const mapped = classifyApiError(err)
+  if (mapped) {
+    return {
+      title: mapped.title,
+      description: mapped.description,
+      retryable: mapped.primaryAction === 'retry' || mapped.kind === 'session',
+    }
+  }
+  return {
+    title: '暂时无法读取订单详情',
+    description: err?.message || '请检查网络后重试',
+    retryable: true,
+  }
+}
+
+function syncDebug() {
+  if (typeof window === 'undefined') return
+  window.__orderDetailDebug = {
+    orderId: orderId.value,
+    items: items.value.length,
+    itemsPage: itemsPage.value,
+    itemsTotal: itemsTotal.value,
+    itemsTruncated: itemsTruncated.value,
+    totalAmount: record.value?.total_amount || null,
+    hasMore: hasMoreItems.value,
+  }
 }
 
 function normalizeReview(row) {
@@ -318,32 +430,84 @@ async function loadOwnReviews(publicId) {
   }
 }
 
-async function loadDetail() {
+async function fetchDetailPage(nextPage, { append = false } = {}) {
   if (!orderId.value) {
     record.value = null
-    error.value = '订单编号无效。'
+    items.value = []
+    error.value = { title: '订单编号无效。', description: '', retryable: false }
     ownReviews.value = []
     return
   }
-  loading.value = true
-  error.value = ''
+
+  const seq = ++requestSeq
+  if (append) loadingMore.value = true
+  else loading.value = true
+  if (!append) error.value = null
+
   try {
-    const data = await consumerApi.orders.detail(orderId.value)
-    if (!data?.record) {
-      throw new Error('订单详情响应格式无法识别。')
+    const data = await consumerApi.orders.detail(orderId.value, {
+      page: nextPage,
+      page_size: PAGE_SIZE,
+    })
+    if (seq !== requestSeq) return
+    if (!data?.record) throw new Error('订单详情响应格式无法识别。')
+
+    const pageItems = Array.isArray(data.record.items)
+      ? data.record.items.map(normalizeItem).filter(Boolean)
+      : []
+
+    if (append) {
+      // 追加明细；金额与头部字段保持首屏服务端值，不重算
+      items.value = items.value.concat(pageItems)
+      itemsPage.value = Number(data.record.items_page) || nextPage
+      itemsTotal.value = Number.isFinite(Number(data.record.items_total))
+        ? Number(data.record.items_total)
+        : itemsTotal.value
+      itemsTruncated.value = Boolean(data.record.items_truncated)
+    } else {
+      const header = { ...data.record }
+      // 展示用累计 items，不把分页切片写回 record.items 以免误用
+      delete header.items
+      if (header.total_amount != null) header.total_amount = String(header.total_amount)
+      record.value = header
+      items.value = pageItems
+      itemsPage.value = Number(data.record.items_page) || nextPage
+      itemsTotal.value = Number.isFinite(Number(data.record.items_total))
+        ? Number(data.record.items_total)
+        : pageItems.length
+      itemsTruncated.value = Boolean(data.record.items_truncated)
+      previewNote.value = data.preview ? (data.note || '') : ''
+      await loadOwnReviews(data.record.public_id || orderId.value)
     }
-    record.value = data.record
-    previewNote.value = data.preview ? (data.note || '') : ''
-    await loadOwnReviews(data.record.public_id || orderId.value)
+    syncDebug()
   } catch (err) {
-    record.value = null
-    ownReviews.value = []
-    error.value = err?.status === 404
-      ? '订单不存在或无权查看。'
-      : (err?.message || '暂时无法读取订单详情。')
+    if (seq !== requestSeq) return
+    if (!append) {
+      record.value = null
+      items.value = []
+      itemsTotal.value = 0
+      itemsTruncated.value = false
+      ownReviews.value = []
+      error.value = mapApiError(err)
+    } else {
+      toast(mapApiError(err).description || '加载更多失败')
+    }
   } finally {
-    loading.value = false
+    if (seq === requestSeq) {
+      loading.value = false
+      loadingMore.value = false
+    }
   }
+}
+
+function reload() {
+  itemsPage.value = 1
+  return fetchDetailPage(1, { append: false })
+}
+
+function loadMoreItems() {
+  if (!hasMoreItems.value || loading.value || loadingMore.value) return
+  fetchDetailPage(itemsPage.value + 1, { append: true })
 }
 
 function openLogistics() {
@@ -390,7 +554,7 @@ async function runAction(action) {
     }
     if (result?.confirmed === true) {
       toast(result.message || '操作成功')
-      await loadDetail()
+      await reload()
       return
     }
     toast(result?.message || '操作未完成')

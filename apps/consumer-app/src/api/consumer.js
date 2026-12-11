@@ -134,7 +134,10 @@ export const consumerApi = {
   },
   orders: {
     list: (params = {}) => consumerRequest(`/orders${queryString(params)}`),
-    detail: id => consumerRequest(`/orders/${encodeURIComponent(id)}`),
+    /** C04：本人订单详情；商品明细 page/page_size，金额取 record.total_amount 不重算 */
+    detail: (id, params = {}) => consumerRequest(
+      `/orders/${encodeURIComponent(id)}${queryString(params)}`,
+    ),
     /** B9-05：本人订单发货记录（真实分页） */
     logistics: (id, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(String(id))}/logistics${queryString(params)}`,

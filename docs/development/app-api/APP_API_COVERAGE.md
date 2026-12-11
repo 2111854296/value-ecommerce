@@ -1,9 +1,8 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
-## 2026-12-11 C04 订单详情商品明细分页候选
-- 上批地址分页 fd8daa7e [Run 48708254550 / Job 149724774006](https://github.com/2111854296/value-ecommerce/actions/runs/48708254550/job/149724774006) 后端204项计数HTTP通过，OpenAPI和存储不变量通过。
-- GET /orders/{id} 新增page/page_size（默认100），原record.items保持原字段；新增items_page/items_page_size/items_total/items_truncated，事务内COUNT与明细读取，归属校验、ID稳定排序、真实空页、拒绝非法参数。避免原100条静默截断。新增HTTP回归，CI待验。
-- 不修改A线、前端、迁移及生产；C07、C09/10和公开商品契约仍待确认。
+## 2026-12-11 C04 订单详情商品明细分页
+- 后端 `0fcd78c9` [Run 48710026274 / Job 149730684930](https://github.com/2111854296/value-ecommerce/actions/runs/48710026274/job/149730684930) 211项计数HTTP。
+- 前端订单详情已对接 items_* 分页；金额不重算。生产未发布。
 
 
 ## 2026-12-11 C03 地址列表真实分页

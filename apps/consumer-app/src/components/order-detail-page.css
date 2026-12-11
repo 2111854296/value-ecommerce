@@ -320,6 +320,48 @@
   color: #777;
 }
 
+.od-items-summary {
+  display: block;
+  padding: calc(var(--or) * 8) 0;
+  font-size: calc(var(--or) * 24);
+  color: #777;
+}
+
+.od-items-empty,
+.od-items-hint {
+  display: block;
+  padding: calc(var(--or) * 16) 0;
+  font-size: calc(var(--or) * 26);
+  color: #777;
+  text-align: center;
+}
+
+.od-load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(calc(var(--or) * 80), 48px);
+  margin: calc(var(--or) * 8) 0 calc(var(--or) * 16);
+  border-radius: calc(var(--or) * 40);
+  border: calc(var(--or) * 1) solid #e4e0de;
+  background: #fff;
+  color: #c5221f;
+  font-size: calc(var(--or) * 26);
+}
+
+.od-state-title {
+  font-size: calc(var(--or) * 30);
+  font-weight: 600;
+  color: #222;
+}
+
+.od-state-desc {
+  margin-top: calc(var(--or) * 8);
+  font-size: calc(var(--or) * 26);
+  color: #777;
+  line-height: 1.4;
+}
+
 .od-meta {
   border-top: calc(var(--or) * 2) solid #f3f3f3;
   padding: calc(var(--or) * 8) 0 calc(var(--or) * 16);

@@ -26,6 +26,13 @@ uni-app，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库�
 - [ ] 分类/搜索/购物车商品封面等媒资待正式高清资源替换（当前仍为 UI fixture 裁片）。
 - [ ] 真机清晰度验收；提交与 CI 待用户指示。
 
+## 2026-12-11 C04 订单详情商品明细分页
+
+- [x] `GET /orders/{id}` 接入 page/page_size 与 items_*；加载更多。
+- [x] 金额仅用后端 total_amount 字符串；去掉详情 fixture。
+- [x] 客户端单测；401/404/422/503/空页。
+- [ ] 隔离环境真实 HTTP 联调（需 `CONSUMER_API_ORIGIN` + 认证）；生产未发布前不宣称生产成功。
+
 ## 2026-12-11 C03 收货地址真实分页（B9-01 / B9-02 / B3-01）
 
 - [x] `GET /addresses` 接入 page/page_size/total/truncated；列表下拉刷新与上拉加载。

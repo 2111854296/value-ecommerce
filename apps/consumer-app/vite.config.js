@@ -83,7 +83,6 @@ import {
 } from './src/api/voucher-fixtures.js'
 import { buildOrderVoucherOptions } from './src/api/order-voucher-fixtures.js'
 import {
-  buildOrderFixtureDetail,
   buildOrderFixtureList,
   resetOrderFixtureState,
   runOrderFixtureAction,
@@ -354,11 +353,12 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
-            // B9-05 / B9-09 / C06-1：物流、售后详情/事件、本人订单评价走真实后端
+            // B9-05 / B9-09 / C06-1 / C04：物流、售后、评价、订单详情商品明细分页走真实后端
             if (
               method === 'GET'
               && (
-                /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
+                /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
               )
@@ -400,21 +400,7 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
-            const detailMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)$/)
-            if (method === 'GET' && detailMatch) {
-              try {
-                sendJson(res, 200, {
-                  data: buildOrderFixtureDetail(decodeURIComponent(detailMatch[1])),
-                })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
+            // C04：GET /orders/{id} 已在上方 next→proxy；不再回 fixture
 
             next()
             return
@@ -1516,7 +1502,8 @@ export default defineConfig({
               const url = String(req.url || '')
               const pathOnly = url.split('?')[0]
               const real = (
-                /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
+                /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
               )
