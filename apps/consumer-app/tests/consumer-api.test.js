@@ -215,6 +215,41 @@ test('C06-1 order reviews and after-sales detail clients keep string ids', async
   assert.equal(detail.record.id, '99')
 })
 
+test('C03 addresses client lists with real page/page_size/total/truncated', async () => {
+  storedToken = TOKEN
+  setResponse(200, {
+    data: {
+      items: [{
+        id: '12',
+        recipient_name: '张三',
+        recipient_phone: '13800138000',
+        country_code: 'CN',
+        province_name: '广东',
+        city_name: '深圳',
+        district_name: '南山区',
+        street_address: '科技园一路 1 号',
+        postal_code: null,
+        address_label: '公司',
+        is_default: true,
+      }],
+      page: 1,
+      page_size: 20,
+      total: 21,
+      truncated: true,
+    },
+  })
+  const list = await consumerApi.addresses.list({ page: 1, page_size: 20 })
+  assert.equal(lastRequest.url, '/api/app/v1/addresses?page=1&page_size=20')
+  assert.equal(lastRequest.method, 'GET')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(list.items[0].id, '12')
+  assert.equal(list.items[0].is_default, true)
+  assert.equal(list.page, 1)
+  assert.equal(list.page_size, 20)
+  assert.equal(list.total, 21)
+  assert.equal(list.truncated, true)
+})
+
 test('C08-1 account sessions client lists own history with pagination only', async () => {
   storedToken = TOKEN
   setResponse(200, {

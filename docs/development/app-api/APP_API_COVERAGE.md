@@ -6,10 +6,9 @@
 - 不修改A线、前端、迁移及生产；C07、C09/10和公开商品契约仍待确认。
 
 
-## 2026-12-11 C03 地址分页完善（独立交付候选）
-- 本批 GET /addresses 真实COUNT/LIMIT/OFFSET，默认100兼容原列表，page 1..1000000、page_size 1..100，保留items/truncated及新增page/page_size/total；本人未归档记录，稳定ID倒序，事务内计数和列表。新增分页、空页、跨用户、非法参数回归，CI待验。
-- C08-1 e2110a0 [Run 48703117541 / Job 149707404182](https://github.com/2111854296/value-ecommerce/actions/runs/48703117541/job/149707404182) 195项计数HTTP通过。C07依赖A正式消息模型；C09/10单位/券实例待确认。未修改前端、迁移、生产。
-
+## 2026-12-11 C03 地址列表真实分页
+- 后端 `fd8daa7e` [Run 48708254550 / Job 149724774006](https://github.com/2111854296/value-ecommerce/actions/runs/48708254550/job/149724774006) 204项计数HTTP。
+- 前端 B9-01/B9-02/B3-01 已对接 page/page_size/total/truncated。生产未发布。
 
 ## 2026-12-11 C08-1 本人账户会话只读
 - 后端 `e2110a0e` [Run 48703117541 / Job 149707404182](https://github.com/2111854296/value-ecommerce/actions/runs/48703117541/job/149707404182) 195项计数HTTP通过。

@@ -1,5 +1,31 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C03 收货地址列表真实分页（B9-01 / B9-02 / B3-01）
+
+分支 `dev/c-app-api`。对接后端 Commit `fd8daa7eb5379ff5885b056394e157aff03d0d67`（CI Job 149724774006，204 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /addresses?page&page_size` | B9-01 列表 / B3-01 选址 | 真实分页；`total`/`truncated`；下拉刷新、上拉加载、空态 |
+| 既有 POST/PATCH/DELETE/default | B9-02 编辑返回列表 | 增删改/设默认后整表刷新；编辑定位跨页查找；首条默认看 `total` |
+
+不在前端截取固定数组模拟分页；不改认证；保留原 UI。Vite `next→proxy`。生产 PHP API 未确认。证据：`.visual-evidence/c03-address-pagination/`。
+
+### 页面验收（UI Skill 1.1.0）
+| ID | 结果 | 说明 |
+|---|---|---|
+| UI-01 | PASS | 保留原卡片/页脚布局，仅增分页状态 |
+| UI-02 | PASS | 复用 `ad-*` 变量与间距 |
+| UI-03 | N/A | 无新增媒资 |
+| UI-04 | PASS | 加载更多触控高度 ≥48 |
+| UI-05 | NOT TESTED | 系统大字未本批测 |
+| UI-06 | PASS | 二级页无 TabBar；列表可滚动 |
+| UI-07 | PASS | 空/加载/401/422/503/网络 |
+| UI-08 | PASS | 仅本人地址字段；选择模式不改默认 |
+| UI-09 | PENDING | 客户端单测；CI 待本提交 |
+| UI-10 | PENDING | 截图证据目录；人工对照待完成 |
+| UI-11 | NOT TESTED | 真机未测 |
+
 ## 2026-12-11 C08-1 账户会话只读对接（B15-05）
 
 分支 `dev/c-app-api`。对接已验收后端 Commit `e2110a0e177857509126c2bf0794f36771a35243`（CI Job 149707404182，195 项计数 HTTP）：

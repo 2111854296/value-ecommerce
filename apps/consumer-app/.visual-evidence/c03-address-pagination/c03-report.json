@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "base": "http://localhost:5179",
+  "backend_commit": "fd8daa7eb5379ff5885b056394e157aff03d0d67",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48708254550/job/149724774006",
+  "notes": [
+    "Local H5 evidence without production API claim.",
+    "Injected list proves pagination UI chrome; live list needs CONSUMER_API_ORIGIN + auth."
+  ],
+  "checks": {
+    "list": {
+      "cards": 0,
+      "unauthorized": true,
+      "summary": false,
+      "footerAdd": false,
+      "tabVisible": false,
+      "selectTitle": false,
+      "runtime": null,
+      "body": "收货地址\n登录后管理收货地址\n注册 / 登录"
+    },
+    "select": {
+      "cards": 0,
+      "unauthorized": true,
+      "summary": false,
+      "footerAdd": false,
+      "tabVisible": false,
+      "selectTitle": true,
+      "runtime": null,
+      "body": "选择收货地址\n登录后管理收货地址\n注册 / 登录"
+    },
+    "edit": {
+      "cards": 0,
+      "unauthorized": false,
+      "summary": false,
+      "footerAdd": true,
+      "tabVisible": false,
+      "selectTitle": false,
+      "runtime": null,
+      "body": "新增收货地址\n请先登录后再管理收货地址。\n返回列表"
+    },
+    "listInjected": {
+      "cards": 1,
+      "unauthorized": false,
+      "summary": true,
+      "footerAdd": true,
+      "tabVisible": false,
+      "selectTitle": false,
+      "runtime": {
+        "count": 1,
+        "total": 1,
+        "page": 1,
+        "truncated": false,
+        "hasMore": false,
+        "selectMode": false
+      },
+      "body": "收货地址\n共 1 条地址\n测试\n13800138000\n默认\n家\n广东 · 深圳 · 南山\n示例路 1 号\n默认地址\n编辑\n删除\n没有更多地址了\n新增收货地址"
+    }
+  }
+}

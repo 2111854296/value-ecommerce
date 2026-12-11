@@ -391,6 +391,15 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
+            // C03：收货地址列表分页及既有 CRUD 走真实后端
+            if (
+              pathOnly === '/api/app/v1/addresses'
+              || /^\/api\/app\/v1\/addresses\/[^/]+(?:\/default)?$/.test(pathOnly)
+            ) {
+              next()
+              return
+            }
+
             const detailMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)$/)
             if (method === 'GET' && detailMatch) {
               try {
@@ -1527,6 +1536,10 @@ export default defineConfig({
             changeOrigin: true,
           },
           '/api/app/v1/account/sessions': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/addresses': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },

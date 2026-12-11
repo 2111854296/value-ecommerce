@@ -6,9 +6,12 @@
 - 不修改A线、前端、迁移及生产；C07、C09/10和公开商品契约仍待确认。
 
 
+## 2026-12-11 C03 地址分页（前端对接）
+- 后端 Commit `fd8daa7e` [Run 48708254550 / Job 149724774006](https://github.com/2111854296/value-ecommerce/actions/runs/48708254550/job/149724774006) 204项计数HTTP通过：GET /addresses 真实分页。
+- Cursor 前端已对接 B9-01/B9-02/B3-01 选择态：`addresses.list({page,page_size})`、下拉刷新/上拉加载、空态、增删改/设默认后刷新 total；编辑页按服务端 total 判断首条默认并跨页定位记录。生产 PHP API 未确认。
+
 ## 2026-12-11 C03 地址分页完善（独立交付候选）
-- 本批 GET /addresses 真实COUNT/LIMIT/OFFSET，默认100兼容原列表，page 1..1000000、page_size 1..100，保留items/truncated及新增page/page_size/total；本人未归档记录，稳定ID倒序，事务内计数和列表。新增分页、空页、跨用户、非法参数回归，CI待验。
-- C08-1 e2110a0 [Run 48703117541 / Job 149707404182](https://github.com/2111854296/value-ecommerce/actions/runs/48703117541/job/149707404182) 195项计数HTTP通过。C07依赖A正式消息模型；C09/10单位/券实例待确认。未修改前端、迁移、生产。
+- 本批 GET /addresses 真实COUNT/LIMIT/OFFSET，默认100兼容原列表，page 1..1000000、page_size 1..100，保留items/truncated及新增page/page_size/total；本人未归档记录，稳定ID倒序，事务内计数和列表。后端 CI 已过；前端对接见上节。未改迁移、生产。
 
 
 ## 2026-12-11 C08-1 本人账户会话只读（前端对接）

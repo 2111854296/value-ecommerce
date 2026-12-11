@@ -125,7 +125,8 @@ export const consumerApi = {
   },
 
   addresses: {
-    list: () => consumerRequest('/addresses'),
+    /** C03：本人未归档地址真实分页（page 默认1，page_size 默认100） */
+    list: (params = {}) => consumerRequest(`/addresses${queryString(params)}`),
     create: data => consumerRequest('/addresses', { method: 'POST', data }),
     update: (id, data) => consumerRequest(`/addresses/${encodeURIComponent(id)}`, { method: 'PATCH', data }),
     archive: id => consumerRequest(`/addresses/${encodeURIComponent(id)}`, { method: 'DELETE' }),

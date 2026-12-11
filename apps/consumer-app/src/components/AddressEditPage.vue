@@ -296,6 +296,30 @@ function fillForm(item) {
   wantDefault.value = Boolean(item.is_default)
 }
 
+async function loadOwnedAddresses() {
+  const pageSize = 100
+  let page = 1
+  let total = 0
+  let found = null
+  let truncated = true
+  while (truncated) {
+    const result = await consumerApi.addresses.list({ page, page_size: pageSize })
+    if (!result || !Array.isArray(result.items)) throw new Error('地址列表响应格式无法识别。')
+    total = Number.isFinite(Number(result.total)) ? Number(result.total) : total
+    if (addressId.value) {
+      const hit = result.items.find((row) => String(row.id) === String(addressId.value))
+      if (hit) {
+        found = hit
+        break
+      }
+    }
+    truncated = Boolean(result.truncated)
+    if (!truncated) break
+    page += 1
+  }
+  return { total, found }
+}
+
 async function bootstrap() {
   if (!getConsumerToken()) {
     bootError.value = '请先登录后再管理收货地址。'
@@ -305,23 +329,21 @@ async function bootstrap() {
   bootLoading.value = true
   bootError.value = ''
   try {
-    const result = await consumerApi.addresses.list()
-    if (!Array.isArray(result?.items)) throw new Error('地址列表响应格式无法识别。')
-    listCount.value = result.items.length
+    const { total, found } = await loadOwnedAddresses()
+    listCount.value = total
 
     if (!addressId.value) {
-      // 首条地址按现有契约自动默认
+      // 首条地址按现有契约自动默认（以服务端 total 为准）
       wantDefault.value = listCount.value === 0
       wasDefault.value = false
       return
     }
 
-    const item = result.items.find((row) => String(row.id) === String(addressId.value))
-    if (!item) {
+    if (!found) {
       bootError.value = '未找到该地址，或无权编辑。'
       return
     }
-    fillForm(item)
+    fillForm(found)
   } catch (err) {
     bootError.value = err?.message || '暂时无法读取地址信息。'
   } finally {

@@ -336,6 +336,28 @@
   height: calc(var(--or) * 40);
 }
 
+.ad-summary {
+  display: block;
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto calc(var(--or) * 16);
+  font-size: calc(var(--or) * 24);
+  color: #595959;
+}
+
+.ad-load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(calc(var(--or) * 80), 48px);
+  margin: calc(var(--or) * 8) auto calc(var(--or) * 24);
+  max-width: calc(var(--or) * 686);
+  border-radius: calc(var(--or) * 40);
+  border: calc(var(--or) * 1) solid #e4e0de;
+  background: #fff;
+  color: #c5221f;
+  font-size: calc(var(--or) * 26);
+}
+
 @media (max-width: 360px) {
   .ad-name {
     font-size: calc(var(--or) * 30);
