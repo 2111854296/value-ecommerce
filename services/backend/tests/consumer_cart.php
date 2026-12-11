@@ -41,6 +41,13 @@ try{
     check(!$r['available']&&$r['name']===null&&$r['price']===null,'revoked product redacted');
     check(!Cart::update($db,$a,$id,null,false)['selected'],'deselect unavailable');
     reject(fn()=>Cart::put($db,$a,$s,$st,1),'SKU_UNAVAILABLE');
+    // The application role may delete cart rows, not users or other business tables.
+    try {
+        $db->exec("DELETE FROM users WHERE id=0");
+        throw new RuntimeException('Unexpected DELETE privilege on users');
+    } catch (PDOException $e) {
+        check((int)($e->errorInfo[1]??0)===1142,'non-cart delete denied');
+    }
     Cart::remove($db,$a,$id);
     check(Cart::list($db,$a)['total']==='0','delete unavailable');
     check((string)$db->query('SELECT quantity FROM inventory WHERE merchant_id=995001 AND store_id=995001')->fetchColumn()==='8','cart never decrements stock');

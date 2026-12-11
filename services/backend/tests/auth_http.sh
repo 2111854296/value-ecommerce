@@ -395,5 +395,9 @@ unset VALUE_PUBLIC_CATALOG_ENABLED
 
 # A-CATALOG-03A isolated real MySQL, no public write routes.
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
-  php ../tests/consumer_cart.php
+  (
+    docker exec -i "$DB_CONTAINER" mysql -uroot -e "GRANT DELETE ON value_ecommerce_ci.shopping_cart_items TO 'ci_app'@'%'"
+    trap 'docker exec -i "$DB_CONTAINER" mysql -uroot -e "REVOKE DELETE ON value_ecommerce_ci.shopping_cart_items FROM '\''ci_app'\''@'\''%'\''"' EXIT
+    php ../tests/consumer_cart.php
+  )
 fi
