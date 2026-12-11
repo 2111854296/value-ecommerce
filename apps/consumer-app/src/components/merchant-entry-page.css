@@ -167,7 +167,6 @@
   padding: 0 calc(var(--or) * 22);
   border-bottom: 1px solid #ececec;
   box-sizing: border-box;
-  pointer-events: none;
 }
 
 .me-row:last-child {
@@ -180,14 +179,35 @@
   flex-shrink: 0;
 }
 
-.me-row-label {
+.me-row-copy {
   flex: 1;
   min-width: 0;
-  font-size: calc(var(--or) * 35);
-  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--or) * 6);
+}
+
+.me-row-label {
+  font-size: calc(var(--or) * 32);
+  font-weight: 600;
   color: #222;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.me-row-desc {
+  font-size: calc(var(--or) * 24);
+  color: #888;
+  line-height: 1.35;
+}
+
+.me-demo-note {
+  display: block;
+  margin: calc(var(--or) * 28) calc(var(--or) * 32) 0;
+  color: #8a8a8a;
+  font-size: calc(var(--or) * 24);
+  line-height: 1.45;
+  text-align: center;
 }
 
 .me-arrow {
@@ -200,7 +220,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: calc(var(--or) * 94) calc(var(--or) * 32) 0;
+  margin: calc(var(--or) * 28) calc(var(--or) * 32) 0;
   min-height: calc(var(--or) * 100);
   border-radius: calc(var(--or) * 50);
   background: #d4d4d4 !important;

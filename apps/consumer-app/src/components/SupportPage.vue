@@ -49,9 +49,7 @@
           />
         </HomeButton>
 
-        <HomeButton class="su-disabled" disabled aria-disabled="true">
-          联系客服待接入
-        </HomeButton>
+        <text class="su-demo-note">在线会话为演示入口，不代表正式客服在线；正式渠道接入前不承诺即时回复。</text>
     </view>
   </AppPageLayout>
 </template>
@@ -71,20 +69,20 @@ const supportItems = [
   {
     id: 'online',
     title: '在线客服',
-    subtitle: '服务渠道待接入',
+    subtitle: '演示会话入口',
     icon: 'static/support/headset.svg',
-    available: false,
-    path: '',
-    message: '在线客服尚未接入',
+    available: true,
+    path: '/pages/message-chats/index',
+    message: '',
   },
   {
     id: 'ticket',
-    title: '工单服务',
-    subtitle: '服务渠道待接入',
+    title: '售后进度',
+    subtitle: '查看演示售后记录',
     icon: 'static/support/work-order.svg',
-    available: false,
-    path: '',
-    message: '工单服务尚未接入',
+    available: true,
+    path: '/pages/after-sales-records/index',
+    message: '',
   },
   {
     id: 'help',

@@ -391,20 +391,41 @@ export function buildGiftDetail(id, opts = {}) {
   })
   if (blocked) return blocked
 
-  const giftId = String(id || 'gift-pending-1').trim() || 'gift-pending-1'
+  const giftId = String(id || 'gift-demo-fresh').trim() || 'gift-demo-fresh'
   const catalog = {
+    'gift-demo-fresh': {
+      title: '生鲜尝鲜礼包',
+      subtitle: '演示预览 · 非正式活动',
+      contents: ['新鲜红富士苹果（示例）', '产地直发说明（示例）', '不承诺真实发货或到账'],
+      eligibility: '演示资格说明：正式领取规则以服务端为准',
+      available: false,
+    },
+    'gift-demo-daily': {
+      title: '日用清洁礼包',
+      subtitle: '演示预览 · 非正式活动',
+      contents: ['深层洁净洗衣液（示例）', '家庭装说明（示例）'],
+      eligibility: '演示资格说明：正式领取规则以服务端为准',
+      available: false,
+    },
+    'gift-demo-home': {
+      title: '居家舒适礼包',
+      subtitle: '演示预览 · 非正式活动',
+      contents: ['纯棉柔软毛巾（示例）', '亲肤说明（示例）'],
+      eligibility: '演示资格说明：正式领取规则以服务端为准',
+      available: false,
+    },
     'gift-pending-1': {
-      title: '礼包内容待配置',
-      subtitle: '活动规则待确认',
-      contents: ['内容清单以服务端为准', '未确认字段不编造'],
-      eligibility: '活动资格待服务端核验',
+      title: '生鲜尝鲜礼包',
+      subtitle: '演示预览 · 非正式活动',
+      contents: ['新鲜红富士苹果（示例）'],
+      eligibility: '演示资格说明：正式领取规则以服务端为准',
       available: false,
     },
     'gift-pending-2': {
-      title: '礼包内容待配置',
-      subtitle: '活动规则待确认',
-      contents: ['内容清单以服务端为准'],
-      eligibility: '活动资格待服务端核验',
+      title: '日用清洁礼包',
+      subtitle: '演示预览 · 非正式活动',
+      contents: ['深层洁净洗衣液（示例）'],
+      eligibility: '演示资格说明：正式领取规则以服务端为准',
       available: false,
     },
   }

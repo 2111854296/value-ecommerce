@@ -60,8 +60,10 @@
         </view>
         <view v-else class="gf-empty">当前分类暂无礼包</view>
 
+        <text class="gf-demo-note">以上为界面演示样例，非正式可领活动；领取入口保持关闭。</text>
+
         <HomeButton class="gf-claim" disabled aria-disabled="true">
-          领取功能待接入
+          演示预览 · 领取未开放
         </HomeButton>
 
         <HomeButton class="gf-records" @click="openRecords">
@@ -81,28 +83,35 @@ import { openTabPage } from '../utils/tab.js'
 
 /**
  * B7-02 礼包专区：二级页，无底部 TabBar。
- * 设计稿为待接入预览；不自造礼包内容、领取条件、活动规则或奖励，不模拟领取成功。
- * B16-06/07 接通详情与记录入口；领取保持禁用。
+ * 客户演示用静态样例；领取保持禁用，不模拟领取成功/到账。
  */
 const tabs = [
   { id: 'all', label: '全部' },
-  { id: 'other', label: '其他' },
+  { id: 'new', label: '新人' },
+  { id: 'vip', label: '会员' },
 ]
 
-/** 仅 UI 占位，非正式礼包目录 */
-const pendingGifts = [
+/** 客户看样式的演示礼包；非正式活动目录 */
+const demoGifts = [
   {
-    id: 'gift-pending-1',
-    title: '礼包内容待配置',
-    subtitle: '活动规则待确认',
+    id: 'gift-demo-fresh',
+    title: '生鲜尝鲜礼包',
+    subtitle: '含苹果示例 · 演示预览',
     art: 'static/gifts/gift-cream.svg',
-    category: 'all',
+    category: 'new',
   },
   {
-    id: 'gift-pending-2',
-    title: '礼包内容待配置',
-    subtitle: '活动规则待确认',
+    id: 'gift-demo-daily',
+    title: '日用清洁礼包',
+    subtitle: '洗衣液示例 · 演示预览',
     art: 'static/gifts/gift-red.svg',
+    category: 'vip',
+  },
+  {
+    id: 'gift-demo-home',
+    title: '居家舒适礼包',
+    subtitle: '毛巾示例 · 演示预览',
+    art: 'static/gifts/gift-cream.svg',
     category: 'all',
   },
 ]
@@ -110,9 +119,8 @@ const pendingGifts = [
 const activeTab = ref('all')
 
 const visibleGifts = computed(() => {
-  if (activeTab.value === 'all') return pendingGifts
-  // 「其他」尚无真实分类数据，不编造礼包
-  return []
+  if (activeTab.value === 'all') return demoGifts
+  return demoGifts.filter((item) => item.category === activeTab.value || item.category === 'all')
 })
 
 function openDetail(item) {

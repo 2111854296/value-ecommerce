@@ -237,11 +237,21 @@
   border-radius: calc(var(--or) * 24);
 }
 
+.gf-demo-note {
+  display: block;
+  margin-top: calc(var(--or) * 28);
+  padding: 0 calc(var(--or) * 12);
+  color: #8a8a8a;
+  font-size: calc(var(--or) * 24);
+  line-height: 1.45;
+  text-align: center;
+}
+
 .gf-claim {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: calc(var(--or) * 65) auto 0;
+  margin: calc(var(--or) * 28) auto 0;
   width: calc(var(--or) * 681);
   max-width: 100%;
   height: calc(var(--or) * 93);

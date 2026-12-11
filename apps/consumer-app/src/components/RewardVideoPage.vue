@@ -16,7 +16,7 @@
             :src="assetUrl('static/reward-video/banner-art.svg')"
             mode="aspectFill"
           />
-          <text class="rv-banner-caption">视频内容待接入</text>
+          <text class="rv-banner-caption">演示预览 · 不播放真实激励广告</text>
         </view>
 
         <view class="rv-rules">
@@ -29,7 +29,7 @@
               />
             </view>
             <view class="rv-divider" aria-hidden="true" />
-            <text class="rv-row-text">有效观看条件待确认</text>
+            <text class="rv-row-text">完整观看后可参与贡献值活动（规则待平台确认）</text>
           </view>
           <view class="rv-row">
             <view class="rv-icon-box">
@@ -40,22 +40,24 @@
               />
             </view>
             <view class="rv-divider" aria-hidden="true" />
-            <text class="rv-row-text">贡献值规则待平台确认</text>
+            <text class="rv-row-text">本页不发放贡献值，不伪造成功到账</text>
           </view>
         </view>
 
-        <view class="rv-hint">
-          <image
-            class="rv-hint-icon"
-            :src="assetUrl('static/reward-video/info.svg')"
-            mode="aspectFit"
-          />
-          <text class="rv-hint-text">视频服务接入后展示可参与内容。</text>
+        <view class="rv-list">
+          <view v-for="clip in demoClips" :key="clip.id" class="rv-card">
+            <image class="rv-cover" :src="assetUrl(clip.cover_url)" mode="aspectFill" />
+            <view class="rv-card-copy">
+              <text class="rv-card-title">{{ clip.title }}</text>
+              <text class="rv-card-meta">{{ clip.duration_text }} · {{ clip.source }}</text>
+              <HomeButton class="rv-watch" @click="previewWatch(clip)">
+                预览样式
+              </HomeButton>
+            </view>
+          </view>
         </view>
 
-        <HomeButton class="rv-disabled" disabled aria-disabled="true">
-          观看功能待接入
-        </HomeButton>
+        <text class="rv-demo-note">以上为界面演示样例；正式激励视频与奖励规则接入前不开放真实观看结算。</text>
 
         <HomeButton class="rv-records" @click="openRecords">
           观看记录 ›
@@ -69,12 +71,26 @@ import AppNavBar from './AppNavBar.vue'
 import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
+import { buildVideoList } from '../api/video-fixtures.js'
 
 /**
- * B6-01 激励视频：设计稿为待接入预览。
- * 不请求广告、不播放激励视频、不发放贡献值、不自造观看规则。
- * B16-04 接通观看记录入口；观看不等于奖励到账。
+ * B6-01 激励视频：客户演示展示样例卡片；不请求广告、不发放贡献值。
  */
+const demoClips = (buildVideoList({ page: 1, pageSize: 4 }).items || []).map((item) => ({
+  id: item.id,
+  title: item.title,
+  source: item.source,
+  duration_text: item.duration_text,
+  cover_url: String(item.cover_url || '').replace(/^\//, ''),
+}))
+
+function previewWatch(clip) {
+  uni.showToast({
+    title: clip?.title ? `演示：${clip.title}` : '演示预览，不发放贡献值',
+    icon: 'none',
+  })
+}
+
 function openRecords() {
   uni.navigateTo({
     url: '/pages/reward-records/index',

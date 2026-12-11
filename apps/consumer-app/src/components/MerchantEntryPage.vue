@@ -30,17 +30,20 @@
               :src="assetUrl('static/merchant-entry/store.svg')"
               mode="aspectFit"
             />
-            <text class="me-heading-text">入驻信息待确认</text>
+            <text class="me-heading-text">入驻准备（演示）</text>
           </view>
 
           <view
             v-for="item in infoRows"
             :key="item.label"
             class="me-row"
-            aria-disabled="true"
+            @click="previewRow(item)"
           >
             <image class="me-row-icon" :src="assetUrl(item.icon)" mode="aspectFit" />
-            <text class="me-row-label">{{ item.label }}</text>
+            <view class="me-row-copy">
+              <text class="me-row-label">{{ item.label }}</text>
+              <text class="me-row-desc">{{ item.desc }}</text>
+            </view>
             <image
               class="me-arrow"
               :src="assetUrl('static/merchant-entry/chevron.svg')"
@@ -50,8 +53,10 @@
           </view>
         </view>
 
+        <text class="me-demo-note">以上为界面演示说明，不发起真实入驻申请；正式提交接口开放前保持关闭。</text>
+
         <HomeButton class="me-apply" disabled aria-disabled="true">
-          申请功能待接入
+          演示预览 · 申请未开放
         </HomeButton>
 
         <HomeButton class="me-progress" @click="openProgress">
@@ -69,15 +74,32 @@ import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
 
 /**
- * B7-01 商家入驻：二级页，无底部 TabBar。
- * 设计稿为待接入预览；不自行定义申请材料、准入条件、审核规则，不发起申请。
- * 当前无已确认正式入驻提交接口，保持禁用态。
+ * B7-01 商家入驻：客户演示展示准备项文案；不发起申请、不授予开店授权。
  */
 const infoRows = [
-  { label: '申请材料待确认', icon: 'static/merchant-entry/document.svg' },
-  { label: '准入条件待确认', icon: 'static/merchant-entry/shield.svg' },
-  { label: '审核流程待确认', icon: 'static/merchant-entry/layers.svg' },
+  {
+    label: '申请材料说明',
+    desc: '营业执照、法人证件等示例清单',
+    toast: '演示：材料清单样式，不上传真实证照',
+    icon: 'static/merchant-entry/document.svg',
+  },
+  {
+    label: '准入条件说明',
+    desc: '品类、资质与经营范围示例',
+    toast: '演示：准入条件说明，非正式审核标准',
+    icon: 'static/merchant-entry/shield.svg',
+  },
+  {
+    label: '审核流程说明',
+    desc: '提交 → 初审 → 复核 → 结果通知',
+    toast: '演示：流程说明，不代表已提交申请',
+    icon: 'static/merchant-entry/layers.svg',
+  },
 ]
+
+function previewRow(item) {
+  uni.showToast({ title: item?.toast || '演示预览', icon: 'none' })
+}
 
 function openProgress() {
   uni.navigateTo({

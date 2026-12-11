@@ -49,8 +49,8 @@
 
         <template v-else>
           <view v-if="items.length" class="fav-summary">
-            <text class="fav-summary-count">共 {{ totalCount }} 条收藏引用</text>
-            <text class="fav-summary-note">仅引用，不含商品详情</text>
+            <text class="fav-summary-count">共 {{ totalCount }} 条收藏</text>
+            <text class="fav-summary-note">演示预览样式 · 非正式可售目录</text>
           </view>
 
           <AppListState
@@ -82,18 +82,21 @@
               />
             </HomeButton>
 
-            <view class="fav-thumb-fallback is-unavailable">
+            <image
+              v-if="item.cover_url"
+              class="fav-thumb"
+              :src="resolveCover(item.cover_url)"
+              mode="aspectFill"
+            />
+            <view v-else class="fav-thumb-fallback is-unavailable">
               <image class="fav-thumb-icon" :src="icon('package')" mode="aspectFit" />
             </view>
 
             <view class="fav-copy">
-              <text class="fav-name">收藏引用</text>
-              <text class="fav-desc">商家 {{ item.merchant_id }} · 商品 {{ item.product_id }}</text>
-              <text v-if="item.created_at" class="fav-desc">收藏于 {{ item.created_at }}</text>
-              <view class="fav-unavailable">
-                <text class="fav-unavailable-label">正式商品详情尚未开放</text>
-                <text class="fav-unavailable-hint">不展示名称、图片、售价或库存</text>
-              </view>
+              <text class="fav-name">{{ item.name || '收藏商品' }}</text>
+              <text v-if="item.summary" class="fav-desc">{{ item.summary }}</text>
+              <text v-if="item.display_price" class="fav-price">{{ item.display_price }}</text>
+              <text v-else-if="item.created_at" class="fav-desc">收藏于 {{ item.created_at }}</text>
             </view>
 
             <HomeButton
@@ -120,7 +123,7 @@
             title="没有更多收藏引用了"
           />
 
-          <text class="fav-note">当前仅开放本人收藏引用；新增收藏与商品目录待正式契约。</text>
+          <text class="fav-note">收藏列表可点进演示详情看样式；正式目录与新增收藏待契约。</text>
         </template>
       </template>
     </view>
@@ -157,6 +160,7 @@ import AppNavBar from './AppNavBar.vue'
 import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
+import { buildProductFixtureDetail } from '../api/product-fixtures.js'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage, safeHideTabBar } from '../utils/tab.js'
 import { classifyApiError } from '../utils/global-state.js'
@@ -203,14 +207,26 @@ function refKey(merchantId, productId) {
   return `${String(merchantId)}:${String(productId)}`
 }
 
+function resolveCover(url) {
+  if (!url) return ''
+  if (/^https?:\/\//i.test(url) || url.startsWith('data:')) return url
+  return assetUrl(String(url).replace(/^\/+/, ''))
+}
+
 function normalizeItem(row) {
   const merchantId = row?.merchant_id == null ? '' : String(row.merchant_id)
   const productId = row?.product_id == null ? '' : String(row.product_id)
+  const demo = productId ? buildProductFixtureDetail(productId) : null
   return {
     merchant_id: merchantId,
     product_id: productId,
     created_at: row?.created_at == null ? '' : String(row.created_at),
     ref_key: refKey(merchantId, productId),
+    name: demo?.name || '',
+    summary: demo?.summary || '',
+    display_price: demo?.display_price || '',
+    cover_url: demo?.cover_url || '',
+    preview: true,
   }
 }
 
@@ -345,7 +361,15 @@ function onCardClick(item) {
     toggleSelect(item)
     return
   }
-  toast('正式商品详情尚未开放，当前仅展示收藏引用')
+  const id = item?.product_id ? String(item.product_id) : ''
+  if (!id) {
+    toast('缺少商品编号')
+    return
+  }
+  uni.navigateTo({
+    url: `/pages/detail/index?id=${encodeURIComponent(id)}`,
+    fail: () => toast('暂时无法打开商品详情'),
+  })
 }
 
 function confirmRemove(count) {
