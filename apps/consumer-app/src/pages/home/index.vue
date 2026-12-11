@@ -113,6 +113,15 @@
         </view>
       </view>
 
+      <HomeButton class="food-brands-banner" aria-label="大牌点餐" @click="activateFeature({ label: '大牌点餐' })">
+        <image
+          class="food-brands-art"
+          :src="assetUrl('static/home/food-brands-banner.webp')"
+          mode="aspectFill"
+          aria-hidden="true"
+        />
+      </HomeButton>
+
       <HomeButton class="gift-banner" aria-label="大礼包专区" @click="activateFeature({ label: '礼包专区' })">
         <image class="gift-art" :src="assetUrl('static/home/gift.webp')" mode="aspectFill" aria-hidden="true" />
       </HomeButton>
