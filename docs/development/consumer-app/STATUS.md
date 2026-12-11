@@ -1,5 +1,30 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C08-2 账户安全记录（B15-05）
+
+分支 `dev/c-app-api`。对接后端 Commit `165a1cce03d24f66b24f3865c6e1c4a00b81d2f6`（CI Job 149859970943，290 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /account/security-events` | B15-05「安全记录」 | 真实 `page`/`page_size`/`total`（十进制字符串）；仅 `event_kind`/`outcome`/`channel`/`created_at`；默认 `sort=newest` |
+
+不暴露 event_key/actor/reason；不宣称完整登录审计；不编造设备/地点。生产 017 未确认。证据：`.visual-evidence/c08-2-security-events/`。
+
+### 页面验收（UI Skill 1.1.0）
+| ID | 结果 | 说明 |
+|---|---|---|
+| UI-01 | PASS | 保留 B15-05 卡片与会话区，仅增安全记录分区 |
+| UI-02 | PASS | 复用 `sec-*` 样式族 |
+| UI-03 | N/A | 无新增媒资 |
+| UI-04 | PASS | 分页触控高度保留 |
+| UI-05 | NOT TESTED | 系统大字未本批测 |
+| UI-06 | PASS | 二级页无 TabBar |
+| UI-07 | PASS | 空/加载/401/422/503/404 |
+| UI-08 | PASS | 仅契约字段；未知 event_kind 原样展示 |
+| UI-09 | PARTIAL | 本地 `consumer-api` 18 通过含 C08-2；CI 待本提交 |
+| UI-10 | PENDING | 截图见 `.visual-evidence/c08-2-security-events/`；人工对照待完成 |
+| UI-11 | NOT TESTED | 真机未测 |
+
 ## 2026-12-11 C07-2 消息批量已读（B11-01 / B11-04）
 
 分支 `dev/c-app-api`。对接后端 Commit `adc8a61beb380c338d2a5c87c1a2991d9427712d`（CI Job 149837890585，254 项计数 HTTP）：

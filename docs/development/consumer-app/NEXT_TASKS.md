@@ -26,6 +26,13 @@ uni-app，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库�
 - [ ] 分类/搜索/购物车商品封面等媒资待正式高清资源替换（当前仍为 UI fixture 裁片）。
 - [ ] 真机清晰度验收；提交与 CI 待用户指示。
 
+## 2026-12-11 C08-2 账户安全记录（B15-05）
+
+- [x] 对接后端 `165a1cc`：`GET /account/security-events`（Job 149859970943，290 项计数 HTTP）。
+- [x] B15-05 安全中心新增「安全记录」分区；仅契约字段；分页；异常态。
+- [x] 本地单测含 C08-2；证据 `.visual-evidence/c08-2-security-events/`。
+- [ ] 生产 017 / PHP API 发布后真机联调；人工 UI-10 对照。
+
 ## 2026-12-11 C07-2 消息批量已读（B11-01 / B11-04）
 
 - [x] 对接后端 `adc8a61`：`PATCH /messages/read-all`、`PATCH /chat/sessions/{id}/read-all`（Job 149837890585，254 项计数 HTTP）。

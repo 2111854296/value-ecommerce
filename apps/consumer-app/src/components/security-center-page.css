@@ -84,3 +84,40 @@
   color: var(--sec-muted);
   line-height: calc(var(--or) * 36);
 }
+.sec-events { margin-top: 0; }
+.sec-event {
+  padding: calc(var(--or) * 24);
+  border-bottom: calc(var(--or) * 1) solid #f0eeed;
+  box-sizing: border-box;
+}
+.sec-event:last-child { border-bottom: 0; }
+.sec-event-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--or) * 16);
+  min-height: max(calc(var(--or) * 40), 24px);
+  margin-bottom: calc(var(--or) * 8);
+}
+.sec-event-kind {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(var(--or) * 28);
+  font-weight: 600;
+  color: var(--sec-ink);
+}
+.sec-event-outcome {
+  flex-shrink: 0;
+  font-size: calc(var(--or) * 24);
+  color: var(--sec-muted);
+}
+.sec-event-outcome.is-success { color: #1f7a3f; }
+.sec-event-outcome.is-failure { color: var(--sec-brand); }
+.sec-event-outcome.is-observed { color: var(--sec-muted); }
+.sec-event-meta {
+  display: block;
+  margin-top: calc(var(--or) * 4);
+  font-size: calc(var(--or) * 24);
+  color: var(--sec-muted);
+  line-height: calc(var(--or) * 36);
+}

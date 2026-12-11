@@ -1,5 +1,9 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## 2026-12-11 C08-2 账户安全事件
+- 后端 `165a1cc` [Run 48749069103 / Job 149859970943](https://github.com/2111854296/value-ecommerce/actions/runs/48749069103/job/149859970943) 290项计数HTTP。
+- 前端 B15-05 已对接 `GET /account/security-events`；仅契约字段；证据 `.visual-evidence/c08-2-security-events/`。生产 017 未发布。
+
 ## 2026-12-11 C08-2 本人账户安全事件候选
 - C09-1 最新实际受测 fd4df25c [Run 48747450378 / Job 149854561872](https://github.com/2111854296/value-ecommerce/actions/runs/48747450378/job/149854561872) 后端275项计数HTTP、OpenAPI及原有数据库不变量通过，已交付Cursor；前端独立Job失败。
 - 本批 GET /account/security-events 使用017现有表，严格本人范围，仅事件种类、结果、渠道、时间，真实分页、日期、排序及事务内读取。不暴露内部事件键、原因码及操作者，不将现有事件表称为完整登录审计，不生成虚构记录。新增HTTP回归及OpenAPI，CI待验；未改A、B、前端或生产。

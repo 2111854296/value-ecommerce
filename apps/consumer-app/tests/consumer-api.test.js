@@ -421,6 +421,53 @@ test('C08-1 account sessions client lists own history with pagination only', asy
   assert.equal(list.page_size, 20)
 })
 
+test('C08-2 account security-events client lists own events with string total only', async () => {
+  storedToken = TOKEN
+  setResponse(200, {
+    data: {
+      items: [{
+        event_kind: 'session_revoke',
+        outcome: 'success',
+        channel: null,
+        created_at: '2026-01-02 00:00:00',
+      }, {
+        event_kind: 'password_change',
+        outcome: 'success',
+        channel: 'consumer',
+        created_at: '2026-01-01 00:00:00',
+      }],
+      total: '2',
+      page: 1,
+      page_size: 20,
+    },
+  })
+  const list = await consumerApi.accountSecurity.securityEvents({
+    page: 1,
+    page_size: 20,
+    sort: 'newest',
+  })
+  assert.equal(
+    lastRequest.url,
+    '/api/app/v1/account/security-events?page=1&page_size=20&sort=newest',
+  )
+  assert.equal(lastRequest.method, 'GET')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(list.total, '2')
+  assert.equal(list.items.length, 2)
+  assert.equal(list.items[0].event_kind, 'session_revoke')
+  assert.equal(list.items[0].channel, null)
+  assert.equal(list.items[1].event_kind, 'password_change')
+  assert.equal(list.items[1].channel, 'consumer')
+  assert.equal(list.page, 1)
+  assert.equal(list.page_size, 20)
+  assert.deepEqual(Object.keys(list.items[0]).sort(), [
+    'channel',
+    'created_at',
+    'event_kind',
+    'outcome',
+  ])
+})
+
 test('C05-1 favorites client lists references and deletes by merchant/product ids as strings', async () => {
   storedToken = TOKEN
   setResponse(200, {

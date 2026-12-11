@@ -366,8 +366,14 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
-            // C08-1：本人账户会话历史走真实后端（无设备/IP/强制退出）
-            if (method === 'GET' && pathOnly === '/api/app/v1/account/sessions') {
+            // C08-1/C08-2：本人会话与安全事件走真实后端（无设备/IP/虚构审计）
+            if (
+              method === 'GET'
+              && (
+                pathOnly === '/api/app/v1/account/sessions'
+                || pathOnly === '/api/app/v1/account/security-events'
+              )
+            ) {
               next()
               return
             }
@@ -1339,6 +1345,10 @@ export default defineConfig({
             changeOrigin: true,
           },
           '/api/app/v1/account/sessions': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/account/security-events': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },

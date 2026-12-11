@@ -289,6 +289,8 @@ export const consumerApi = {
     deleteAccountMeta: (params = {}) => consumerRequest(`/account/security/delete-account${queryString(params)}`, { auth: false }),
     /** C08-1：本人消费者会话历史（无 token/设备/IP；不可强制退出） */
     sessions: (params = {}) => consumerRequest(`/account/sessions${queryString(params)}`),
+    /** C08-2：本人账户安全事件（仅 event_kind/outcome/channel/created_at；无 event_key/actor/reason） */
+    securityEvents: (params = {}) => consumerRequest(`/account/security-events${queryString(params)}`),
     agreement: (params = {}) => consumerRequest(`/legal/agreement${queryString(params)}`, { auth: false }),
     privacy: (params = {}) => consumerRequest(`/legal/privacy${queryString(params)}`, { auth: false }),
     about: (params = {}) => consumerRequest(`/about${queryString(params)}`, { auth: false }),

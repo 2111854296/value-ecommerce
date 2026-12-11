@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "base": "http://localhost:5179",
+  "backend_commit": "165a1cce03d24f66b24f3865c6e1c4a00b81d2f6",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48749069103/job/149859970943",
+  "notes": [
+    "Local H5 evidence without production API / 017 claim.",
+    "Section title present; disclaimer may mention excluded fields; no claimed device/geo/force-logout values."
+  ],
+  "checks": {
+    "body": "账户与安全\n登录密码\n状态待服务端确认\n绑定手机号\n绑定状态待服务端确认\n账号注销\n注销规则待确认，不可提交\n静态设计示例 · 安全状态非正式绑定结论\n登录会话\n仅展示本人会话状态与时间，不含设备型号、登录地点或当前设备标识\n会话接口尚未开放\n消费者服务尚未部署该接口。\n重新加载\n暂不支持指定会话强制退出；不展示设备或地理位置。\n安全记录\n仅展示已落库的安全事件种类、结果、渠道与时间；不是完整登录审计，不含设备、地点或内部原因码\n安全记录接口尚未开放\n记录不存在或不可访问。\n重新加载",
+    "hasSecuritySection": true,
+    "hasSessionsSection": true,
+    "invented": false,
+    "tabVisible": false,
+    "debug": {
+      "queryOk": true,
+      "rowCount": 3,
+      "preview": true,
+      "sessions": {
+        "count": 0,
+        "total": 0,
+        "page": 1,
+        "error": "会话接口尚未开放"
+      },
+      "events": {
+        "count": 0,
+        "total": 0,
+        "page": 1,
+        "error": "安全记录接口尚未开放"
+      }
+    }
+  }
+}
