@@ -268,6 +268,10 @@ async function loadProducts() {
     const items = result.items.map(normalizeProduct).filter(Boolean)
     if (!items.length) throw new Error('正式商品目录暂无返回可展示商品。')
     products.value = items
+    // 演示回落 / UI fixture：展示商品卡，同时保留非正式目录提示（公网验收依赖此文案）
+    usingDesignPreview.value = result.source === 'ui_fixture'
+      || result.preview === true
+      || items.some((item) => item.preview === true)
   } catch (error) {
     catalogError.value = isCatalogUnavailable(error)
       ? '正式商品目录接口尚未开放，等待 A 线确认公开规则。'
