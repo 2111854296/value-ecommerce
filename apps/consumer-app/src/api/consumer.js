@@ -170,6 +170,14 @@ export const consumerApi = {
     afterSalesEvents: (orderId, refundId, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(String(orderId))}/after-sales/${encodeURIComponent(String(refundId))}/events${queryString(params)}`,
     ),
+    /** C06-1：本人已提交售后详情（申请金额≠到账） */
+    afterSalesDetail: (orderId, refundId) => consumerRequest(
+      `/orders/${encodeURIComponent(String(orderId))}/after-sales/${encodeURIComponent(String(refundId))}`,
+    ),
+    /** C06-1：本人订单未归档评价（非公开商品评价；pending≠通过） */
+    reviews: (orderId, params = {}) => consumerRequest(
+      `/orders/${encodeURIComponent(String(orderId))}/reviews${queryString(params)}`,
+    ),
   },
   afterSalesRecords: {
     /** B9-08：本人售后申请记录（真实分页/筛选） */

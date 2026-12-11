@@ -121,6 +121,44 @@
             </view>
           </view>
 
+          <view class="od-card">
+            <view class="od-shop">
+              <text class="od-shop-name">我的评价</text>
+            </view>
+            <view v-if="reviewsLoading" class="od-reviews-hint">正在读取本人评价…</view>
+            <view v-else-if="reviewsError" class="od-reviews-hint">{{ reviewsError }}</view>
+            <view v-else-if="!ownReviews.length" class="od-reviews-hint">
+              暂无本人评价记录。发表评价与公开评价暂未开放。
+            </view>
+            <view
+              v-for="review in ownReviews"
+              :key="review.id"
+              class="od-review"
+            >
+              <view class="od-meta-row">
+                <text class="od-meta-label">商品评分</text>
+                <text class="od-meta-value">{{ review.product_rating || '—' }}</text>
+              </view>
+              <view v-if="review.service_rating" class="od-meta-row">
+                <text class="od-meta-label">服务评分</text>
+                <text class="od-meta-value">{{ review.service_rating }}</text>
+              </view>
+              <view class="od-meta-row">
+                <text class="od-meta-label">审核状态</text>
+                <text class="od-meta-value">{{ review.moderation_status || '—' }}</text>
+              </view>
+              <view class="od-meta-row">
+                <text class="od-meta-label">匿名</text>
+                <text class="od-meta-value">{{ review.anonymous_flag || '—' }}</text>
+              </view>
+              <text v-if="review.review_text" class="od-review-text">{{ review.review_text }}</text>
+              <text class="od-reviews-hint">
+                商品 {{ review.product_id }} · SKU {{ review.sku_id }} · {{ review.created_at || '' }}
+              </text>
+              <text class="od-reviews-hint">pending 等状态不等于审核通过；本列表非公开评价。</text>
+            </view>
+          </view>
+
           <view v-if="previewNote" class="od-note">{{ previewNote }}</view>
         </template>
     </view>
@@ -157,6 +195,9 @@ const busy = ref(false)
 const error = ref('')
 const record = ref(null)
 const previewNote = ref('')
+const ownReviews = ref([])
+const reviewsLoading = ref(false)
+const reviewsError = ref('')
 
 const items = computed(() => (Array.isArray(record.value?.items) ? record.value.items : []))
 const footerActions = computed(() => (Array.isArray(record.value?.actions) ? record.value.actions : []))
@@ -229,10 +270,59 @@ function maskPhone(phone) {
   return `${digits.slice(0, 3)}****${digits.slice(-4)}`
 }
 
+function normalizeReview(row) {
+  return {
+    id: row?.id == null ? '' : String(row.id),
+    order_item_id: row?.order_item_id == null ? '' : String(row.order_item_id),
+    product_id: row?.product_id == null ? '' : String(row.product_id),
+    sku_id: row?.sku_id == null ? '' : String(row.sku_id),
+    product_rating: row?.product_rating == null ? '' : String(row.product_rating),
+    service_rating: row?.service_rating == null ? '' : String(row.service_rating),
+    review_text: row?.review_text == null ? '' : String(row.review_text),
+    anonymous_flag: row?.anonymous_flag == null ? '' : String(row.anonymous_flag),
+    moderation_status: row?.moderation_status == null ? '' : String(row.moderation_status),
+    created_at: row?.created_at == null ? '' : String(row.created_at),
+    updated_at: row?.updated_at == null ? '' : String(row.updated_at),
+    published_at: row?.published_at == null ? '' : String(row.published_at),
+  }
+}
+
+async function loadOwnReviews(publicId) {
+  const id = publicId || orderId.value
+  if (!id) {
+    ownReviews.value = []
+    reviewsError.value = ''
+    return
+  }
+  reviewsLoading.value = true
+  reviewsError.value = ''
+  try {
+    const data = await consumerApi.orders.reviews(id, {
+      page: 1,
+      page_size: 20,
+      sort: 'newest',
+    })
+    if (!data || !Array.isArray(data.items)) throw new Error('评价响应格式无法识别。')
+    ownReviews.value = data.items.map(normalizeReview).filter((item) => item.id)
+  } catch (err) {
+    ownReviews.value = []
+    if (err?.status === 404) {
+      reviewsError.value = '本人评价接口尚未开放或订单不可访问。'
+    } else if (err?.status === 401) {
+      reviewsError.value = err?.message || '登录状态已失效，请重新登录。'
+    } else {
+      reviewsError.value = err?.message || '暂时无法读取本人评价。'
+    }
+  } finally {
+    reviewsLoading.value = false
+  }
+}
+
 async function loadDetail() {
   if (!orderId.value) {
     record.value = null
     error.value = '订单编号无效。'
+    ownReviews.value = []
     return
   }
   loading.value = true
@@ -244,8 +334,10 @@ async function loadDetail() {
     }
     record.value = data.record
     previewNote.value = data.preview ? (data.note || '') : ''
+    await loadOwnReviews(data.record.public_id || orderId.value)
   } catch (err) {
     record.value = null
+    ownReviews.value = []
     error.value = err?.status === 404
       ? '订单不存在或无权查看。'
       : (err?.message || '暂时无法读取订单详情。')

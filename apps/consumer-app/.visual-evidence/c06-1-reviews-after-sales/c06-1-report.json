@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "shots": [
+    {
+      "name": "order-detail-reviews-section",
+      "file": ".visual-evidence/c06-1-reviews-after-sales/order-detail-reviews-section.png",
+      "url": "/pages/order/index?id=70000000-0000-4000-8000-000000000001"
+    },
+    {
+      "name": "after-sales-progress-missing-ids",
+      "file": ".visual-evidence/c06-1-reviews-after-sales/after-sales-progress-missing-ids.png",
+      "url": "/pages/after-sales-progress/index"
+    },
+    {
+      "name": "after-sales-progress-with-ids",
+      "file": ".visual-evidence/c06-1-reviews-after-sales/after-sales-progress-with-ids.png",
+      "url": "/pages/after-sales-progress/index?order_id=70000000-0000-4000-8000-000000000001&refund_id=1"
+    },
+    {
+      "name": "after-sales-records",
+      "file": ".visual-evidence/c06-1-reviews-after-sales/after-sales-records.png",
+      "url": "/pages/after-sales-records/index"
+    }
+  ],
+  "notes": [
+    "Local H5 evidence without production API claim; missing CONSUMER_API_ORIGIN shows failure/empty handling."
+  ],
+  "backend_commit": "c6248f3a2994aed99e71f10681407c0cd2d80bdc",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48700913602/job/149699987858"
+}

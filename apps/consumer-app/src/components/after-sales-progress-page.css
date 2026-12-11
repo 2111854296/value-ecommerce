@@ -137,6 +137,14 @@
   color: #222222;
 }
 
+.asp-amount-note {
+  display: block;
+  margin-top: calc(var(--or) * 12);
+  font-size: calc(var(--or) * 24);
+  color: #8c8c8c;
+  line-height: 1.4;
+}
+
 .asp-row {
   display: flex;
   align-items: center;

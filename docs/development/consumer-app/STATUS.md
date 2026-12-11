@@ -1,5 +1,17 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C06-1 本人订单评价与售后详情对接
+
+分支 `dev/c-app-api`。对接已验收后端 Commit `c6248f3a2994aed99e71f10681407c0cd2d80bdc`（CI Job 149699987858，185 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /orders/{id}/reviews` | 订单详情「我的评价」 | 仅本人未归档评价；评分/匿名/ID 为字符串；pending≠通过；非公开评价 |
+| `GET /orders/{id}/after-sales/{refund_id}` | B9-09 售后进度 | 填充申请类型/说明/申请金额等；金额≠到账 |
+| `GET .../events`（既有） | B9-09 | 继续作为时间轴 |
+
+发表评价、评价图片、公开评价仍未开放，不伪造成功。Vite 将上述读接口转发至 `CONSUMER_API_ORIGIN`。生产 017/PHP API 未确认，不得宣称公网联调成功。证据：`.visual-evidence/c06-1-reviews-after-sales/`。
+
 ## 2026-12-11 C05-1 本人资料与商品收藏引用对接
 
 分支 `dev/c-app-api`。对接已验收后端 Commit `53c4fc26b4a3857fb72fcd06583a3d33869e21e1`（CI Job 149686526265，167 项计数 HTTP）：

@@ -30,8 +30,8 @@
             <image class="asp-status-icon" :src="icon('clock')" mode="aspectFit" />
           </view>
           <view class="asp-status-copy">
-            <text class="asp-status-title">{{ latestState || '售后进度' }}</text>
-            <text class="asp-status-desc">状态以服务端事件为准，不表示退款到账</text>
+            <text class="asp-status-title">{{ displayState || '售后进度' }}</text>
+            <text class="asp-status-desc">状态以服务端为准，申请金额不表示退款到账</text>
           </view>
         </view>
 
@@ -40,9 +40,9 @@
           <view class="asp-row">
             <text class="asp-row-key">售后单号</text>
             <view class="asp-ticket-wrap">
-              <text class="asp-row-value asp-ticket-no">{{ refundId || '暂无' }}</text>
+              <text class="asp-row-value asp-ticket-no">{{ displayRefundId || '暂无' }}</text>
               <HomeButton
-                v-if="refundId"
+                v-if="displayRefundId"
                 class="asp-copy"
                 aria-label="复制售后单号"
                 @click="copyTicket"
@@ -53,12 +53,33 @@
           </view>
           <view class="asp-row">
             <text class="asp-row-key">订单编号</text>
-            <text class="asp-row-value">{{ orderId || '暂无' }}</text>
+            <text class="asp-row-value">{{ displayOrderId || '暂无' }}</text>
           </view>
-          <view v-if="hintState" class="asp-row">
+          <view v-if="detail?.request_kind" class="asp-row">
+            <text class="asp-row-key">申请类型</text>
+            <text class="asp-row-value">{{ detail.request_kind }}</text>
+          </view>
+          <view v-if="detail?.reason_code" class="asp-row">
+            <text class="asp-row-key">原因编码</text>
+            <text class="asp-row-value">{{ detail.reason_code }}</text>
+          </view>
+          <view v-if="detail?.buyer_explanation" class="asp-row">
+            <text class="asp-row-key">买家说明</text>
+            <text class="asp-row-value">{{ detail.buyer_explanation }}</text>
+          </view>
+          <view v-if="requestedAmountLabel" class="asp-row">
+            <text class="asp-row-key">申请退款</text>
+            <text class="asp-row-value">{{ requestedAmountLabel }}</text>
+          </view>
+          <view v-if="detail?.submitted_at" class="asp-row">
+            <text class="asp-row-key">提交时间</text>
+            <text class="asp-row-value">{{ detail.submitted_at }}</text>
+          </view>
+          <view v-if="!detail && hintState" class="asp-row">
             <text class="asp-row-key">列表状态</text>
             <text class="asp-row-value">{{ hintState }}</text>
           </view>
+          <text class="asp-amount-note">申请退款金额不等于实际到账</text>
         </view>
 
         <view class="asp-card">
@@ -121,9 +142,10 @@ import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
 
 /**
- * B9-09 售后进度：对接真实
+ * B9-09 / C06-1 售后进度：
+ * GET /orders/{id}/after-sales/{refund_id}
  * GET /orders/{id}/after-sales/{refund_id}/events
- * 仅展示事件字段；不把状态解释为退款到账；不伪造金额。
+ * 仅展示服务端字段；申请金额≠到账；不暴露内部审核备注。
  */
 const orderId = ref('')
 const refundId = ref('')
@@ -131,6 +153,7 @@ const hintState = ref('')
 const bootLoading = ref(false)
 const loadingMore = ref(false)
 const fatalError = ref(null)
+const detail = ref(null)
 const events = ref([])
 const page = ref(1)
 const pageSize = 20
@@ -139,10 +162,21 @@ let requestSeq = 0
 
 const hasMore = computed(() => page.value * pageSize < totalCount.value)
 const showPager = computed(() => !bootLoading.value && !fatalError.value && events.value.length > 0 && totalCount.value > pageSize)
+const displayRefundId = computed(() => (detail.value?.id ? String(detail.value.id) : refundId.value))
+const displayOrderId = computed(() => (detail.value?.order_id ? String(detail.value.order_id) : orderId.value))
 const latestState = computed(() => {
   const first = events.value[0]
-  if (!first) return hintState.value || ''
-  return first.to_state || first.event_kind || hintState.value || ''
+  if (!first) return detail.value?.state || hintState.value || ''
+  return first.to_state || first.event_kind || detail.value?.state || hintState.value || ''
+})
+const displayState = computed(() => detail.value?.state || latestState.value || '')
+const requestedAmountLabel = computed(() => {
+  const amount = detail.value?.requested_amount
+  if (amount == null || amount === '') return ''
+  const code = detail.value?.currency_code == null || detail.value.currency_code === ''
+    ? ''
+    : String(detail.value.currency_code)
+  return code ? `${code} ${String(amount)}` : String(amount)
 })
 
 function icon(name) {
@@ -174,9 +208,36 @@ function mapApiError(err) {
   }
 }
 
+function normalizeDetail(record) {
+  if (!record || typeof record !== 'object') return null
+  return {
+    id: record.id == null ? '' : String(record.id),
+    order_id: record.order_id == null ? '' : String(record.order_id),
+    request_kind: record.request_kind == null ? '' : String(record.request_kind),
+    reason_code: record.reason_code == null ? '' : String(record.reason_code),
+    buyer_explanation: record.buyer_explanation == null ? '' : String(record.buyer_explanation),
+    requested_amount: record.requested_amount == null ? '' : String(record.requested_amount),
+    currency_code: record.currency_code == null ? '' : String(record.currency_code),
+    state: record.state == null ? '' : String(record.state),
+    submitted_at: record.submitted_at == null ? '' : String(record.submitted_at),
+    created_at: record.created_at == null ? '' : String(record.created_at),
+    updated_at: record.updated_at == null ? '' : String(record.updated_at),
+  }
+}
+
+async function fetchDetail() {
+  const data = await consumerApi.orders.afterSalesDetail(orderId.value, refundId.value)
+  const record = normalizeDetail(data?.record)
+  if (!record?.id) throw new Error('售后详情响应格式无法识别。')
+  detail.value = record
+  if (record.order_id) orderId.value = record.order_id
+  if (record.id) refundId.value = record.id
+}
+
 async function fetchPage(nextPage, { append = false } = {}) {
   if (!orderId.value || !refundId.value) {
     fatalError.value = {
+      kind: 'access',
       title: '售后进度查询失败',
       description: '缺少订单编号或售后编号',
       retryable: false,
@@ -190,6 +251,11 @@ async function fetchPage(nextPage, { append = false } = {}) {
   if (!append) fatalError.value = null
 
   try {
+    if (!append) {
+      await fetchDetail()
+      if (seq !== requestSeq) return
+    }
+
     const data = await consumerApi.orders.afterSalesEvents(orderId.value, refundId.value, {
       page: nextPage,
       page_size: pageSize,
@@ -214,6 +280,8 @@ async function fetchPage(nextPage, { append = false } = {}) {
       window.__afterSalesProgressDebug = {
         orderId: orderId.value,
         refundId: refundId.value,
+        state: detail.value?.state || '',
+        amount: detail.value?.requested_amount || '',
         count: events.value.length,
         total: totalCount.value,
         latest: latestState.value,
@@ -222,6 +290,7 @@ async function fetchPage(nextPage, { append = false } = {}) {
   } catch (err) {
     if (seq !== requestSeq) return
     if (!append) {
+      detail.value = null
       events.value = []
       fatalError.value = mapApiError(err)
     } else {
@@ -256,12 +325,13 @@ function goNext() {
 }
 
 function copyTicket() {
-  if (!refundId.value) {
+  const text = displayRefundId.value
+  if (!text) {
     toast('暂无可复制的售后单号')
     return
   }
   uni.setClipboardData({
-    data: refundId.value,
+    data: text,
     success: () => toast('售后单号已复制'),
     fail: () => toast('复制失败'),
   })

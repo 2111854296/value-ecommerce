@@ -354,12 +354,13 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
-            // B9-05 / B9-09：物流与售后进度走真实后端（next → proxy），不使用 Vite 模拟数据
+            // B9-05 / B9-09 / C06-1：物流、售后详情/事件、本人订单评价走真实后端
             if (
               method === 'GET'
               && (
                 /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+\/events$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/events)?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
               )
             ) {
               next()
@@ -1501,7 +1502,8 @@ export default defineConfig({
               const pathOnly = url.split('?')[0]
               const real = (
                 /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+\/events$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/events)?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
               )
               return real ? undefined : req.url
             },

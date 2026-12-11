@@ -392,6 +392,34 @@
   line-height: 1.45;
 }
 
+.od-review {
+  padding: calc(var(--or) * 8) 0 calc(var(--or) * 20);
+  border-top: 1px solid #f0eeee;
+}
+
+.od-review:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.od-review-text {
+  display: block;
+  margin: calc(var(--or) * 8) 0;
+  color: #333;
+  font-size: calc(var(--or) * 28);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.od-reviews-hint {
+  display: block;
+  margin-top: calc(var(--or) * 8);
+  color: #8c8c8c;
+  font-size: calc(var(--or) * 24);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .od-footer {
   display: flex;
   justify-content: flex-end;

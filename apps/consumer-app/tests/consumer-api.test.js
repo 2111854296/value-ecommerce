@@ -162,6 +162,59 @@ test('C05-1 profile client reads and patches nickname only', async () => {
   assert.equal(updated.nickname, '小蓝')
 })
 
+test('C06-1 order reviews and after-sales detail clients keep string ids', async () => {
+  storedToken = TOKEN
+  const orderId = '70000000-0000-4000-8000-000000000001'
+  setResponse(200, {
+    data: {
+      items: [{
+        id: '11',
+        order_item_id: '22',
+        product_id: '33',
+        sku_id: '44',
+        product_rating: '5',
+        service_rating: null,
+        review_text: '不错',
+        anonymous_flag: '0',
+        moderation_status: 'pending',
+        created_at: '2026-12-01 00:00:00',
+        updated_at: null,
+        published_at: null,
+      }],
+      page: 1,
+      page_size: 20,
+      total: 1,
+    },
+  })
+  const reviews = await consumerApi.orders.reviews(orderId, { page: 1, page_size: 20, sort: 'newest' })
+  assert.equal(lastRequest.url, `/api/app/v1/orders/${orderId}/reviews?page=1&page_size=20&sort=newest`)
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(reviews.items[0].id, '11')
+  assert.equal(reviews.items[0].moderation_status, 'pending')
+
+  setResponse(200, {
+    data: {
+      record: {
+        id: '99',
+        order_id: orderId,
+        request_kind: 'refund_only',
+        reason_code: 'not_as_described',
+        buyer_explanation: '说明',
+        requested_amount: '12.50',
+        currency_code: 'CNY',
+        state: 'submitted',
+        submitted_at: '2026-12-02 00:00:00',
+        created_at: '2026-12-02 00:00:00',
+        updated_at: null,
+      },
+    },
+  })
+  const detail = await consumerApi.orders.afterSalesDetail(orderId, '99')
+  assert.equal(lastRequest.url, `/api/app/v1/orders/${orderId}/after-sales/99`)
+  assert.equal(detail.record.requested_amount, '12.50')
+  assert.equal(detail.record.id, '99')
+})
+
 test('C05-1 favorites client lists references and deletes by merchant/product ids as strings', async () => {
   storedToken = TOKEN
   setResponse(200, {
