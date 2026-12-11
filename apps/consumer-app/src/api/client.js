@@ -103,7 +103,7 @@ async function fetchResponse(options) {
 
 function tryDemoFallback(path, method, data, cause) {
   try {
-    if (cause && !isApiUnavailableError(cause, cause.__response)) return undefined
+    if (cause && !isApiUnavailableError(cause, cause.__response, method)) return undefined
     const payload = resolveDemoFallback(path, method, data)
     if (payload === undefined) return undefined
     ensureDemoSession()

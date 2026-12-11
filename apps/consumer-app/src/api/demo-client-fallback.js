@@ -446,7 +446,8 @@ export function resolveDemoFallback(path, method = 'GET', body = undefined) {
   return undefined
 }
 
-export function isApiUnavailableError(error, response) {
+export function isApiUnavailableError(error, response, method = 'GET') {
+  const verb = String(method || 'GET').toUpperCase()
   if (response) {
     const status = Number(response.statusCode) || 0
     const body = response.data
@@ -456,9 +457,22 @@ export function isApiUnavailableError(error, response) {
       // 非契约 JSON（例如网关 HTML 被误解析）
       if (typeof body === 'object' && !('code' in body) && !('data' in body)) return true
     }
+    // 线上网关对未就绪能力可能回 422；仅 GET 演示回落，避免吞掉写操作校验错误
+    if (verb === 'GET' && (status === 422 || status === 501)) return true
   }
   if (!error) return false
-  if (error.code === 'NETWORK_ERROR' || error.code === 'HTTP_404' || error.code === 'NOT_FOUND') return true
-  if (error.status === 404 || error.status === 502 || error.status === 0) return true
+  if (
+    error.code === 'NETWORK_ERROR'
+    || error.code === 'HTTP_404'
+    || error.code === 'NOT_FOUND'
+    || error.code === 'CAPABILITY_DISABLED'
+    || error.code === 'SERVICE_UNAVAILABLE'
+    || error.code === 'MAINTENANCE'
+  ) return true
+  if (verb === 'GET' && (error.code === 'INVALID_REQUEST' || error.code === 'VALIDATION_ERROR' || error.code === 'HTTP_422')) {
+    return true
+  }
+  if (error.status === 404 || error.status === 502 || error.status === 503 || error.status === 0) return true
+  if (verb === 'GET' && error.status === 422) return true
   return false
 }
