@@ -28,11 +28,6 @@ import {
   submitWriteReview,
 } from './src/api/write-review-fixtures.js'
 import {
-  buildFavoritesList,
-  removeFavorites,
-  resetFavoritesFixtureState,
-} from './src/api/favorites-fixtures.js'
-import {
   buildStoreFavoritesList,
   removeStoreFavorites,
   resetStoreFavoritesFixtureState,
@@ -366,6 +361,24 @@ function consumerCatalogFixturePlugin() {
                 /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+\/events$/.test(pathOnly)
               )
+            ) {
+              next()
+              return
+            }
+
+            // C05-1：本人资料 GET/PATCH 走真实后端
+            if (
+              pathOnly === '/api/app/v1/profile'
+              && (method === 'GET' || method === 'PATCH')
+            ) {
+              next()
+              return
+            }
+
+            // C05-1 / B10-01：商品收藏引用列表与幂等移除走真实后端
+            if (
+              (method === 'GET' && pathOnly === '/api/app/v1/favorites')
+              || (method === 'DELETE' && /^\/api\/app\/v1\/favorites\/[^/]+\/[^/]+$/.test(pathOnly))
             ) {
               next()
               return
@@ -987,47 +1000,7 @@ function consumerCatalogFixturePlugin() {
             return
           }
 
-          if (pathOnly.startsWith('/api/app/v1/favorites')) {
-            if (method === 'GET' && pathOnly === '/api/app/v1/favorites') {
-              try {
-                const url = new URL(raw, 'http://localhost')
-                if (url.searchParams.get('reset') === '1') resetFavoritesFixtureState()
-                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
-                const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
-                sendJson(res, 200, {
-                  data: buildFavoritesList({
-                    page: Number(url.searchParams.get('page') || 1),
-                    pageSize: Number(url.searchParams.get('page_size') || 20),
-                    unavailable,
-                    empty,
-                  }),
-                })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-            if (method === 'POST' && pathOnly === '/api/app/v1/favorites/remove') {
-              try {
-                const body = await readJsonBody(req)
-                sendJson(res, 200, { data: removeFavorites(body) })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-            sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
-            return
-          }
-
+          // C05-1 / B10-01：/favorites 已在上方 next→proxy；旧 fixture /favorites/remove 不再拦截
           // B9-08：售后记录列表走真实后端（next → proxy），禁用旧 progress fixture
           if (pathOnly === '/api/app/v1/after-sales-records' && method === 'GET') {
             next()
@@ -1534,6 +1507,14 @@ export default defineConfig({
             },
           },
           '/api/app/v1/after-sales-records': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/profile': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/favorites': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },

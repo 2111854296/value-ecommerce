@@ -1,5 +1,18 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C05-1 本人资料与商品收藏引用对接
+
+分支 `dev/c-app-api`。对接已验收后端 Commit `53c4fc26b4a3857fb72fcd06583a3d33869e21e1`（CI Job 149686526265，167 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /profile` | 我的 / 个人资料 | 仅 `public_id`、`nickname`、时间字段；ID 保持字符串 |
+| `PATCH /profile` | 个人资料 | 仅昵称；写保护；头像/手机/邮箱明确未开放 |
+| `GET /favorites` | B10-01 商品收藏 | 真实分页/下拉刷新/上拉加载；仅收藏引用 |
+| `DELETE /favorites/{merchant_id}/{product_id}` | B10-01 | 幂等移除；批量管理按逐条真实 DELETE |
+
+实现：`consumerApi.profile` / `favorites.remove` 路径修正；`MinePage` / `ProfilePage` / `ProductFavoritesPage`；Vite 去掉收藏 fixture，`CONSUMER_API_ORIGIN` 代理 `/profile` 与 `/favorites`。不根据商品 ID 生成名称/图片/售价。生产 016/017 与 PHP API 发布未确认，不得宣称生产联调成功。客户端单测已覆盖 profile/favorites 路径。证据：`.visual-evidence/c05-1-profile-favorites/`（本地隔离或会话态截图；无生产成功声明）。
+
 ## 2026-12-11 B16-01～07 首页业务延伸七项批量还原
 
 分支 `dev/c-app-api`。按 `ui资料包/B16-ALL-Cursor-V2` 及七份独立包还原；复用 B5 点餐/本地生活、B6 激励视频/扫码、B7 礼包、B14-05 交易详情（B16-05 仅扫码渠道变体，不新建交易路由）。GLOBAL-UI-02：固定导航、内容独立滚动、详情 `#footer`+安全区、记录页可见 `AppPagination`、二级页无 TabBar。点餐/预约/核销/支付/礼包领取/奖励保持关闭；禁止伪造交易成功、奖励到账、商家评分、领取结果。

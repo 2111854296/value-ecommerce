@@ -14,8 +14,9 @@
 
 ## 2026-12-11 交付批次 C05-1（不覆盖正式任务编号）
 - 上批 d498e819 [Run 48694879790](https://github.com/2111854296/value-ecommerce/actions/runs/48694879790/job/149679344946) 后端成功，145项计数HTTP通过。
-- 本批候选 GET/PATCH /profile（仅本人基础资料与昵称）、GET /favorites（本人真实分页、日期、排序，仅收藏引用，禁止未发布商品详情）、DELETE /favorites/{merchant_id}/{product_id}（本人、幂等）。016/017既有表；隔离测试最小新增 DELETE 授权仅 product_favorites。CI待验，生产未发布。
-- 阻塞：新增收藏及商品展示待A公开契约#1；店铺收藏、浏览记录缺已确认模型；头像、手机邮箱修改需要资源/验证规则。下批可独立推进本人评价读取；不修改前端。
+- 本批候选 GET/PATCH /profile（仅本人基础资料与昵称）、GET /favorites（本人真实分页、日期、排序，仅收藏引用，禁止未发布商品详情）、DELETE /favorites/{merchant_id}/{product_id}（本人、幂等）。016/017既有表；隔离测试最小新增 DELETE 授权仅 product_favorites。后端 Commit `53c4fc26` [Run 48696963593 / Job 149686526265](https://github.com/2111854296/value-ecommerce/actions/runs/48696963593/job/149686526265) 167项计数HTTP通过。
+- Cursor 前端已对接：`consumerApi.profile` / `favorites` DELETE 路径、我的/个人资料/B10-01 收藏页；去掉 Vite 收藏模拟；客户端单测覆盖。生产 016/017 与 PHP API 发布未确认，不得宣称生产联调成功。
+- 阻塞：新增收藏及商品展示待A公开契约#1；店铺收藏、浏览记录缺已确认模型；头像、手机邮箱修改需要资源/验证规则。
 
 
 ## 2026-12-11 B9 物流/售后读接口前端联调

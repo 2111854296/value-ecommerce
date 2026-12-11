@@ -34,7 +34,7 @@
     </template>
 
     <view class="fav-body-inner" :class="{ 'has-switch': showFilters }">
-      <view v-if="bootLoading && !payload" class="fav-boot">正在加载收藏…</view>
+      <view v-if="bootLoading && !items.length && !fatalError" class="fav-boot">正在加载收藏…</view>
 
       <template v-else>
         <AppListState
@@ -49,8 +49,8 @@
 
         <template v-else>
           <view v-if="items.length" class="fav-summary">
-            <text class="fav-summary-count">{{ summaryLabel || `共 ${items.length} 件商品` }}</text>
-            <text v-if="previewBadge" class="fav-summary-note">{{ previewBadge }}</text>
+            <text class="fav-summary-count">共 {{ totalCount }} 条收藏引用</text>
+            <text class="fav-summary-note">仅引用，不含商品详情</text>
           </view>
 
           <AppListState
@@ -65,7 +65,7 @@
 
           <view
             v-for="item in items"
-            :key="item.favorite_id"
+            :key="item.ref_key"
             class="fav-card"
             @click="onCardClick(item)"
           >
@@ -82,34 +82,17 @@
               />
             </HomeButton>
 
-            <image
-              v-if="item.cover_url"
-              class="fav-thumb"
-              :class="{ 'is-unavailable': !item.purchasable }"
-              :src="resolveMedia(item.cover_url)"
-              mode="aspectFill"
-            />
-            <view
-              v-else
-              class="fav-thumb-fallback"
-              :class="{ 'is-unavailable': !item.purchasable }"
-            >
+            <view class="fav-thumb-fallback is-unavailable">
               <image class="fav-thumb-icon" :src="icon('package')" mode="aspectFit" />
             </view>
 
             <view class="fav-copy">
-              <text class="fav-name">{{ item.name || '商品' }}</text>
-              <text v-if="item.summary" class="fav-desc">{{ item.summary }}</text>
-              <text v-if="item.purchasable && item.display_price" class="fav-price">
-                {{ item.display_price }}
-              </text>
-              <view v-else class="fav-unavailable">
-                <text class="fav-unavailable-label">
-                  {{ item.availability_label || '商品暂不可用' }}
-                </text>
-                <text v-if="item.availability_hint" class="fav-unavailable-hint">
-                  {{ item.availability_hint }}
-                </text>
+              <text class="fav-name">收藏引用</text>
+              <text class="fav-desc">商家 {{ item.merchant_id }} · 商品 {{ item.product_id }}</text>
+              <text v-if="item.created_at" class="fav-desc">收藏于 {{ item.created_at }}</text>
+              <view class="fav-unavailable">
+                <text class="fav-unavailable-label">正式商品详情尚未开放</text>
+                <text class="fav-unavailable-hint">不展示名称、图片、售价或库存</text>
               </view>
             </view>
 
@@ -134,10 +117,10 @@
           <AppListState
             v-else-if="items.length"
             kind="end"
-            title="没有更多收藏商品了"
+            title="没有更多收藏引用了"
           />
 
-          <text v-if="previewNote" class="fav-note">{{ previewNote }}</text>
+          <text class="fav-note">当前仅开放本人收藏引用；新增收藏与商品目录待正式契约。</text>
         </template>
       </template>
     </view>
@@ -152,11 +135,11 @@
         />
         <text>全选</text>
       </HomeButton>
-      <text class="fav-footer-count">已选 {{ selectedIds.length }} 件</text>
+      <text class="fav-footer-count">已选 {{ selectedKeys.length }} 件</text>
       <HomeButton
         class="fav-footer-remove"
-        :class="{ 'is-disabled': !selectedIds.length || removing }"
-        :disabled="!selectedIds.length || removing"
+        :class="{ 'is-disabled': !selectedKeys.length || removing }"
+        :disabled="!selectedKeys.length || removing"
         @click="removeSelected"
       >
         {{ removing ? '处理中…' : '取消收藏' }}
@@ -168,74 +151,47 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
 import AppPageLayout from './AppPageLayout.vue'
 import AppNavBar from './AppNavBar.vue'
 import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
-import { openTabPage } from '../utils/tab.js'
+import { openTabPage, safeHideTabBar } from '../utils/tab.js'
+import { classifyApiError } from '../utils/global-state.js'
 
-const forceUnavailable = ref(false)
-const forceEmpty = ref(false)
+const PAGE_SIZE = 20
 const bootLoading = ref(false)
 const loadingMore = ref(false)
 const removing = ref(false)
 const managing = ref(false)
-const payload = ref(null)
+const fatalError = ref(null)
 const items = ref([])
-const selectedIds = ref([])
+const selectedKeys = ref([])
 const page = ref(1)
+const totalCount = ref(0)
 const savedScrollTop = ref(0)
+let requestSeq = 0
 
-const hasMore = computed(() => Boolean(payload.value?.has_more))
-const summaryLabel = computed(() => payload.value?.summary_label || '')
-const manageSupported = computed(() => payload.value?.manage_supported !== false)
-const batchSupported = computed(() => Boolean(payload.value?.batch_remove_supported))
-const canManage = computed(() => manageSupported.value && items.value.length > 0 && !fatalError.value)
+const hasMore = computed(() => page.value * PAGE_SIZE < totalCount.value)
+const canManage = computed(() => items.value.length > 0 && !fatalError.value)
 
-const previewNote = computed(() => {
-  if (!payload.value?.preview) return ''
-  return payload.value.note || ''
-})
-
-const previewBadge = computed(() => {
-  if (!payload.value?.preview) return ''
-  return '设计示例'
-})
-
-const fatalError = computed(() => {
-  if (payload.value?.query_ok === false || payload.value?.error) {
-    return {
-      title: payload.value?.error?.title || '收藏加载失败',
-      description: payload.value?.error?.description || '请检查网络后重试',
-      retryable: payload.value?.error?.retryable !== false,
-    }
-  }
-  return null
-})
-
-const showFilters = computed(() => !(bootLoading.value && !payload.value) && !fatalError.value)
+const showFilters = computed(() => !(bootLoading.value && !items.value.length && !fatalError.value))
 
 const emptyState = computed(() => {
-  if (fatalError.value) return null
-  if (items.value.length) return null
-  if (payload.value?.empty) return payload.value.empty
-  if (payload.value?.total === 0) {
-    return {
-      title: '暂无收藏商品',
-      description: '喜欢的商品可以收藏起来',
-      action_label: '去商城',
-      action_path: '/pages/mall/index',
-    }
+  if (fatalError.value || items.value.length || bootLoading.value) return null
+  return {
+    title: '暂无收藏商品',
+    description: '喜欢的商品可以收藏起来（新增收藏待正式契约）',
+    action_label: '去商城',
+    action_path: '/pages/mall/index',
   }
-  return null
 })
 
 const allSelected = computed(() => {
   if (!items.value.length) return false
-  return items.value.every((item) => selectedIds.value.includes(item.favorite_id))
+  return items.value.every((item) => selectedKeys.value.includes(item.ref_key))
 })
 
 function icon(name) {
@@ -243,72 +199,107 @@ function icon(name) {
   return assetUrl(`static/favorites/${key}.svg`)
 }
 
-function resolveMedia(url) {
-  if (!url) return ''
-  if (/^https?:\/\//i.test(url) || String(url).startsWith('data:')) return url
-  return assetUrl(String(url).replace(/^\/+/, ''))
+function refKey(merchantId, productId) {
+  return `${String(merchantId)}:${String(productId)}`
+}
+
+function normalizeItem(row) {
+  const merchantId = row?.merchant_id == null ? '' : String(row.merchant_id)
+  const productId = row?.product_id == null ? '' : String(row.product_id)
+  return {
+    merchant_id: merchantId,
+    product_id: productId,
+    created_at: row?.created_at == null ? '' : String(row.created_at),
+    ref_key: refKey(merchantId, productId),
+  }
 }
 
 function isSelected(item) {
-  return selectedIds.value.includes(item?.favorite_id)
+  return selectedKeys.value.includes(item?.ref_key)
+}
+
+function mapApiError(err) {
+  // 列表 404/未部署优先于「单条记录不存在」文案
+  if (err?.status === 404 || err?.code === 'HTTP_404' || err?.code === 'NOT_FOUND') {
+    return {
+      title: '收藏接口尚未开放',
+      description: err?.message || '生产环境可能尚未发布该接口；隔离联调需配置 CONSUMER_API_ORIGIN',
+      retryable: true,
+    }
+  }
+  if (err?.status === 422) {
+    return { title: '请求参数不正确', description: err?.message || '请调整后重试', retryable: true }
+  }
+  const mapped = classifyApiError(err)
+  if (mapped) {
+    return {
+      title: mapped.title,
+      description: mapped.description,
+      retryable: mapped.primaryAction === 'retry' || mapped.kind === 'session',
+    }
+  }
+  return {
+    title: '收藏加载失败',
+    description: err?.message || '请检查网络后重试',
+    retryable: true,
+  }
 }
 
 function syncDebug() {
   if (typeof window === 'undefined') return
   window.__productFavoritesDebug = {
     count: items.value.length,
-    total: payload.value?.total,
+    total: totalCount.value,
     managing: managing.value,
-    selected: selectedIds.value.length,
-    queryOk: payload.value?.query_ok,
-    hasMore: payload.value?.has_more,
+    selected: selectedKeys.value.length,
+    page: page.value,
+    hasMore: hasMore.value,
   }
 }
 
 async function fetchPage(nextPage, { append = false } = {}) {
+  const seq = ++requestSeq
   if (append) loadingMore.value = true
   else bootLoading.value = true
+  if (!append) fatalError.value = null
+
   try {
     const data = await consumerApi.favorites.list({
       page: nextPage,
-      page_size: 20,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-      empty: forceEmpty.value ? 1 : undefined,
-      reset: nextPage === 1 ? 1 : undefined,
+      page_size: PAGE_SIZE,
+      sort: 'newest',
     })
-    if (!data || typeof data !== 'object') throw new Error('收藏响应格式无法识别。')
-    payload.value = data
-    const list = Array.isArray(data.items) ? data.items : []
+    if (seq !== requestSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('收藏响应格式无法识别。')
+
+    const list = data.items.map(normalizeItem).filter((item) => item.merchant_id && item.product_id)
     items.value = append ? items.value.concat(list) : list
     page.value = Number(data.page) || nextPage
-    if (!append) selectedIds.value = []
+    totalCount.value = Number.isFinite(Number(data.total)) ? Number(data.total) : items.value.length
+
+    if (!append) selectedKeys.value = []
     else {
-      const alive = new Set(items.value.map((item) => item.favorite_id))
-      selectedIds.value = selectedIds.value.filter((id) => alive.has(id))
+      const alive = new Set(items.value.map((item) => item.ref_key))
+      selectedKeys.value = selectedKeys.value.filter((key) => alive.has(key))
     }
     if (!items.value.length) managing.value = false
     syncDebug()
   } catch (err) {
+    if (seq !== requestSeq) return
     if (!append) {
       items.value = []
-      selectedIds.value = []
+      selectedKeys.value = []
       managing.value = false
-      payload.value = {
-        query_ok: false,
-        error: {
-          title: '收藏加载失败',
-          description: err?.status === 404
-            ? '商品收藏接口尚未开放。'
-            : (err?.message || '请检查网络后重试'),
-          retryable: true,
-        },
-      }
+      totalCount.value = 0
+      fatalError.value = mapApiError(err)
     } else {
-      toast(err?.message || '加载更多失败')
+      toast(mapApiError(err).description)
     }
   } finally {
-    bootLoading.value = false
-    loadingMore.value = false
+    if (seq === requestSeq) {
+      bootLoading.value = false
+      loadingMore.value = false
+    }
   }
 }
 
@@ -325,27 +316,26 @@ function loadMore() {
 function toggleManage() {
   if (!canManage.value && !managing.value) return
   managing.value = !managing.value
-  if (!managing.value) selectedIds.value = []
+  if (!managing.value) selectedKeys.value = []
   syncDebug()
 }
 
 function toggleSelect(item) {
-  if (!managing.value || !item?.favorite_id) return
-  const id = item.favorite_id
-  if (selectedIds.value.includes(id)) {
-    selectedIds.value = selectedIds.value.filter((value) => value !== id)
+  if (!managing.value || !item?.ref_key) return
+  const key = item.ref_key
+  if (selectedKeys.value.includes(key)) {
+    selectedKeys.value = selectedKeys.value.filter((value) => value !== key)
   } else {
-    selectedIds.value = selectedIds.value.concat(id)
+    selectedKeys.value = selectedKeys.value.concat(key)
   }
   syncDebug()
 }
 
 function toggleSelectAll() {
-  // 全选仅覆盖当前已加载条目，不声称覆盖服务端全部
   if (allSelected.value) {
-    selectedIds.value = []
+    selectedKeys.value = []
   } else {
-    selectedIds.value = items.value.map((item) => item.favorite_id).filter(Boolean)
+    selectedKeys.value = items.value.map((item) => item.ref_key).filter(Boolean)
   }
   syncDebug()
 }
@@ -355,25 +345,13 @@ function onCardClick(item) {
     toggleSelect(item)
     return
   }
-  openDetail(item)
-}
-
-function openDetail(item) {
-  const id = item?.product_id
-  if (!id) {
-    toast('商品详情暂不可用')
-    return
-  }
-  uni.navigateTo({
-    url: `/pages/detail/index?id=${encodeURIComponent(id)}`,
-    fail: () => toast('商品详情页尚未接通'),
-  })
+  toast('正式商品详情尚未开放，当前仅展示收藏引用')
 }
 
 function confirmRemove(count) {
   const content = count > 1
-    ? `确认取消选中的 ${count} 件收藏？不会删除商品。`
-    : '确认取消该商品收藏？不会删除商品。'
+    ? `确认取消选中的 ${count} 条收藏引用？不会删除商品。`
+    : '确认取消该收藏引用？不会删除商品。'
   return new Promise((resolve) => {
     uni.showModal({
       title: '取消收藏',
@@ -386,52 +364,60 @@ function confirmRemove(count) {
   })
 }
 
-async function applyRemove(favoriteIds) {
-  if (removing.value || !favoriteIds.length) return
+async function applyRemove(targets) {
+  if (removing.value || !targets.length) return
   removing.value = true
+  const failed = []
   try {
-    if (!batchSupported.value && favoriteIds.length > 1) {
-      toast('批量取消收藏接口未开放')
-      return
+    // 契约仅提供单条幂等 DELETE；批量管理按逐条真实请求，不伪造成功
+    for (const item of targets) {
+      try {
+        const result = await consumerApi.favorites.remove(item.merchant_id, item.product_id)
+        if (result?.removed !== true) failed.push(item)
+      } catch {
+        failed.push(item)
+      }
     }
-    const result = await consumerApi.favorites.remove({ favorite_ids: favoriteIds })
-    const failedIds = Array.isArray(result?.failed_ids) ? result.failed_ids.map(String) : []
-    const keepManage = managing.value
 
-    toast(result?.message || (failedIds.length ? '部分取消失败' : '已取消收藏'))
+    const keepManage = managing.value
+    toast(failed.length
+      ? `已处理，${failed.length} 条未成功`
+      : '已取消收藏')
     await reload()
 
-    if (failedIds.length) {
-      // 部分失败：刷新后保留失败项选中，便于重试
+    if (failed.length) {
       managing.value = true
-      selectedIds.value = failedIds.filter((id) => items.value.some((item) => item.favorite_id === id))
+      const failedKeys = new Set(failed.map((item) => item.ref_key))
+      selectedKeys.value = items.value
+        .filter((item) => failedKeys.has(item.ref_key))
+        .map((item) => item.ref_key)
     } else if (keepManage && items.value.length) {
       managing.value = true
-      selectedIds.value = []
+      selectedKeys.value = []
     } else {
       managing.value = false
-      selectedIds.value = []
+      selectedKeys.value = []
     }
     syncDebug()
-  } catch (err) {
-    toast(err?.message || '取消收藏失败')
   } finally {
     removing.value = false
   }
 }
 
 async function removeOne(item) {
-  if (!item?.favorite_id || removing.value) return
+  if (!item?.merchant_id || !item?.product_id || removing.value) return
   const ok = await confirmRemove(1)
   if (!ok) return
-  await applyRemove([item.favorite_id])
+  await applyRemove([item])
 }
 
 async function removeSelected() {
-  if (!selectedIds.value.length || removing.value) return
-  const ok = await confirmRemove(selectedIds.value.length)
+  if (!selectedKeys.value.length || removing.value) return
+  const targets = items.value.filter((item) => selectedKeys.value.includes(item.ref_key))
+  if (!targets.length) return
+  const ok = await confirmRemove(targets.length)
   if (!ok) return
-  await applyRemove([...selectedIds.value])
+  await applyRemove(targets)
 }
 
 function goMall() {
@@ -448,7 +434,7 @@ function goStoreFavorites() {
 function back() {
   if (managing.value) {
     managing.value = false
-    selectedIds.value = []
+    selectedKeys.value = []
     return
   }
   uni.navigateBack({
@@ -460,14 +446,17 @@ function toast(title) {
   uni.showToast({ title, icon: 'none' })
 }
 
-onLoad((query) => {
-  try {
-    if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
-  } catch { /* 二级页无五栏 */ }
-  forceUnavailable.value = query?.demo === 'error' || query?.unavailable === '1'
-  forceEmpty.value = query?.demo === 'empty' || query?.empty === '1'
-  if (query?.manage === '1') managing.value = true
+onLoad(() => {
+  safeHideTabBar()
   reload()
+})
+
+onPullDownRefresh(async () => {
+  try {
+    await fetchPage(1, { append: false })
+  } finally {
+    try { uni.stopPullDownRefresh() } catch { /* */ }
+  }
 })
 </script>
 

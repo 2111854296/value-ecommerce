@@ -26,6 +26,14 @@ uni-app，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库�
 - [ ] 分类/搜索/购物车商品封面等媒资待正式高清资源替换（当前仍为 UI fixture 裁片）。
 - [ ] 真机清晰度验收；提交与 CI 待用户指示。
 
+## 2026-12-11 C05-1 本人资料 / 商品收藏引用
+
+- [x] `GET/PATCH /profile` 接入我的页与个人资料；昵称可改，头像/联系方式保持未开放。
+- [x] `GET /favorites` + `DELETE /favorites/{merchant_id}/{product_id}` 接入 B10-01；真实分页/刷新；仅引用字段。
+- [x] 去掉 Vite 商品收藏模拟；客户端单测覆盖路径与 DELETE。
+- [ ] 隔离环境真实 HTTP 联调（需 `CONSUMER_API_ORIGIN` + 认证开启）；生产迁移/发布未确认前不宣称生产成功。
+- [ ] 新增收藏、店铺收藏、浏览记录、商品详情投影待后续契约。
+
 ## 2026-12-11 B17 全站公共状态
 
 - [x] 读取 B17-ALL 六包 CURSOR_TASK / docs；复用 `pages/unavailable`，不新增重复异常路由。
@@ -134,7 +142,7 @@ uni-app，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库�
 
 - [x] 按 B10-01-product-favorites-V2 包以 list/manage/empty/error 四图还原商品收藏二级页（本地截图对照）；production SVG；750rpx；无 TabBar；管理选择/确认取消/不可售态；「我的收藏」入口已接通。
 - [x] 与 B10-02 店铺收藏分段入口衔接。
-- [ ] 正式收藏契约与鉴权授权后接入。
+- [x] C05-1：`GET /favorites` + `DELETE /favorites/{merchant_id}/{product_id}` 已接入；仅收藏引用，无商品详情投影；真实分页/刷新。
 - [ ] 真机视觉与联调；提交与 CI 待用户指示。
 
 ## 2026-12-09 B9-09「售后进度详情」样式
@@ -201,7 +209,8 @@ uni-app，前后端分离，通过统一 API 对接 ThinkPHP 8.1.x；数据库�
 ## 2026-12-09 B8-02「个人资料」样式
 
 - [x] 按 B8-02-personal-profile-V2 包以 profile-no-tab 为基准还原红头/暖粉横幅头像/三资料行/授权提示（本地 320–414 截图对照）；production SVG；二级页无 TabBar、无底栏占位；保留 auth/me，不伪造头像昵称联系方式；未用 reference 裁片。
-- [ ] 正式个人资料字段与编辑（头像/昵称/联系方式）API 授权后接入。
+- [x] C05-1：`GET/PATCH /profile` 已接入；仅昵称可写；头像/联系方式仍未开放。
+- [ ] 头像上传、手机号/邮箱修改契约授权后接入。
 - [ ] 真机已登录态验收；提交与 CI 待用户指示。
 
 ## 2026-12-09 B8-01「注册登录」样式

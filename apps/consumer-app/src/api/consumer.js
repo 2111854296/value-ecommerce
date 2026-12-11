@@ -175,9 +175,21 @@ export const consumerApi = {
     /** B9-08：本人售后申请记录（真实分页/筛选） */
     list: (params = {}) => consumerRequest(`/after-sales-records${queryString(params)}`),
   },
+  /** C05-1：本人基础资料（仅公开编号与昵称；头像/手机/邮箱未开放） */
+  profile: {
+    get: () => consumerRequest('/profile'),
+    updateNickname: (nickname) => consumerRequest('/profile', {
+      method: 'PATCH',
+      data: { nickname },
+    }),
+  },
+  /** C05-1 / B10-01：本人商品收藏引用（无商品详情投影） */
   favorites: {
     list: (params = {}) => consumerRequest(`/favorites${queryString(params)}`),
-    remove: (data) => consumerRequest('/favorites/remove', { method: 'POST', data }),
+    remove: (merchantId, productId) => consumerRequest(
+      `/favorites/${encodeURIComponent(String(merchantId))}/${encodeURIComponent(String(productId))}`,
+      { method: 'DELETE' },
+    ),
   },
   storeFavorites: {
     list: (params = {}) => consumerRequest(`/store-favorites${queryString(params)}`),

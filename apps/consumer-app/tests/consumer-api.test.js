@@ -129,3 +129,59 @@ test('H5 falls back to fetch when UniApp exposes no request function', async () 
     else globalThis.sessionStorage = previousStorage
   }
 })
+
+test('C05-1 profile client reads and patches nickname only', async () => {
+  storedToken = TOKEN
+  setResponse(200, {
+    data: {
+      public_id: 'pub-1',
+      nickname: '小红',
+      created_at: '2026-01-01 00:00:00',
+      updated_at: null,
+    },
+  })
+  const profile = await consumerApi.profile.get()
+  assert.equal(lastRequest.url, '/api/app/v1/profile')
+  assert.equal(lastRequest.method, 'GET')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(profile.public_id, 'pub-1')
+  assert.equal(profile.nickname, '小红')
+
+  setResponse(200, {
+    data: {
+      public_id: 'pub-1',
+      nickname: '小蓝',
+      created_at: '2026-01-01 00:00:00',
+      updated_at: '2026-12-11 03:00:00',
+    },
+  })
+  const updated = await consumerApi.profile.updateNickname('小蓝')
+  assert.equal(lastRequest.url, '/api/app/v1/profile')
+  assert.equal(lastRequest.method, 'PATCH')
+  assert.deepEqual(lastRequest.data, { nickname: '小蓝' })
+  assert.equal(updated.nickname, '小蓝')
+})
+
+test('C05-1 favorites client lists references and deletes by merchant/product ids as strings', async () => {
+  storedToken = TOKEN
+  setResponse(200, {
+    data: {
+      items: [{ merchant_id: '9', product_id: '42', created_at: '2026-12-01 12:00:00' }],
+      page: 1,
+      page_size: 20,
+      total: 1,
+    },
+  })
+  const list = await consumerApi.favorites.list({ page: 1, page_size: 20, sort: 'newest' })
+  assert.equal(lastRequest.url, '/api/app/v1/favorites?page=1&page_size=20&sort=newest')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(list.items[0].merchant_id, '9')
+  assert.equal(list.items[0].product_id, '42')
+  assert.equal(list.total, 1)
+
+  setResponse(200, { data: { removed: true } })
+  const removed = await consumerApi.favorites.remove('9', '42')
+  assert.equal(lastRequest.url, '/api/app/v1/favorites/9/42')
+  assert.equal(lastRequest.method, 'DELETE')
+  assert.equal(removed.removed, true)
+})

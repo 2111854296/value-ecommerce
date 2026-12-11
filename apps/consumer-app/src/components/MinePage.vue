@@ -26,10 +26,10 @@
       </view>
 
       <view class="mine-user-row">
-        <view class="mine-avatar" @click="goAccount">
+        <view class="mine-avatar" @click="goProfileOrAccount">
           <image :src="avatarSrc" mode="aspectFill" />
         </view>
-        <HomeButton class="mine-user-meta" @click="goAccount">
+        <HomeButton class="mine-user-meta" @click="goProfileOrAccount">
           <text class="mine-user-name">{{ displayName }}</text>
           <text class="mine-user-hint">{{ displayHint }}</text>
         </HomeButton>
@@ -111,6 +111,8 @@ import { assetUrl } from '../utils/assets.js'
 
 const authLoggedIn = ref(false)
 const authMessage = ref('登录后享受更多服务 ›')
+const profileNickname = ref('')
+const profilePublicId = ref('')
 
 const orderEntries = [
   { label: '待付款', icon: 'order-pay' },
@@ -134,8 +136,16 @@ const menu = [
   { label: '帮助与反馈', icon: 'help', path: '/pages/faq/index' },
 ]
 
-const displayName = computed(() => (authLoggedIn.value ? '消费者账号已登录' : '待登录'))
-const displayHint = computed(() => authMessage.value)
+const displayName = computed(() => {
+  if (!authLoggedIn.value) return '待登录'
+  if (profileNickname.value) return profileNickname.value
+  return '消费者账号已登录'
+})
+const displayHint = computed(() => {
+  if (!authLoggedIn.value) return authMessage.value
+  if (profilePublicId.value) return `账号编号：${profilePublicId.value}`
+  return authMessage.value
+})
 const avatarSrc = computed(() => assetUrl('static/mine/avatar-guest.png'))
 
 function go(url) {
@@ -144,6 +154,14 @@ function go(url) {
 
 function goAccount() {
   go('/pages/account/index')
+}
+
+function goProfileOrAccount() {
+  if (authLoggedIn.value) {
+    go('/pages/profile/index')
+    return
+  }
+  goAccount()
 }
 
 function goOrders() {
@@ -195,6 +213,8 @@ function openMenu(item) {
 }
 
 async function refreshAuth() {
+  profileNickname.value = ''
+  profilePublicId.value = ''
   if (!getConsumerToken()) {
     authLoggedIn.value = false
     authMessage.value = isConsumerApiConfigured()
@@ -203,6 +223,19 @@ async function refreshAuth() {
     return
   }
   try {
+    // C05-1：优先本人资料；失败再回退 auth/me 确认会话，不伪造昵称/头像
+    try {
+      const profile = await consumerApi.profile.get()
+      authLoggedIn.value = true
+      profileNickname.value = profile?.nickname == null ? '' : String(profile.nickname)
+      profilePublicId.value = profile?.public_id == null ? '' : String(profile.public_id)
+      authMessage.value = profileNickname.value
+        ? '点击头像可编辑昵称'
+        : '身份已由消费者服务确认'
+      return
+    } catch (profileError) {
+      if (profileError?.status === 401) throw profileError
+    }
     await consumerApi.auth.me()
     authLoggedIn.value = true
     authMessage.value = '身份已由消费者服务确认'

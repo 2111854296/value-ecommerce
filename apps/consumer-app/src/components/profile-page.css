@@ -255,6 +255,75 @@
   overflow-wrap: anywhere;
 }
 
+.pf-edit-card {
+  margin-top: calc(var(--or) * 28);
+  padding: calc(var(--or) * 28) calc(var(--or) * 32);
+  border-radius: calc(var(--or) * 28);
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.pf-edit-title {
+  display: block;
+  font-size: calc(var(--or) * 36);
+  font-weight: 600;
+  color: #222;
+  margin-bottom: calc(var(--or) * 20);
+}
+
+.pf-edit-input {
+  width: 100%;
+  min-height: 48px;
+  padding: calc(var(--or) * 16) calc(var(--or) * 24);
+  box-sizing: border-box;
+  border-radius: calc(var(--or) * 20);
+  background: #f7f6f5;
+  color: #222;
+  font-size: calc(var(--or) * 34);
+}
+
+.pf-edit-hint {
+  display: block;
+  margin-top: calc(var(--or) * 16);
+  color: #888;
+  font-size: calc(var(--or) * 28);
+  line-height: 1.4;
+}
+
+.pf-footer {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 20);
+  padding: calc(var(--or) * 16) calc(var(--or) * 24);
+  box-sizing: border-box;
+}
+
+.pf-footer-cancel,
+.pf-footer-save {
+  flex: 1;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--or) * 44);
+  font-size: calc(var(--or) * 34);
+  font-weight: 600;
+}
+
+.pf-footer-cancel {
+  background: #f0eeed;
+  color: #444;
+}
+
+.pf-footer-save {
+  background: #e81519;
+  color: #ffffff;
+}
+
+.pf-footer-save.is-disabled {
+  opacity: 0.45;
+}
+
 @media (max-width: 360px) {
   .pf-caption {
     font-size: calc(var(--or) * 36);
