@@ -1,0 +1,131 @@
+<?php
+declare(strict_types=1);
+
+namespace app\consumer;
+
+use think\Request;
+use think\Response;
+
+/** Read-only projections of the buyer's recorded fulfillment and refund requests. */
+final class ConsumerOrderHistoryController
+{
+    private static function error(string $code, int $status): Response
+    {
+        return json(['code' => $code, 'message' => $code], $status)->header(['Cache-Control' => 'no-store']);
+    }
+
+    private static function positive(mixed $value, int $max): ?int
+    {
+        if (!is_string($value) && !is_int($value)) {
+            return null;
+        }
+        $raw = (string) $value;
+        return preg_match('/^[1-9][0-9]{0,6}$/D', $raw) && (int) $raw <= $max ? (int) $raw : null;
+    }
+
+    private static function date(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/^([1-9][0-9]{3})-([0-9]{2})-([0-9]{2})$/D', $value, $p)
+            && checkdate((int) $p[2], (int) $p[3], (int) $p[1]);
+    }
+
+    private static function read(Request $request, string $kind): Response
+    {
+        $params = $request->get(false);
+        $allowed = ['page', 'page_size', 'sort', 'date_from', 'date_to'];
+        if ($kind === 'refunds' || $kind === 'shipments') {
+            $allowed[] = 'state';
+        }
+        if (array_diff(array_keys($params), $allowed) !== [] || trim((string) $request->getContent()) !== '') {
+            return self::error('INVALID_REQUEST', 422);
+        }
+        $page = self::positive($params['page'] ?? '1', 1000000);
+        $size = self::positive($params['page_size'] ?? '20', 100);
+        $sort = $params['sort'] ?? 'newest';
+        $from = $params['date_from'] ?? null;
+        $to = $params['date_to'] ?? null;
+        $state = $params['state'] ?? null;
+        if ($page === null || $size === null || !in_array($sort, ['newest', 'oldest'], true)
+            || ($from !== null && !self::date($from)) || ($to !== null && !self::date($to))
+            || ($from !== null && $to !== null && $from > $to)
+            || ($state !== null && (!is_string($state) || !preg_match('/^[a-z][a-z0-9_]{0,23}$/D', $state)))) {
+            return self::error('INVALID_REQUEST', 422);
+        }
+        $ctx = ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) {
+            return $ctx;
+        }
+        $db = $ctx['db'];
+        $buyer = $ctx['session']['user_id'];
+        try {
+            $bindings = [$buyer];
+            $order = null;
+            if ($kind !== 'refunds') {
+                $id = $request->route('id');
+                if (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/Di', $id)) {
+                    return self::error('NOT_FOUND', 404);
+                }
+                $q = $db->prepare('SELECT id,merchant_id FROM orders WHERE buyer_id=CAST(? AS UNSIGNED) AND public_id=?');
+                $q->execute([$buyer, strtolower($id)]);
+                $order = $q->fetch();
+                if (!$order) {
+                    return self::error('NOT_FOUND', 404);
+                }
+            }
+            switch ($kind) {
+                case 'shipments':
+                    $fields = 'CAST(r.id AS CHAR) AS id,r.delivery_method,r.carrier_code,r.carrier_name,r.tracking_number,r.state,r.shipped_at,r.delivered_at,r.created_at';
+                    $scope = ' FROM order_shipments r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=? AND r.shipped_at IS NOT NULL';
+                    $bindings = [$buyer, $order['id'], $order['merchant_id']];
+                    break;
+                case 'tracking':
+                    $fields = 'CAST(r.id AS CHAR) AS id,r.event_kind,r.location_summary,r.message,r.occurred_at,r.created_at';
+                    $scope = ' FROM shipment_tracking_events r JOIN order_shipments s ON s.merchant_id=r.merchant_id AND s.order_id=r.order_id AND s.id=r.shipment_id JOIN orders o ON o.merchant_id=s.merchant_id AND o.id=s.order_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=? AND s.id=CAST(? AS UNSIGNED) AND s.shipped_at IS NOT NULL AND r.verified_at IS NOT NULL';
+                    $child = $request->route('shipment_id');
+                    if (!self::validId($child)) { return self::error('NOT_FOUND', 404); }
+                    $bindings = [$buyer, $order['id'], $order['merchant_id'], $child];
+                    $q = $db->prepare('SELECT 1 FROM order_shipments WHERE merchant_id=? AND order_id=? AND id=CAST(? AS UNSIGNED) AND shipped_at IS NOT NULL');
+                    $q->execute([$order['merchant_id'], $order['id'], $child]);
+                    if (!$q->fetchColumn()) { return self::error('NOT_FOUND', 404); }
+                    break;
+                case 'refunds':
+                    $fields = 'CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.request_kind,r.reason_code,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.submitted_at,r.created_at';
+                    $scope = ' FROM order_refund_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND r.submitted_at IS NOT NULL';
+                    break;
+                default:
+                    $fields = 'CAST(r.id AS CHAR) AS id,r.event_kind,r.from_state,r.to_state,r.created_at';
+                    $scope = ' FROM refund_request_events r JOIN order_refund_requests f ON f.merchant_id=r.merchant_id AND f.order_id=r.order_id AND f.id=r.refund_request_id JOIN orders o ON o.merchant_id=f.merchant_id AND o.id=f.order_id AND o.buyer_id=f.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=? AND f.id=CAST(? AS UNSIGNED) AND f.submitted_at IS NOT NULL AND r.created_at>=f.submitted_at';
+                    $child = $request->route('refund_id');
+                    if (!self::validId($child)) { return self::error('NOT_FOUND', 404); }
+                    $bindings = [$buyer, $order['id'], $order['merchant_id'], $child];
+                    $q = $db->prepare('SELECT 1 FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND buyer_id=CAST(? AS UNSIGNED) AND id=CAST(? AS UNSIGNED) AND submitted_at IS NOT NULL');
+                    $q->execute([$order['merchant_id'], $order['id'], $buyer, $child]);
+                    if (!$q->fetchColumn()) { return self::error('NOT_FOUND', 404); }
+                    break;
+            }
+            if ($state !== null) { $scope .= ' AND r.state=?'; $bindings[] = $state; }
+            if ($from !== null) { $scope .= ' AND r.created_at>=?'; $bindings[] = $from . ' 00:00:00'; }
+            if ($to !== null) { $scope .= ' AND r.created_at<=?'; $bindings[] = $to . ' 23:59:59'; }
+            $q = $db->prepare('SELECT COUNT(*)' . $scope);
+            $q->execute($bindings);
+            $total = (int) $q->fetchColumn();
+            $dir = $sort === 'oldest' ? 'ASC' : 'DESC';
+            $q = $db->prepare('SELECT ' . $fields . $scope . ' ORDER BY r.created_at ' . $dir . ',r.id ' . $dir . ' LIMIT ' . $size . ' OFFSET ' . (($page - 1) * $size));
+            $q->execute($bindings);
+            return json(['data' => ['items' => $q->fetchAll(), 'page' => $page, 'page_size' => $size, 'total' => $total]])->header(['Cache-Control' => 'no-store']);
+        } catch (\Throwable) {
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
+
+    private static function validId(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/^[1-9][0-9]{0,19}$/D', $value)
+            && (strlen($value) < 20 || strcmp($value, '18446744073709551615') <= 0);
+    }
+
+    public static function shipments(Request $request): Response { return self::read($request, 'shipments'); }
+    public static function tracking(Request $request): Response { return self::read($request, 'tracking'); }
+    public static function refunds(Request $request): Response { return self::read($request, 'refunds'); }
+    public static function refundEvents(Request $request): Response { return self::read($request, 'refund_events'); }
+}

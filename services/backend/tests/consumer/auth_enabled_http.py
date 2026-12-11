@@ -103,6 +103,34 @@ expect(orders + "/70000000-0000-4000-8000-000000000001", 404, "NOT_FOUND", token
 invalid_order_status, _, _ = request(orders + "/not-a-uuid", token=owner_token)
 assert invalid_order_status == 404, invalid_order_status
 
+
+# Read-only logistics and after-sales; drafts and unverified tracking remain hidden.
+logistics = orders + "/70000000-0000-4000-8000-000000000001/logistics"
+refunds = "/api/app/v1/after-sales-records"
+events = orders + "/70000000-0000-4000-8000-000000000001/after-sales/901/events"
+expect(logistics, 401, "UNAUTHENTICATED")
+expect(logistics, 404, "NOT_FOUND", token=other_token)
+shipments = expect(logistics + "?page_size=1", 200, token=owner_token)["data"]
+assert shipments["total"] == 1 and shipments["items"][0]["id"] == "901", shipments
+assert expect(logistics + "?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
+assert expect(logistics + "?state=draft", 200, token=owner_token)["data"]["total"] == 0
+tracking = logistics + "/901/events"
+track = expect(tracking, 200, token=owner_token)["data"]
+assert track["total"] == 1 and track["items"][0]["message"] == "CI verified event", track
+expect(tracking, 404, "NOT_FOUND", token=other_token)
+expect(logistics + "/902/events", 404, "NOT_FOUND", token=owner_token)
+expect(logistics + "/999/events", 404, "NOT_FOUND", token=owner_token)
+expect(refunds, 401, "UNAUTHENTICATED")
+records = expect(refunds + "?state=submitted&page_size=1", 200, token=owner_token)["data"]
+assert records["total"] == 1 and records["items"][0]["requested_amount"] == "12.50", records
+assert expect(refunds, 200, token=other_token)["data"]["total"] == 0
+assert expect(refunds + "?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
+assert expect(events, 200, token=owner_token)["data"]["total"] == 1
+expect(events, 404, "NOT_FOUND", token=other_token)
+expect(events.replace("/901/events", "/902/events"), 404, "NOT_FOUND", token=owner_token)
+for bad in ("page=0", "sort=bad", "date_from=2026-02-30", "buyer_id=2", "state%5B%5D=draft"):
+    expect(refunds + "?" + bad, 422, "INVALID_REQUEST", token=owner_token)
+
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

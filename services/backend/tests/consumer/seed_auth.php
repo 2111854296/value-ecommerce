@@ -48,3 +48,10 @@ $pdo->exec("INSERT INTO orders (id,merchant_id,store_id,buyer_id,public_id,idemp
 $pdo->exec("INSERT INTO orders (id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) SELECT 902,901,901,id,'70000000-0000-4000-8000-000000000002','ci-order-other','draft',12.50 FROM users WHERE public_id='ci-order-other'");
 $pdo->exec("INSERT INTO order_items (merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price) VALUES (901,901,901,'CI Snapshot Item',2,12.50)");
 echo "Seeded isolated portal-token fixtures\n";
+
+$pdo->exec("INSERT INTO order_shipments (id,merchant_id,order_id,shipment_key,delivery_method,carrier_name,tracking_number,state,shipped_at,actor_user_id) SELECT 901,901,901,'ci-shipped','express','CI Carrier','CI-001','shipped',UTC_TIMESTAMP(),buyer_id FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO order_shipments (id,merchant_id,order_id,shipment_key,delivery_method,actor_user_id) SELECT 902,901,901,'ci-draft','express',buyer_id FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO shipment_tracking_events (id,merchant_id,order_id,shipment_id,event_key,event_kind,event_source,message,verified_at) VALUES (901,901,901,901,'ci-verified','transit','ci','CI verified event',UTC_TIMESTAMP()),(902,901,901,901,'ci-unverified','transit','ci','CI hidden event',NULL)");
+$pdo->exec("INSERT INTO order_refund_requests (id,merchant_id,order_id,buyer_id,request_key,request_kind,requested_amount,currency_code,state,submitted_at) SELECT 901,901,901,buyer_id,'ci-refund','refund',12.50,'CNY','submitted',UTC_TIMESTAMP() FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO order_refund_requests (id,merchant_id,order_id,buyer_id,request_key,request_kind,requested_amount,currency_code) SELECT 902,901,901,buyer_id,'ci-refund-draft','refund',10.00,'CNY' FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO refund_request_events (merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,to_state) SELECT 901,901,901,buyer_id,'ci-submitted','submit','submitted' FROM orders WHERE id=901");
