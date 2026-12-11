@@ -151,6 +151,36 @@ final class ConsumerProfileController
         }
     }
 
+    /** Submitted applications only; no documents, contact PII, internal review notes or role assignment. */
+    public static function onboarding(Request $request): Response
+    {
+        $p=$request->get(false);
+        if (array_diff(array_keys($p),['page','page_size','sort','date_from','date_to'])!==[] || trim((string)$request->getContent())!=='') return self::error('INVALID_REQUEST',422);
+        $page=self::number($p['page']??'1',1000000);
+        $size=self::number($p['page_size']??'20',100);
+        $sort=$p['sort']??'newest';$from=$p['date_from']??null;$to=$p['date_to']??null;
+        if ($page===null||$size===null||!in_array($sort,['newest','oldest'],true)||($from!==null&&!self::date($from))||($to!==null&&!self::date($to))||($from!==null&&$to!==null&&$from>$to)) return self::error('INVALID_REQUEST',422);
+        $ctx=ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) return $ctx;
+        $db=$ctx['db'];
+        try {
+            $db->beginTransaction();
+            $scope=' FROM merchant_onboarding_requests WHERE applicant_user_id=CAST(? AS UNSIGNED) AND submitted_at IS NOT NULL AND review_status<>?';
+            $args=[$ctx['session']['user_id'],'draft'];
+            if ($from!==null) {$scope.=' AND submitted_at>=?';$args[]=$from.' 00:00:00';}
+            if ($to!==null) {$scope.=' AND submitted_at<=?';$args[]=$to.' 23:59:59';}
+            $q=$db->prepare('SELECT COUNT(*)'.$scope);$q->execute($args);$total=(string)$q->fetchColumn();
+            $dir=$sort==='oldest'?'ASC':'DESC';
+            $q=$db->prepare('SELECT CAST(id AS CHAR) AS id,legal_name,merchant_kind,review_status,submitted_at,reviewed_at'.$scope.' ORDER BY submitted_at '.$dir.',id '.$dir.' LIMIT '.$size.' OFFSET '.(($page-1)*$size));
+            $q->execute($args);$items=$q->fetchAll(\PDO::FETCH_ASSOC);
+            $db->commit();
+            return self::reply(['data'=>['items'=>$items,'total'=>$total,'page'=>$page,'page_size'=>$size]]);
+        } catch (\Throwable) {
+            if ($db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     private static function id(mixed $v): bool
     {
         return is_string($v) && preg_match('/^[1-9][0-9]{0,19}$/D', $v)

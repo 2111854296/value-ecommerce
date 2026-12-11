@@ -299,6 +299,21 @@ for part, fields in (("logistics", {"quantity":"1"}), ("after-sales", {"requeste
     assert expect(line_path+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
     expect(line_path+"?page=0", 422, "INVALID_REQUEST", token=owner_token)
     expect(line_path+"?buyer_id=1", 422, "INVALID_REQUEST", token=owner_token)
+onboard = "/api/app/v1/merchant-onboarding/me"
+expect(onboard, 401, "UNAUTHENTICATED")
+ob = expect(onboard+"?page_size=1", 200, token=owner_token)["data"]
+assert ob["total"] == "2" and ob["items"][0]["legal_name"] == "CI Applicant A2"
+assert set(ob["items"][0]) == {"id","legal_name","merchant_kind","review_status","submitted_at","reviewed_at"}
+assert ob["items"][0]["review_status"] == "approved"
+assert expect(onboard+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"][0]["legal_name"] == "CI Applicant A"
+assert expect(onboard+"?page=3&page_size=1", 200, token=owner_token)["data"]["items"] == []
+assert expect(onboard+"?sort=oldest", 200, token=owner_token)["data"]["items"][0]["legal_name"] == "CI Applicant A"
+assert expect(onboard+"?date_from=2026-01-02&date_to=2026-01-02", 200, token=owner_token)["data"]["total"] == "1"
+ob2=expect(onboard, 200, token=other_token)["data"]
+assert ob2["total"] == "1" and ob2["items"][0]["legal_name"] == "CI Applicant B"
+assert expect(onboard, 200, token=token_a)["data"]["total"] == "0"
+for bad in ("page=0","page_size=101","sort=bad","date_from=2026-02-30","date_from=2026-02-01&date_to=2026-01-01","applicant_user_id=901","merchant_id=901"):
+    expect(onboard+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)
