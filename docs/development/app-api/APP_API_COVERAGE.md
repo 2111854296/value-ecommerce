@@ -11,6 +11,9 @@
 - 本批新增 GET /orders/{id}/logistics/{shipment_id}/items、GET /orders/{id}/after-sales/{refund_id}/items，按017原始物流/退款子项及003订单商品快照读取，严格本人订单、商家、已发货/已提交父记录，真实分页、日期及稳定排序；不暴露草稿，不重算金额，不宣称退款到账。新增18项计数HTTP断言及OpenAPI，CI待验。
 - 下一批独立可核查016已提交本人商家入驻申请状态查询、017本人开票记录（正式状态边界待核查），以及已核验支付记录（支付渠道/核验规则待A）。商城公开契约issue #1、代金券正式实例、客服正式状态仍阻塞；不因阻塞停止其他独立接口。未修改A、B、前端及生产。
 
+## 2026-12-11 C03-2 订单状态历史
+- 后端 `2ce5b46` [Run 48752445494 / Job 149871319059](https://github.com/2111854296/value-ecommerce/actions/runs/48752445494/job/149871319059) 304项计数HTTP。
+- 前端订单详情已对接 `GET /orders/{id}/status-events`；证据 `.visual-evidence/c03-2-order-status-events/`。生产未发布。
 
 ## 2026-12-11 C03-2 本人订单状态历史候选
 - 最新实际受测 dca09cfe [Run 48751146118 / Job 149866926561](https://github.com/2111854296/value-ecommerce/actions/runs/48751146118/job/149866926561) 后端290项计数HTTP、OpenAPI及原有数据库不变量通过；C08-2已交付Cursor；前端独立Job失败。

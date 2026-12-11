@@ -72,6 +72,48 @@ test('orders client uses the authenticated consumer-only routes', async () => {
   assert.equal(lastRequest.url, '/api/app/v1/orders/70000000-0000-4000-8000-000000000001')
 })
 
+test('C03-2 order status-events client lists transitions without inventing outcomes', async () => {
+  storedToken = TOKEN
+  const orderId = '70000000-0000-4000-8000-000000000001'
+  setResponse(200, {
+    data: {
+      items: [{
+        from_status: 'draft',
+        to_status: 'reserved',
+        created_at: '2026-01-02 00:00:00',
+      }, {
+        from_status: null,
+        to_status: 'draft',
+        created_at: '2026-01-01 00:00:00',
+      }],
+      page: 1,
+      page_size: 20,
+      total: 2,
+    },
+  })
+  const list = await consumerApi.orders.statusEvents(orderId, {
+    page: 1,
+    page_size: 20,
+    sort: 'newest',
+  })
+  assert.equal(
+    lastRequest.url,
+    `/api/app/v1/orders/${orderId}/status-events?page=1&page_size=20&sort=newest`,
+  )
+  assert.equal(lastRequest.method, 'GET')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(list.total, 2)
+  assert.equal(list.items.length, 2)
+  assert.equal(list.items[0].to_status, 'reserved')
+  assert.equal(list.items[0].from_status, 'draft')
+  assert.equal(list.items[1].from_status, null)
+  assert.deepEqual(Object.keys(list.items[0]).sort(), [
+    'created_at',
+    'from_status',
+    'to_status',
+  ])
+})
+
 test('C04 order detail client paginates item snapshots without recalculating totals', async () => {
   storedToken = TOKEN
   const orderId = '70000000-0000-4000-8000-000000000001'

@@ -138,6 +138,10 @@ export const consumerApi = {
     detail: (id, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(id)}${queryString(params)}`,
     ),
+    /** C03-2：本人订单状态变更记录（仅 from/to/created_at；不推断支付/签收/退款） */
+    statusEvents: (id, params = {}) => consumerRequest(
+      `/orders/${encodeURIComponent(String(id))}/status-events${queryString(params)}`,
+    ),
     /** B9-05：本人订单发货记录（真实分页） */
     logistics: (id, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(String(id))}/logistics${queryString(params)}`,

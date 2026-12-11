@@ -334,11 +334,12 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
-            // B9-05 / B9-09 / C06-1 / C04：物流、售后、评价、订单详情商品明细分页走真实后端
+            // B9-05 / B9-09 / C06-1 / C04 / C03-2：物流、售后、评价、明细分页、状态历史走真实后端
             if (
               method === 'GET'
               && (
                 /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/status-events$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
@@ -1325,6 +1326,7 @@ export default defineConfig({
               const pathOnly = url.split('?')[0]
               const real = (
                 /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/status-events$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/events)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)

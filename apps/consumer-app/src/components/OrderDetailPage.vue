@@ -35,7 +35,57 @@
             </view>
           </view>
 
-          <view class="od-card od-card-lift">
+          <view class="od-card od-card-lift od-status-history">
+            <view class="od-shop">
+              <text class="od-shop-name">状态历史</text>
+            </view>
+            <text class="od-status-history-hint">
+              仅展示已落库的状态变更记录；不代表支付到账、物流签收或退款到账。
+            </text>
+            <view v-if="statusEventsLoading && !statusEvents.length" class="od-reviews-hint">
+              正在读取状态历史…
+            </view>
+            <view v-else-if="statusEventsError" class="od-reviews-hint">{{ statusEventsError }}</view>
+            <view v-else-if="!statusEvents.length" class="od-reviews-hint">
+              暂无状态变更记录
+            </view>
+            <view v-else class="od-timeline">
+              <view
+                v-for="(event, index) in statusEvents"
+                :key="statusEventKey(event, index)"
+                class="od-timeline-item"
+                :class="{ 'is-latest': index === 0 }"
+              >
+                <view class="od-timeline-node" aria-hidden="true" />
+                <view class="od-timeline-copy">
+                  <text class="od-timeline-title">{{ statusCodeLabel(event.to_status) }}</text>
+                  <text class="od-timeline-desc">
+                    {{ formatStatusTransition(event.from_status, event.to_status) }}
+                  </text>
+                  <text class="od-timeline-time">{{ event.created_at || '—' }}</text>
+                </view>
+              </view>
+            </view>
+            <view v-if="statusEventsLoading && statusEvents.length" class="od-items-hint">
+              正在加载更多…
+            </view>
+            <HomeButton
+              v-else-if="statusEventsHasMore"
+              class="od-load-more"
+              :disabled="statusEventsLoading"
+              @click="loadMoreStatusEvents"
+            >
+              加载更多状态
+            </HomeButton>
+            <view
+              v-else-if="statusEvents.length && statusEventsTotal > STATUS_EVENTS_PAGE_SIZE"
+              class="od-items-hint"
+            >
+              已加载全部状态记录
+            </view>
+          </view>
+
+          <view class="od-card">
             <HomeButton
               class="od-logistics"
               :class="{ 'is-disabled': !logisticsAvailable }"
@@ -219,10 +269,11 @@ import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
 
 /**
- * 订单详情：C04 商品明细真实分页（items_page / items_total / items_truncated）。
- * 订单金额仅展示后端 total_amount 字符串，不按当前页明细重算。
+ * 订单详情：C04 商品明细分页；C03-2 状态历史分页。
+ * 金额仅展示后端 total_amount；状态历史不推断支付/签收/退款。
  */
 const PAGE_SIZE = 20
+const STATUS_EVENTS_PAGE_SIZE = 20
 const orderId = ref('')
 const loading = ref(false)
 const loadingMore = ref(false)
@@ -237,7 +288,13 @@ const itemsTruncated = ref(false)
 const ownReviews = ref([])
 const reviewsLoading = ref(false)
 const reviewsError = ref('')
+const statusEvents = ref([])
+const statusEventsLoading = ref(false)
+const statusEventsError = ref('')
+const statusEventsPage = ref(1)
+const statusEventsTotal = ref(0)
 let requestSeq = 0
+let statusEventsSeq = 0
 
 const footerActions = computed(() => (Array.isArray(record.value?.actions) ? record.value.actions : []))
 const storeName = computed(() => record.value?.store_name || record.value?.merchant_name || '店铺')
@@ -247,6 +304,9 @@ const hasMoreItems = computed(() => {
   if (itemsTruncated.value) return true
   return itemsPage.value * PAGE_SIZE < itemsTotal.value
 })
+const statusEventsHasMore = computed(() => (
+  statusEventsPage.value * STATUS_EVENTS_PAGE_SIZE < statusEventsTotal.value
+))
 /** 金额：优先服务端字符串 total_amount，禁止用当前页 items 重算 */
 const orderAmountLabel = computed(() => {
   if (record.value?.display_total) return String(record.value.display_total)
@@ -379,6 +439,41 @@ function syncDebug() {
     itemsTruncated: itemsTruncated.value,
     totalAmount: record.value?.total_amount || null,
     hasMore: hasMoreItems.value,
+    statusEvents: statusEvents.value.length,
+    statusEventsTotal: statusEventsTotal.value,
+    statusEventsPage: statusEventsPage.value,
+    statusEventsError: statusEventsError.value || null,
+  }
+}
+
+/** 仅展示服务端状态码原文，不编造支付/签收/退款结论 */
+function statusCodeLabel(code) {
+  const raw = code == null || code === '' ? '' : String(code)
+  return raw || '—'
+}
+
+function formatStatusTransition(fromStatus, toStatus) {
+  const to = statusCodeLabel(toStatus)
+  if (fromStatus == null || fromStatus === '') return `变更为 ${to}`
+  return `${statusCodeLabel(fromStatus)} → ${to}`
+}
+
+function statusEventKey(event, index) {
+  return [
+    event?.from_status || '',
+    event?.to_status || '',
+    event?.created_at || '',
+    String(index),
+  ].join('|')
+}
+
+function normalizeStatusEvent(row) {
+  const to = row?.to_status == null ? '' : String(row.to_status)
+  if (!to) return null
+  return {
+    from_status: row?.from_status == null || row.from_status === '' ? null : String(row.from_status),
+    to_status: to,
+    created_at: row?.created_at == null ? '' : String(row.created_at),
   }
 }
 
@@ -430,12 +525,71 @@ async function loadOwnReviews(publicId) {
   }
 }
 
+async function fetchStatusEvents(nextPage, { append = false } = {}) {
+  const id = orderId.value
+  if (!id) {
+    statusEvents.value = []
+    statusEventsTotal.value = 0
+    statusEventsError.value = ''
+    return
+  }
+  const seq = ++statusEventsSeq
+  statusEventsLoading.value = true
+  if (!append) statusEventsError.value = ''
+  try {
+    const data = await consumerApi.orders.statusEvents(id, {
+      page: nextPage,
+      page_size: STATUS_EVENTS_PAGE_SIZE,
+      sort: 'newest',
+    })
+    if (seq !== statusEventsSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('状态历史响应格式无法识别。')
+    const list = data.items.map(normalizeStatusEvent).filter(Boolean)
+    statusEvents.value = append ? statusEvents.value.concat(list) : list
+    statusEventsPage.value = Number(data.page) || nextPage
+    statusEventsTotal.value = Number.isFinite(Number(data.total))
+      ? Number(data.total)
+      : statusEvents.value.length
+    syncDebug()
+  } catch (err) {
+    if (seq !== statusEventsSeq) return
+    if (!append) {
+      statusEvents.value = []
+      statusEventsTotal.value = 0
+      if (err?.status === 404) {
+        statusEventsError.value = '状态历史接口尚未开放或订单不可访问。'
+      } else if (err?.status === 401) {
+        statusEventsError.value = err?.message || '登录状态已失效，请重新登录。'
+      } else if (err?.status === 422) {
+        statusEventsError.value = err?.message || '请求参数不正确。'
+      } else if (err?.status === 503) {
+        statusEventsError.value = err?.message || '状态历史服务暂不可用。'
+      } else {
+        statusEventsError.value = err?.message || '暂时无法读取状态历史。'
+      }
+    } else {
+      toast(err?.message || '加载更多状态失败')
+    }
+    syncDebug()
+  } finally {
+    if (seq === statusEventsSeq) statusEventsLoading.value = false
+  }
+}
+
+function loadMoreStatusEvents() {
+  if (!statusEventsHasMore.value || statusEventsLoading.value) return
+  fetchStatusEvents(statusEventsPage.value + 1, { append: true })
+}
+
 async function fetchDetailPage(nextPage, { append = false } = {}) {
   if (!orderId.value) {
     record.value = null
     items.value = []
     error.value = { title: '订单编号无效。', description: '', retryable: false }
     ownReviews.value = []
+    statusEvents.value = []
+    statusEventsTotal.value = 0
+    statusEventsError.value = ''
     return
   }
 
@@ -477,7 +631,10 @@ async function fetchDetailPage(nextPage, { append = false } = {}) {
         : pageItems.length
       itemsTruncated.value = Boolean(data.record.items_truncated)
       previewNote.value = data.preview ? (data.note || '') : ''
-      await loadOwnReviews(data.record.public_id || orderId.value)
+      await Promise.all([
+        loadOwnReviews(data.record.public_id || orderId.value),
+        fetchStatusEvents(1, { append: false }),
+      ])
     }
     syncDebug()
   } catch (err) {
@@ -488,6 +645,9 @@ async function fetchDetailPage(nextPage, { append = false } = {}) {
       itemsTotal.value = 0
       itemsTruncated.value = false
       ownReviews.value = []
+      statusEvents.value = []
+      statusEventsTotal.value = 0
+      statusEventsError.value = ''
       error.value = mapApiError(err)
     } else {
       toast(mapApiError(err).description || '加载更多失败')

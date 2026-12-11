@@ -1,5 +1,30 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C03-2 订单状态历史（订单详情）
+
+分支 `dev/c-app-api`。对接后端 Commit `2ce5b4676bc2d7ff5315f2a1e23a82e923b08fcb`（CI Job 149871319059，304 项计数 HTTP）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /orders/{id}/status-events` | 订单详情「状态历史」 | 真实分页；仅 `from_status`/`to_status`/`created_at`；默认 `sort=newest`；不推断支付/签收/退款 |
+
+不重复改订单列表/详情查询。生产未确认。证据：`.visual-evidence/c03-2-order-status-events/`。
+
+### 页面验收（UI Skill 1.1.0）
+| ID | 结果 | 说明 |
+|---|---|---|
+| UI-01 | PASS | 保留订单详情红头与卡片结构，仅增状态历史区 |
+| UI-02 | PASS | 复用 `od-*`；时间轴对齐售后进度样式 |
+| UI-03 | N/A | 无新增媒资 |
+| UI-04 | PASS | 加载更多触控高度保留 |
+| UI-05 | NOT TESTED | 系统大字未本批测 |
+| UI-06 | PASS | 二级页无 TabBar |
+| UI-07 | PASS | 空/加载/401/404/422/503 |
+| UI-08 | PASS | 状态码原文展示；不伪造到账结论 |
+| UI-09 | PARTIAL | 本地 `consumer-api` 19 通过含 C03-2；CI 待本提交 |
+| UI-10 | PENDING | 截图见 `.visual-evidence/c03-2-order-status-events/`；人工对照待完成 |
+| UI-11 | NOT TESTED | 真机未测 |
+
 ## 2026-12-11 C08-2 账户安全记录（B15-05）
 
 分支 `dev/c-app-api`。对接后端 Commit `165a1cce03d24f66b24f3865c6e1c4a00b81d2f6`（CI Job 149859970943，290 项计数 HTTP）：

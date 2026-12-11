@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "base": "http://localhost:5179",
+  "backend_commit": "2ce5b4676bc2d7ff5315f2a1e23a82e923b08fcb",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48752445494/job/149871319059",
+  "notes": [
+    "Local H5 evidence without production API claim.",
+    "Without API, order detail fatal error hides status-history section; source wiring verified.",
+    "No invented payment/delivery/refund settlement claims."
+  ],
+  "sourceWired": true,
+  "checks": {
+    "body": "订单详情\n订单不存在或无权查看\n消费者服务尚未部署该接口。",
+    "hasStatusHistory": false,
+    "inventsSettlement": false,
+    "tabVisible": false,
+    "debug": null
+  }
+}
