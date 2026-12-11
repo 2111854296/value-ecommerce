@@ -732,3 +732,7 @@ MW-002B 实际受测 `cfaab10f6cf41d0c19186f1a995acb3f6bb29ffd`，[Foundation 47
 
 ## 2026-12-11 A-MSG-01 已验 / A-MSG-02A 已提交待CI
 实际受测6c9623681d96d64bb8cbba445ced3bf386beb844，[Foundation 48708543108](https://github.com/2111854296/value-ecommerce/actions/runs/48708543108) 9成功1条件跳过；数据库149725758569真实6表29列9FK、143旧表不变、11项拒绝、隔离与回滚通过；浏览器V2 149725758497真实143+68 Chromium。新增内部AppMessagingService：调用方必须从已验证消费者会话取得actor，事务内复核活动用户；本人通知分页/详情/未读筛选/幂等已读、成员会话列表/未读数、历史公开ID游标及本人已读回执；按加入时间排除历史、本人发送不计未读、无内部ID或其他用户回执。采用保守工程默认（加入前历史不可见、本人消息不可标已读、会话按创建ID倒序）；待用户确认的发送资格、会话创建、群聊、发布权限、保留/删除、管理员私信读取均不开放。新增真实PDO/MySQL服务测试并在现有V2 028之后追加029执行，测试合成数据回滚；未增加HTTP路由、未完成真实消费者鉴权联调、并发专项或部署，C07尚不能解除。下一步CI成功后补组合迁移与并发/安全契约，向C交接。仅A分支。
+
+
+## 2026-12-11 A-MSG-02A-FIX1（待重测）
+实际受测e8824b057c274435901b6f4dfe6b347fe24f0353，[Foundation 48709505084](https://github.com/2111854296/value-ecommerce/actions/runs/48709505084) completed/failure，8成功1失败1条件跳过。backend-api-v2 Job149728942404，2026-12-11T03:57:25Z：MySQL 5.7 SQLSTATE[42S22] 1054 Unknown column 'p.user_id' in 'on clause'，AppMessagingService.php:19，测试app_messaging_service.php:44 conversations。根因是相关子查询 JOIN ON 引用外层p别名，MySQL 5.7不可见。修复为绑定已认证actor作为内层回执user_id，同时外层成员WHERE继续绑定同一actor；保留加入时间、发送者排除、成员授权与公开字段。新增A、C会话未读和隔离断言，不降低原测试。029迁移及其他回归仍通过。新CI待验证，不开放路由/发送、不部署、不改B/C；C07仍待服务验收与契约交接，成功后再推进。

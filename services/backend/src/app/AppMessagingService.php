@@ -69,8 +69,8 @@ final class AppMessagingService
         self::actor($db,$actor);$limit=self::page($page,$size);
         $from=' FROM app_private_members p JOIN app_private_conversations c ON c.id=p.conversation_id WHERE p.user_id=?';
         $total=(string)self::q($db,'SELECT COUNT(*)'.$from,[$actor])->fetchColumn();
-        $sql='SELECT c.public_id,c.created_at,p.joined_at,CAST((SELECT COUNT(*) FROM app_private_messages m LEFT JOIN app_private_message_receipts r ON r.conversation_id=m.conversation_id AND r.message_id=m.id AND r.user_id=p.user_id WHERE m.conversation_id=c.id AND m.created_at>=p.joined_at AND m.sender_user_id<>p.user_id AND r.message_id IS NULL) AS CHAR) AS unread_count'.$from.' ORDER BY c.id DESC'.$limit;
-        return ['items'=>self::q($db,$sql,[$actor])->fetchAll(PDO::FETCH_ASSOC),'total'=>$total,'page'=>$page,'page_size'=>$size];
+        $sql='SELECT c.public_id,c.created_at,p.joined_at,CAST((SELECT COUNT(*) FROM app_private_messages m LEFT JOIN app_private_message_receipts r ON r.conversation_id=m.conversation_id AND r.message_id=m.id AND r.user_id=? WHERE m.conversation_id=c.id AND m.created_at>=p.joined_at AND m.sender_user_id<>p.user_id AND r.message_id IS NULL) AS CHAR) AS unread_count'.$from.' ORDER BY c.id DESC'.$limit;
+        return ['items'=>self::q($db,$sql,[$actor,$actor])->fetchAll(PDO::FETCH_ASSOC),'total'=>$total,'page'=>$page,'page_size'=>$size];
     }
     public static function history(PDO $db,string $actor,string $conversation,?string $before=null,int $size=20): array
     {

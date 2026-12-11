@@ -41,6 +41,10 @@ try {
     $read=Msg::readNotification($db,$a,'service-notice-a');
     check($read['read_at']!==null&&Msg::readNotification($db,$a,'service-notice-a')===$read,'notice idempotent');
     check(Msg::unread($db,$a)['notifications']==='0'&&Msg::unread($db,$b)['notifications']==='1','notice isolation');
+    $convA=Msg::conversations($db,$a);
+    check($convA['total']==='1'&&$convA['items'][0]['public_id']==='service-conv-a'&&$convA['items'][0]['unread_count']==='1','A conversation unread scoped to A receipt');
+    $convC=Msg::conversations($db,$c);
+    check($convC['total']==='1'&&$convC['items'][0]['public_id']==='service-conv-b'&&$convC['items'][0]['unread_count']==='0','C conversation scope and own-message exclusion');
     $conv=Msg::conversations($db,$b);
     check($conv['total']==='1'&&$conv['items'][0]['public_id']==='service-conv-a'&&$conv['items'][0]['unread_count']==='1','conversation scope/count');
     reject(fn()=>Msg::history($db,$c,'service-conv-a'),'NOT_FOUND');
