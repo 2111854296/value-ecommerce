@@ -868,3 +868,7 @@ MW-CATALOG-02 实际受测 `737ede27fed9fd70b77e67e37c73ef0f66aca66a`，[Foundat
 
 ## AD-UI-00 后台全面升级 / AD-UI-01 接续（2026-12-07）
 用户确认按 CRMEB V6 交互参考全面优化平台后台，完整要求、AD-UI-00～09 任务及门禁见仓库 docs/development/admin-console/ADMIN_UI_UPGRADE.md。先统一公共布局、导航及组件，再商品六区独立编辑/SKU、富文本及其余菜单；保留深蓝品牌、React/AntD、ThinkPHP 8.1、MySQL 5.7、真实 API 及既有权限/业务门禁。上次实际部署 Run 47669222662、package 146144187001、origin-update 146144262000 均成功，应用 b2f49c87a954f1aef3839c7adca1882ef022acf2，154表1491列305FK不变，无迁移。规范已归档 f29170a、AGENTS 已更新 49a4d8e；当前文档同步，不代表业务实现或视觉验收。AD-UI-01 待查实际源码和参考、制定公共组件及真实测试；CRMEB 登录后页面未核验。CI 通过后增量部署原测试服务器，不另建验收服务器、不重复迁移；只操作 A 线，APP 最后。截图留 Artifact，仅回传精简文字链接。
+
+
+## 2026-12-11 A-MSG-01 / C07依赖优先（待CI）
+用户确认A优先补消息基础能力，暂缓AD-UI-01后续。新增[消息模型与交接](docs/development/DB_APP_MESSAGING.md)、029六表及真实MySQL 5.7候选测试；旧019草稿不冒充正式消息。前置实际受测77b2abc8c3d501f431a5d037370f1cae2589b4e3，Foundation [47745540432](https://github.com/2111854296/value-ecommerce/actions/runs/47745540432) 9成功1条件跳过，backend-api-v2 146386365908日志已复核；Admin Preview 47745540447 2成功。新CI未验，不迁移原服务器、不改B/C、不开通私信或通知接口。下一步真实CI，成功后A-MSG-02公共服务及契约；C07仍阻塞，未确认发送资格/保留/管理员私信读取等保持关闭。
