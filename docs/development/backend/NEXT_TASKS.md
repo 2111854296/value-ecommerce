@@ -818,3 +818,6 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 
 ## 2026-12-11 A-CATALOG-01B（Issue #1，待CI）
 01A实际受测771cc18450ff45267fe2f08dd33a04733ff55b8e / Foundation 48765477611 9成功1条件跳过，backend-api-v2 Job149915965428 10:38:57Z 真实MySQL 28项通过。新增匿名候选GET /api/v1/public/catalog/products、/detail?id=、/cover?id=；VALUE_PUBLIC_CATALOG_ENABLED严格默认关闭，隔离CI才开启，旧库503、字面搜索分页、同一可售谓词、下架后详情及图片404；仅当前正式商品主图关联+同商家注册原始JPEG/PNG校验，拒绝历史demo、私有路径及直接对象键，不公开SKU/图库图片。列表与详情cover_url为空或同源注册关联路径（不保证文件可用，读取时校验原字节）；金额原始DECIMAL字符串、不声明币种或最终成交价，不开放交易。OpenAPI consumer-public-catalog.openapi.json；保守审核枚举仍待业务确认，公开生产启用、限流、性能、C实际路由映射与部署尚待；本批CI验证后交接C，分类店铺为下一优先，不改B/C或生产。
+
+## 2026-12-11 A-CATALOG-01B 已验 / A-CATALOG-02 公开目录候选（待CI）
+实际受测3f3cef2d5cd8e81011a6aa293262edf46d2c05e3，Foundation [48769700419](https://github.com/2111854296/value-ecommerce/actions/runs/48769700419) 9成功1条件跳过；backend-api Job149930374044 真实12项旧库HTTP，backend-api-v2 Job149930374451 11:06:09–11Z 真实MySQL28项、匿名HTTP关闭3/开启13/撤销3项通过。C可按此受测SHA隔离接入，生产仍关闭。02新增同一可售谓词的商家分类平铺、商家列表/详情、门店列表/详情、store_id商品筛选且价格限定该门店有效SKU，真实商品数量、分页、无敏感资料；只展示存在可售货品的目录实体，不承诺配送。暂不推断平台分类树层级/父类展示政策、不公开门店地址/图片/联系方式。新增匿名HTTP测试及OpenAPI，待CI，未部署，不改B/C。下一步CI成功后归档交付、购物车；失败修复。

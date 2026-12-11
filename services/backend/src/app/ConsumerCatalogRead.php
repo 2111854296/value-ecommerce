@@ -28,7 +28,7 @@ final class ConsumerCatalogRead
     public static function read(PDO $db,array $query,bool $detail=false): array
     {
         if(!$db->inTransaction())throw new \LogicException('Transaction required');
-        $allowed=$detail?['id']:['page','page_size','keyword','category_id','merchant_public_id'];
+        $allowed=$detail?['id']:['page','page_size','keyword','category_id','merchant_public_id','store_id'];
         if(array_diff(array_keys($query),$allowed)!==[])throw new InvalidArgumentException('INVALID_REQUEST');
         $from=self::FROM_SQL.' AND EXISTS (SELECT 1'.self::SKU_SQL.')';
         $fields="CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,CAST(c.id AS CHAR) AS category_id,c.name AS category_name,p.name,p.subtitle,p.summary,p.unit_name,p.published_at,(SELECT CASE WHEN a.object_key IS NOT NULL THEN CONCAT('/api/v1/public/catalog/cover?id=',CAST(p.id AS CHAR)) END FROM catalog_image_assets a WHERE a.merchant_id=p.merchant_id AND BINARY a.object_key=p.cover_key LIMIT 1) AS cover_url,CAST((SELECT MIN(s.price)".self::SKU_SQL.") AS CHAR) AS min_price,CAST((SELECT MAX(s.price)".self::SKU_SQL.") AS CHAR) AS max_price";
@@ -53,8 +53,18 @@ final class ConsumerCatalogRead
             if(!is_string($m)||!preg_match('/\A[A-Za-z0-9_-]{1,36}\z/D',$m))throw new InvalidArgumentException('INVALID_REQUEST');
             $from.=' AND BINARY m.public_id=?';$args[]=$m;
         }
+        if(array_key_exists('store_id',$query)){
+            $store=self::id($query['store_id']);
+            // Scope price range and eligibility to the selected store, not another store.
+            $skuSql=str_replace('AND st.status=1','AND st.id=CAST(? AS UNSIGNED) AND st.status=1',self::SKU_SQL);
+            $from=str_replace(' AND EXISTS (SELECT 1'.self::SKU_SQL.')',' AND EXISTS (SELECT 1'.$skuSql.')',$from);
+            // The eligibility placeholder precedes category/merchant/keyword filters.
+            array_unshift($args,$store);
+            $fields=str_replace(self::SKU_SQL,$skuSql,$fields);
+            $fieldArgs=[$store,$store];
+        }else $fieldArgs=[];
         $total=(string)self::q($db,'SELECT COUNT(*)'.$from,$args)->fetchColumn();
-        $items=self::q($db,'SELECT '.$fields.$from.' ORDER BY p.published_at DESC,p.id DESC LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args)->fetchAll(PDO::FETCH_ASSOC);
+        $items=self::q($db,'SELECT '.$fields.$from.' ORDER BY p.published_at DESC,p.id DESC LIMIT '.$size.' OFFSET '.(($page-1)*$size),[...$fieldArgs,...$args])->fetchAll(PDO::FETCH_ASSOC);
         return ['items'=>$items,'total'=>$total,'page'=>$page,'page_size'=>$size];
     }
 
@@ -68,5 +78,43 @@ final class ConsumerCatalogRead
         if(!$row||!is_string($row['cover_key'])||!preg_match('/\Acatalog-images\/[0-9a-f]{32}\.(?:jpg|png)\z/D',$row['cover_key']))throw new DomainException('NOT_FOUND');
         $asset=CatalogImageUpload::registered($db,$row['owner'],$row['cover_key']);
         return ['mime_type'=>$asset['mime_type'],'bytes'=>CatalogImageUpload::checkedBytes($asset)];
+    }
+
+    /** Public directory projections use precisely the existing eligible product set. */
+    public static function directory(PDO $db,array $query,string $action): array
+    {
+        if(!$db->inTransaction())throw new \LogicException('Transaction required');
+        $detail=in_array($action,['merchant-detail','store-detail'],true);
+        $allowed=$detail?($action==='merchant-detail'?['merchant_public_id']:['id']):['page','page_size','merchant_public_id'];
+        if(array_diff(array_keys($query),$allowed)!==[])throw new InvalidArgumentException('INVALID_REQUEST');
+        $from=self::FROM_SQL.' AND EXISTS (SELECT 1'.self::SKU_SQL.')';
+        $args=[];
+        if(array_key_exists('merchant_public_id',$query)||$action==='merchant-detail'){
+            $m=$query['merchant_public_id']??null;
+            if(!is_string($m)||!preg_match('/\A[A-Za-z0-9_-]{1,36}\z/D',$m))throw new InvalidArgumentException('INVALID_REQUEST');
+            $from.=' AND BINARY m.public_id=?';$args[]=$m;
+        }
+        if($action==='categories'){
+            // Only categories containing eligible goods. Parent trees need a separate hierarchy contract.
+            $select="CAST(c.id AS CHAR) AS id,c.name,m.public_id AS merchant_public_id,CAST(COUNT(DISTINCT p.id) AS CHAR) AS product_count";
+            $group=' GROUP BY c.id,c.name,m.public_id ORDER BY c.id';
+        }elseif(in_array($action,['merchants','merchant-detail'],true)){
+            $select="m.public_id AS id,m.name,CAST(COUNT(DISTINCT p.id) AS CHAR) AS product_count";
+            $group=' GROUP BY m.id,m.public_id,m.name ORDER BY m.id';
+        }elseif(in_array($action,['stores','store-detail'],true)){
+            $from=str_replace(' WHERE p.status=1'," JOIN product_skus ds ON ds.merchant_id=p.merchant_id AND ds.product_id=p.id AND ds.sale_status=1 AND ds.archived_at IS NULL JOIN inventory di ON di.merchant_id=ds.merchant_id AND di.sku_id=ds.id AND di.quantity>di.reserved_quantity JOIN stores dt ON dt.merchant_id=di.merchant_id AND dt.id=di.store_id AND dt.status=1 AND dt.closed_at IS NULL WHERE p.status=1",$from);
+            if($action==='store-detail'){$from.=' AND dt.id=CAST(? AS UNSIGNED)';$args[]=self::id($query['id']??null);}
+            $select="CAST(dt.id AS CHAR) AS id,dt.name,m.public_id AS merchant_public_id,CAST(COUNT(DISTINCT p.id) AS CHAR) AS product_count";
+            $group=' GROUP BY dt.id,dt.name,m.public_id ORDER BY dt.id';
+        }else throw new InvalidArgumentException('INVALID_REQUEST');
+        if($detail){
+            $row=self::q($db,'SELECT '.$select.$from.$group,$args)->fetch(PDO::FETCH_ASSOC);
+            if(!$row)throw new DomainException('NOT_FOUND');
+            return $row;
+        }
+        $page=self::number($query['page']??'1',10000);$size=self::number($query['page_size']??'20',100);
+        $total=(string)self::q($db,'SELECT COUNT(*) FROM (SELECT '.$select.$from.$group.') directory_rows',$args)->fetchColumn();
+        $items=self::q($db,'SELECT '.$select.$from.$group.' LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args)->fetchAll(PDO::FETCH_ASSOC);
+        return ['items'=>$items,'total'=>$total,'page'=>$page,'page_size'=>$size];
     }
 }

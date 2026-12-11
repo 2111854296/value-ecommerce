@@ -391,7 +391,7 @@ final class AuthApi
         if(getenv('VALUE_PUBLIC_CATALOG_ENABLED')!=='1')return self::error('CAPABILITY_DISABLED',503);
         try{
             $db=self::db();$db->beginTransaction();
-            $data=$action==='cover'?ConsumerCatalogRead::cover($db,$request->get()):ConsumerCatalogRead::read($db,$request->get(),$action==='detail');
+            $data=match($action){'cover'=>ConsumerCatalogRead::cover($db,$request->get()),'list','detail'=>ConsumerCatalogRead::read($db,$request->get(),$action==='detail'),default=>ConsumerCatalogRead::directory($db,$request->get(),$action)};
             $db->commit();
             if($action!=='cover')return self::ok($data);
             return Response::create($data['bytes'],'html',200)->header([

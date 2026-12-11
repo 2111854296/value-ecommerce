@@ -359,6 +359,7 @@ fi
 
 # A-CATALOG-01B isolated HTTP, first verify default closed.
 python3 ../tests/consumer_catalog_http.py disabled
+python3 ../tests/consumer_directory_http.py disabled
 kill "$pid"
 wait "$pid" 2>/dev/null || true
 export VALUE_PUBLIC_CATALOG_ENABLED=1
@@ -384,8 +385,10 @@ SQL
   export VALUE_CI_PUBLIC_SHA="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT a.content_sha256 FROM catalog_image_assets a JOIN products p ON p.merchant_id=a.merchant_id AND BINARY p.cover_key=a.object_key WHERE p.id=$VALUE_CI_PUBLIC_PRODUCT")"
 fi
 python3 ../tests/consumer_catalog_http.py enabled
+python3 ../tests/consumer_directory_http.py enabled
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE products SET status=0 WHERE id=$VALUE_CI_PUBLIC_PRODUCT"
   python3 ../tests/consumer_catalog_http.py revoked
+  python3 ../tests/consumer_directory_http.py revoked
 fi
 unset VALUE_PUBLIC_CATALOG_ENABLED
