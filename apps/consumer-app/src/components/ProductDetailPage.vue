@@ -286,19 +286,21 @@ async function loadProduct() {
   }
   loading.value = true
   error.value = ''
-  // 客户演示：目录 API 未开放时直接用本地 fixture 出样式，不空页
+  // 客户看样式：有本地 fixture 立刻渲染，不堵在未部署的目录 API 上
   const demo = buildProductFixtureDetail(productId.value) || buildProductFixtureDetail('fixture-apple')
+  if (demo && applyProduct(demo)) {
+    loading.value = false
+    return
+  }
   try {
     const result = await consumerApi.products.detail(productId.value)
     const record = result?.record && typeof result.record === 'object' ? result.record : result
     if (!applyProduct(record)) throw new Error('商品详情响应格式待确认。')
-  } catch {
-    if (demo && applyProduct(demo)) {
-      /* 演示样例，非正式可售 */
-    } else {
-      product.value = null
-      error.value = '商品详情暂不可用。'
-    }
+  } catch (err) {
+    product.value = null
+    error.value = err?.status === 404
+      ? '商品不存在或目录接口尚未开放。'
+      : (err?.message || '商品详情服务暂不可用。')
   } finally {
     loading.value = false
   }
