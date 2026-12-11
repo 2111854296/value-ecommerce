@@ -64,6 +64,7 @@ import {
 } from './src/api/voucher-fixtures.js'
 import { buildOrderVoucherOptions } from './src/api/order-voucher-fixtures.js'
 import {
+  buildOrderFixtureDetail,
   buildOrderFixtureList,
   resetOrderFixtureState,
   runOrderFixtureAction,
@@ -105,12 +106,41 @@ import {
   buildLocalServiceDetail,
   buildRewardWatchRecords,
 } from './src/api/home-extension-fixtures.js'
+import {
+  buildDemoAddresses,
+  buildDemoAfterSalesDetail,
+  buildDemoAfterSalesEvents,
+  buildDemoAfterSalesItems,
+  buildDemoAfterSalesRecords,
+  buildDemoAuthMe,
+  buildDemoChatMessages,
+  buildDemoChatSessions,
+  buildDemoFavorites,
+  buildDemoLogisticsEvents,
+  buildDemoLogisticsItems,
+  buildDemoLogisticsShipments,
+  buildDemoMessageDetail,
+  buildDemoMessagesList,
+  buildDemoOnboardingMe,
+  buildDemoOrderReviews,
+  buildDemoOrderStatusEvents,
+  buildDemoProfile,
+  buildDemoReadAck,
+  buildDemoSecurityEvents,
+  buildDemoSessions,
+  buildDemoUnreadCount,
+} from './src/api/demo-api-preview-fixtures.js'
 
 const configuredBase = process.env.CONSUMER_H5_BASE || '/'
 const base = configuredBase.endsWith('/') ? configuredBase : `${configuredBase}/`
 
 if (!base.startsWith('/') || base.includes('..')) {
   throw new Error('CONSUMER_H5_BASE must be a safe absolute URL path')
+}
+
+/** 未配置真实后端时用本地预览数据，保证客户演示页可访问且有内容 */
+function hasRealConsumerApi() {
+  return String(process.env.CONSUMER_API_ORIGIN || '').trim().length > 0
 }
 
 async function readJsonBody(req) {
@@ -137,6 +167,42 @@ function consumerCatalogFixturePlugin() {
           const raw = req.url || ''
           const pathOnly = raw.split('?')[0]
           const method = req.method || 'GET'
+
+          // 演示登录：无真实后端时允许任意账号进入，便于客户浏览
+          if (pathOnly.startsWith('/api/app/v1/auth') && !hasRealConsumerApi()) {
+            if (method === 'POST' && pathOnly === '/api/app/v1/auth/login') {
+              sendJson(res, 200, {
+                data: {
+                  access_token: 'a'.repeat(64),
+                  token_type: 'Bearer',
+                  expires_in: 86400,
+                  preview: true,
+                  note: '本地演示会话，非正式登录。',
+                },
+              })
+              return
+            }
+            if (method === 'POST' && pathOnly === '/api/app/v1/auth/register') {
+              sendJson(res, 200, {
+                data: {
+                  access_token: 'a'.repeat(64),
+                  token_type: 'Bearer',
+                  expires_in: 86400,
+                  preview: true,
+                  note: '本地演示注册会话，非正式账号。',
+                },
+              })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/auth/me') {
+              sendJson(res, 200, { data: buildDemoAuthMe() })
+              return
+            }
+            if (method === 'POST' && pathOnly === '/api/app/v1/auth/logout') {
+              sendJson(res, 200, { data: { ok: true, preview: true } })
+              return
+            }
+          }
 
           if (pathOnly.startsWith('/api/app/v1/cart')) {
             if (method === 'GET' && pathOnly === '/api/app/v1/cart') {
@@ -334,7 +400,7 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
-            // B9-05 / B9-09 / C06-1 / C04 / C03-2：物流、售后、评价、明细分页、状态历史走真实后端
+            // 订单详情 / 物流 / 售后子资源 / 评价 / 状态历史：有真实后端则 proxy，否则本地预览
             if (
               method === 'GET'
               && (
@@ -345,56 +411,172 @@ function consumerCatalogFixturePlugin() {
                 || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
               )
             ) {
+              if (hasRealConsumerApi()) {
+                next()
+                return
+              }
+              const orderDetailMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)$/)
+              if (orderDetailMatch) {
+                try {
+                  sendJson(res, 200, { data: buildOrderFixtureDetail(decodeURIComponent(orderDetailMatch[1])) })
+                } catch (error) {
+                  sendJson(res, Number(error?.status) || 404, {
+                    code: error?.code || 'NOT_FOUND',
+                    message: error?.message || 'NOT_FOUND',
+                  })
+                }
+                return
+              }
+              if (/\/status-events$/.test(pathOnly)) {
+                sendJson(res, 200, { data: buildDemoOrderStatusEvents() })
+                return
+              }
+              if (/\/reviews$/.test(pathOnly)) {
+                sendJson(res, 200, { data: buildDemoOrderReviews() })
+                return
+              }
+              const logisticsItems = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/logistics\/([^/]+)\/items$/)
+              if (logisticsItems) {
+                sendJson(res, 200, { data: buildDemoLogisticsItems() })
+                return
+              }
+              const logisticsEvents = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/logistics\/([^/]+)\/events$/)
+              if (logisticsEvents) {
+                sendJson(res, 200, { data: buildDemoLogisticsEvents() })
+                return
+              }
+              const logisticsList = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/logistics$/)
+              if (logisticsList) {
+                sendJson(res, 200, { data: buildDemoLogisticsShipments(decodeURIComponent(logisticsList[1])) })
+                return
+              }
+              const afterItems = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/after-sales\/([^/]+)\/items$/)
+              if (afterItems) {
+                sendJson(res, 200, { data: buildDemoAfterSalesItems() })
+                return
+              }
+              const afterEvents = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/after-sales\/([^/]+)\/events$/)
+              if (afterEvents) {
+                sendJson(res, 200, { data: buildDemoAfterSalesEvents() })
+                return
+              }
+              const afterDetail = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/after-sales\/([^/]+)$/)
+              if (afterDetail) {
+                sendJson(res, 200, {
+                  data: buildDemoAfterSalesDetail(
+                    decodeURIComponent(afterDetail[1]),
+                    decodeURIComponent(afterDetail[2]),
+                  ),
+                })
+                return
+              }
               next()
               return
             }
+          }
 
-            // C05-1：本人资料 GET/PATCH 走真实后端
-            if (
-              pathOnly === '/api/app/v1/profile'
-              && (method === 'GET' || method === 'PATCH')
-            ) {
+          // C05-1：本人资料（勿放在 orders 分支内）
+          if (
+            pathOnly === '/api/app/v1/profile'
+            && (method === 'GET' || method === 'PATCH')
+          ) {
+            if (hasRealConsumerApi()) {
               next()
               return
             }
-
-            // C05-1 / B10-01：商品收藏引用列表与幂等移除走真实后端
-            if (
-              (method === 'GET' && pathOnly === '/api/app/v1/favorites')
-              || (method === 'DELETE' && /^\/api\/app\/v1\/favorites\/[^/]+\/[^/]+$/.test(pathOnly))
-            ) {
-              next()
+            if (method === 'GET') {
+              sendJson(res, 200, { data: buildDemoProfile() })
               return
             }
-
-            // C08-1/C08-2：本人会话与安全事件走真实后端（无设备/IP/虚构审计）
-            if (
-              method === 'GET'
-              && (
-                pathOnly === '/api/app/v1/account/sessions'
-                || pathOnly === '/api/app/v1/account/security-events'
-              )
-            ) {
-              next()
-              return
-            }
-
-            // C03：收货地址列表分页及既有 CRUD 走真实后端
-            if (
-              pathOnly === '/api/app/v1/addresses'
-              || /^\/api\/app\/v1\/addresses\/[^/]+(?:\/default)?$/.test(pathOnly)
-            ) {
-              next()
-              return
-            }
-
-            // C04：GET /orders/{id} 已在上方 next→proxy；不再回 fixture
-
-            next()
+            sendJson(res, 200, { data: { ...buildDemoProfile(), nickname: '演示用户' } })
             return
           }
 
-          // C07-1：消息/私信走真实后端（旧 /chat-sessions、fixture mark-read 废弃）
+          // C05-1 / B10-01：商品收藏
+          if (
+            (method === 'GET' && pathOnly === '/api/app/v1/favorites')
+            || (method === 'DELETE' && /^\/api\/app\/v1\/favorites\/[^/]+\/[^/]+$/.test(pathOnly))
+          ) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
+            if (method === 'GET') {
+              const url = new URL(raw, 'http://localhost')
+              sendJson(res, 200, {
+                data: buildDemoFavorites({
+                  page: Number(url.searchParams.get('page') || 1),
+                  pageSize: Number(url.searchParams.get('page_size') || 20),
+                }),
+              })
+              return
+            }
+            sendJson(res, 200, { data: { removed: true, preview: true } })
+            return
+          }
+
+          // C08-1/C08-2：会话与安全事件
+          if (
+            method === 'GET'
+            && (
+              pathOnly === '/api/app/v1/account/sessions'
+              || pathOnly === '/api/app/v1/account/security-events'
+            )
+          ) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
+            const url = new URL(raw, 'http://localhost')
+            const page = Number(url.searchParams.get('page') || 1)
+            const pageSize = Number(url.searchParams.get('page_size') || 20)
+            if (pathOnly.endsWith('/sessions')) {
+              sendJson(res, 200, { data: buildDemoSessions({ page, pageSize }) })
+              return
+            }
+            sendJson(res, 200, { data: buildDemoSecurityEvents({ page, pageSize }) })
+            return
+          }
+
+          // C03：收货地址
+          if (
+            pathOnly === '/api/app/v1/addresses'
+            || /^\/api\/app\/v1\/addresses\/[^/]+(?:\/default)?$/.test(pathOnly)
+          ) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/addresses') {
+              const url = new URL(raw, 'http://localhost')
+              sendJson(res, 200, {
+                data: buildDemoAddresses({
+                  page: Number(url.searchParams.get('page') || 1),
+                  pageSize: Number(url.searchParams.get('page_size') || 100),
+                }),
+              })
+              return
+            }
+            if (method === 'POST' && pathOnly === '/api/app/v1/addresses') {
+              sendJson(res, 201, {
+                data: {
+                  record: {
+                    ...buildDemoAddresses().items[0],
+                    id: '9099',
+                    is_default: false,
+                  },
+                  preview: true,
+                },
+              })
+              return
+            }
+            sendJson(res, 200, {
+              data: { record: buildDemoAddresses().items[0], preview: true },
+            })
+            return
+          }
+
+          // C07-1：消息/私信 — 有真实后端则 proxy，否则本地预览
           if (
             pathOnly === '/api/app/v1/messages'
             || pathOnly === '/api/app/v1/messages/unread-count'
@@ -404,11 +586,73 @@ function consumerCatalogFixturePlugin() {
             || /^\/api\/app\/v1\/chat\/sessions\/[^/]+\/messages(?:\/[^/]+\/read)?$/.test(pathOnly)
             || /^\/api\/app\/v1\/chat\/sessions\/[^/]+\/read-all$/.test(pathOnly)
           ) {
-            next()
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
+            const url = new URL(raw, 'http://localhost')
+            if (method === 'GET' && pathOnly === '/api/app/v1/messages') {
+              sendJson(res, 200, {
+                data: buildDemoMessagesList({
+                  page: Number(url.searchParams.get('page') || 1),
+                  pageSize: Number(url.searchParams.get('page_size') || 20),
+                  unreadOnly: url.searchParams.get('unread_only') === '1',
+                }),
+              })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/messages/unread-count') {
+              sendJson(res, 200, { data: buildDemoUnreadCount() })
+              return
+            }
+            if (method === 'PATCH' && pathOnly === '/api/app/v1/messages/read-all') {
+              sendJson(res, 200, { data: buildDemoReadAck() })
+              return
+            }
+            const msgRead = pathOnly.match(/^\/api\/app\/v1\/messages\/([^/]+)\/read$/)
+            if (method === 'PATCH' && msgRead) {
+              const detail = buildDemoMessageDetail(decodeURIComponent(msgRead[1]))
+              sendJson(res, 200, {
+                data: {
+                  ...detail,
+                  read_at: detail.read_at || new Date().toISOString(),
+                },
+              })
+              return
+            }
+            const msgDetail = pathOnly.match(/^\/api\/app\/v1\/messages\/([^/]+)$/)
+            if (method === 'GET' && msgDetail) {
+              sendJson(res, 200, { data: buildDemoMessageDetail(decodeURIComponent(msgDetail[1])) })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/chat/sessions') {
+              sendJson(res, 200, {
+                data: buildDemoChatSessions({
+                  page: Number(url.searchParams.get('page') || 1),
+                  pageSize: Number(url.searchParams.get('page_size') || 20),
+                }),
+              })
+              return
+            }
+            const chatMsgs = pathOnly.match(/^\/api\/app\/v1\/chat\/sessions\/([^/]+)\/messages$/)
+            if (method === 'GET' && chatMsgs) {
+              sendJson(res, 200, {
+                data: buildDemoChatMessages(decodeURIComponent(chatMsgs[1]), {
+                  before: url.searchParams.get('before') || '',
+                  limit: Number(url.searchParams.get('limit') || 20),
+                }),
+              })
+              return
+            }
+            if (method === 'PATCH' && /\/read(?:-all)?$/.test(pathOnly)) {
+              sendJson(res, 200, { data: buildDemoReadAck() })
+              return
+            }
+            sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
             return
           }
 
-          if (pathOnly.startsWith('/api/app/v1/chat-sessions') || pathOnly.startsWith('/api/app/v1/messages')) {
+          if (pathOnly.startsWith('/api/app/v1/chat-sessions')) {
             sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
             return
           }
@@ -825,10 +1069,20 @@ function consumerCatalogFixturePlugin() {
             return
           }
 
-          // C05-1 / B10-01：/favorites 已在上方 next→proxy；旧 fixture /favorites/remove 不再拦截
-          // B9-08：售后记录列表走真实后端（next → proxy），禁用旧 progress fixture
+          // B9-08：售后记录列表 — 有真实后端则 proxy，否则本地预览
           if (pathOnly === '/api/app/v1/after-sales-records' && method === 'GET') {
-            next()
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
+            const url = new URL(raw, 'http://localhost')
+            sendJson(res, 200, {
+              data: buildDemoAfterSalesRecords({
+                page: Number(url.searchParams.get('page') || 1),
+                pageSize: Number(url.searchParams.get('page_size') || 20),
+                state: url.searchParams.get('state') || '',
+              }),
+            })
             return
           }
 
@@ -883,10 +1137,9 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/contribution')) {
-            // C09-1：配置了真实后端时 account/entries/rules 走 proxy；无后端时保留 UI fixture 供客户浏览
-            const contributionOrigin = String(process.env.CONSUMER_API_ORIGIN || '').trim()
+            // C09-1：有真实后端则 proxy；无后端保留 UI fixture
             if (
-              contributionOrigin
+              hasRealConsumerApi()
               && method === 'GET'
               && (
                 pathOnly === '/api/app/v1/contribution/account'
@@ -1210,9 +1463,19 @@ function consumerCatalogFixturePlugin() {
             }
           }
 
-          // C20-1：本人入驻申请列表走真实后端
+          // C20-1：本人入驻申请列表 — 有真实后端则 proxy，否则本地预览
           if (method === 'GET' && pathOnly === '/api/app/v1/merchant-onboarding/me') {
-            next()
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
+            const url = new URL(raw, 'http://localhost')
+            sendJson(res, 200, {
+              data: buildDemoOnboardingMe({
+                page: Number(url.searchParams.get('page') || 1),
+                pageSize: Number(url.searchParams.get('page_size') || 20),
+              }),
+            })
             return
           }
 

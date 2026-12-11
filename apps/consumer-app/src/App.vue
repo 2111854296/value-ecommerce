@@ -1,7 +1,18 @@
 <script>
+import { getConsumerToken, setConsumerToken } from './api/client.js'
+
 export default {
   onLaunch() {
-    // B17 宿主挂在 AppPageLayout；此处仅占位生命周期，不伪造业务成功
+    // 本地演示：无会话时写入预览 token，便于地址/安全等页直接有数据（非正式登录）
+    try {
+      const host = typeof location !== 'undefined' ? String(location.hostname || '') : ''
+      const local = host === 'localhost' || host === '127.0.0.1' || host === '::1'
+      if (local && !getConsumerToken()) {
+        setConsumerToken('a'.repeat(64))
+      }
+    } catch {
+      /* ignore storage failures */
+    }
   },
 }
 </script>
