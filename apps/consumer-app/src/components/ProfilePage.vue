@@ -1,17 +1,15 @@
 <template>
-  <view class="pf-page">
-    <view class="pf-chrome">
-      <view class="pf-nav">
-        <HomeButton class="pf-nav-btn" aria-label="返回" @click="back">
-          <image class="pf-nav-icon" :src="assetUrl('static/profile/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="pf-nav-title">个人资料</text>
-        <view class="pf-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="pf-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="个人资料"
+        manual-back
+        :back-icon="assetUrl('static/profile/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view scroll-y class="pf-scroll" :show-scrollbar="false">
-      <view class="pf-body">
+    <view class="pf-body">
         <view class="pf-hero">
           <image
             class="pf-hero-bg"
@@ -64,14 +62,15 @@
           />
           <text class="pf-notice-text">{{ noticeText }}</text>
         </view>
-      </view>
-    </scroll-view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'

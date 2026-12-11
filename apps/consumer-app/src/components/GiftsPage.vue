@@ -1,13 +1,13 @@
 <template>
-  <view class="gf-page">
+  <AppPageLayout class="gf-page" :show-tab-bar="false">
+    <template #nav>
     <view class="gf-chrome">
-      <view class="gf-nav">
-        <HomeButton class="gf-nav-btn" aria-label="返回" @click="back">
-          <image class="gf-nav-icon" :src="assetUrl('static/gifts/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="gf-nav-title">礼包专区</text>
-        <view class="gf-nav-spacer" />
-      </view>
+      <AppNavBar
+        title="礼包专区"
+        manual-back
+        :back-icon="assetUrl('static/gifts/back.svg')"
+        @back="back"
+      />
 
       <view class="gf-banner">
         <view class="gf-wave" aria-hidden="true" />
@@ -23,9 +23,9 @@
         />
       </view>
     </view>
+    </template>
 
-    <scroll-view scroll-y class="gf-scroll" :show-scrollbar="false">
-      <view class="gf-body">
+    <view class="gf-body">
         <view class="gf-tabs">
           <HomeButton
             v-for="tab in tabs"
@@ -39,10 +39,11 @@
         </view>
 
         <view v-if="visibleGifts.length" class="gf-list">
-          <view
+          <HomeButton
             v-for="item in visibleGifts"
             :key="item.id"
             class="gf-card"
+            @click="openDetail(item)"
           >
             <view class="gf-picture">
               <image
@@ -55,20 +56,25 @@
               <text class="gf-title">{{ item.title }}</text>
               <text class="gf-subtitle">{{ item.subtitle }}</text>
             </view>
-          </view>
+          </HomeButton>
         </view>
         <view v-else class="gf-empty">当前分类暂无礼包</view>
 
         <HomeButton class="gf-claim" disabled aria-disabled="true">
           领取功能待接入
         </HomeButton>
-      </view>
-    </scroll-view>
-  </view>
+
+        <HomeButton class="gf-records" @click="openRecords">
+          我的礼包记录 ›
+        </HomeButton>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
@@ -76,7 +82,7 @@ import { openTabPage } from '../utils/tab.js'
 /**
  * B7-02 礼包专区：二级页，无底部 TabBar。
  * 设计稿为待接入预览；不自造礼包内容、领取条件、活动规则或奖励，不模拟领取成功。
- * 当前无已确认正式礼包接口，展示待配置占位并禁用领取。
+ * B16-06/07 接通详情与记录入口；领取保持禁用。
  */
 const tabs = [
   { id: 'all', label: '全部' },
@@ -86,14 +92,14 @@ const tabs = [
 /** 仅 UI 占位，非正式礼包目录 */
 const pendingGifts = [
   {
-    id: 'pending-1',
+    id: 'gift-pending-1',
     title: '礼包内容待配置',
     subtitle: '活动规则待确认',
     art: 'static/gifts/gift-cream.svg',
     category: 'all',
   },
   {
-    id: 'pending-2',
+    id: 'gift-pending-2',
     title: '礼包内容待配置',
     subtitle: '活动规则待确认',
     art: 'static/gifts/gift-red.svg',
@@ -108,6 +114,21 @@ const visibleGifts = computed(() => {
   // 「其他」尚无真实分类数据，不编造礼包
   return []
 })
+
+function openDetail(item) {
+  if (!item?.id) return
+  uni.navigateTo({
+    url: `/pages/gift-detail/index?id=${encodeURIComponent(item.id)}`,
+    fail: () => uni.showToast({ title: '礼包详情尚未接通', icon: 'none' }),
+  })
+}
+
+function openRecords() {
+  uni.navigateTo({
+    url: '/pages/gift-records/index',
+    fail: () => uni.showToast({ title: '礼包记录尚未接通', icon: 'none' }),
+  })
+}
 
 function back() {
   uni.navigateBack({ fail: () => openTabPage('/pages/home/index') })

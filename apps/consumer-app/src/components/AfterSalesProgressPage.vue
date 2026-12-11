@@ -1,43 +1,37 @@
 <template>
-  <view class="asp-page">
-    <view class="asp-chrome">
-      <view class="asp-nav">
-        <HomeButton class="asp-nav-btn" aria-label="返回" @click="backToRecords">
-          <image class="asp-nav-icon" :src="icon('back')" mode="aspectFit" />
-        </HomeButton>
-        <text class="asp-nav-title">售后进度</text>
-        <view class="asp-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="asp-page" :show-tab-bar="false" :footer-visible="true" @reach-bottom="loadMore">
+    <template #nav>
+      <AppNavBar
+        title="售后进度"
+        manual-back
+        :back-icon="icon('back')"
+        @back="backToRecords"
+      />
+    </template>
 
     <view class="asp-body">
-      <view v-if="loading" class="asp-boot">正在查询售后进度…</view>
+      <view v-if="bootLoading && !events.length && !fatalError" class="asp-boot">正在查询售后进度…</view>
 
-      <template v-else-if="isQueryFailed">
-        <view class="asp-card asp-state-card">
-          <view class="asp-state-icon-wrap">
-            <image class="asp-state-icon" :src="icon('alert')" mode="aspectFit" />
-          </view>
-          <text class="asp-state-title">{{ errorTitle }}</text>
-          <text class="asp-state-desc">{{ errorDesc }}</text>
-          <HomeButton
-            v-if="errorRetryable"
-            class="asp-retry"
-            @click="loadProgress"
-          >
-            重新查询
-          </HomeButton>
-        </view>
+      <template v-else-if="fatalError">
+        <AppGlobalState
+          embed
+          :kind="fatalError.kind || 'network'"
+          :title="fatalError.title"
+          :description="fatalError.description"
+          :primary-label="fatalError.retryable === false ? '返回上一页' : undefined"
+          :primary-action="fatalError.retryable === false ? 'back' : 'retry'"
+          @retry="reload"
+        />
       </template>
 
-      <template v-else-if="payload">
+      <template v-else>
         <view class="asp-card asp-status">
           <view class="asp-status-icon-wrap">
-            <image class="asp-status-icon" :src="icon(statusIcon)" mode="aspectFit" />
+            <image class="asp-status-icon" :src="icon('clock')" mode="aspectFit" />
           </view>
           <view class="asp-status-copy">
-            <text class="asp-status-title">{{ payload.status_label || '售后状态待确认' }}</text>
-            <text v-if="payload.status_desc" class="asp-status-desc">{{ payload.status_desc }}</text>
+            <text class="asp-status-title">{{ latestState || '售后进度' }}</text>
+            <text class="asp-status-desc">状态以服务端事件为准，不表示退款到账</text>
           </view>
         </view>
 
@@ -46,9 +40,9 @@
           <view class="asp-row">
             <text class="asp-row-key">售后单号</text>
             <view class="asp-ticket-wrap">
-              <text class="asp-row-value asp-ticket-no">{{ ticketNo || '暂无' }}</text>
+              <text class="asp-row-value asp-ticket-no">{{ refundId || '暂无' }}</text>
               <HomeButton
-                v-if="canCopyTicket"
+                v-if="refundId"
                 class="asp-copy"
                 aria-label="复制售后单号"
                 @click="copyTicket"
@@ -57,55 +51,13 @@
               </HomeButton>
             </view>
           </view>
-
-          <view class="asp-product">
-            <image
-              v-if="product?.cover_url"
-              class="asp-thumb"
-              :src="resolveMedia(product.cover_url)"
-              mode="aspectFill"
-            />
-            <view v-else class="asp-thumb-fallback">
-              <image class="asp-thumb-icon" :src="icon('package')" mode="aspectFit" />
-            </view>
-            <view class="asp-product-copy">
-              <text class="asp-product-name">{{ product?.name || '商品' }}</text>
-              <text v-if="product?.spec_label" class="asp-product-spec">{{ product.spec_label }}</text>
-            </view>
-          </view>
-        </view>
-
-        <view class="asp-card">
-          <text class="asp-heading">退款信息</text>
           <view class="asp-row">
-            <text class="asp-row-key">申请退款金额</text>
-            <text
-              class="asp-row-value asp-amount"
-              :class="{ 'is-pending': refund.applied.pending }"
-            >
-              {{ refund.applied.display }}
-            </text>
+            <text class="asp-row-key">订单编号</text>
+            <text class="asp-row-value">{{ orderId || '暂无' }}</text>
           </view>
-          <view class="asp-row">
-            <text class="asp-row-key">核准退款金额</text>
-            <text
-              class="asp-row-value asp-amount"
-              :class="{ 'is-pending': refund.approved.pending }"
-            >
-              {{ refund.approved.display }}
-            </text>
-          </view>
-          <view class="asp-row">
-            <text class="asp-row-key">实际退款金额</text>
-            <text
-              class="asp-row-value asp-amount"
-              :class="{
-                'is-pending': refund.received.pending,
-                'is-received': !refund.received.pending,
-              }"
-            >
-              {{ refund.received.display }}
-            </text>
+          <view v-if="hintState" class="asp-row">
+            <text class="asp-row-key">列表状态</text>
+            <text class="asp-row-value">{{ hintState }}</text>
           </view>
         </view>
 
@@ -114,105 +66,83 @@
           <view v-if="events.length" class="asp-timeline">
             <view
               v-for="(event, index) in events"
-              :key="event.id || index"
+              :key="String(event.id)"
               class="asp-event"
-              :class="{ 'is-latest': event.current || index === 0 }"
+              :class="{ 'is-latest': index === 0 }"
             >
               <view class="asp-node" />
-              <text class="asp-event-title">{{ event.title }}</text>
-              <text v-if="event.description" class="asp-event-desc">{{ event.description }}</text>
-              <text v-if="event.display_time || event.occurred_at" class="asp-event-time">
-                {{ event.display_time || event.occurred_at }}
+              <text class="asp-event-title">{{ event.event_kind || '状态变更' }}</text>
+              <text class="asp-event-desc">
+                {{ formatTransition(event.from_state, event.to_state) }}
               </text>
+              <text class="asp-event-time">{{ event.created_at || '' }}</text>
             </view>
           </view>
           <view v-else class="asp-empty-events">暂无处理记录</view>
+          <view v-if="loadingMore" class="asp-boot">加载更多…</view>
+          <AppPagination
+            v-if="showPager"
+            :page="page"
+            :page-size="pageSize"
+            :total="totalCount"
+            :has-more="hasMore"
+            :disabled="bootLoading || loadingMore"
+            @prev="goPrev"
+            @next="goNext"
+          />
         </view>
-
-        <text v-if="previewNote" class="asp-note">{{ previewNote }}</text>
       </template>
     </view>
 
-    <view class="asp-footer">
-      <HomeButton
-        class="asp-footer-btn"
-        :class="{ 'is-outline': isQueryFailed }"
-        @click="backToRecords"
-      >
-        返回售后记录
-      </HomeButton>
-    </view>
-  </view>
+    <template #footer>
+      <view class="asp-footer">
+        <HomeButton
+          class="asp-footer-btn"
+          :class="{ 'is-outline': !!fatalError }"
+          @click="backToRecords"
+        >
+          返回售后记录
+        </HomeButton>
+      </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
+import AppGlobalState from './AppGlobalState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
+import AppPagination from './AppPagination.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { classifyApiError } from '../utils/global-state.js'
 
-const afterSalesId = ref('')
-const listFilter = ref('all')
-const forceUnavailable = ref(false)
-const loading = ref(false)
-const payload = ref(null)
+/**
+ * B9-09 售后进度：对接真实
+ * GET /orders/{id}/after-sales/{refund_id}/events
+ * 仅展示事件字段；不把状态解释为退款到账；不伪造金额。
+ */
+const orderId = ref('')
+const refundId = ref('')
+const hintState = ref('')
+const bootLoading = ref(false)
+const loadingMore = ref(false)
+const fatalError = ref(null)
+const events = ref([])
+const page = ref(1)
+const pageSize = 20
+const totalCount = ref(0)
+let requestSeq = 0
 
-const product = computed(() => payload.value?.product || null)
-const events = computed(() => (Array.isArray(payload.value?.events) ? payload.value.events : []))
-
-const ticketNo = computed(() => {
-  const value = payload.value?.ticket_no
-  return typeof value === 'string' && value.trim() ? value.trim() : ''
-})
-
-const canCopyTicket = computed(() => {
-  if (!ticketNo.value) return false
-  return payload.value?.ticket_no_copyable !== false
-})
-
-const refund = computed(() => {
-  const raw = payload.value?.refund || {}
-  const normalize = (field) => {
-    if (!field || typeof field !== 'object') {
-      return { display: '待核验', pending: true, value: null }
-    }
-    if (field.pending || !field.display) {
-      return { display: field.display || '待核验', pending: true, value: null }
-    }
-    return {
-      display: String(field.display),
-      pending: false,
-      value: field.value == null ? null : String(field.value),
-    }
-  }
-  return {
-    applied: normalize(raw.applied),
-    approved: normalize(raw.approved),
-    received: normalize(raw.received),
-  }
-})
-
-const statusIcon = computed(() => {
-  const name = String(payload.value?.status_icon || '').replace(/[^a-z0-9_-]/gi, '')
-  const allowed = new Set(['clock', 'check', 'alert', 'package', 'retry'])
-  return allowed.has(name) ? name : 'clock'
-})
-
-const isQueryFailed = computed(() => {
-  if (!payload.value && !loading.value) return Boolean(afterSalesId.value || forceUnavailable.value)
-  if (payload.value?.query_ok === false) return true
-  if (payload.value?.status === 'query_failed') return true
-  return Boolean(payload.value?.error)
-})
-
-const errorTitle = computed(() => payload.value?.error?.title || payload.value?.status_label || '售后进度查询失败')
-const errorDesc = computed(() => payload.value?.error?.description || payload.value?.status_desc || '请检查网络后重新查询')
-const errorRetryable = computed(() => payload.value?.error?.retryable !== false)
-
-const previewNote = computed(() => {
-  if (!payload.value?.preview) return ''
-  return payload.value.note || ''
+const hasMore = computed(() => page.value * pageSize < totalCount.value)
+const showPager = computed(() => !bootLoading.value && !fatalError.value && events.value.length > 0 && totalCount.value > pageSize)
+const latestState = computed(() => {
+  const first = events.value[0]
+  if (!first) return hintState.value || ''
+  return first.to_state || first.event_kind || hintState.value || ''
 })
 
 function icon(name) {
@@ -220,66 +150,118 @@ function icon(name) {
   return assetUrl(`static/after-sales-progress/${key}.svg`)
 }
 
-function resolveMedia(url) {
-  if (!url) return ''
-  if (/^https?:\/\//i.test(url) || String(url).startsWith('data:')) return url
-  return assetUrl(String(url).replace(/^\/+/, ''))
+function formatTransition(fromState, toState) {
+  const from = fromState == null || fromState === '' ? '—' : String(fromState)
+  const to = toState == null || toState === '' ? '—' : String(toState)
+  return `${from} → ${to}`
 }
 
-async function loadProgress() {
-  // 重试只查询，不发起退款
-  if (!afterSalesId.value && !forceUnavailable.value) {
-    payload.value = {
-      query_ok: false,
-      error: {
-        title: '售后进度查询失败',
-        description: '缺少售后编号',
-        retryable: false,
-      },
+function mapApiError(err) {
+  const mapped = classifyApiError(err)
+  if (mapped) {
+    return {
+      kind: mapped.kind,
+      title: mapped.title,
+      description: mapped.description,
+      retryable: mapped.kind !== 'access' && err?.status !== 404,
+    }
+  }
+  return {
+    kind: 'network',
+    title: '售后进度查询失败',
+    description: err?.message || '请检查网络后重新查询',
+    retryable: true,
+  }
+}
+
+async function fetchPage(nextPage, { append = false } = {}) {
+  if (!orderId.value || !refundId.value) {
+    fatalError.value = {
+      title: '售后进度查询失败',
+      description: '缺少订单编号或售后编号',
+      retryable: false,
     }
     return
   }
 
-  loading.value = true
+  const seq = ++requestSeq
+  if (append) loadingMore.value = true
+  else bootLoading.value = true
+  if (!append) fatalError.value = null
+
   try {
-    const data = await consumerApi.afterSalesRecords.progress(afterSalesId.value || 'unknown', {
-      unavailable: forceUnavailable.value ? 1 : undefined,
+    const data = await consumerApi.orders.afterSalesEvents(orderId.value, refundId.value, {
+      page: nextPage,
+      page_size: pageSize,
+      sort: 'newest',
     })
-    if (!data || typeof data !== 'object') throw new Error('售后进度响应格式无法识别。')
-    payload.value = data
+    if (seq !== requestSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('售后进度响应格式无法识别。')
+
+    const list = data.items.map((row) => ({
+      ...row,
+      id: row?.id == null ? '' : String(row.id),
+      event_kind: row?.event_kind == null ? '' : String(row.event_kind),
+      from_state: row?.from_state == null ? '' : String(row.from_state),
+      to_state: row?.to_state == null ? '' : String(row.to_state),
+      created_at: row?.created_at == null ? '' : String(row.created_at),
+    }))
+    events.value = append ? events.value.concat(list) : list
+    page.value = Number(data.page) || nextPage
+    totalCount.value = Number.isFinite(Number(data.total)) ? Number(data.total) : events.value.length
+
     if (typeof window !== 'undefined') {
       window.__afterSalesProgressDebug = {
-        id: afterSalesId.value,
-        status: data.status,
-        queryOk: data.query_ok,
-        events: Array.isArray(data.events) ? data.events.length : 0,
-        ticket: data.ticket_no,
-        receivedPending: data.refund?.received?.pending,
+        orderId: orderId.value,
+        refundId: refundId.value,
+        count: events.value.length,
+        total: totalCount.value,
+        latest: latestState.value,
       }
     }
   } catch (err) {
-    payload.value = {
-      query_ok: false,
-      error: {
-        title: '售后进度查询失败',
-        description: err?.status === 404
-          ? '售后进度接口尚未开放或记录不存在。'
-          : (err?.message || '请检查网络后重新查询'),
-        retryable: true,
-      },
+    if (seq !== requestSeq) return
+    if (!append) {
+      events.value = []
+      fatalError.value = mapApiError(err)
+    } else {
+      toast(mapApiError(err).description)
     }
   } finally {
-    loading.value = false
+    if (seq === requestSeq) {
+      bootLoading.value = false
+      loadingMore.value = false
+    }
   }
 }
 
+function reload() {
+  page.value = 1
+  fetchPage(1, { append: false })
+}
+
+function loadMore() {
+  if (bootLoading.value || loadingMore.value || !hasMore.value) return
+  fetchPage(page.value + 1, { append: true })
+}
+
+function goPrev() {
+  if (page.value <= 1 || bootLoading.value || loadingMore.value) return
+  fetchPage(page.value - 1, { append: false })
+}
+
+function goNext() {
+  if (bootLoading.value || loadingMore.value || !hasMore.value) return
+  fetchPage(page.value + 1, { append: false })
+}
+
 function copyTicket() {
-  if (!canCopyTicket.value || !ticketNo.value) {
+  if (!refundId.value) {
     toast('暂无可复制的售后单号')
     return
   }
   uni.setClipboardData({
-    data: ticketNo.value,
+    data: refundId.value,
     success: () => toast('售后单号已复制'),
     fail: () => toast('复制失败'),
   })
@@ -287,15 +269,7 @@ function copyTicket() {
 
 function backToRecords() {
   uni.navigateBack({
-    fail: () => {
-      const filter = listFilter.value && listFilter.value !== 'all'
-        ? `?filter=${encodeURIComponent(listFilter.value)}`
-        : ''
-      uni.redirectTo({
-        url: `/pages/after-sales-records/index${filter}`,
-        fail: () => uni.reLaunch({ url: `/pages/after-sales-records/index${filter}` }),
-      })
-    },
+    fail: () => uni.redirectTo({ url: '/pages/after-sales-records/index' }),
   })
 }
 
@@ -306,13 +280,21 @@ function toast(title) {
 onLoad((query) => {
   try {
     if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
-  } catch { /* 二级页无五栏 */ }
-  afterSalesId.value = query?.id == null && query?.after_sales_id == null
+  } catch { /* */ }
+  orderId.value = query?.order_id == null ? '' : String(query.order_id)
+  refundId.value = query?.refund_id == null && query?.id == null
     ? ''
-    : String(query.id ?? query.after_sales_id)
-  listFilter.value = query?.filter ? String(query.filter) : 'all'
-  forceUnavailable.value = query?.demo === 'error' || query?.unavailable === '1'
-  loadProgress()
+    : String(query.refund_id ?? query.id)
+  hintState.value = query?.state == null ? '' : String(query.state)
+  reload()
+})
+
+onPullDownRefresh(async () => {
+  try {
+    await fetchPage(1, { append: false })
+  } finally {
+    try { uni.stopPullDownRefresh() } catch { /* */ }
+  }
 })
 </script>
 

@@ -1,33 +1,31 @@
 <template>
-  <view class="nd-page">
-    <view class="nd-chrome">
-      <view class="nd-nav">
-        <HomeButton class="nd-nav-btn" aria-label="返回" @click="back">
-          <image class="nd-nav-icon" :src="icon('back')" mode="aspectFit" />
-        </HomeButton>
-        <text class="nd-nav-title">通知详情</text>
-        <view class="nd-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout
+    class="nd-page"
+    :show-tab-bar="false"
+  >
+    <template #nav>
+      <AppNavBar
+        title="通知详情"
+        manual-back
+        :back-icon="icon('back')"
+        fallback-tab="/pages/home/index"
+        @back="back"
+      />
+    </template>
 
-    <view class="nd-body">
+    <view class="nd-body-inner">
       <view v-if="bootLoading && !payload" class="nd-boot">正在加载通知…</view>
 
       <template v-else>
-        <view v-if="fatalError" class="nd-state-card">
-          <view class="nd-state-icon-wrap">
-            <image class="nd-state-icon" :src="icon('alert')" mode="aspectFit" />
-          </view>
-          <text class="nd-state-title">{{ fatalError.title }}</text>
-          <text class="nd-state-desc">{{ fatalError.description }}</text>
-          <HomeButton
-            v-if="fatalError.retryable !== false"
-            class="nd-state-btn"
-            @click="reload"
-          >
-            重新加载
-          </HomeButton>
-        </view>
+        <AppListState
+          v-if="fatalError"
+          kind="error"
+          :title="fatalError.title"
+          :description="fatalError.description"
+          :icon-src="icon('alert')"
+          :action-label="fatalError.retryable !== false ? '重新加载' : ''"
+          @action="reload"
+        />
 
         <template v-else-if="notice">
           <view class="nd-card">
@@ -69,12 +67,15 @@
         <text v-if="previewNote" class="nd-note">{{ previewNote }}</text>
       </template>
     </view>
-  </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppPageLayout from './AppPageLayout.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

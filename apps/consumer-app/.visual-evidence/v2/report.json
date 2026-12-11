@@ -1,0 +1,232 @@
+[
+  {
+    "viewport": "360x800",
+    "errors": [],
+    "metrics": {
+      "slogan": "优质商品 · 价值消费 · 共享成长",
+      "categories": [
+        "精选好物",
+        "热门推荐",
+        "日用百货",
+        "食品饮品",
+        "家居生活"
+      ],
+      "localCards": 3,
+      "features": 5,
+      "products": 4,
+      "preview": true,
+      "overflowX": false,
+      "promotion": {
+        "w": 348.5,
+        "h": 147.5
+      },
+      "featuresBox": {
+        "w": 348.5,
+        "h": 81.1
+      },
+      "localLife": {
+        "w": 348.5,
+        "h": 176.2
+      },
+      "localCard": {
+        "w": 111.5,
+        "h": 123.4
+      },
+      "gift": {
+        "w": 348.5,
+        "h": 105.8
+      },
+      "productPhoto": {
+        "w": 168.3,
+        "h": 168.3
+      },
+      "mastheadBg": "linear-gradient(105deg, rgb(200, 4, 20) 0%, rgb(213, 18, 29) 58%, rgb(203, 6, 21",
+      "pageBg": "linear-gradient(rgb(204, 3, 21) 0px, rgb(212, 12, 25) 80.16px, rgb(213, 17, 28) 159.36px, rgb(224, 35, 40) 185.76px, rgb",
+      "failedImgs": []
+    }
+  },
+  {
+    "viewport": "375x812",
+    "errors": [],
+    "metrics": {
+      "slogan": "优质商品 · 价值消费 · 共享成长",
+      "categories": [
+        "精选好物",
+        "热门推荐",
+        "日用百货",
+        "食品饮品",
+        "家居生活"
+      ],
+      "localCards": 3,
+      "features": 5,
+      "products": 4,
+      "preview": true,
+      "overflowX": false,
+      "promotion": {
+        "w": 363,
+        "h": 153.7
+      },
+      "featuresBox": {
+        "w": 363,
+        "h": 84.5
+      },
+      "localLife": {
+        "w": 363,
+        "h": 183.5
+      },
+      "localCard": {
+        "w": 116.1,
+        "h": 128.5
+      },
+      "gift": {
+        "w": 363,
+        "h": 110.2
+      },
+      "productPhoto": {
+        "w": 175.3,
+        "h": 175.3
+      },
+      "mastheadBg": "linear-gradient(105deg, rgb(200, 4, 20) 0%, rgb(213, 18, 29) 58%, rgb(203, 6, 21",
+      "pageBg": "linear-gradient(rgb(204, 3, 21) 0px, rgb(212, 12, 25) 83.5px, rgb(213, 17, 28) 166px, rgb(224, 35, 40) 193.5px, rgb(229,",
+      "failedImgs": []
+    }
+  },
+  {
+    "viewport": "390x844",
+    "errors": [],
+    "metrics": {
+      "slogan": "优质商品 · 价值消费 · 共享成长",
+      "categories": [
+        "精选好物",
+        "热门推荐",
+        "日用百货",
+        "食品饮品",
+        "家居生活"
+      ],
+      "localCards": 3,
+      "features": 5,
+      "products": 4,
+      "preview": true,
+      "overflowX": false,
+      "promotion": {
+        "w": 377.5,
+        "h": 159.8
+      },
+      "featuresBox": {
+        "w": 377.5,
+        "h": 87.9
+      },
+      "localLife": {
+        "w": 377.5,
+        "h": 190.8
+      },
+      "localCard": {
+        "w": 120.8,
+        "h": 133.6
+      },
+      "gift": {
+        "w": 377.5,
+        "h": 114.6
+      },
+      "productPhoto": {
+        "w": 182.3,
+        "h": 182.3
+      },
+      "mastheadBg": "linear-gradient(105deg, rgb(200, 4, 20) 0%, rgb(213, 18, 29) 58%, rgb(203, 6, 21",
+      "pageBg": "linear-gradient(rgb(204, 3, 21) 0px, rgb(212, 12, 25) 86.84px, rgb(213, 17, 28) 172.64px, rgb(224, 35, 40) 201.24px, rgb",
+      "failedImgs": []
+    }
+  },
+  {
+    "viewport": "414x896",
+    "errors": [],
+    "metrics": {
+      "slogan": "优质商品 · 价值消费 · 共享成长",
+      "categories": [
+        "精选好物",
+        "热门推荐",
+        "日用百货",
+        "食品饮品",
+        "家居生活"
+      ],
+      "localCards": 3,
+      "features": 5,
+      "products": 4,
+      "preview": true,
+      "overflowX": false,
+      "promotion": {
+        "w": 400.8,
+        "h": 169.7
+      },
+      "featuresBox": {
+        "w": 400.8,
+        "h": 93.3
+      },
+      "localLife": {
+        "w": 400.8,
+        "h": 202.6
+      },
+      "localCard": {
+        "w": 128.3,
+        "h": 141.9
+      },
+      "gift": {
+        "w": 400.8,
+        "h": 121.6
+      },
+      "productPhoto": {
+        "w": 193.5,
+        "h": 193.5
+      },
+      "mastheadBg": "linear-gradient(105deg, rgb(200, 4, 20) 0%, rgb(213, 18, 29) 58%, rgb(203, 6, 21",
+      "pageBg": "linear-gradient(rgb(204, 3, 21) 0px, rgb(212, 12, 25) 92.184px, rgb(213, 17, 28) 183.264px, rgb(224, 35, 40) 213.624px, ",
+      "failedImgs": []
+    }
+  },
+  {
+    "viewport": "430x932",
+    "errors": [],
+    "metrics": {
+      "slogan": "优质商品 · 价值消费 · 共享成长",
+      "categories": [
+        "精选好物",
+        "热门推荐",
+        "日用百货",
+        "食品饮品",
+        "家居生活"
+      ],
+      "localCards": 3,
+      "features": 5,
+      "products": 4,
+      "preview": true,
+      "overflowX": false,
+      "promotion": {
+        "w": 416.3,
+        "h": 176.2
+      },
+      "featuresBox": {
+        "w": 416.3,
+        "h": 96.9
+      },
+      "localLife": {
+        "w": 416.3,
+        "h": 210.4
+      },
+      "localCard": {
+        "w": 133.2,
+        "h": 147.3
+      },
+      "gift": {
+        "w": 416.3,
+        "h": 126.3
+      },
+      "productPhoto": {
+        "w": 201,
+        "h": 201
+      },
+      "mastheadBg": "linear-gradient(105deg, rgb(200, 4, 20) 0%, rgb(213, 18, 29) 58%, rgb(203, 6, 21",
+      "pageBg": "linear-gradient(rgb(204, 3, 21) 0px, rgb(212, 12, 25) 95.7467px, rgb(213, 17, 28) 190.347px, rgb(224, 35, 40) 221.88px, ",
+      "failedImgs": []
+    }
+  }
+]

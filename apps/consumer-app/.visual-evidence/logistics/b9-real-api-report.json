@@ -1,0 +1,103 @@
+{
+  "base": "http://localhost:5173",
+  "backend": "http://127.0.0.1:18765",
+  "token_prefix": "ci-order-owner (64x1)",
+  "order_id": "70000000-0000-4000-8000-000000000001",
+  "refund_id": "901",
+  "ok": true,
+  "pages": {
+    "logistics": {
+      "metrics": {
+        "title": "",
+        "body": "物流详情\nin_transit\n发货时间 2026-12-09 02:17:16\n物流状态以服务端返回为准，不推断签收结果\n运单信息\n快递公司\n圆通速递\n运单号\nYT9876543210\n配送方式\nparcel\n物流轨迹\n包裹1\n包裹2\ndeparted\n第二包裹已发出\n上海转运中心\n2026-12-09 10:17:16\n返回订单详情",
+        "packages": 2,
+        "events": 1,
+        "tracking": "圆通速递",
+        "error": false,
+        "tabVisible": false,
+        "debug": {
+          "orderId": "70000000-0000-4000-8000-000000000001",
+          "shipmentCount": 2,
+          "total": 2,
+          "activeShipmentId": "902"
+        }
+      },
+      "responses": [
+        {
+          "url": "/api/app/v1/products?page=1&page_size=6",
+          "status": 200
+        },
+        {
+          "url": "/api/app/v1/orders/70000000-0000-4000-8000-000000000001/logistics?page=1&page_size=20&sort=newest",
+          "status": 200
+        },
+        {
+          "url": "/api/app/v1/orders/70000000-0000-4000-8000-000000000001/logistics/902/events?page=1&page_size=20&sort=newest",
+          "status": 200
+        }
+      ],
+      "path": "C:/Users/Administrator/Desktop/价值电商/apps/consumer-app/.visual-evidence/logistics/b9-05-logistics-real.png"
+    },
+    "records": {
+      "metrics": {
+        "title": "",
+        "body": "售后记录\n全部\nprocessing\n售后单号：901\nprocessing\n订单 70000000-0000-4000-8000-000000000001\n类型：refund_only\n原因：quality_issue\n申请退款\nCNY 12.50\n售后状态不等于退款到账\n2026-12-08 02:17:16\n查看进度\n上一页\n第 1 页 / 共 1 页 · 1 条\n下一页",
+        "items": 1,
+        "amountKeepString": true,
+        "notRefundedClaim": true,
+        "fatal": false,
+        "tabVisible": false,
+        "debug": {
+          "state": "all",
+          "count": 1,
+          "total": 1,
+          "page": 1
+        }
+      },
+      "responses": [
+        {
+          "url": "/api/app/v1/products?page=1&page_size=6",
+          "status": 200
+        },
+        {
+          "url": "/api/app/v1/after-sales-records?page=1&page_size=20&sort=newest",
+          "status": 200
+        }
+      ],
+      "path": "C:/Users/Administrator/Desktop/价值电商/apps/consumer-app/.visual-evidence/after-sales-records/b9-08-after-sales-records-real.png"
+    },
+    "progress": {
+      "metrics": {
+        "title": "",
+        "body": "售后进度\nprocessing\n状态以服务端事件为准，不表示退款到账\n售后信息\n售后单号\n901\n订单编号\n70000000-0000-4000-8000-000000000001\n列表状态\nprocessing\n处理进度\nmerchant_replied\nprocessing → processing\n2026-12-10 02:17:16\nreview_started\nsubmitted → processing\n2026-12-09 02:17:16\nsubmitted\n— → submitted\n2026-12-08 02:17:16\n返回售后记录",
+        "events": 3,
+        "notRefundedClaim": true,
+        "fatal": false,
+        "tabVisible": false,
+        "debug": {
+          "orderId": "70000000-0000-4000-8000-000000000001",
+          "refundId": "901",
+          "count": 3,
+          "total": 3,
+          "latest": "processing"
+        }
+      },
+      "responses": [
+        {
+          "url": "/api/app/v1/products?page=1&page_size=6",
+          "status": 200
+        },
+        {
+          "url": "/api/app/v1/orders/70000000-0000-4000-8000-000000000001/after-sales/901/events?page=1&page_size=20&sort=newest",
+          "status": 200
+        }
+      ],
+      "path": "C:/Users/Administrator/Desktop/价值电商/apps/consumer-app/.visual-evidence/after-sales-progress/b9-09-after-sales-progress-real.png"
+    }
+  },
+  "summary": {
+    "logistics": true,
+    "records": true,
+    "progress": true
+  }
+}

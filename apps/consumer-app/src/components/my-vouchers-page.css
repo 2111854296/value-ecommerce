@@ -51,6 +51,12 @@
   bottom: calc(var(--or) * -42);
 }
 
+.vc-page :deep(.app-nav) {
+  background: transparent;
+  position: relative;
+  z-index: 2;
+}
+
 .vc-nav {
   position: relative;
   z-index: 2;

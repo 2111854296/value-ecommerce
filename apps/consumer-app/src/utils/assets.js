@@ -1,7 +1,8 @@
-const version = import.meta.env.VITE_CONSUMER_H5_ASSET_VERSION || 'preview'
+const APP_ENV = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : {}
+const version = String(APP_ENV.VITE_CONSUMER_H5_ASSET_VERSION || 'preview')
 
 export function assetUrl(path) {
-  const base = import.meta.env.BASE_URL || '/'
+  const base = String(APP_ENV.BASE_URL || '/')
   const relative = String(path).replace(/^\/+/, '').replace(/^static\//, '')
   // Local/dev and root builds use Vite's /static. Release builds set
   // CONSUMER_H5_BASE=/consumer-app/releases/<sha>/ so base already scopes assets.

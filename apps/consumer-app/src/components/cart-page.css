@@ -11,7 +11,6 @@
   --cart-soft: #f5f5f5;
   position: relative;
   max-width: 600px;
-  height: 100vh;
   margin: 0 auto;
   background: var(--cart-page);
   color: var(--cart-ink);
@@ -36,6 +35,10 @@
 
 .cart-page :where(button, .uni-button, uni-button)::after {
   display: none;
+}
+
+.cart-page :deep(.app-nav) {
+  background: linear-gradient(180deg, #d20b0d 0%, #e51a19 100%);
 }
 
 .cart-nav {
@@ -101,7 +104,7 @@
 }
 
 .cart-scroll-inner {
-  padding: calc(var(--kr) * 8) 0 calc(var(--kr) * 180 + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--kr) * 8) 0 calc(var(--kr) * 24);
 }
 
 .cart-store {
@@ -314,11 +317,14 @@
   line-height: 1.4;
 }
 
+.cart-page :deep(.app-page__footer) {
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+}
+
 .cart-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   z-index: 30;
   max-width: 600px;
   margin: 0 auto;

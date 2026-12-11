@@ -1,0 +1,489 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "商品收藏",
+      "manageText": "管理",
+      "summary": "共 3 件商品",
+      "cards": 3,
+      "prices": [
+        "¥29.90",
+        "¥59.00"
+      ],
+      "unavailable": [
+        "商品暂不可用"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/favorites/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 74,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/mall/product-detergent.png",
+          "dw": 74,
+          "nw": 132
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/home/preview/p2-bed.jpg",
+          "dw": 74,
+          "nw": 135
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 17,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "商品收藏",
+      "manageText": "管理",
+      "summary": "共 3 件商品",
+      "cards": 3,
+      "prices": [
+        "¥29.90",
+        "¥59.00"
+      ],
+      "unavailable": [
+        "商品暂不可用"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/favorites/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 87,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/mall/product-detergent.png",
+          "dw": 87,
+          "nw": 132
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/home/preview/p2-bed.jpg",
+          "dw": 87,
+          "nw": 135
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 20,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "商品收藏",
+      "manageText": "管理",
+      "summary": "共 3 件商品",
+      "cards": 3,
+      "prices": [
+        "¥29.90",
+        "¥59.00"
+      ],
+      "unavailable": [
+        "商品暂不可用"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 90,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 21,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/mall/product-detergent.png",
+          "dw": 90,
+          "nw": 132
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 21,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/home/preview/p2-bed.jpg",
+          "dw": 90,
+          "nw": 135
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 21,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "商品收藏",
+      "manageText": "管理",
+      "summary": "共 3 件商品",
+      "cards": 3,
+      "prices": [
+        "¥29.90",
+        "¥59.00"
+      ],
+      "unavailable": [
+        "商品暂不可用"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/favorites/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 96,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 22,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/mall/product-detergent.png",
+          "dw": 96,
+          "nw": 132
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 22,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/home/preview/p2-bed.jpg",
+          "dw": 96,
+          "nw": 135
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 22,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "商品收藏",
+      "manageText": "管理",
+      "summary": "共 3 件商品",
+      "cards": 3,
+      "prices": [
+        "¥29.90",
+        "¥59.00"
+      ],
+      "unavailable": [
+        "商品暂不可用"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 90,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 21,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/mall/product-detergent.png",
+          "dw": 90,
+          "nw": 132
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 21,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/home/preview/p2-bed.jpg",
+          "dw": 90,
+          "nw": 135
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 21,
+          "nw": 150
+        }
+      ]
+    },
+    "manage": {
+      "hasPage": true,
+      "title": "商品收藏",
+      "manageText": "完成",
+      "summary": "共 3 件商品",
+      "cards": 3,
+      "prices": [
+        "¥29.90",
+        "¥59.00"
+      ],
+      "unavailable": [
+        "商品暂不可用"
+      ],
+      "selected": 0,
+      "hasFooter": true,
+      "footerCount": "已选 1 件",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": true,
+        "selected": 1,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/selected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 90,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/mall/product-detergent.png",
+          "dw": 90,
+          "nw": 132
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/home/preview/p2-bed.jpg",
+          "dw": 90,
+          "nw": 135
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "商品收藏",
+      "manageText": "",
+      "summary": "共 0 件商品",
+      "cards": 0,
+      "prices": [],
+      "unavailable": [],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "暂无收藏商品",
+      "hasRetry": false,
+      "hasGoMall": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/heart.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "商品收藏",
+      "manageText": "",
+      "summary": "",
+      "cards": 0,
+      "prices": [],
+      "unavailable": [],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "收藏加载失败",
+      "hasRetry": true,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "managing": false,
+        "selected": 0,
+        "queryOk": false,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/favorites/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

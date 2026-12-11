@@ -1,15 +1,15 @@
 <template>
-  <view class="co-page">
-    <scroll-view scroll-y class="co-scroll" :show-scrollbar="false">
-      <view class="co-hero">
-        <view class="co-nav">
-          <HomeButton class="co-nav-btn" aria-label="返回" @click="back">
-            <image class="co-nav-icon" :src="assetUrl('static/contribution/back.svg')" mode="aspectFit" />
-          </HomeButton>
-          <text class="co-nav-title">贡献值</text>
-          <view class="co-nav-spacer" />
-        </view>
+  <AppPageLayout class="co-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="贡献值"
+        manual-back
+        :back-icon="assetUrl('static/contribution/back.svg')"
+        @back="back"
+      />
+    </template>
 
+    <view class="co-hero">
         <view class="co-balance">
           <view class="co-balance-copy">
             <view class="co-balance-label-row">
@@ -36,10 +36,13 @@
       </view>
 
       <view class="co-main">
-        <view v-if="error" class="co-state">
-          <text>{{ error }}</text>
-          <HomeButton class="co-retry" @click="loadOverview">重试</HomeButton>
-        </view>
+        <AppListState
+          v-if="error"
+          kind="error"
+          :title="error"
+          action-label="重试"
+          @action="loadOverview"
+        />
         <template v-else>
           <view class="co-quick">
             <HomeButton
@@ -92,8 +95,16 @@
               </HomeButton>
             </view>
 
-            <view v-if="loading && !entries.length" class="co-empty">正在读取动态…</view>
-            <view v-else-if="!entries.length" class="co-empty">暂无贡献值动态</view>
+            <AppListState
+              v-if="loading && !entries.length"
+              kind="loading"
+              title="正在读取动态…"
+            />
+            <AppListState
+              v-else-if="!entries.length"
+              kind="empty"
+              title="暂无贡献值动态"
+            />
             <view
               v-for="entry in entries"
               :key="entry.id"
@@ -128,13 +139,15 @@
           <view v-if="previewNote" class="co-preview-note">{{ previewNote }}</view>
         </template>
       </view>
-    </scroll-view>
-  </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

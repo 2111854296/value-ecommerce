@@ -1,24 +1,28 @@
 <template>
-  <view class="confirm-page">
-    <view class="confirm-nav">
-      <HomeButton class="confirm-nav-btn" aria-label="返回" @click="back">
-        <image
-          class="confirm-nav-icon"
-          :src="assetUrl('static/confirm/back.svg')"
-          mode="aspectFit"
-        />
-      </HomeButton>
-      <text class="confirm-nav-title">确认订单</text>
-      <view class="confirm-nav-spacer" />
-    </view>
+  <view class="confirm-shell">
+  <AppPageLayout class="confirm-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="确认订单"
+        manual-back
+        :back-icon="assetUrl('static/confirm/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view scroll-y class="confirm-scroll" :show-scrollbar="false">
-      <view class="confirm-scroll-inner">
-        <view v-if="loading" class="confirm-state">正在核验结算信息…</view>
-        <view v-else-if="error" class="confirm-state">
-          <text>{{ error }}</text>
-          <HomeButton class="confirm-retry" @click="loadPreview">重试</HomeButton>
-        </view>
+    <view class="confirm-scroll-inner">
+        <AppListState
+          v-if="loading"
+          kind="loading"
+          title="正在核验结算信息…"
+        />
+        <AppListState
+          v-else-if="error"
+          kind="error"
+          :title="error"
+          action-label="重试"
+          @action="loadPreview"
+        />
         <template v-else>
           <HomeButton class="confirm-address" aria-label="选择收货地址" @click="goAddresses">
             <view class="confirm-address-body">
@@ -112,10 +116,10 @@
 
           <view v-if="previewNote" class="confirm-note">{{ previewNote }}</view>
         </template>
-      </view>
-    </scroll-view>
+    </view>
 
-    <view v-if="!loading && !error" class="confirm-footer">
+    <template #footer v-if="!loading && !error">
+    <view class="confirm-footer">
       <view class="confirm-payable">
         <text class="confirm-payable-label">应付：</text>
         <text class="confirm-payable-value">{{ payableLabel }}</text>
@@ -129,6 +133,8 @@
         {{ submitting ? '提交中…' : '提交订单' }}
       </HomeButton>
     </view>
+    </template>
+  </AppPageLayout>
 
     <view v-if="remarkOpen" class="confirm-mask" @click="remarkOpen = false">
       <view class="confirm-sheet" @click.stop>
@@ -150,6 +156,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'

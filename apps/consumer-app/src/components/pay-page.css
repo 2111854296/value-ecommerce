@@ -74,7 +74,7 @@
   padding:
     0
     0
-    calc(var(--pr) * 200 + env(safe-area-inset-bottom, 0px));
+    calc(var(--pr) * 24);
   box-sizing: border-box;
 }
 
@@ -250,11 +250,14 @@
   line-height: 1.45;
 }
 
+.pay-page :deep(.app-page__footer) {
+  padding: 0;
+  border-top: 0;
+  background: #f7f7f7;
+}
+
 .pay-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   z-index: 30;
   padding:
     calc(var(--pr) * 16)

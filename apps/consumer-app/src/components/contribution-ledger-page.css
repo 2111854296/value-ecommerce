@@ -1,11 +1,18 @@
 .cl-page {
   --or: calc(min(100vw, 600px) / 750);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   background: #f4f2f2;
   color: #222;
   box-sizing: border-box;
+}
+
+.cl-page :deep(.app-nav) {
+  background: linear-gradient(150deg, #c52224 0%, #cd2524 100%);
+}
+
+.cl-sticky {
+  background: #f4f2f2;
+  border-radius: calc(var(--or) * 36) calc(var(--or) * 36) 0 0;
+  margin-top: calc(var(--or) * -8);
 }
 
 .cl-page :where(button, .uni-button, uni-button) {

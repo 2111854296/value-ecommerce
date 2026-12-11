@@ -1,0 +1,84 @@
+{
+  "base": "http://localhost:5180",
+  "ok": true,
+  "checks": {
+    "login": {
+      "title": "登录",
+      "forgot": true,
+      "footer": true,
+      "agreementLinks": 2,
+      "tabVisible": false,
+      "body": "登录\n注册账号\n登录\n账号\n请输入账号\n登录密码\n请输入登录密码\n忘记密码\n请阅读\n《用户协议》\n与\n《隐私政策》\n（正式版本未发布前不可勾选同意、不可注册）\n登录将通过独立消费者 API 验证。\n登录"
+    },
+    "forgot": {
+      "submitDisabled": true,
+      "writesNote": true,
+      "footer": true,
+      "tabVisible": false
+    },
+    "changePassword": {
+      "submitDisabled": true,
+      "footer": true,
+      "tabVisible": false
+    },
+    "changePhone": {
+      "submitDisabled": true,
+      "masked": true,
+      "footer": true,
+      "tabVisible": false
+    },
+    "security": {
+      "rows": 3,
+      "debug": {
+        "queryOk": true,
+        "rowCount": 3,
+        "preview": true
+      },
+      "tabVisible": false
+    },
+    "securityError": {
+      "title": "账户与安全",
+      "body": "账户与安全\n安全中心加载失败\n请检查网络后重试\n重新加载",
+      "tabVisible": false
+    },
+    "deleteAccount": {
+      "submitDisabled": true,
+      "footer": true,
+      "tabVisible": false
+    },
+    "agreement": {
+      "unpublished": true,
+      "inventedBody": false,
+      "tabVisible": false
+    },
+    "privacy": {
+      "unpublished": true,
+      "inventedBody": false,
+      "tabVisible": false
+    },
+    "about": {
+      "version": "版本 0.1.0",
+      "links": 2,
+      "tabVisible": false
+    },
+    "settingsEntry": {
+      "items": [
+        "账号与安全查看安全入口",
+        "通知偏好设置项待配置",
+        "隐私政策正式文本未发布",
+        "关于我们版本与协议入口"
+      ],
+      "body": "设置\n账号与安全\n查看安全入口\n通知偏好\n设置项待配置\n隐私政策\n正式文本未发布\n关于我们\n版本与协议入口\n退出登录\n登录后可用"
+    },
+    "login320": {
+      "title": "注册账号",
+      "body": "登录\n注册账号\n登录\n账号\n请输入账号\n登录密码\n请输入登录密码\n忘记密码\n请阅读\n《用户协议》\n与\n《隐私政策》\n（正式版本未发布前不可勾选同意、不可注册）\n登录将通过独立消费者 API 验证。\n登录",
+      "tabVisible": false
+    },
+    "security430": {
+      "title": "账户与安全",
+      "body": "账户与安全\n登录密码\n状态待服务端确认\n绑定手机号\n绑定状态待服务端确认\n账号注销\n注销规则待确认，不可提交\n静态设计示例 · 安全状态非正式绑定结论",
+      "tabVisible": false
+    }
+  }
+}

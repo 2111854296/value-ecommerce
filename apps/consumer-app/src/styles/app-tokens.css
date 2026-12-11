@@ -1,0 +1,21 @@
+/* GLOBAL-UI-02 消费者 APP 语义变量（750rpx 基准由页面 --or/--vr 换算） */
+:root,
+page,
+.uni-page-body {
+  --app-brand: #c5221f;
+  --app-brand-active: #e60012;
+  --app-nav-from: #bb1d1d;
+  --app-nav-to: #c92120;
+  --app-bg: #f7f6f5;
+  --app-surface: #ffffff;
+  --app-text: #222222;
+  --app-muted: #595959;
+  --app-subtle: #fff0ea;
+  --app-border: #e4e0de;
+  --app-radius-card: 24;
+  --app-radius-pill: 48;
+  --app-nav-height: 112;
+  --app-tabbar-content: 112;
+  --app-page-pad-x: 32;
+  --app-touch-min: 48px;
+}

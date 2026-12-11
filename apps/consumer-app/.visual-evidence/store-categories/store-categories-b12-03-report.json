@@ -1,0 +1,25 @@
+{
+  "base": "http://localhost:5179",
+  "widthsOk": true,
+  "statesOk": true,
+  "behaviorOk": true,
+  "ok": true,
+  "notes": [
+    "四态：list/selected/empty/error 已截图",
+    "320/375/430 无横向溢出",
+    "子类跳转 B12-02 带 store_id + category_id，商品列表分页筛选生效",
+    "返回恢复一级选中；分类树 has_more=false 未伪分页",
+    "原生 uni-tabbar display:none；无自定义五栏",
+    "B12-01 店铺分类入口 path 已改 pages/store-categories"
+  ],
+  "evidence": [
+    "store-categories-b12-03-list.png",
+    "store-categories-b12-03-selected.png",
+    "store-categories-b12-03-empty.png",
+    "store-categories-b12-03-error.png",
+    "store-categories-b12-03-320.png",
+    "store-categories-b12-03-375.png",
+    "store-categories-b12-03-430.png",
+    "store-categories-b12-03-final.png"
+  ]
+}

@@ -1,43 +1,52 @@
 <template>
-  <view class="ad-page">
-    <view class="ad-chrome">
-      <view class="ad-nav">
-        <HomeButton class="ad-nav-btn" aria-label="返回" @click="back">
-          <image class="ad-nav-icon" :src="assetUrl('static/addresses/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="ad-nav-title">{{ navTitle }}</text>
-        <HomeButton class="ad-nav-btn" aria-label="首页" @click="home">
-          <image class="ad-nav-icon" :src="assetUrl('static/addresses/home.svg')" mode="aspectFit" />
-        </HomeButton>
-      </view>
-    </view>
+  <AppPageLayout class="ad-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        :title="navTitle"
+        manual-back
+        :back-icon="assetUrl('static/addresses/back.svg')"
+        @back="back"
+      >
+        <template #right>
+          <HomeButton class="ad-nav-btn" aria-label="首页" @click="home">
+            <image class="ad-nav-icon" :src="assetUrl('static/addresses/home.svg')" mode="aspectFit" />
+          </HomeButton>
+        </template>
+      </AppNavBar>
+    </template>
 
-    <scroll-view scroll-y class="ad-scroll" :show-scrollbar="false">
-      <view class="ad-body">
+    <view class="ad-body">
         <text v-if="selectMode && loggedIn" class="ad-hint">请选择本次订单的收货地址</text>
 
-        <view v-if="!loggedIn" class="ad-state">
-          <text class="ad-state-title">登录后管理收货地址</text>
-          <HomeButton class="ad-state-btn" @click="goAccount">注册 / 登录</HomeButton>
-        </view>
+        <AppListState
+          v-if="!loggedIn"
+          kind="unauthorized"
+          title="登录后管理收货地址"
+          action-label="注册 / 登录"
+          @action="goAccount"
+        />
 
-        <view v-else-if="loading" class="ad-state" role="status">正在读取收货地址…</view>
+        <AppListState
+          v-else-if="loading"
+          kind="loading"
+          title="正在读取收货地址…"
+        />
 
-        <view v-else-if="error" class="ad-state" role="status">
-          <text class="ad-state-title">{{ error }}</text>
-          <HomeButton class="ad-state-outline" @click="loadAddresses">重试</HomeButton>
-        </view>
+        <AppListState
+          v-else-if="error"
+          kind="error"
+          :title="error"
+          action-label="重试"
+          @action="loadAddresses"
+        />
 
-        <view v-else-if="!addresses.length" class="ad-empty">
-          <image
-            class="ad-empty-icon"
-            :src="assetUrl('static/addresses/pin.svg')"
-            mode="aspectFit"
-            aria-hidden="true"
-          />
-          <text class="ad-empty-title">暂无收货地址</text>
-          <text class="ad-empty-sub">请先新增收货地址</text>
-        </view>
+        <AppListState
+          v-else-if="!addresses.length"
+          kind="empty"
+          title="暂无收货地址"
+          description="请先新增收货地址"
+          :icon-src="assetUrl('static/addresses/pin.svg')"
+        />
 
         <view
           v-for="item in (loggedIn && !loading && !error ? addresses : [])"
@@ -126,21 +135,25 @@
           </view>
         </view>
 
-      </view>
-    </scroll-view>
+    </view>
 
-    <view v-if="loggedIn" class="ad-footer">
+    <template #footer v-if="loggedIn">
+    <view class="ad-footer">
       <HomeButton class="ad-add" aria-label="新增收货地址" @click="startCreate">
         <image class="ad-add-icon" :src="assetUrl('static/addresses/plus.svg')" mode="aspectFit" />
         <text>新增收货地址</text>
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'

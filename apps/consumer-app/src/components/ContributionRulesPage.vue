@@ -1,16 +1,16 @@
 <template>
-  <view class="cr-page">
-    <scroll-view scroll-y class="cr-scroll" :show-scrollbar="false">
-      <view class="cr-top">
-        <view class="cr-nav">
-          <HomeButton class="cr-nav-btn" aria-label="返回" @click="back">
-            <image class="cr-nav-icon" :src="assetUrl('static/rules/back.svg')" mode="aspectFit" />
-          </HomeButton>
-          <text class="cr-nav-title">贡献值规则说明</text>
-          <view class="cr-nav-spacer" />
-        </view>
+  <AppPageLayout class="cr-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="贡献值规则说明"
+        manual-back
+        :back-icon="assetUrl('static/rules/back.svg')"
+        @back="back"
+      />
+    </template>
 
-        <view class="cr-hero">
+    <view class="cr-top">
+      <view class="cr-hero">
           <view class="cr-hero-copy">
             <text class="cr-hero-title">{{ heroTitle }}</text>
             <text class="cr-hero-desc">{{ heroSubtitle }}</text>
@@ -87,13 +87,14 @@
           <view v-if="previewNote" class="cr-preview-note">{{ previewNote }}</view>
         </template>
       </view>
-    </scroll-view>
-  </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

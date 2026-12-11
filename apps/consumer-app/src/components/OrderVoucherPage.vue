@@ -1,14 +1,13 @@
 <template>
-  <view class="ov-page">
-    <view class="ov-chrome">
-      <view class="ov-nav">
-        <HomeButton class="ov-nav-btn" aria-label="返回" @click="back">
-          <image class="ov-nav-icon" :src="icon('back')" mode="aspectFit" />
-        </HomeButton>
-        <text class="ov-nav-title">选择代金券</text>
-        <view class="ov-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="ov-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="选择代金券"
+        manual-back
+        :back-icon="icon('back')"
+        @back="back"
+      />
+    </template>
 
     <view class="ov-body">
       <view class="ov-note">
@@ -109,26 +108,30 @@
       </template>
     </view>
 
-    <view class="ov-footer">
-      <view class="ov-estimate">
-        <text class="ov-estimate-label">本单预计抵扣</text>
-        <text class="ov-estimate-value">{{ estimateDisplay }}</text>
+    <template #footer>
+      <view class="ov-footer">
+        <view class="ov-estimate">
+          <text class="ov-estimate-label">本单预计抵扣</text>
+          <text class="ov-estimate-value">{{ estimateDisplay }}</text>
+        </view>
+        <HomeButton
+          class="ov-confirm"
+          :class="{ 'is-disabled': !canConfirm }"
+          :aria-disabled="canConfirm ? 'false' : 'true'"
+          @click="confirmSelection"
+        >
+          {{ confirmLabel }}
+        </HomeButton>
       </view>
-      <HomeButton
-        class="ov-confirm"
-        :class="{ 'is-disabled': !canConfirm }"
-        :aria-disabled="canConfirm ? 'false' : 'true'"
-        @click="confirmSelection"
-      >
-        {{ confirmLabel }}
-      </HomeButton>
-    </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

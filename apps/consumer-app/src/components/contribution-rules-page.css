@@ -1,6 +1,5 @@
 .cr-page {
   --or: calc(min(100vw, 600px) / 750);
-  min-height: 100vh;
   background: #f4f2f2;
   color: #222;
   box-sizing: border-box;
@@ -23,7 +22,7 @@
 }
 
 .cr-scroll {
-  height: 100vh;
+  height: auto;
 }
 
 .cr-top {

@@ -1,0 +1,85 @@
+{
+  "pages": {
+    "video": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 1,
+      "overflowX": false,
+      "title": "价值电商"
+    },
+    "mall": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 1,
+      "overflowX": false,
+      "title": "价值电商"
+    },
+    "tasks": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 1,
+      "overflowX": false,
+      "title": "价值电商"
+    },
+    "messages": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 0,
+      "overflowX": false,
+      "title": "消息中心"
+    },
+    "chats": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 0,
+      "overflowX": false,
+      "title": "私信"
+    },
+    "orders": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 0,
+      "overflowX": false,
+      "title": "我的订单"
+    },
+    "favorites": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 0,
+      "overflowX": false,
+      "title": "商品收藏"
+    },
+    "history": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 0,
+      "overflowX": false,
+      "title": "浏览记录"
+    },
+    "cart": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 0,
+      "overflowX": false,
+      "title": "购物车(3)"
+    },
+    "ledger": {
+      "hasAppPage": true,
+      "hasChrome": true,
+      "hasBody": true,
+      "visibleTabs": 0,
+      "overflowX": false,
+      "title": "贡献值明细"
+    }
+  },
+  "ok": true
+}

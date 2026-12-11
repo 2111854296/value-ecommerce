@@ -10,7 +10,9 @@
     {
       "path": "pages/unavailable/index",
       "style": {
-        "navigationBarTitleText": "功能预览"
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "功能暂未开放",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -56,6 +58,48 @@
       }
     },
     {
+      "path": "pages/food-brand/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "大牌点餐品牌详情"
+      }
+    },
+    {
+      "path": "pages/local-merchant/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "本地生活商家详情"
+      }
+    },
+    {
+      "path": "pages/local-service/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "本地生活服务详情"
+      }
+    },
+    {
+      "path": "pages/reward-records/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "激励视频观看记录"
+      }
+    },
+    {
+      "path": "pages/gift-detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "礼包详情"
+      }
+    },
+    {
+      "path": "pages/gift-records/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的礼包记录"
+      }
+    },
+    {
       "path": "pages/support/index",
       "style": {
         "navigationStyle": "custom",
@@ -63,10 +107,87 @@
       }
     },
     {
+      "path": "pages/faq/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "常见问题"
+      }
+    },
+    {
+      "path": "pages/video-detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "视频详情"
+      }
+    },
+    {
+      "path": "pages/task-detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "任务详情"
+      }
+    },
+    {
+      "path": "pages/task-records/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "任务完成记录"
+      }
+    },
+    {
+      "path": "pages/transaction-records/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "交易记录"
+      }
+    },
+    {
+      "path": "pages/transaction-detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "交易详情"
+      }
+    },
+    {
+      "path": "pages/merchant-progress/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "入驻进度"
+      }
+    },
+    {
+      "path": "pages/faq-detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "问题详情"
+      }
+    },
+    {
+      "path": "pages/feedback/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "意见反馈"
+      }
+    },
+    {
+      "path": "pages/feedback-records/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的反馈"
+      }
+    },
+    {
+      "path": "pages/feedback-detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "反馈详情"
+      }
+    },
+    {
       "path": "pages/account/index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "注册账号"
+        "navigationBarTitleText": "登录"
       }
     },
     {
@@ -95,6 +216,62 @@
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "设置"
+      }
+    },
+    {
+      "path": "pages/forgot-password/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "找回密码"
+      }
+    },
+    {
+      "path": "pages/change-password/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "修改密码"
+      }
+    },
+    {
+      "path": "pages/change-phone/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "更换手机号"
+      }
+    },
+    {
+      "path": "pages/security/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "账户与安全"
+      }
+    },
+    {
+      "path": "pages/delete-account/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "账号注销"
+      }
+    },
+    {
+      "path": "pages/agreement/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "用户协议"
+      }
+    },
+    {
+      "path": "pages/privacy/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "隐私政策"
+      }
+    },
+    {
+      "path": "pages/about/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "关于我们"
       }
     },
     {
@@ -213,7 +390,8 @@
       "path": "pages/logistics/index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "物流详情"
+        "navigationBarTitleText": "物流详情",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -227,14 +405,16 @@
       "path": "pages/after-sales-records/index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "售后记录"
+        "navigationBarTitleText": "售后记录",
+        "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/after-sales-progress/index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "售后进度"
+        "navigationBarTitleText": "售后进度",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -249,6 +429,34 @@
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "店铺收藏"
+      }
+    },
+    {
+      "path": "pages/store/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "店铺首页"
+      }
+    },
+    {
+      "path": "pages/store-products/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "店铺商品"
+      }
+    },
+    {
+      "path": "pages/store-categories/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "店铺分类"
+      }
+    },
+    {
+      "path": "pages/store-info/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "店铺信息"
       }
     },
     {
@@ -272,6 +480,21 @@
         "navigationBarTitleText": "通知详情"
       }
     },
+    {
+      "path": "pages/message-chats/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "私信"
+      }
+    },
+    {
+      "path": "pages/message-chat/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "私信聊天"
+      }
+    },
+
     {
       "path": "pages/contribution/index",
       "style": {

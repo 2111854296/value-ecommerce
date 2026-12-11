@@ -1,6 +1,8 @@
 /* B1-03 每日任务：750 设计基准，尺寸单位为设计 rpx（--tr = 1rpx） */
 
-.tasks-page {
+.tasks-hero,
+.tasks-segment-bar,
+.tasks-body {
   --tr: calc(min(100vw, 600px) / 750);
   --task-ink: #171717;
   --task-muted: #666666;
@@ -8,19 +10,11 @@
   --task-card: #ffffff;
   --task-line: #eeeeee;
   --task-seg: #f0f0f0;
-  position: relative;
-  max-width: 600px;
-  min-height: 100vh;
-  margin: 0 auto;
-  background: var(--task-page);
-  color: var(--task-ink);
-  box-sizing: border-box;
-  overflow-x: hidden;
-  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
-  padding-bottom: calc(var(--tr) * 113 + env(safe-area-inset-bottom, 0px));
 }
 
-.tasks-page :where(button, .uni-button, uni-button) {
+.tasks-hero :where(button, .uni-button, uni-button),
+.tasks-segment-bar :where(button, .uni-button, uni-button),
+.tasks-body :where(button, .uni-button, uni-button) {
   margin: 0;
   padding: 0;
   border: 0;
@@ -32,8 +26,16 @@
   line-height: inherit;
 }
 
-.tasks-page :where(button, .uni-button, uni-button)::after {
+.tasks-hero :where(button, .uni-button, uni-button)::after,
+.tasks-segment-bar :where(button, .uni-button, uni-button)::after,
+.tasks-body :where(button, .uni-button, uni-button)::after {
   display: none;
+}
+
+:deep(.app-page.tasks-page) {
+  background: #f6f6f6;
+  color: #171717;
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
 }
 
 .tasks-hero {
@@ -208,13 +210,20 @@
   opacity: 0.88;
 }
 
-.tasks-panel {
+.tasks-segment-bar {
   position: relative;
   z-index: 3;
   margin-top: calc(var(--tr) * -48);
   background: var(--task-card);
   border-radius: calc(var(--tr) * 32) calc(var(--tr) * 32) 0 0;
-  padding: calc(var(--tr) * 28) calc(var(--tr) * 25) calc(var(--tr) * 64);
+  padding: calc(var(--tr) * 28) calc(var(--tr) * 25) 0;
+  box-sizing: border-box;
+}
+
+.tasks-body {
+  min-height: 100%;
+  background: var(--task-card);
+  padding: calc(var(--tr) * 24) calc(var(--tr) * 25) calc(var(--tr) * 64);
   box-sizing: border-box;
 }
 
@@ -251,7 +260,7 @@
 .tasks-list {
   width: calc(var(--tr) * 701);
   max-width: 100%;
-  margin: calc(var(--tr) * 24) auto 0;
+  margin: 0 auto;
   background: var(--task-card);
   border-radius: calc(var(--tr) * 20);
   overflow: hidden;
@@ -331,34 +340,19 @@
   justify-content: center;
 }
 
-.tasks-empty {
+.tasks-records-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: calc(var(--tr) * 701);
   max-width: 100%;
   margin: calc(var(--tr) * 24) auto 0;
-  min-height: calc(var(--tr) * 280);
-  padding: calc(var(--tr) * 40) calc(var(--tr) * 28);
-  box-sizing: border-box;
-  border-radius: calc(var(--tr) * 20);
-  background: var(--task-card);
-  box-shadow: 0 calc(var(--tr) * 6) calc(var(--tr) * 18) rgba(34, 34, 34, 0.04);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--tr) * 12);
-  text-align: center;
-}
-
-.tasks-empty-title {
+  min-height: max(calc(var(--tr) * 80), 48px);
+  border-radius: calc(var(--tr) * 18);
+  background: #ffffff;
+  color: #c5221f;
   font-size: calc(var(--tr) * 28);
-  font-weight: 700;
-  color: var(--task-ink);
-}
-
-.tasks-empty-desc {
-  font-size: calc(var(--tr) * 23);
-  color: var(--task-muted);
-  line-height: 1.45;
+  font-weight: 600;
 }
 
 .tasks-tip {
@@ -390,7 +384,9 @@
 }
 
 @media (min-width: 601px) {
-  .tasks-page {
+  .tasks-hero,
+  .tasks-segment-bar,
+  .tasks-body {
     --tr: calc(600px / 750);
   }
 }

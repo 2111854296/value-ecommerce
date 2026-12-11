@@ -1,7 +1,7 @@
 /**
  * 店铺收藏列表 UI 预览。
  * 店铺快照、可访问状态、分页由本接口显式下发；
- * 取消收藏 ≠ 删除店铺；B12 店铺首页未接入时 visit.available=false；preview=true。
+ * 取消收藏 ≠ 删除店铺；与 B12-01 店铺首页收藏状态同源同步；preview=true。
  */
 
 function clone(value) {
@@ -22,10 +22,10 @@ function buildSeedItems() {
       favorited: true,
       favorited_label: '已收藏',
       visit: {
-        available: false,
+        available: true,
         label: '进入店铺',
         path: '/pages/store/index?id=fixture-store-life',
-        message: '店铺首页尚未接入（B12）',
+        message: '',
       },
       preview: true,
     },
@@ -41,10 +41,10 @@ function buildSeedItems() {
       favorited: true,
       favorited_label: '已收藏',
       visit: {
-        available: false,
+        available: true,
         label: '进入店铺',
         path: '/pages/store/index?id=fixture-store-fresh',
-        message: '店铺首页尚未接入（B12）',
+        message: '',
       },
       preview: true,
     },
@@ -169,6 +169,133 @@ export function buildStoreFavoritesList({
         }
       : null,
     note: '设计示例 · 非正式店铺收藏数据',
+  }
+}
+
+/** 是否已收藏（供 B12-01 店铺首页同源读取） */
+export function isStoreFavorited(storeId) {
+  const id = String(storeId || '').trim()
+  if (!id) return false
+  return ensureStoreFavorites().some((item) => item.store_id === id && item.favorited !== false)
+}
+
+export function getStoreFavoriteRecord(storeId) {
+  const id = String(storeId || '').trim()
+  if (!id) return null
+  return ensureStoreFavorites().find((item) => item.store_id === id) || null
+}
+
+/**
+ * 店铺首页收藏/取消：与列表同源状态；失败不伪造成功。
+ * @param {{
+ *   store_id?: string,
+ *   favorited?: boolean,
+ *   name?: string,
+ *   summary?: string,
+ *   logo_url?: string,
+ *   forceFail?: boolean,
+ *   unauthorized?: boolean,
+ * }} payload
+ */
+export function toggleStoreFavorite(payload = {}) {
+  if (payload?.unauthorized) {
+    const err = new Error('请先登录后再收藏店铺')
+    err.status = 401
+    err.code = 'UNAUTHENTICATED'
+    throw err
+  }
+  if (payload?.forceFail) {
+    const err = new Error('收藏操作失败，请稍后重试')
+    err.status = 502
+    err.code = 'FAVORITE_FAILED'
+    throw err
+  }
+
+  const storeId = String(payload?.store_id || '').trim()
+  if (!storeId) {
+    const err = new Error('缺少店铺 ID')
+    err.status = 422
+    err.code = 'VALIDATION_ERROR'
+    throw err
+  }
+
+  const all = ensureStoreFavorites()
+  const existing = all.find((item) => item.store_id === storeId)
+  const wantFavorited = payload?.favorited == null
+    ? !existing
+    : Boolean(payload.favorited)
+
+  if (!wantFavorited) {
+    if (!existing) {
+      return {
+        confirmed: true,
+        favorited: false,
+        store_id: storeId,
+        favorite_id: null,
+        message: '当前未收藏该店铺',
+        preview: true,
+        policy_confirmed: false,
+        source: 'ui_fixture',
+      }
+    }
+    const idx = all.findIndex((item) => item.store_id === storeId)
+    const removed = all.splice(idx, 1)[0]
+    return {
+      confirmed: true,
+      favorited: false,
+      store_id: storeId,
+      favorite_id: removed.favorite_id,
+      message: '已取消收藏',
+      preview: true,
+      policy_confirmed: false,
+      source: 'ui_fixture',
+    }
+  }
+
+  if (existing) {
+    existing.favorited = true
+    existing.favorited_label = '已收藏'
+    return {
+      confirmed: true,
+      favorited: true,
+      store_id: storeId,
+      favorite_id: existing.favorite_id,
+      message: '已收藏',
+      preview: true,
+      policy_confirmed: false,
+      source: 'ui_fixture',
+    }
+  }
+
+  const row = {
+    favorite_id: `sfav-${Date.now()}`,
+    store_id: storeId,
+    name: String(payload?.name || '店铺').trim() || '店铺',
+    summary: String(payload?.summary || '').trim(),
+    logo_url: String(payload?.logo_url || ''),
+    accessible: true,
+    accessibility: 'open',
+    accessibility_label: '',
+    favorited: true,
+    favorited_label: '已收藏',
+    visit: {
+      available: true,
+      label: '进入店铺',
+      path: `/pages/store/index?id=${encodeURIComponent(storeId)}`,
+      message: '',
+    },
+    preview: true,
+  }
+  all.unshift(row)
+  return {
+    confirmed: true,
+    favorited: true,
+    store_id: storeId,
+    favorite_id: row.favorite_id,
+    message: '已收藏',
+    preview: true,
+    policy_confirmed: false,
+    source: 'ui_fixture',
   }
 }
 

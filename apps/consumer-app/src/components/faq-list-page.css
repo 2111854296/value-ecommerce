@@ -1,0 +1,212 @@
+/* B13-02 常见问题列表：750 设计基准；导航/搜索/分类固定，列表独立滚动 */
+
+.faq-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --faq-brand: #c5221f;
+  --faq-ink: #222222;
+  --faq-muted: #595959;
+  --faq-page: #f7f6f5;
+  --faq-card: #ffffff;
+  --faq-line: #e4e0de;
+  color: var(--faq-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+.faq-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+}
+
+.faq-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+:deep(.app-page.faq-page) {
+  background: var(--faq-page);
+}
+
+.faq-filters {
+  background: #ffffff;
+  padding: calc(var(--or) * 16) calc(var(--or) * 32) 0;
+  box-sizing: border-box;
+}
+
+.faq-search {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 12);
+  min-height: calc(var(--or) * 96);
+  padding: 0 calc(var(--or) * 28);
+  border-radius: calc(var(--or) * 48);
+  background: var(--faq-page);
+  box-sizing: border-box;
+}
+
+.faq-search-icon {
+  width: calc(var(--or) * 36);
+  height: calc(var(--or) * 36);
+  flex-shrink: 0;
+  display: block;
+}
+
+.faq-search-input {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--or) * 96);
+  font-size: calc(var(--or) * 28);
+  color: var(--faq-ink);
+  background: transparent;
+}
+
+.faq-search-clear {
+  width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.faq-clear-icon {
+  width: calc(var(--or) * 32);
+  height: calc(var(--or) * 32);
+  display: block;
+}
+
+.faq-cats {
+  width: 100%;
+  margin-top: calc(var(--or) * 8);
+}
+
+.faq-cats-inner {
+  display: flex;
+  align-items: stretch;
+  min-height: calc(var(--or) * 96);
+  white-space: nowrap;
+}
+
+.faq-cat {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: max(48px, calc(var(--or) * 96));
+  padding: 0 calc(var(--or) * 12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--faq-muted);
+  font-size: calc(var(--or) * 28);
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.faq-cat.is-active {
+  color: var(--faq-brand);
+  font-weight: 700;
+}
+
+.faq-cat-line {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--or) * 12);
+  width: calc(var(--or) * 48);
+  height: calc(var(--or) * 6);
+  margin-left: calc(var(--or) * -24);
+  border-radius: calc(var(--or) * 3);
+  background: var(--faq-brand);
+}
+
+.faq-body {
+  padding: calc(var(--or) * 32);
+  box-sizing: border-box;
+}
+
+.faq-boot {
+  padding: calc(var(--or) * 48) calc(var(--or) * 16);
+  text-align: center;
+  color: var(--faq-muted);
+  font-size: calc(var(--or) * 28);
+}
+
+.faq-state {
+  margin-top: calc(var(--or) * 8);
+}
+
+.faq-section-title {
+  display: block;
+  margin-bottom: calc(var(--or) * 20);
+  font-size: calc(var(--or) * 32);
+  font-weight: 700;
+  line-height: calc(var(--or) * 44);
+  color: var(--faq-ink);
+}
+
+.faq-card {
+  background: var(--faq-card);
+  border-radius: calc(var(--or) * 24);
+  overflow: hidden;
+}
+
+.faq-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 16);
+  width: 100%;
+  min-height: max(48px, calc(var(--or) * 112));
+  padding: calc(var(--or) * 24);
+  border-bottom: 1px solid var(--faq-line);
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.faq-row:last-child {
+  border-bottom: 0;
+}
+
+.faq-row-title {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(var(--or) * 32);
+  line-height: 1.5;
+  color: var(--faq-ink);
+  overflow-wrap: anywhere;
+}
+
+.faq-row-chevron {
+  width: calc(var(--or) * 32);
+  height: calc(var(--or) * 32);
+  flex-shrink: 0;
+  display: block;
+  opacity: 0.45;
+}
+
+.faq-more {
+  display: block;
+  margin-top: calc(var(--or) * 28);
+  text-align: center;
+  color: #8a8a8a;
+  font-size: calc(var(--or) * 24);
+  line-height: 1.4;
+}
+
+.faq-note {
+  display: block;
+  margin-top: calc(var(--or) * 16);
+  text-align: center;
+  color: #a08b84;
+  font-size: calc(var(--or) * 22);
+  line-height: 1.4;
+}
+
+@media (min-width: 601px) {
+  .faq-page {
+    --or: calc(600px / 750);
+  }
+}

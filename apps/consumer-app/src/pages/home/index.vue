@@ -1,5 +1,6 @@
 <template>
-  <view class="home-v2">
+  <AppPageLayout class="home-shell" show-tab-bar tab-current="home">
+    <template #nav>
     <view class="masthead">
       <view class="brand-row">
         <!-- V2 brand mark from design visual-fixture (white plate + smile bag) -->
@@ -39,7 +40,9 @@
         <HomeButton class="search-submit" @click="search">搜索</HomeButton>
       </view>
     </view>
+    </template>
 
+    <view class="home-v2">
     <view class="content">
       <view class="promotion">
         <swiper
@@ -178,16 +181,15 @@
         </view>
       </view>
     </view>
-
-    <AppTabBar current="home" />
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import HomeButton from '../../components/HomeButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import HomeIcon from '../../components/HomeIcon.vue'
-import AppTabBar from '../../components/AppTabBar.vue'
+import AppPageLayout from '../../components/AppPageLayout.vue'
 import { consumerApi } from '../../api/consumer.js'
 import { PRODUCT_UI_FIXTURES } from '../../api/product-fixtures.js'
 import { assetUrl } from '../../utils/assets.js'
@@ -319,7 +321,7 @@ function openFeature(title, options = {}) {
     })
     return
   }
-  const params = [['title', title], ...Object.entries(options)]
+  const params = [['kind', 'unavailable'], ['feature', title], ['title', title], ...Object.entries(options)]
     .map(([key, value]) => key + '=' + encodeURIComponent(value))
     .join('&')
   uni.navigateTo({

@@ -1,17 +1,15 @@
 <template>
-  <view class="rv-page">
-    <view class="rv-chrome">
-      <view class="rv-nav">
-        <HomeButton class="rv-nav-btn" aria-label="返回" @click="back">
-          <image class="rv-nav-icon" :src="assetUrl('static/reward-video/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="rv-nav-title">激励视频</text>
-        <view class="rv-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="rv-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="激励视频"
+        manual-back
+        :back-icon="assetUrl('static/reward-video/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view scroll-y class="rv-scroll" :show-scrollbar="false">
-      <view class="rv-body">
+    <view class="rv-body">
         <view class="rv-banner" aria-hidden="false">
           <image
             class="rv-banner-art"
@@ -58,23 +56,32 @@
         <HomeButton class="rv-disabled" disabled aria-disabled="true">
           观看功能待接入
         </HomeButton>
-      </view>
-    </scroll-view>
 
-    <AppTabBar current="home" />
-  </view>
+        <HomeButton class="rv-records" @click="openRecords">
+          观看记录 ›
+        </HomeButton>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
-import AppTabBar from './AppTabBar.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
 
 /**
  * B6-01 激励视频：设计稿为待接入预览。
  * 不请求广告、不播放激励视频、不发放贡献值、不自造观看规则。
- * 若后续带入 id/src 查询参数，仍保持禁用态，直至正式业务规则确认。
+ * B16-04 接通观看记录入口；观看不等于奖励到账。
  */
+function openRecords() {
+  uni.navigateTo({
+    url: '/pages/reward-records/index',
+    fail: () => uni.showToast({ title: '观看记录尚未接通', icon: 'none' }),
+  })
+}
+
 function back() {
   uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/home/index' }) })
 }

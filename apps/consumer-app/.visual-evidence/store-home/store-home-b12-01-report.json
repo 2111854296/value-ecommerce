@@ -1,0 +1,438 @@
+{
+  "base": "http://localhost:5179",
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 4,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "moreText": "上拉加载更多",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 4,
+        "hasMore": true,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    },
+    "360": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 4,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "moreText": "上拉加载更多",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 4,
+        "hasMore": true,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    },
+    "375": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 4,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "moreText": "上拉加载更多",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 4,
+        "hasMore": true,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    },
+    "390": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 4,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "moreText": "上拉加载更多",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 4,
+        "hasMore": true,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    },
+    "414": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 4,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "moreText": "上拉加载更多",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 4,
+        "hasMore": true,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    },
+    "430": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 4,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "moreText": "上拉加载更多",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 4,
+        "hasMore": true,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 4,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "moreText": "上拉加载更多",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 4,
+        "hasMore": true,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 0,
+      "names": [],
+      "prices": [],
+      "stateTitle": "暂无商品",
+      "stateDesc": "店铺暂未展示可售商品",
+      "moreText": "",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 0,
+        "hasMore": false,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    },
+    "error": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "",
+      "favText": "",
+      "productCount": 0,
+      "names": [],
+      "prices": [],
+      "stateTitle": "店铺加载失败",
+      "stateDesc": "请检查网络后重新加载",
+      "moreText": "店铺加载失败",
+      "stickyVisible": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 0,
+        "hasMore": false,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": false
+      }
+    },
+    "loadingMore": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 8,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装",
+        "温和洁面皂",
+        "防滑浴室地垫",
+        "氛围小夜灯",
+        "编织收纳篮"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90",
+        "¥12.90",
+        "¥45.00",
+        "¥68.00",
+        "¥32.50"
+      ],
+      "stateTitle": "— 已显示全部商品 —",
+      "stateDesc": "",
+      "moreText": "— 已显示全部商品 —",
+      "stickyVisible": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 8,
+        "hasMore": false,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    }
+  },
+  "behaviors": {
+    "pagination": {
+      "beforeCount": 4,
+      "afterCount": 8,
+      "grew": true,
+      "moreText": "— 已显示全部商品 —"
+    },
+    "sticky": {
+      "hasPage": true,
+      "title": "店铺首页",
+      "storeName": "生活优选旗舰店",
+      "favText": "已收藏",
+      "productCount": 4,
+      "names": [
+        "简约陶瓷马克杯",
+        "柔软亲肤毛巾",
+        "便携随行水杯",
+        "居家收纳套装"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥19.90",
+        "¥39.90",
+        "¥59.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "moreText": "上拉加载更多",
+      "stickyVisible": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "name": "生活优选旗舰店",
+        "favorited": true,
+        "count": 4,
+        "hasMore": true,
+        "keyword": "",
+        "sort": "comprehensive",
+        "filtersPinned": false,
+        "scrollTop": 0,
+        "queryOk": true
+      }
+    },
+    "fromFavorites": {
+      "opened": true,
+      "storeName": "生活优选旗舰店",
+      "visibleTabBar": false
+    },
+    "favoriteToggle": {
+      "before": "已收藏",
+      "after": "收藏",
+      "changed": true
+    },
+    "contactChat": {
+      "chatPage": true,
+      "title": "店铺客服"
+    },
+    "openDetail": {
+      "path": "#/pages/detail/index?id=fixture-towel",
+      "hasDetail": true
+    },
+    "backRestore": {
+      "hasStore": true,
+      "productCount": 4,
+      "keyword": "",
+      "sort": "comprehensive"
+    }
+  },
+  "summary": {
+    "widthsOk": true,
+    "statesOk": true,
+    "behaviorOk": true,
+    "ok": true
+  }
+}

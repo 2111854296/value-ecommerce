@@ -1,0 +1,308 @@
+/* B12-04 店铺信息：750 设计基准；顶栏固定、内容滚动、底栏联系固定 */
+
+.si-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --si-brand: #c5221f;
+  --si-ink: #222222;
+  --si-muted: #595959;
+  --si-page: #f7f6f5;
+  --si-card: #ffffff;
+  --si-pale: #fff0ea;
+  --si-line: #e4e0de;
+  color: var(--si-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+.si-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+}
+
+.si-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+:deep(.app-page.si-page) {
+  background: var(--si-page);
+}
+
+.si-body {
+  padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 24);
+  box-sizing: border-box;
+}
+
+.si-boot {
+  padding: calc(var(--or) * 48) calc(var(--or) * 24);
+  text-align: center;
+  color: var(--si-muted);
+  font-size: calc(var(--or) * 28);
+}
+
+.si-state {
+  margin-top: calc(var(--or) * 8);
+}
+
+.si-card {
+  background: var(--si-card);
+  border-radius: calc(var(--or) * 24);
+  padding: calc(var(--or) * 24);
+  margin-bottom: calc(var(--or) * 24);
+  box-sizing: border-box;
+}
+
+.si-profile {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 20);
+}
+
+.si-logo {
+  width: calc(var(--or) * 104);
+  height: calc(var(--or) * 104);
+  border-radius: calc(var(--or) * 20);
+  background: var(--si-pale);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.si-logo-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.si-logo-icon {
+  width: calc(var(--or) * 56);
+  height: calc(var(--or) * 56);
+  display: block;
+}
+
+.si-profile-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--or) * 8);
+}
+
+.si-name {
+  display: block;
+  font-size: calc(var(--or) * 34);
+  font-weight: 700;
+  line-height: calc(var(--or) * 46);
+  overflow-wrap: anywhere;
+}
+
+.si-summary {
+  display: block;
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 36);
+  color: var(--si-muted);
+  overflow-wrap: anywhere;
+}
+
+.si-section-title {
+  display: block;
+  margin-bottom: calc(var(--or) * 16);
+  font-size: calc(var(--or) * 34);
+  font-weight: 700;
+  line-height: calc(var(--or) * 48);
+}
+
+.si-intro {
+  display: block;
+  font-size: calc(var(--or) * 27);
+  line-height: calc(var(--or) * 46);
+  color: var(--si-muted);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.si-intro.is-empty {
+  color: #8a8a8a;
+}
+
+.si-field {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(var(--or) * 24);
+  min-height: calc(var(--or) * 96);
+  padding: calc(var(--or) * 24) 0;
+  border-bottom: 1px solid var(--si-line);
+  box-sizing: border-box;
+}
+
+.si-field.is-last {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.si-field-label {
+  flex-shrink: 0;
+  font-size: calc(var(--or) * 28);
+  line-height: calc(var(--or) * 40);
+  color: var(--si-ink);
+  padding-top: calc(var(--or) * 4);
+}
+
+.si-field-value {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: calc(var(--or) * 28);
+  line-height: calc(var(--or) * 40);
+  color: var(--si-ink);
+  overflow-wrap: anywhere;
+}
+
+.si-field-value.is-empty {
+  color: #8a8a8a;
+}
+
+.si-qual-entry,
+.si-qual-empty {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 16);
+  min-height: 48px;
+  width: 100%;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.si-qual-icon {
+  width: calc(var(--or) * 40);
+  height: calc(var(--or) * 40);
+  flex-shrink: 0;
+  display: block;
+}
+
+.si-qual-label {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(var(--or) * 28);
+  line-height: calc(var(--or) * 40);
+  color: var(--si-ink);
+}
+
+.si-qual-chevron {
+  width: calc(var(--or) * 24);
+  height: calc(var(--or) * 24);
+  flex-shrink: 0;
+  display: block;
+  opacity: 0.55;
+}
+
+.si-qual-empty-text {
+  flex: 1;
+  font-size: calc(var(--or) * 28);
+  line-height: calc(var(--or) * 40);
+  color: #8a8a8a;
+}
+
+.si-qual-list {
+  margin-top: calc(var(--or) * 20);
+  padding-top: calc(var(--or) * 16);
+  border-top: 1px solid var(--si-line);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--or) * 16);
+}
+
+.si-qual-item-title {
+  display: block;
+  font-size: calc(var(--or) * 28);
+  font-weight: 600;
+  line-height: calc(var(--or) * 40);
+  color: var(--si-ink);
+  overflow-wrap: anywhere;
+}
+
+.si-qual-item-summary {
+  display: block;
+  margin-top: calc(var(--or) * 6);
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 38);
+  color: var(--si-muted);
+  overflow-wrap: anywhere;
+}
+
+.si-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--or) * 12);
+  background: var(--si-card);
+  border-radius: calc(var(--or) * 24);
+  padding: calc(var(--or) * 24);
+  margin-bottom: calc(var(--or) * 16);
+  box-sizing: border-box;
+}
+
+.si-notice-icon {
+  width: calc(var(--or) * 32);
+  height: calc(var(--or) * 32);
+  flex-shrink: 0;
+  margin-top: calc(var(--or) * 4);
+  display: block;
+}
+
+.si-notice-text {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 38);
+  color: var(--si-muted);
+  overflow-wrap: anywhere;
+}
+
+.si-note {
+  display: block;
+  text-align: center;
+  color: #a08b84;
+  font-size: calc(var(--or) * 22);
+  line-height: 1.4;
+  margin-bottom: calc(var(--or) * 8);
+}
+
+.si-footer {
+  padding: calc(var(--or) * 16) calc(var(--or) * 32);
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.si-contact {
+  width: 100%;
+  min-height: max(48px, calc(var(--or) * 96));
+  height: calc(var(--or) * 96);
+  border-radius: calc(var(--or) * 48) !important;
+  background: var(--si-brand) !important;
+  color: #ffffff !important;
+  font-size: calc(var(--or) * 32);
+  font-weight: 650;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.si-contact.is-disabled {
+  background: #d8d4d2 !important;
+  color: #ffffff !important;
+}
+
+@media (min-width: 601px) {
+  .si-page {
+    --or: calc(600px / 750);
+  }
+}

@@ -1,68 +1,67 @@
 <template>
-  <view class="sf-page">
-    <view class="sf-chrome">
-      <view class="sf-nav">
-        <HomeButton class="sf-nav-btn" aria-label="返回" @click="back">
-          <image class="sf-nav-icon" :src="icon('back')" mode="aspectFit" />
-        </HomeButton>
-        <text class="sf-nav-title">店铺收藏</text>
-        <HomeButton
-          v-if="canManage"
-          class="sf-nav-manage"
-          @click="toggleManage"
-        >
-          {{ managing ? '完成' : '管理' }}
-        </HomeButton>
-        <view v-else class="sf-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout
+    class="sf-page"
+    :show-tab-bar="false"
+    :footer-visible="managing && items.length > 0"
+    v-model:scroll-top="savedScrollTop"
+    @reach-bottom="loadMore"
+  >
+    <template #nav>
+      <AppNavBar
+        title="店铺收藏"
+        manual-back
+        :back-icon="icon('back')"
+        fallback-tab="/pages/mine/index"
+        @back="back"
+      >
+        <template v-if="canManage" #right>
+          <HomeButton class="sf-nav-manage" @click="toggleManage">
+            {{ managing ? '完成' : '管理' }}
+          </HomeButton>
+        </template>
+      </AppNavBar>
+    </template>
 
-    <view class="sf-body" :class="{ 'is-manage': managing && items.length }">
+    <template v-if="showFilters" #sticky>
+      <view class="sf-sticky">
+        <view class="sf-switch">
+          <HomeButton class="sf-switch-item" @click="goProductFavorites">
+            商品收藏
+          </HomeButton>
+          <view class="sf-switch-item is-active">店铺收藏</view>
+        </view>
+      </view>
+    </template>
+
+    <view class="sf-body-inner" :class="{ 'has-switch': showFilters }">
       <view v-if="bootLoading && !payload" class="sf-boot">正在加载店铺收藏…</view>
 
       <template v-else>
-        <view v-if="fatalError" class="sf-state-card">
-          <view class="sf-state-icon-wrap">
-            <image class="sf-state-icon" :src="icon('alert')" mode="aspectFit" />
-          </view>
-          <text class="sf-state-title">{{ fatalError.title }}</text>
-          <text class="sf-state-desc">{{ fatalError.description }}</text>
-          <HomeButton
-            v-if="fatalError.retryable !== false"
-            class="sf-state-btn"
-            @click="reload"
-          >
-            重新加载
-          </HomeButton>
-        </view>
+        <AppListState
+          v-if="fatalError"
+          kind="error"
+          :title="fatalError.title"
+          :description="fatalError.description"
+          :icon-src="icon('alert')"
+          :action-label="fatalError.retryable !== false ? '重新加载' : ''"
+          @action="reload"
+        />
 
         <template v-else>
-          <view class="sf-switch">
-            <HomeButton class="sf-switch-item" @click="goProductFavorites">
-              商品收藏
-            </HomeButton>
-            <view class="sf-switch-item is-active">店铺收藏</view>
-          </view>
-
           <view v-if="items.length" class="sf-summary">
             <text class="sf-summary-count">{{ summaryLabel || `共 ${items.length} 家店铺` }}</text>
             <text v-if="previewBadge" class="sf-summary-note">{{ previewBadge }}</text>
           </view>
 
-          <view v-if="emptyState" class="sf-state-card">
-            <view class="sf-state-icon-wrap">
-              <image class="sf-state-icon" :src="icon('heart')" mode="aspectFit" />
-            </view>
-            <text class="sf-state-title">{{ emptyState.title }}</text>
-            <text class="sf-state-desc">{{ emptyState.description }}</text>
-            <HomeButton
-              v-if="emptyState.action_label"
-              class="sf-state-btn"
-              @click="goMall"
-            >
-              {{ emptyState.action_label }}
-            </HomeButton>
-          </view>
+          <AppListState
+            v-if="emptyState"
+            kind="empty"
+            :title="emptyState.title"
+            :description="emptyState.description"
+            :icon-src="icon('heart')"
+            :action-label="emptyState.action_label || ''"
+            @action="goMall"
+          />
 
           <view
             v-for="item in items"
@@ -125,7 +124,7 @@
             </view>
           </view>
 
-          <view v-if="loadingMore" class="sf-more">正在加载更多…</view>
+          <AppListState v-if="loadingMore" kind="more" title="正在加载更多…" />
           <HomeButton
             v-else-if="hasMore"
             class="sf-load-more"
@@ -133,14 +132,19 @@
           >
             加载更多
           </HomeButton>
-          <view v-else-if="items.length" class="sf-more">没有更多收藏店铺了</view>
+          <AppListState
+            v-else-if="items.length"
+            kind="end"
+            title="没有更多收藏店铺了"
+          />
 
           <text v-if="previewNote" class="sf-note">{{ previewNote }}</text>
         </template>
       </template>
     </view>
 
-    <view v-if="managing && items.length" class="sf-footer">
+    <template #footer>
+    <view class="sf-footer">
       <HomeButton class="sf-footer-select" @click="toggleSelectAll">
         <image
           class="sf-select-icon"
@@ -159,12 +163,16 @@
         {{ removing ? '处理中…' : '取消收藏' }}
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppPageLayout from './AppPageLayout.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
@@ -180,6 +188,7 @@ const payload = ref(null)
 const items = ref([])
 const selectedIds = ref([])
 const page = ref(1)
+const savedScrollTop = ref(0)
 
 const hasMore = computed(() => Boolean(payload.value?.has_more))
 const summaryLabel = computed(() => payload.value?.summary_label || '')
@@ -207,6 +216,8 @@ const fatalError = computed(() => {
   }
   return null
 })
+
+const showFilters = computed(() => !(bootLoading.value && !payload.value) && !fatalError.value)
 
 const emptyState = computed(() => {
   if (fatalError.value) return null

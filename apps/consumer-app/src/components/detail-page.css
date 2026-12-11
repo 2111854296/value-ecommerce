@@ -18,17 +18,10 @@
     + var(--detail-nav-row)
     + var(--dr) * 12
   );
-  position: relative;
-  max-width: 600px;
-  min-height: 100vh;
-  margin: 0 auto;
   background: var(--detail-page);
   color: var(--detail-ink);
   box-sizing: border-box;
-  overflow-x: hidden;
   font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
-  padding-top: var(--detail-nav-h);
-  padding-bottom: calc(var(--dr) * 142 + env(safe-area-inset-bottom, 0px));
 }
 
 .detail-page :where(button, .uni-button, uni-button) {
@@ -397,20 +390,12 @@
 }
 
 .detail-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 30;
-  max-width: 600px;
-  margin: 0 auto;
   display: flex;
   align-items: center;
   gap: calc(var(--dr) * 6);
   min-height: calc(var(--dr) * 142);
-  padding: calc(var(--dr) * 12) calc(var(--dr) * 20) calc(var(--dr) * 12 + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--dr) * 12) calc(var(--dr) * 20);
   background: #fff;
-  border-top: 1px solid rgba(0, 0, 0, 0.04);
   box-sizing: border-box;
 }
 

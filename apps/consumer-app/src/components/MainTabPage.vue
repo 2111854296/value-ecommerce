@@ -58,7 +58,12 @@ function goHome(){uni.reLaunch({url:'/pages/home/index'})}
 function go(target,value=''){
   const routes={search:'/pages/search/index',category:'/pages/category/index',detail:'/pages/detail/index',cart:'/pages/cart/index'}
   const url=routes[target]
-  if(!url){uni.navigateTo({url:'/pages/unavailable/index?title='+encodeURIComponent(value||'功能预览')});return}
+  if(!url){
+    uni.navigateTo({
+      url:'/pages/unavailable/index?kind=unavailable&feature='+encodeURIComponent(value||'功能预览'),
+    })
+    return
+  }
   const param=target==='detail'?'id':'q'
   uni.navigateTo({url:url+(value?'?'+param+'='+encodeURIComponent(value):'')})
 }

@@ -1,13 +1,13 @@
 <template>
-  <view class="ll-page">
+  <AppPageLayout class="ll-page" :show-tab-bar="false" @reach-bottom="loadMore">
+    <template #nav>
     <view class="ll-header">
-      <view class="ll-nav">
-        <HomeButton class="ll-nav-btn" aria-label="返回" @click="back">
-          <image class="ll-nav-icon" :src="assetUrl('static/local-life/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="ll-nav-title">本地生活</text>
-        <view class="ll-nav-spacer" />
-      </view>
+      <AppNavBar
+        title="本地生活"
+        manual-back
+        :back-icon="assetUrl('static/local-life/back.svg')"
+        @back="back"
+      />
 
       <view class="ll-location">
         <image class="ll-location-icon" :src="assetUrl('static/local-life/location.svg')" mode="aspectFit" />
@@ -34,14 +34,9 @@
         <HomeButton class="ll-search-btn" @click="runSearch">搜索</HomeButton>
       </view>
     </view>
+    </template>
 
-    <scroll-view
-      scroll-y
-      class="ll-scroll"
-      :show-scrollbar="false"
-      @scrolltolower="loadMore"
-    >
-      <view class="ll-body">
+    <view class="ll-body">
         <view class="ll-categories">
           <HomeButton
             v-for="cat in categories"
@@ -112,17 +107,15 @@
 
         <view v-if="mediaNote" class="ll-media-note">{{ mediaNote }}</view>
         <view v-if="previewNote" class="ll-preview-note">{{ previewNote }}</view>
-      </view>
-    </scroll-view>
-
-    <AppTabBar current="home" />
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import AppTabBar from './AppTabBar.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
@@ -274,18 +267,21 @@ function requestLocation() {
 }
 
 function openService(item) {
-  const action = item?.action
-  if (!action || action.available !== true) {
-    toast(action?.blocked_reason || '本地服务尚未接入')
+  const id = item?.public_id
+  if (!id) {
+    toast('商家标识缺失')
     return
   }
-  if (!action.path) {
-    toast(action.blocked_reason || '服务入口尚未开放')
+  const action = item?.action
+  // B16：默认进入商家详情；预约/核销仍由详情页禁用
+  const path = action?.path || `/pages/local-merchant/index?id=${encodeURIComponent(id)}`
+  if (action && action.available === false && action.path) {
+    toast(action.blocked_reason || '本地服务尚未接入')
     return
   }
   uni.navigateTo({
-    url: action.path,
-    fail: () => toast('跳转失败'),
+    url: path,
+    fail: () => toast('商家详情尚未接通'),
   })
 }
 

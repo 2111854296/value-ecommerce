@@ -1,12 +1,12 @@
 .su-page {
   --or: calc(min(100vw, 600px) / 750);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   background: #f5f4f4;
   color: #202020;
   box-sizing: border-box;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.su-chrome :deep(.app-nav) {
+  background: transparent;
 }
 
 .su-page :where(button, .uni-button, uni-button) {
@@ -146,6 +146,7 @@
 .su-card {
   display: flex;
   align-items: center;
+  width: 100%;
   min-height: calc(var(--or) * 163);
   margin-bottom: calc(var(--or) * 23);
   padding: calc(var(--or) * 20) calc(var(--or) * 26);
@@ -153,7 +154,12 @@
   border-radius: calc(var(--or) * 24);
   background: #fff;
   box-shadow: 0 calc(var(--or) * 4) calc(var(--or) * 14) rgba(0, 0, 0, 0.035);
+  text-align: left;
+}
+
+.su-card.is-disabled {
   pointer-events: none;
+  opacity: 0.92;
 }
 
 .su-icon-bg {

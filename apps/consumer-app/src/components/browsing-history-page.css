@@ -1,11 +1,12 @@
-.bh-page {
+.bh-body-inner,
+.bh-footer,
+.bh-nav-manage {
   --or: calc(min(100vw, 600px) / 750);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+}
+
+.app-page.bh-page {
   background: #f7f6f5;
   color: #222222;
-  box-sizing: border-box;
   font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
 }
 
@@ -17,7 +18,9 @@
   pointer-events: none !important;
 }
 
-.bh-page :where(button, .uni-button, uni-button) {
+.bh-body-inner :where(button, .uni-button, uni-button),
+.bh-footer :where(button, .uni-button, uni-button),
+.bh-nav-manage {
   margin: 0;
   padding: 0;
   border: 0;
@@ -30,42 +33,10 @@
   text-align: left;
 }
 
-.bh-page :where(button, .uni-button, uni-button)::after {
+.bh-body-inner :where(button, .uni-button, uni-button)::after,
+.bh-footer :where(button, .uni-button, uni-button)::after,
+.bh-nav-manage::after {
   display: none;
-}
-
-.bh-chrome {
-  flex-shrink: 0;
-  background: linear-gradient(180deg, #bb1d1d 0%, #c92120 100%);
-  color: #fff;
-}
-
-.bh-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: calc(var(--or) * 112);
-  padding:
-    calc(env(safe-area-inset-top, 0px) + var(--or) * 8)
-    calc(var(--or) * 20)
-    calc(var(--or) * 8);
-  box-sizing: border-box;
-}
-
-.bh-nav-btn,
-.bh-nav-spacer {
-  min-width: 48px;
-  min-height: 48px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.bh-nav-btn {
-  width: 48px;
-  height: 48px;
 }
 
 .bh-nav-manage {
@@ -74,36 +45,21 @@
   padding: 0 calc(var(--or) * 8);
   font-size: calc(var(--or) * 30);
   color: #ffffff;
+  display: inline-flex;
+  align-items: center;
   justify-content: flex-end;
-}
-
-.bh-nav-icon {
-  width: calc(var(--or) * 48);
-  height: calc(var(--or) * 48);
-  display: block;
-}
-
-.bh-nav-title {
-  flex: 1;
   text-align: center;
-  font-size: calc(var(--or) * 40);
-  font-weight: 600;
-  line-height: 1.2;
 }
 
-.bh-body {
-  flex: 1;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+.bh-body-inner {
   padding: calc(var(--or) * 24) calc(var(--or) * 32);
-  padding-bottom: calc(var(--or) * 24 + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
-.bh-body.is-manage {
-  padding-bottom: calc(var(--or) * 152 + env(safe-area-inset-bottom, 0px));
+.app-page.bh-page :deep(.app-page__footer) {
+  border-top: 0;
+  background: #ffffff;
+  box-shadow: 0 calc(var(--or) * -4) calc(var(--or) * 16) rgba(34, 34, 34, 0.04);
 }
 
 .bh-summary {
@@ -351,19 +307,13 @@
 }
 
 .bh-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
   display: flex;
   align-items: center;
   gap: calc(var(--or) * 16);
   flex-wrap: wrap;
   background: #ffffff;
-  padding: calc(var(--or) * 16) calc(var(--or) * 32) calc(var(--or) * 16 + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--or) * 16) calc(var(--or) * 32);
   box-sizing: border-box;
-  box-shadow: 0 calc(var(--or) * -4) calc(var(--or) * 16) rgba(34, 34, 34, 0.04);
 }
 
 .bh-footer-select {

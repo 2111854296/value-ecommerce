@@ -1,5 +1,6 @@
 <template>
-  <view class="mine-page">
+  <AppPageLayout class="mine-page" show-tab-bar tab-current="mine">
+    <template #nav>
     <view class="mine-hero">
       <view class="mine-top">
         <view class="mine-brand">
@@ -18,7 +19,7 @@
           <HomeButton class="mine-icon-btn" aria-label="设置" @click="go('/pages/settings/index')">
             <view class="mine-top-glyph"><HomeIcon name="settings-white" inherit-size /></view>
           </HomeButton>
-          <HomeButton class="mine-icon-btn" aria-label="消息" @click="toast('消息服务尚未接入')">
+          <HomeButton class="mine-icon-btn" aria-label="消息" @click="go('/pages/messages/index')">
             <view class="mine-top-glyph"><HomeIcon name="bell-white" inherit-size /></view>
           </HomeButton>
         </view>
@@ -42,6 +43,7 @@
         <HomeButton v-else class="mine-login-btn" @click="logout">退出</HomeButton>
       </view>
     </view>
+    </template>
 
     <view class="mine-main">
       <view class="mine-asset-card">
@@ -94,15 +96,13 @@
         </HomeButton>
       </view>
     </view>
-
-    <AppTabBar current="mine" />
-  </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import AppTabBar from './AppTabBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
@@ -129,8 +129,9 @@ const menu = [
     path: '/pages/addresses/index',
     needAuth: true,
   },
+  { label: '交易记录', icon: 'order-pay', path: '/pages/transaction-records/index', needAuth: true },
   { label: '客服中心', icon: 'headset', path: '/pages/support/index' },
-  { label: '帮助与反馈', icon: 'help' },
+  { label: '帮助与反馈', icon: 'help', path: '/pages/faq/index' },
 ]
 
 const displayName = computed(() => (authLoggedIn.value ? '消费者账号已登录' : '待登录'))
@@ -168,6 +169,14 @@ function openOrderEntry(item) {
 function openAccount(label) {
   if (!authLoggedIn.value) {
     go('/pages/account/index')
+    return
+  }
+  if (label === '我的贡献值') {
+    go('/pages/contribution/index')
+    return
+  }
+  if (label === '可用代金券') {
+    go('/pages/coupons/index')
     return
   }
   toast(label + '服务尚未接入')

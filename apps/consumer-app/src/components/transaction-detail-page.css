@@ -1,0 +1,70 @@
+.txd-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --txd-brand: #c5221f;
+  --txd-ink: #222;
+  --txd-muted: #595959;
+  --txd-page: #f7f6f5;
+  color: var(--txd-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+.txd-page :where(button, .uni-button, uni-button) {
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit; box-shadow: none; line-height: inherit;
+}
+.txd-page :where(button, .uni-button, uni-button)::after { display: none; }
+:deep(.app-page.txd-page) { background: var(--txd-page); }
+.txd-body { padding: calc(var(--or) * 32); box-sizing: border-box; }
+.txd-card {
+  width: 100%; max-width: calc(var(--or) * 686); margin: 0 auto calc(var(--or) * 24);
+  padding: calc(var(--or) * 24); border-radius: calc(var(--or) * 24); background: #fff; box-sizing: border-box;
+}
+.txd-status { display: flex; gap: calc(var(--or) * 20); align-items: center; }
+.txd-status-icon-wrap {
+  width: calc(var(--or) * 88); height: calc(var(--or) * 88); border-radius: 50%;
+  background: rgba(197,34,31,.08); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.txd-status-icon-wrap.is-success { background: rgba(31,138,76,.1); }
+.txd-status-icon-wrap.is-pending { background: rgba(184,107,0,.12); }
+.txd-status-icon { width: calc(var(--or) * 44); height: calc(var(--or) * 44); }
+.txd-amount { display: block; font-size: calc(var(--or) * 40); font-weight: 600; }
+.txd-status-label { display: block; margin-top: calc(var(--or) * 6); font-size: calc(var(--or) * 28); }
+.txd-success-banner { display: block; margin-top: calc(var(--or) * 6); font-size: calc(var(--or) * 24); color: #1f8a4c; }
+.txd-pending-banner { display: block; margin-top: calc(var(--or) * 6); font-size: calc(var(--or) * 24); color: #b86b00; }
+.txd-heading { display: block; margin-bottom: calc(var(--or) * 16); font-size: calc(var(--or) * 34); font-weight: 600; }
+.txd-row { display: flex; justify-content: space-between; gap: calc(var(--or) * 16); margin-top: calc(var(--or) * 14); }
+.txd-key { font-size: calc(var(--or) * 26); color: var(--txd-muted); flex-shrink: 0; }
+.txd-val { font-size: calc(var(--or) * 26); text-align: right; overflow-wrap: anywhere; }
+.txd-channel-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--or) * 6); max-width: 70%; }
+.txd-channel-badge {
+  display: inline-flex; align-items: center; min-height: calc(var(--or) * 36);
+  padding: 0 calc(var(--or) * 12); border-radius: calc(var(--or) * 18);
+  background: rgba(197, 34, 31, 0.08); color: #c5221f; font-size: calc(var(--or) * 22); font-weight: 600;
+}
+.txd-trade-wrap { display: flex; align-items: center; gap: calc(var(--or) * 8); }
+.txd-copy { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+.txd-copy-icon { width: calc(var(--or) * 32); height: calc(var(--or) * 32); }
+.txd-node { position: relative; padding-left: calc(var(--or) * 40); padding-bottom: calc(var(--or) * 24); }
+.txd-node:last-child { padding-bottom: 0; }
+.txd-node::before {
+  content: ''; position: absolute; left: calc(var(--or) * 11); top: calc(var(--or) * 28); bottom: 0;
+  width: calc(var(--or) * 2); background: #e4e0de;
+}
+.txd-node:last-child::before { display: none; }
+.txd-dot {
+  position: absolute; left: 0; top: calc(var(--or) * 8); width: calc(var(--or) * 24); height: calc(var(--or) * 24);
+  border-radius: 50%; border: calc(var(--or) * 4) solid #e4e0de; background: #fff; box-sizing: border-box;
+}
+.txd-node.is-done .txd-dot { border-color: var(--txd-brand); background: var(--txd-brand); }
+.txd-node-title { display: block; font-size: calc(var(--or) * 30); font-weight: 600; }
+.txd-node-desc, .txd-node-time, .txd-note { display: block; margin-top: calc(var(--or) * 6); font-size: calc(var(--or) * 24); color: var(--txd-muted); line-height: calc(var(--or) * 36); }
+.txd-note { max-width: calc(var(--or) * 686); margin: 0 auto; text-align: center; }
+.txd-footer {
+  padding: calc(var(--or) * 16) calc(var(--or) * 32);
+  padding-bottom: calc(calc(var(--or) * 16) + env(safe-area-inset-bottom));
+  background: #fff; box-sizing: border-box;
+}
+.txd-footer-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: calc(var(--or) * 686); margin: 0 auto;
+  min-height: max(calc(var(--or) * 96), 48px); border-radius: calc(var(--or) * 48);
+  background: var(--txd-brand); color: #fff; font-size: calc(var(--or) * 32); font-weight: 600;
+}

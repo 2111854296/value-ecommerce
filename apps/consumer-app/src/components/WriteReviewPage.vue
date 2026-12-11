@@ -1,27 +1,35 @@
 <template>
-  <view class="wr-page">
-    <view class="wr-chrome">
-      <view class="wr-nav">
-        <HomeButton class="wr-nav-btn" aria-label="返回" @click="back">
-          <image class="wr-nav-icon" :src="icon('back')" mode="aspectFit" />
-        </HomeButton>
-        <text class="wr-nav-title">发表评价</text>
-        <view class="wr-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="wr-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="发表评价"
+        manual-back
+        :back-icon="icon('back')"
+        @back="back"
+      />
+    </template>
 
     <view class="wr-body">
-      <view v-if="loading" class="wr-state">正在核验评价资格…</view>
+      <AppListState
+        v-if="loading"
+        kind="loading"
+        title="正在核验评价资格…"
+      />
 
-      <view v-else-if="bootError" class="wr-state">
-        <text>{{ bootError }}</text>
-        <HomeButton class="wr-state-retry" @click="loadPreview">重新加载</HomeButton>
-      </view>
+      <AppListState
+        v-else-if="bootError"
+        kind="error"
+        :title="bootError"
+        action-label="重新加载"
+        @action="loadPreview"
+      />
 
       <template v-else-if="preview">
-        <view v-if="!preview.eligible" class="wr-state">
-          <text>{{ preview.eligibility_message || '当前订单暂不可发表评价' }}</text>
-        </view>
+        <AppListState
+          v-if="!preview.eligible"
+          kind="unavailable"
+          :title="preview.eligibility_message || '当前订单暂不可发表评价'"
+        />
 
         <template v-else>
           <view class="wr-card wr-product">
@@ -143,7 +151,8 @@
       </template>
     </view>
 
-    <view v-if="preview?.eligible" class="wr-footer">
+    <template #footer v-if="preview?.eligible">
+    <view class="wr-footer">
       <HomeButton
         class="wr-submit"
         :class="{ 'is-disabled': !canAttemptSubmit || submitting }"
@@ -153,12 +162,16 @@
         {{ submitLabel }}
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

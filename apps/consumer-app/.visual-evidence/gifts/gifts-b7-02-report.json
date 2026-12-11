@@ -1,0 +1,181 @@
+[
+  {
+    "viewport": "320",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasGiftsAssets": true,
+      "disabled": true,
+      "cards": 2,
+      "imgs": [
+        {
+          "src": "/static/gifts/back.svg?v=preview",
+          "nw": 150,
+          "dw": 19,
+          "dh": 19
+        },
+        {
+          "src": "/static/gifts/gift-banner.svg?v=preview",
+          "nw": 209,
+          "dw": 156,
+          "dh": 112
+        },
+        {
+          "src": "/static/gifts/gift-cream.svg?v=preview",
+          "nw": 164,
+          "dw": 95,
+          "dh": 79
+        },
+        {
+          "src": "/static/gifts/gift-red.svg?v=preview",
+          "nw": 164,
+          "dw": 95,
+          "dh": 79
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "礼包专区\n礼包专区\n优选礼包 · 精心呈现\n全部\n其他\n礼包内容待配置\n活动规则待确认\n礼包内容待配置\n活动规则待确认\n领取功能待接入"
+    },
+    "otherState": null,
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\gifts\\gifts-b7-02-320.png"
+  },
+  {
+    "viewport": "375",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasGiftsAssets": true,
+      "disabled": true,
+      "cards": 2,
+      "imgs": [
+        {
+          "src": "/static/gifts/back.svg?v=preview",
+          "nw": 150,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/gifts/gift-banner.svg?v=preview",
+          "nw": 209,
+          "dw": 183,
+          "dh": 132
+        },
+        {
+          "src": "/static/gifts/gift-cream.svg?v=preview",
+          "nw": 164,
+          "dw": 111,
+          "dh": 93
+        },
+        {
+          "src": "/static/gifts/gift-red.svg?v=preview",
+          "nw": 164,
+          "dw": 111,
+          "dh": 93
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "礼包专区\n礼包专区\n优选礼包 · 精心呈现\n全部\n其他\n礼包内容待配置\n活动规则待确认\n礼包内容待配置\n活动规则待确认\n领取功能待接入"
+    },
+    "otherState": null,
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\gifts\\gifts-b7-02-375.png"
+  },
+  {
+    "viewport": "390",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasGiftsAssets": true,
+      "disabled": true,
+      "cards": 2,
+      "imgs": [
+        {
+          "src": "/static/gifts/back.svg?v=preview",
+          "nw": 150,
+          "dw": 23,
+          "dh": 23
+        },
+        {
+          "src": "/static/gifts/gift-banner.svg?v=preview",
+          "nw": 209,
+          "dw": 190,
+          "dh": 137
+        },
+        {
+          "src": "/static/gifts/gift-cream.svg?v=preview",
+          "nw": 164,
+          "dw": 115,
+          "dh": 97
+        },
+        {
+          "src": "/static/gifts/gift-red.svg?v=preview",
+          "nw": 164,
+          "dw": 115,
+          "dh": 97
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "礼包专区\n礼包专区\n优选礼包 · 精心呈现\n全部\n其他\n礼包内容待配置\n活动规则待确认\n礼包内容待配置\n活动规则待确认\n领取功能待接入"
+    },
+    "otherState": {
+      "empty": true,
+      "active": "其他"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\gifts\\gifts-b7-02-390.png"
+  },
+  {
+    "viewport": "414",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasGiftsAssets": true,
+      "disabled": true,
+      "cards": 2,
+      "imgs": [
+        {
+          "src": "/static/gifts/back.svg?v=preview",
+          "nw": 150,
+          "dw": 24,
+          "dh": 24
+        },
+        {
+          "src": "/static/gifts/gift-banner.svg?v=preview",
+          "nw": 209,
+          "dw": 201,
+          "dh": 145
+        },
+        {
+          "src": "/static/gifts/gift-cream.svg?v=preview",
+          "nw": 164,
+          "dw": 122,
+          "dh": 102
+        },
+        {
+          "src": "/static/gifts/gift-red.svg?v=preview",
+          "nw": 164,
+          "dw": 122,
+          "dh": 102
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "礼包专区\n礼包专区\n优选礼包 · 精心呈现\n全部\n其他\n礼包内容待配置\n活动规则待确认\n礼包内容待配置\n活动规则待确认\n领取功能待接入"
+    },
+    "otherState": null,
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\gifts\\gifts-b7-02-414.png"
+  }
+]

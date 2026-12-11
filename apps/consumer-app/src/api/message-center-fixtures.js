@@ -105,11 +105,12 @@ function buildCategories(items) {
       has_unread: unreadByType.chat,
       action: 'navigate',
       navigate: {
-        available: false,
+        available: true,
         path: '/pages/message-chats/index',
-        message: '私信会话列表尚未接入（B11-03）',
+        message: '',
       },
     },
+
   ]
 }
 

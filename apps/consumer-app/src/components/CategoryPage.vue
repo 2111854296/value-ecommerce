@@ -1,20 +1,28 @@
 <template>
-  <view class="category-page">
-    <view class="category-nav">
-      <HomeButton class="category-nav-btn" aria-label="返回" @click="back">
-        <view class="category-nav-icon"><HomeIcon name="back-white" inherit-size /></view>
-      </HomeButton>
-      <text class="category-nav-title">商品分类</text>
-      <HomeButton class="category-nav-btn" aria-label="搜索" @click="goSearch">
-        <view class="category-nav-icon is-search"><HomeIcon name="search-white" inherit-size /></view>
-      </HomeButton>
-    </view>
+  <AppPageLayout class="category-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar title="商品分类" manual-back @back="back">
+        <template #right>
+          <HomeButton class="category-nav-btn" aria-label="搜索" @click="goSearch">
+            <view class="category-nav-icon is-search"><HomeIcon name="search-white" inherit-size /></view>
+          </HomeButton>
+        </template>
+      </AppNavBar>
+    </template>
 
-    <view v-if="loading" class="category-state">正在读取商品分类…</view>
-    <view v-else-if="error || !parents.length" class="category-state">
-      <text>{{ error || '分类目录暂不可用。' }}</text>
-      <HomeButton class="category-retry" @click="loadCategories">重试</HomeButton>
-    </view>
+    <view class="category-stage">
+    <AppListState
+      v-if="loading"
+      kind="loading"
+      title="正在读取商品分类…"
+    />
+    <AppListState
+      v-else-if="error || !parents.length"
+      kind="error"
+      :title="error || '分类目录暂不可用。'"
+      action-label="重试"
+      @action="loadCategories"
+    />
 
     <view v-else class="category-body">
       <scroll-view scroll-y class="category-sidebar" :show-scrollbar="false">
@@ -37,11 +45,17 @@
         :show-scrollbar="false"
       >
         <view class="category-panel">
-          <view v-if="childrenLoading" class="category-state">正在加载子分类…</view>
-          <view v-else-if="!children.length" class="category-state">
-            <text>当前分类暂无子类目。</text>
-            <text v-if="preview" class="category-preview-note">UI 预览样例，非正式分类字典</text>
-          </view>
+          <AppListState
+            v-if="childrenLoading"
+            kind="loading"
+            title="正在加载子分类…"
+          />
+          <AppListState
+            v-else-if="!children.length"
+            kind="empty"
+            title="当前分类暂无子类目。"
+            :description="preview ? 'UI 预览样例，非正式分类字典' : ''"
+          />
           <view v-else class="category-grid">
             <HomeButton
               v-for="child in children"
@@ -65,12 +79,16 @@
         </view>
       </scroll-view>
     </view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'

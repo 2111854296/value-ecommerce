@@ -1,0 +1,51 @@
+[
+  {
+    "viewport": "320",
+    "overflowX": false,
+    "tabBars": 0,
+    "hasReference": false,
+    "hasSupportAssets": true,
+    "disabled": true,
+    "cards": 3,
+    "hasPendingCopy": true,
+    "failedImgs": 0,
+    "errors": []
+  },
+  {
+    "viewport": "375",
+    "overflowX": false,
+    "tabBars": 0,
+    "hasReference": false,
+    "hasSupportAssets": true,
+    "disabled": true,
+    "cards": 3,
+    "hasPendingCopy": true,
+    "failedImgs": 0,
+    "errors": []
+  },
+  {
+    "viewport": "390",
+    "overflowX": false,
+    "tabBars": 0,
+    "hasReference": false,
+    "hasSupportAssets": true,
+    "disabled": true,
+    "cards": 3,
+    "hasPendingCopy": true,
+    "failedImgs": 0,
+    "errors": [],
+    "note": "retried after transient ERR_NETWORK_CHANGED"
+  },
+  {
+    "viewport": "414",
+    "overflowX": false,
+    "tabBars": 0,
+    "hasReference": false,
+    "hasSupportAssets": true,
+    "disabled": true,
+    "cards": 3,
+    "hasPendingCopy": true,
+    "failedImgs": 0,
+    "errors": []
+  }
+]

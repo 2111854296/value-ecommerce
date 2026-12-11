@@ -1,42 +1,48 @@
 <template>
-  <view class="mall-page">
-    <view class="mall-hero">
-      <view class="mall-brand">
-        <view class="mall-brand-left">
-          <image
-            class="mall-brand-logo"
-            :src="assetUrl('static/home/brand-logo.png')"
-            mode="aspectFit"
-            aria-hidden="true"
-          />
-          <view class="mall-brand-copy">
-            <text class="mall-brand-title">价值电商</text>
-            <text class="mall-brand-sub">消费创造价值·让生活更美好</text>
+  <AppPageLayout
+    class="mall-page"
+    show-tab-bar
+    tab-current="mall"
+  >
+    <template #nav>
+      <view class="mall-hero">
+        <view class="mall-brand">
+          <view class="mall-brand-left">
+            <image
+              class="mall-brand-logo"
+              :src="assetUrl('static/home/brand-logo.png')"
+              mode="aspectFit"
+              aria-hidden="true"
+            />
+            <view class="mall-brand-copy">
+              <text class="mall-brand-title">价值电商</text>
+              <text class="mall-brand-sub">消费创造价值·让生活更美好</text>
+            </view>
+          </view>
+          <view class="mall-actions">
+            <HomeButton class="mall-action" aria-label="购物车" @click="go('cart')">
+              <view class="mall-action-icon"><HomeIcon name="bag-white" inherit-size /></view>
+            </HomeButton>
+            <HomeButton class="mall-action" aria-label="消息" @click="goMessages">
+              <view class="mall-action-icon"><HomeIcon name="bell-white" inherit-size /></view>
+            </HomeButton>
           </view>
         </view>
-        <view class="mall-actions">
-          <HomeButton class="mall-action" aria-label="购物车" @click="go('cart')">
-            <view class="mall-action-icon"><HomeIcon name="bag-white" inherit-size /></view>
-          </HomeButton>
-          <HomeButton class="mall-action" aria-label="消息" @click="toast('消息服务尚未接入')">
-            <view class="mall-action-icon"><HomeIcon name="bell-white" inherit-size /></view>
-          </HomeButton>
+
+        <view class="mall-search">
+          <view class="mall-search-icon"><HomeIcon name="search" inherit-size /></view>
+          <input
+            v-model="keyword"
+            aria-label="搜索商品、品牌、店铺"
+            placeholder="搜索商品、品牌、店铺"
+            confirm-type="search"
+            :maxlength="80"
+            @confirm="search"
+          />
+          <HomeButton class="mall-search-btn" @click="search">搜索</HomeButton>
         </view>
       </view>
-
-      <view class="mall-search">
-        <view class="mall-search-icon"><HomeIcon name="search" inherit-size /></view>
-        <input
-          v-model="keyword"
-          aria-label="搜索商品、品牌、店铺"
-          placeholder="搜索商品、品牌、店铺"
-          confirm-type="search"
-          :maxlength="80"
-          @confirm="search"
-        />
-        <HomeButton class="mall-search-btn" @click="search">搜索</HomeButton>
-      </view>
-    </view>
+    </template>
 
     <view class="mall-body">
       <view class="mall-categories">
@@ -78,14 +84,24 @@
         <HomeButton class="mall-more" @click="go('category')">查看更多 ›</HomeButton>
       </view>
 
-      <view v-if="catalogLoading && !visibleProducts.length" class="mall-state">正在读取商品目录…</view>
-      <view v-else-if="catalogError && !visibleProducts.length" class="mall-state">
-        <text>{{ catalogError }}</text>
-        <HomeButton class="mall-retry" @click="loadProducts">重试</HomeButton>
-      </view>
-      <view v-else-if="!visibleProducts.length" class="mall-state">
-        当前暂无可展示商品。
-      </view>
+      <AppListState
+        v-if="catalogLoading && !visibleProducts.length"
+        kind="loading"
+        title="正在读取商品目录…"
+      />
+      <AppListState
+        v-else-if="catalogError && !visibleProducts.length"
+        kind="error"
+        title="商品目录暂不可用"
+        :description="catalogError"
+        action-label="重试"
+        @action="loadProducts"
+      />
+      <AppListState
+        v-else-if="!visibleProducts.length"
+        kind="empty"
+        title="当前暂无可展示商品"
+      />
       <view v-else class="mall-grid">
         <text v-if="usingUiFixture" class="mall-preview-note">
           {{ catalogNote || '接口返回 UI 预览样例 · 正式价格与库存以上线目录为准' }}
@@ -122,15 +138,14 @@
         </HomeButton>
       </view>
     </view>
-
-    <AppTabBar current="mall" />
-  </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import AppTabBar from './AppTabBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
+import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
@@ -169,7 +184,10 @@ function normalizeProduct(item) {
 
 function formatPrice(product) {
   if (typeof product?.display_price === 'string' && product.display_price.trim()) {
-    return product.display_price.trim()
+    const price = product.display_price.trim()
+    // 三列卡宽度有限：长状态文案改为短标签，避免「价格待确认」折成单字
+    if (price === '价格待确认') return '待确认'
+    return price
   }
   if (product?.price == null || product.price === '') return '¥ —'
   return `¥ ${product.price}`
@@ -188,6 +206,7 @@ async function loadProducts() {
   catalogNote.value = ''
   catalogSource.value = ''
   try {
+    // 商品列表响应没有 has_more，保持单页 page_size，不伪造触底分页。
     const params = { page: 1, page_size: 12 }
     if (selectedCategory.value && selectedCategory.value !== '全部分类') {
       params.category = selectedCategory.value
@@ -198,7 +217,6 @@ async function loadProducts() {
     products.value = items
     catalogSource.value = typeof result.source === 'string' ? result.source : ''
     catalogNote.value = typeof result.note === 'string' ? result.note : ''
-    if (!items.length) catalogError.value = '当前暂无可展示商品。'
   } catch (error) {
     if (!products.value.length) {
       products.value = []
@@ -267,6 +285,13 @@ function addCart(product) {
     return
   }
   toast('购物车接口尚未接入')
+}
+
+function goMessages() {
+  uni.navigateTo({
+    url: '/pages/messages/index',
+    fail: () => toast('消息中心尚未接通'),
+  })
 }
 
 function toast(title) {

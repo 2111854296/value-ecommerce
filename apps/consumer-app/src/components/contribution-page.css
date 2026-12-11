@@ -22,8 +22,12 @@
   display: none;
 }
 
+.co-page :deep(.app-nav) {
+  background: linear-gradient(155deg, #be2024 0%, #d62524 100%);
+}
+
 .co-scroll {
-  height: 100vh;
+  height: auto;
 }
 
 .co-hero {

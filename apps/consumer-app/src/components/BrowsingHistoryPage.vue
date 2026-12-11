@@ -1,56 +1,51 @@
 <template>
-  <view class="bh-page">
-    <view class="bh-chrome">
-      <view class="bh-nav">
-        <HomeButton class="bh-nav-btn" aria-label="返回" @click="back">
-          <image class="bh-nav-icon" :src="icon('back')" mode="aspectFit" />
-        </HomeButton>
-        <text class="bh-nav-title">浏览记录</text>
-        <HomeButton
-          v-if="canManage"
-          class="bh-nav-manage"
-          @click="toggleManage"
-        >
-          {{ managing ? '完成' : '管理' }}
-        </HomeButton>
-        <view v-else class="bh-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout
+    class="bh-page"
+    :show-tab-bar="false"
+    :footer-visible="managing && flatItems.length > 0"
+    v-model:scroll-top="savedScrollTop"
+    @reach-bottom="loadMore"
+  >
+    <template #nav>
+      <AppNavBar
+        title="浏览记录"
+        manual-back
+        :back-icon="icon('back')"
+        fallback-tab="/pages/mine/index"
+        @back="back"
+      >
+        <template v-if="canManage" #right>
+          <HomeButton class="bh-nav-manage" @click="toggleManage">
+            {{ managing ? '完成' : '管理' }}
+          </HomeButton>
+        </template>
+      </AppNavBar>
+    </template>
 
-    <view class="bh-body" :class="{ 'is-manage': managing && flatItems.length }">
+    <view class="bh-body-inner">
       <view v-if="bootLoading && !payload" class="bh-boot">正在加载浏览记录…</view>
 
       <template v-else>
-        <view v-if="fatalError" class="bh-state-card">
-          <view class="bh-state-icon-wrap">
-            <image class="bh-state-icon" :src="icon('alert')" mode="aspectFit" />
-          </view>
-          <text class="bh-state-title">{{ fatalError.title }}</text>
-          <text class="bh-state-desc">{{ fatalError.description }}</text>
-          <HomeButton
-            v-if="fatalError.retryable !== false"
-            class="bh-state-btn"
-            @click="reload"
-          >
-            重新加载
-          </HomeButton>
-        </view>
+        <AppListState
+          v-if="fatalError"
+          kind="error"
+          :title="fatalError.title"
+          :description="fatalError.description"
+          :icon-src="icon('alert')"
+          :action-label="fatalError.retryable !== false ? '重新加载' : ''"
+          @action="reload"
+        />
 
         <template v-else>
-          <view v-if="emptyState" class="bh-state-card">
-            <view class="bh-state-icon-wrap">
-              <image class="bh-state-icon" :src="icon('history')" mode="aspectFit" />
-            </view>
-            <text class="bh-state-title">{{ emptyState.title }}</text>
-            <text class="bh-state-desc">{{ emptyState.description }}</text>
-            <HomeButton
-              v-if="emptyState.action_label"
-              class="bh-state-btn"
-              @click="goMall"
-            >
-              {{ emptyState.action_label }}
-            </HomeButton>
-          </view>
+          <AppListState
+            v-if="emptyState"
+            kind="empty"
+            :title="emptyState.title"
+            :description="emptyState.description"
+            :icon-src="icon('history')"
+            :action-label="emptyState.action_label || ''"
+            @action="goMall"
+          />
 
           <template v-else>
             <view v-if="summaryLabel || previewBadge" class="bh-summary">
@@ -124,7 +119,7 @@
               </view>
             </view>
 
-            <view v-if="loadingMore" class="bh-more">正在加载更多…</view>
+            <AppListState v-if="loadingMore" kind="more" title="正在加载更多…" />
             <HomeButton
               v-else-if="hasMore"
               class="bh-load-more"
@@ -132,7 +127,11 @@
             >
               加载更多
             </HomeButton>
-            <view v-else-if="flatItems.length" class="bh-more">没有更多浏览记录了</view>
+            <AppListState
+              v-else-if="flatItems.length"
+              kind="end"
+              title="没有更多浏览记录了"
+            />
 
             <text v-if="previewNote" class="bh-note">{{ previewNote }}</text>
           </template>
@@ -140,7 +139,8 @@
       </template>
     </view>
 
-    <view v-if="managing && flatItems.length" class="bh-footer">
+    <template #footer>
+    <view class="bh-footer">
       <HomeButton class="bh-footer-select" @click="toggleSelectAll">
         <image
           class="bh-select-icon"
@@ -159,12 +159,16 @@
         {{ deleting ? '处理中…' : '删除记录' }}
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppPageLayout from './AppPageLayout.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
@@ -180,6 +184,7 @@ const payload = ref(null)
 const groups = ref([])
 const selectedIds = ref([])
 const page = ref(1)
+const savedScrollTop = ref(0)
 
 const flatItems = computed(() => groups.value.flatMap((group) => group.items || []))
 const hasMore = computed(() => Boolean(payload.value?.has_more))

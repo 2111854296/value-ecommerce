@@ -49,9 +49,27 @@
 - [ ] C-03 个人资料、设置、地址、收藏、购物车；继续个人资料/设置、收藏、购物车，地址已先完成一部分：实现提交 b160ed2fce0efc0027f321e5580fa271d84e2efb；并发测试稳定性修正 52d7043ec9975dabe5e7a1bc310c26720af617f5，[Run 47634063139 / Job 146032973778](https://github.com/2111854296/value-ecommerce/actions/runs/47634063139/job/146032973778) 成功。此前 Run 47633932358 失败原因是断言未考虑并发赢家可能为任一地址，服务及数据约束无失败；修正后按实际赢家检验归档语义。CI 在隔离 MySQL 执行 A 001–015 + 候选 016，真实 HTTP 启用态 58 次、默认关闭态 4 次；双用户隔离、越权编辑/删除、软归档/默认指针清理、认证隔离通过，另核实 DB 归档状态。地址 API 仍受 CONSUMER_AUTH_ENABLED 默认关闭；协议/隐私同意存证及地址 PII 删除保留政策未核准，因此不启用生产。收藏/购物车依赖正式目录 C-02 解阻。
 - [ ] C-04（只读子项已通过 CI）新增 GET `/api/app/v1/orders` 与 `/orders/{uuid}`；会话归属隔离、明细快照、未登录拦截、跨用户 404 在隔离 MySQL + 真实 HTTP 验证。提交 `b690dff7dfc914fa63818bf26747d904c5fa5a9b` / [Run 47643845461](https://github.com/2111854296/value-ecommerce/actions/runs/47643845461)，PHP/OpenAPI 与 HTTP 通过；本次 65 启用态请求覆盖订单及原有消费者回归。生产 API 未部署。草稿报价/创建、授权库存、配送读取仍待核对 A 服务及政策，禁止擅自开放写执行。
 - [ ] C-05 支付/售后/物流/退款/开票；先只读与安全关闭，正式渠道/状态/退款政策及 A 服务明确后方可真实写入。签名/金额/重放/隔离真实测试。
+  - [x] 2026-12-11 只读子项（B9）：`GET /orders/{id}/logistics`、`GET /orders/{id}/logistics/{shipment_id}/events`、`GET /after-sales-records`、`GET /orders/{id}/after-sales/{refund_id}/events` — 后端 CI Job 149679344946 成功；APP 已真实对接（本地隔离库），生产 017/发布未确认。
 - [ ] C-06 贡献值、券、明细、规则说明、会员、职级及推荐；只读真实个人数据，缺模型/规则请 A，禁止自定义奖励及换算。
 - [ ] C-07 任务、短视频、激励视频；审核/发布与有效参与、渠道/版权、奖励门禁；不能以报告代替有效观看或发放。
 - [ ] C-08 大牌点餐、本地生活、扫码、商家入驻、礼包、客服、消息；分别核实功能模型、第三方与业务授权，先已批准读/安全候选及明确不可用。
+- [ ] C-08-FAQ/Feedback（B 线 UI 已预览，待正式契约）：`GET /faqs`、`GET /faqs/{id}`（纯文本正文，禁未净化 HTML）、`GET /feedback/meta`、`POST /feedback`（防重复、账户归属、禁止假成功）、`GET /feedback`（分页+status+total）、`GET /feedback/{id}`（原文/时间线/回复仅本人可见）。状态枚举、字段与权限需 OpenAPI + 真实 HTTP 确认后再替换 Vite fixture。
+- [ ] C-07/C-08-B14（B 线 UI 已预览，待正式契约）：`GET /videos/{id}`（播放源、权限、关联商品；观看≠奖励）、`GET /tasks/{id}`（说明/进度/action 权限）、`GET /task-records`（分页+status+total；提交≠完成）、`GET /transactions` 与 `GET /transactions/{id}`（支付/退款/到账区分；未确认不得标支付成功）、`GET /merchant-applications/{id}/progress`（审核事件仅服务端；身份原文脱敏）。OpenAPI + 真实 HTTP 确认后替换 Vite fixture。
+- [ ] C-01B/C-03-B15（B 线 UI 已预览，待正式契约；禁止伪造成功）：
+  - `GET /account/security`（密码/手机绑定状态，仅脱敏手机号；不可用态）
+  - `GET /account/security/forgot-password|change-password|change-phone|delete-account`（能力探测；`writes_enabled`）
+  - `POST /account/security/send-code`（场景：forgot/change_phone_old|new/delete；限流；不回显验证码）
+  - `POST /account/security/reset-password`、`change-password`、`change-phone`、`delete-account`（真实鉴权与审计；失败不伪装成功；注销不可恢复规则待政策）
+  - `GET /legal/agreement`、`GET /legal/privacy`（仅正式审核发布版本；未发布 `published=false` + 空 body）
+  - `GET /about`（版本对齐构建；主体/联系/备案仅正式资料，未确认留空）
+  OpenAPI + 真实 HTTP + 安全测试（无明文密码/验证码落日志）确认后替换 Vite fixture；注册勾选依赖协议正式发布。
+- [ ] C-08-B16（B 线 UI 已预览，待正式契约；业务动作保持安全关闭）：
+  - `GET /food/brands/{id}`（品牌资料/渠道；不下单、不承诺价格/门店可用性）
+  - `GET /local-life/merchants/{id}`、`GET /local-life/services/{id}`（公开商家/服务；定位授权后才可有距离；禁止虚构评分；预约/核销/购买未确认不开放）
+  - `GET /reward-videos/records`（观看事件+核验状态+分页+total；观看≠奖励到账）
+  - 扫码交易详情复用 `GET /transactions/{id}`（需 `channel_kind=scan` 等字段；金额/币种/渠道/状态服务端核验；不重发支付；未确认不得标成功）
+  - `GET /gifts/{id}`、`GET /gifts/records`（内容/资格/状态+分页；领取/购买/奖励未确认不开放；禁模拟领取）
+  OpenAPI + 真实 HTTP 确认后替换 Vite fixture。
 - [ ] C-09 全部 OpenAPI/真实 HTTP、鉴权/跨租户/并发/安全/性能、旧库失败关闭、A 既有回归、联调说明、合并评审；未批准生产不部署，不宣称 APP UI 或真机已验收。
 
 每批实际 CI 成功后勾选对应子项、更新 STATUS、README 和相关契约/映射；如果失败修复再跑，运行中不重复提交。某项受业务政策阻塞时列 A 变更请求，允许先做独立已确认任务，但不绕过门禁。最终所有未完成项单独列出；不把关闭态或候选当正式功能。

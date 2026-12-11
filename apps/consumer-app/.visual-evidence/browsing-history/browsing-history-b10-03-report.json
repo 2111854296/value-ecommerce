@@ -1,0 +1,542 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "管理",
+      "summary": "最近浏览",
+      "groupTitles": [
+        "今天",
+        "昨天"
+      ],
+      "cards": 3,
+      "titles": [
+        "日用清洁套装",
+        "柔软纯棉毛巾",
+        "便携保温杯"
+      ],
+      "prices": [
+        "¥39.90",
+        "¥19.90"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "groups": 2,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 31,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "管理",
+      "summary": "最近浏览",
+      "groupTitles": [
+        "今天",
+        "昨天"
+      ],
+      "cards": 3,
+      "titles": [
+        "日用清洁套装",
+        "柔软纯棉毛巾",
+        "便携保温杯"
+      ],
+      "prices": [
+        "¥39.90",
+        "¥19.90"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "groups": 2,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 36,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 36,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 36,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "管理",
+      "summary": "最近浏览",
+      "groupTitles": [
+        "今天",
+        "昨天"
+      ],
+      "cards": 3,
+      "titles": [
+        "日用清洁套装",
+        "柔软纯棉毛巾",
+        "便携保温杯"
+      ],
+      "prices": [
+        "¥39.90",
+        "¥19.90"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "groups": 2,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "管理",
+      "summary": "最近浏览",
+      "groupTitles": [
+        "今天",
+        "昨天"
+      ],
+      "cards": 3,
+      "titles": [
+        "日用清洁套装",
+        "柔软纯棉毛巾",
+        "便携保温杯"
+      ],
+      "prices": [
+        "¥39.90",
+        "¥19.90"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "groups": 2,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 40,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 40,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 40,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "管理",
+      "summary": "最近浏览",
+      "groupTitles": [
+        "今天",
+        "昨天"
+      ],
+      "cards": 3,
+      "titles": [
+        "日用清洁套装",
+        "柔软纯棉毛巾",
+        "便携保温杯"
+      ],
+      "prices": [
+        "¥39.90",
+        "¥19.90"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "groups": 2,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        }
+      ]
+    },
+    "manage": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "完成",
+      "summary": "最近浏览",
+      "groupTitles": [
+        "今天",
+        "昨天"
+      ],
+      "cards": 3,
+      "titles": [
+        "日用清洁套装",
+        "柔软纯棉毛巾",
+        "便携保温杯"
+      ],
+      "prices": [
+        "¥39.90",
+        "¥19.90"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": true,
+      "footerCount": "已选 1 件",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "groups": 2,
+        "managing": true,
+        "selected": 1,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/selected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "",
+      "summary": "",
+      "groupTitles": [],
+      "cards": 0,
+      "titles": [],
+      "prices": [],
+      "unavailable": [],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "暂无浏览记录",
+      "hasRetry": false,
+      "hasGoMall": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "groups": 0,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/history.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "",
+      "summary": "",
+      "groupTitles": [],
+      "cards": 0,
+      "titles": [],
+      "prices": [],
+      "unavailable": [],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "浏览记录加载失败",
+      "hasRetry": true,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "groups": 0,
+        "managing": false,
+        "selected": 0,
+        "queryOk": false,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "final": {
+      "hasPage": true,
+      "title": "浏览记录",
+      "manageText": "管理",
+      "summary": "最近浏览",
+      "groupTitles": [
+        "今天",
+        "昨天"
+      ],
+      "cards": 3,
+      "titles": [
+        "日用清洁套装",
+        "柔软纯棉毛巾",
+        "便携保温杯"
+      ],
+      "prices": [
+        "¥39.90",
+        "¥19.90"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "groups": 2,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/browsing-history/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/browsing-history/product.svg",
+          "dw": 37,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

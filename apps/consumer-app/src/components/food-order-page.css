@@ -1,12 +1,8 @@
 .fo-page {
   --or: calc(min(100vw, 600px) / 750);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   background: #faf5f3;
   color: #202020;
   box-sizing: border-box;
-  padding-bottom: calc(var(--or) * 113 + env(safe-area-inset-bottom, 0px));
 }
 
 .fo-page :where(button, .uni-button, uni-button) {
@@ -27,12 +23,12 @@
 
 .fo-header {
   background: linear-gradient(180deg, #df1015 0%, #ef2628 78%, #f66c66 100%);
-  padding:
-    0
-    calc(var(--or) * 21)
-    calc(var(--or) * 24);
-  flex-shrink: 0;
+  padding: 0 0 calc(var(--or) * 24);
   color: #fff;
+}
+
+.fo-header :deep(.app-nav) {
+  background: transparent;
 }
 
 .fo-nav {
@@ -68,7 +64,7 @@
 }
 
 .fo-search {
-  margin-top: calc(var(--or) * 8);
+  margin: calc(var(--or) * 8) calc(var(--or) * 21) 0;
   height: calc(var(--or) * 65);
   background: #fff;
   border-radius: calc(var(--or) * 33);

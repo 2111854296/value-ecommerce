@@ -27,8 +27,6 @@ import {
   buildWriteReviewPreview,
   submitWriteReview,
 } from './src/api/write-review-fixtures.js'
-import { buildAfterSalesRecords } from './src/api/after-sales-records-fixtures.js'
-import { buildAfterSalesProgress } from './src/api/after-sales-progress-fixtures.js'
 import {
   buildFavoritesList,
   removeFavorites,
@@ -38,7 +36,19 @@ import {
   buildStoreFavoritesList,
   removeStoreFavorites,
   resetStoreFavoritesFixtureState,
+  toggleStoreFavorite,
 } from './src/api/store-favorites-fixtures.js'
+import { buildStoreHome } from './src/api/store-home-fixtures.js'
+import { buildStoreProductsList } from './src/api/store-products-fixtures.js'
+import { buildStoreCategories } from './src/api/store-categories-fixtures.js'
+import { buildStoreInfo } from './src/api/store-info-fixtures.js'
+import { buildFaqDetail, buildFaqList } from './src/api/faq-fixtures.js'
+import {
+  buildFeedbackDetail,
+  buildFeedbackList,
+  buildFeedbackMeta,
+  submitFeedbackPreview,
+} from './src/api/feedback-fixtures.js'
 import {
   buildBrowsingHistoryList,
   deleteBrowsingHistory,
@@ -54,6 +64,15 @@ import {
   markNotificationRead,
   resetNotificationDetailFixtureState,
 } from './src/api/notification-detail-fixtures.js'
+import {
+  buildChatSessionsList,
+  resetChatSessionsFixtureState,
+} from './src/api/chat-sessions-fixtures.js'
+import {
+  buildChatMessages,
+  resetChatDetailFixtureState,
+  sendChatMessage,
+} from './src/api/chat-detail-fixtures.js'
 import {
   buildContributionEntries,
   buildContributionOverview,
@@ -74,7 +93,6 @@ import {
   resetOrderFixtureState,
   runOrderFixtureAction,
 } from './src/api/order-fixtures.js'
-import { buildOrderLogistics } from './src/api/logistics-fixtures.js'
 import { buildProductFixtureDetail, buildProductFixtureList } from './src/api/product-fixtures.js'
 import { buildProductReviews } from './src/api/review-fixtures.js'
 import {
@@ -83,6 +101,9 @@ import {
   buildVideoProducts,
   resetVideoFixtureState,
 } from './src/api/video-fixtures.js'
+import { buildTaskDetail, buildTaskRecords } from './src/api/task-fixtures.js'
+import { buildTransactionDetail, buildTransactionList } from './src/api/transaction-fixtures.js'
+import { buildMerchantProgress } from './src/api/merchant-progress-fixtures.js'
 import {
   buildFoodCategories,
   buildFoodMenu,
@@ -94,6 +115,21 @@ import {
   buildLocalLifeServiceList,
   resetLocalLifeFixtureState,
 } from './src/api/local-life-fixtures.js'
+import {
+  buildAboutInfo,
+  buildLegalDocument,
+  buildSecurityCenter,
+  buildSecurityWriteMeta,
+  rejectSecurityWrite,
+} from './src/api/account-security-fixtures.js'
+import {
+  buildFoodBrandDetail,
+  buildGiftDetail,
+  buildGiftRecords,
+  buildLocalMerchantDetail,
+  buildLocalServiceDetail,
+  buildRewardWatchRecords,
+} from './src/api/home-extension-fixtures.js'
 
 const configuredBase = process.env.CONSUMER_H5_BASE || '/'
 const base = configuredBase.endsWith('/') ? configuredBase : `${configuredBase}/`
@@ -323,21 +359,15 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
-            const logisticsMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/logistics$/)
-            if (method === 'GET' && logisticsMatch) {
-              try {
-                const url = new URL(raw, 'http://localhost')
-                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
-                sendJson(res, 200, {
-                  data: buildOrderLogistics(decodeURIComponent(logisticsMatch[1]), { unavailable }),
-                })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
+            // B9-05 / B9-09：物流与售后进度走真实后端（next → proxy），不使用 Vite 模拟数据
+            if (
+              method === 'GET'
+              && (
+                /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+\/events$/.test(pathOnly)
+              )
+            ) {
+              next()
               return
             }
 
@@ -358,6 +388,106 @@ function consumerCatalogFixturePlugin() {
             }
 
             next()
+            return
+          }
+
+          if (pathOnly.startsWith('/api/app/v1/chat-sessions')) {
+            if (method === 'GET' && pathOnly === '/api/app/v1/chat-sessions') {
+              try {
+                const url = new URL(raw, 'http://localhost')
+                if (url.searchParams.get('reset') === '1') {
+                  resetChatSessionsFixtureState()
+                  resetChatDetailFixtureState()
+                }
+                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+                const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+                const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+                const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
+                const unreadOnly = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unread_only') || '').toLowerCase())
+                sendJson(res, 200, {
+                  data: buildChatSessionsList({
+                    page: Number(url.searchParams.get('page') || 1),
+                    pageSize: Number(url.searchParams.get('page_size') || 20),
+                    unreadOnly,
+                    unavailable,
+                    queryFailed,
+                    empty,
+                    unauthorized,
+                  }),
+                })
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+
+            const messagesMatch = pathOnly.match(/^\/api\/app\/v1\/chat-sessions\/([^/]+)\/messages$/)
+            if (messagesMatch) {
+              const sessionId = decodeURIComponent(messagesMatch[1] || '')
+              try {
+                if (method === 'GET') {
+                  const url = new URL(raw, 'http://localhost')
+                  if (url.searchParams.get('reset') === '1') {
+                    resetChatDetailFixtureState()
+                  }
+                  const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+                  const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+                  const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+                  const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
+                  const foreign = ['1', 'true', 'yes'].includes(String(url.searchParams.get('foreign') || '').toLowerCase())
+                  const failedDemo = ['1', 'true', 'yes'].includes(String(url.searchParams.get('failed_demo') || '').toLowerCase())
+                  sendJson(res, 200, {
+                    data: buildChatMessages(sessionId, {
+                      before: url.searchParams.get('before') || '',
+                      pageSize: Number(url.searchParams.get('page_size') || 10),
+                      empty,
+                      queryFailed,
+                      unauthorized,
+                      unavailable,
+                      foreign,
+                      failedDemo,
+                    }),
+                  })
+                  return
+                }
+
+                if (method === 'POST') {
+                  const body = await readJsonBody(req)
+                  const forceFail = ['1', 'true', 'yes'].includes(String(body?.force_fail || '').toLowerCase())
+                  const data = sendChatMessage(sessionId, {
+                    content: body?.content,
+                    clientMsgId: body?.client_msg_id,
+                    forceFail,
+                    unauthorized: ['1', 'true', 'yes'].includes(String(body?.unauthorized || '').toLowerCase()),
+                    unavailable: ['1', 'true', 'yes'].includes(String(body?.unavailable || '').toLowerCase()),
+                    foreign: ['1', 'true', 'yes'].includes(String(body?.foreign || '').toLowerCase()),
+                  })
+                  sendJson(res, 200, { data })
+                  return
+                }
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                if (error?.payload) {
+                  sendJson(res, status, {
+                    code: error?.code || 'SEND_FAILED',
+                    message: error?.message || 'SEND_FAILED',
+                    data: error.payload,
+                  })
+                  return
+                }
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+
+            sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
             return
           }
 
@@ -523,6 +653,336 @@ function consumerCatalogFixturePlugin() {
               }
               return
             }
+            if (method === 'POST' && pathOnly === '/api/app/v1/store-favorites/toggle') {
+              try {
+                const body = await readJsonBody(req)
+                sendJson(res, 200, { data: toggleStoreFavorite(body) })
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+            sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
+            return
+          }
+
+          if (pathOnly.startsWith('/api/app/v1/stores/')) {
+            const productsMatch = pathOnly.match(/^\/api\/app\/v1\/stores\/([^/]+)\/products$/)
+            if (method === 'GET' && productsMatch) {
+              try {
+                const url = new URL(raw, 'http://localhost')
+                const storeId = decodeURIComponent(productsMatch[1] || '')
+                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+                const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+                const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+                const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
+                sendJson(res, 200, {
+                  data: buildStoreProductsList(storeId, {
+                    page: Number(url.searchParams.get('page') || 1),
+                    pageSize: Number(url.searchParams.get('page_size') || 6),
+                    keyword: url.searchParams.get('keyword') || '',
+                    category: url.searchParams.get('category') || 'all',
+                    categoryId: url.searchParams.get('category_id') || '',
+                    sort: url.searchParams.get('sort') || 'comprehensive',
+                    priceDir: url.searchParams.get('price_dir') || 'asc',
+                    empty,
+                    queryFailed,
+                    unavailable,
+                    unauthorized,
+                  }),
+                })
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+
+            const categoriesMatch = pathOnly.match(/^\/api\/app\/v1\/stores\/([^/]+)\/categories$/)
+            if (method === 'GET' && categoriesMatch) {
+              try {
+                const url = new URL(raw, 'http://localhost')
+                const storeId = decodeURIComponent(categoriesMatch[1] || '')
+                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+                const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+                const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+                const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
+                sendJson(res, 200, {
+                  data: buildStoreCategories(storeId, {
+                    empty,
+                    queryFailed,
+                    unavailable,
+                    unauthorized,
+                  }),
+                })
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+
+            const infoMatch = pathOnly.match(/^\/api\/app\/v1\/stores\/([^/]+)\/info$/)
+            if (method === 'GET' && infoMatch) {
+              try {
+                const url = new URL(raw, 'http://localhost')
+                const storeId = decodeURIComponent(infoMatch[1] || '')
+                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+                const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+                const partial = ['1', 'true', 'yes'].includes(String(url.searchParams.get('partial') || '').toLowerCase())
+                const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
+                sendJson(res, 200, {
+                  data: buildStoreInfo(storeId, {
+                    partial,
+                    queryFailed,
+                    unavailable,
+                    unauthorized,
+                  }),
+                })
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+
+            const storeMatch = pathOnly.match(/^\/api\/app\/v1\/stores\/([^/]+)$/)
+            if (method === 'GET' && storeMatch) {
+              try {
+                const url = new URL(raw, 'http://localhost')
+                const storeId = decodeURIComponent(storeMatch[1] || '')
+                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+                const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+                const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+                const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
+                sendJson(res, 200, {
+                  data: buildStoreHome(storeId, {
+                    page: Number(url.searchParams.get('page') || 1),
+                    pageSize: Number(url.searchParams.get('page_size') || 4),
+                    keyword: url.searchParams.get('keyword') || '',
+                    sort: url.searchParams.get('sort') || 'comprehensive',
+                    empty,
+                    queryFailed,
+                    unavailable,
+                    unauthorized,
+                  }),
+                })
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+            sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
+            return
+          }
+
+          if (pathOnly === '/api/app/v1/faqs' && method === 'GET') {
+            try {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildFaqList({
+                  page: Number(url.searchParams.get('page') || 1),
+                  pageSize: Number(url.searchParams.get('page_size') || 6),
+                  keyword: url.searchParams.get('keyword') || '',
+                  category: url.searchParams.get('category') || 'all',
+                  empty,
+                  queryFailed,
+                  unavailable,
+                }),
+              })
+            } catch (error) {
+              const status = Number(error?.status) || 500
+              sendJson(res, status, {
+                code: error?.code || 'SERVER_ERROR',
+                message: error?.message || 'SERVER_ERROR',
+              })
+            }
+            return
+          }
+
+          {
+            const faqDetailMatch = pathOnly.match(/^\/api\/app\/v1\/faqs\/([^/]+)$/)
+            if (faqDetailMatch && method === 'GET') {
+              try {
+                const url = new URL(raw, 'http://localhost')
+                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+                const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+                const long = ['1', 'true', 'yes'].includes(String(url.searchParams.get('long') || '').toLowerCase())
+                sendJson(res, 200, {
+                  data: buildFaqDetail(decodeURIComponent(faqDetailMatch[1]), {
+                    unavailable,
+                    queryFailed,
+                    long,
+                  }),
+                })
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+          }
+
+          if (pathOnly === '/api/app/v1/feedback/meta' && method === 'GET') {
+            try {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              sendJson(res, 200, { data: buildFeedbackMeta({ unavailable }) })
+            } catch (error) {
+              const status = Number(error?.status) || 500
+              sendJson(res, status, {
+                code: error?.code || 'SERVER_ERROR',
+                message: error?.message || 'SERVER_ERROR',
+              })
+            }
+            return
+          }
+
+          if (pathOnly === '/api/app/v1/feedback' && method === 'GET') {
+            try {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildFeedbackList({
+                  page: Number(url.searchParams.get('page') || 1),
+                  pageSize: Number(url.searchParams.get('page_size') || 5),
+                  status: url.searchParams.get('status') || 'all',
+                  empty,
+                  queryFailed,
+                  unavailable,
+                }),
+              })
+            } catch (error) {
+              const status = Number(error?.status) || 500
+              sendJson(res, status, {
+                code: error?.code || 'SERVER_ERROR',
+                message: error?.message || 'SERVER_ERROR',
+              })
+            }
+            return
+          }
+
+          if (pathOnly === '/api/app/v1/feedback' && method === 'POST') {
+            try {
+              const body = await readJsonBody(req)
+              sendJson(res, 200, { data: submitFeedbackPreview(body || {}) })
+            } catch (error) {
+              const status = Number(error?.status) || 500
+              sendJson(res, status, {
+                code: error?.code || 'SERVER_ERROR',
+                message: error?.message || 'SERVER_ERROR',
+              })
+            }
+            return
+          }
+
+          {
+            const feedbackDetailMatch = pathOnly.match(/^\/api\/app\/v1\/feedback\/([^/]+)$/)
+            if (feedbackDetailMatch && method === 'GET') {
+              try {
+                const url = new URL(raw, 'http://localhost')
+                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+                const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+                sendJson(res, 200, {
+                  data: buildFeedbackDetail(decodeURIComponent(feedbackDetailMatch[1]), {
+                    unavailable,
+                    queryFailed,
+                  }),
+                })
+              } catch (error) {
+                const status = Number(error?.status) || 500
+                sendJson(res, status, {
+                  code: error?.code || 'SERVER_ERROR',
+                  message: error?.message || 'SERVER_ERROR',
+                })
+              }
+              return
+            }
+          }
+
+          // B15 账户与安全：读可预览；写一律拒绝，禁止伪造成功
+          if (pathOnly.startsWith('/api/app/v1/account/security') || pathOnly.startsWith('/api/app/v1/legal/') || pathOnly === '/api/app/v1/about') {
+            const url = new URL(raw, 'http://localhost')
+            const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+            const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+
+            if (method === 'GET' && pathOnly === '/api/app/v1/account/security') {
+              sendJson(res, 200, { data: buildSecurityCenter({ queryFailed, unavailable }) })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/account/security/forgot-password') {
+              sendJson(res, 200, { data: buildSecurityWriteMeta('forgot-password', { unavailable, queryFailed }) })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/account/security/change-password') {
+              sendJson(res, 200, { data: buildSecurityWriteMeta('change-password', { unavailable, queryFailed }) })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/account/security/change-phone') {
+              sendJson(res, 200, { data: buildSecurityWriteMeta('change-phone', { unavailable, queryFailed }) })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/account/security/delete-account') {
+              sendJson(res, 200, { data: buildSecurityWriteMeta('delete-account', { unavailable, queryFailed }) })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/legal/agreement') {
+              sendJson(res, 200, { data: buildLegalDocument('agreement', { queryFailed, unavailable }) })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/legal/privacy') {
+              sendJson(res, 200, { data: buildLegalDocument('privacy', { queryFailed, unavailable }) })
+              return
+            }
+            if (method === 'GET' && pathOnly === '/api/app/v1/about') {
+              sendJson(res, 200, { data: buildAboutInfo({ queryFailed, unavailable }) })
+              return
+            }
+            if (method === 'POST' && pathOnly === '/api/app/v1/account/security/send-code') {
+              sendJson(res, 200, { data: rejectSecurityWrite('send-code') })
+              return
+            }
+            if (method === 'POST' && pathOnly === '/api/app/v1/account/security/reset-password') {
+              sendJson(res, 200, { data: rejectSecurityWrite('forgot-password') })
+              return
+            }
+            if (method === 'POST' && pathOnly === '/api/app/v1/account/security/change-password') {
+              sendJson(res, 200, { data: rejectSecurityWrite('change-password') })
+              return
+            }
+            if (method === 'POST' && pathOnly === '/api/app/v1/account/security/change-phone') {
+              sendJson(res, 200, { data: rejectSecurityWrite('change-phone') })
+              return
+            }
+            if (method === 'POST' && pathOnly === '/api/app/v1/account/security/delete-account') {
+              sendJson(res, 200, { data: rejectSecurityWrite('delete-account') })
+              return
+            }
             sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
             return
           }
@@ -568,50 +1028,9 @@ function consumerCatalogFixturePlugin() {
             return
           }
 
-          if (pathOnly.startsWith('/api/app/v1/after-sales-records')) {
-            if (method === 'GET' && pathOnly === '/api/app/v1/after-sales-records') {
-              try {
-                const url = new URL(raw, 'http://localhost')
-                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
-                const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
-                sendJson(res, 200, {
-                  data: buildAfterSalesRecords({
-                    filter: url.searchParams.get('filter') || 'all',
-                    page: Number(url.searchParams.get('page') || 1),
-                    pageSize: Number(url.searchParams.get('page_size') || 10),
-                    unavailable,
-                    empty,
-                  }),
-                })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-
-            const progressMatch = pathOnly.match(/^\/api\/app\/v1\/after-sales-records\/([^/]+)\/progress$/)
-            if (method === 'GET' && progressMatch) {
-              try {
-                const url = new URL(raw, 'http://localhost')
-                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
-                sendJson(res, 200, {
-                  data: buildAfterSalesProgress(decodeURIComponent(progressMatch[1]), { unavailable }),
-                })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-
-            sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
+          // B9-08：售后记录列表走真实后端（next → proxy），禁用旧 progress fixture
+          if (pathOnly === '/api/app/v1/after-sales-records' && method === 'GET') {
+            next()
             return
           }
 
@@ -752,6 +1171,28 @@ function consumerCatalogFixturePlugin() {
               sendJson(res, 200, { data: buildLocalLifeCategories() })
               return
             }
+            const merchantMatch = pathOnly.match(/^\/api\/app\/v1\/local-life\/merchants\/([^/]+)$/)
+            if (method === 'GET' && merchantMatch) {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              const partial = ['1', 'true', 'yes'].includes(String(url.searchParams.get('partial') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildLocalMerchantDetail(decodeURIComponent(merchantMatch[1]), { unavailable, queryFailed, partial }),
+              })
+              return
+            }
+            const serviceDetailMatch = pathOnly.match(/^\/api\/app\/v1\/local-life\/services\/([^/]+)$/)
+            if (method === 'GET' && serviceDetailMatch) {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              const partial = ['1', 'true', 'yes'].includes(String(url.searchParams.get('partial') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildLocalServiceDetail(decodeURIComponent(serviceDetailMatch[1]), { unavailable, queryFailed, partial }),
+              })
+              return
+            }
             sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
             return
           }
@@ -774,6 +1215,17 @@ function consumerCatalogFixturePlugin() {
               sendJson(res, 200, { data: buildFoodCategories() })
               return
             }
+            const brandMatch = pathOnly.match(/^\/api\/app\/v1\/food\/brands\/([^/]+)$/)
+            if (method === 'GET' && brandMatch) {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              const partial = ['1', 'true', 'yes'].includes(String(url.searchParams.get('partial') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildFoodBrandDetail(decodeURIComponent(brandMatch[1]), { unavailable, queryFailed, partial }),
+              })
+              return
+            }
             const menuMatch = pathOnly.match(/^\/api\/app\/v1\/food\/menu\/([^/]+)$/)
             if (method === 'GET' && menuMatch) {
               const menu = buildFoodMenu(decodeURIComponent(menuMatch[1]))
@@ -782,6 +1234,57 @@ function consumerCatalogFixturePlugin() {
                 return
               }
               sendJson(res, 200, { data: menu })
+              return
+            }
+            sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
+            return
+          }
+
+          if (pathOnly === '/api/app/v1/reward-videos/records' && method === 'GET') {
+            const url = new URL(raw, 'http://localhost')
+            const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+            const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+            const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+            sendJson(res, 200, {
+              data: buildRewardWatchRecords({
+                page: Number(url.searchParams.get('page') || 1),
+                pageSize: Number(url.searchParams.get('page_size') || 4),
+                status: url.searchParams.get('status') || 'all',
+                empty,
+                queryFailed,
+                unavailable,
+              }),
+            })
+            return
+          }
+
+          if (pathOnly.startsWith('/api/app/v1/gifts')) {
+            if (method === 'GET' && pathOnly === '/api/app/v1/gifts/records') {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildGiftRecords({
+                  page: Number(url.searchParams.get('page') || 1),
+                  pageSize: Number(url.searchParams.get('page_size') || 4),
+                  status: url.searchParams.get('status') || 'all',
+                  empty,
+                  queryFailed,
+                  unavailable,
+                }),
+              })
+              return
+            }
+            const giftDetailMatch = pathOnly.match(/^\/api\/app\/v1\/gifts\/([^/]+)$/)
+            if (method === 'GET' && giftDetailMatch && giftDetailMatch[1] !== 'records') {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              const partial = ['1', 'true', 'yes'].includes(String(url.searchParams.get('partial') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildGiftDetail(decodeURIComponent(giftDetailMatch[1]), { unavailable, queryFailed, partial }),
+              })
               return
             }
             sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
@@ -813,16 +1316,103 @@ function consumerCatalogFixturePlugin() {
             }
             const detailMatch = pathOnly.match(/^\/api\/app\/v1\/videos\/([^/]+)$/)
             if (method === 'GET' && detailMatch) {
-              const detail = buildVideoDetail(decodeURIComponent(detailMatch[1]))
-              if (!detail) {
-                sendJson(res, 404, { code: 'NOT_FOUND', message: 'VIDEO_NOT_FOUND' })
-                return
-              }
-              sendJson(res, 200, { data: detail })
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildVideoDetail(decodeURIComponent(detailMatch[1]), { unavailable, queryFailed }),
+              })
               return
             }
             sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
             return
+          }
+
+          {
+            const taskDetailMatch = pathOnly.match(/^\/api\/app\/v1\/tasks\/([^/]+)$/)
+            if (taskDetailMatch && method === 'GET') {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              const forceUnavailableAction = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable_action') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildTaskDetail(decodeURIComponent(taskDetailMatch[1]), {
+                  unavailable,
+                  queryFailed,
+                  forceUnavailableAction,
+                }),
+              })
+              return
+            }
+          }
+
+          if (pathOnly === '/api/app/v1/task-records' && method === 'GET') {
+            const url = new URL(raw, 'http://localhost')
+            const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+            const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+            const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+            sendJson(res, 200, {
+              data: buildTaskRecords({
+                page: Number(url.searchParams.get('page') || 1),
+                pageSize: Number(url.searchParams.get('page_size') || 4),
+                status: url.searchParams.get('status') || 'all',
+                empty,
+                queryFailed,
+                unavailable,
+              }),
+            })
+            return
+          }
+
+          if (pathOnly === '/api/app/v1/transactions' && method === 'GET') {
+            const url = new URL(raw, 'http://localhost')
+            const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+            const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+            const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
+            sendJson(res, 200, {
+              data: buildTransactionList({
+                page: Number(url.searchParams.get('page') || 1),
+                pageSize: Number(url.searchParams.get('page_size') || 4),
+                status: url.searchParams.get('status') || 'all',
+                empty,
+                queryFailed,
+                unavailable,
+              }),
+            })
+            return
+          }
+
+          {
+            const txnDetailMatch = pathOnly.match(/^\/api\/app\/v1\/transactions\/([^/]+)$/)
+            if (txnDetailMatch && method === 'GET') {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildTransactionDetail(decodeURIComponent(txnDetailMatch[1]), {
+                  unavailable,
+                  queryFailed,
+                }),
+              })
+              return
+            }
+          }
+
+          {
+            const merchantProgressMatch = pathOnly.match(/^\/api\/app\/v1\/merchant-applications\/([^/]+)\/progress$/)
+            if (merchantProgressMatch && method === 'GET') {
+              const url = new URL(raw, 'http://localhost')
+              const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
+              const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
+              sendJson(res, 200, {
+                data: buildMerchantProgress(decodeURIComponent(merchantProgressMatch[1]), {
+                  unavailable,
+                  queryFailed,
+                  demo: url.searchParams.get('demo') || '',
+                }),
+              })
+              return
+            }
           }
 
           const isProducts = pathOnly.startsWith('/api/app/v1/products')
@@ -920,8 +1510,34 @@ function consumerCatalogFixturePlugin() {
   }
 }
 
+const consumerApiOrigin = String(process.env.CONSUMER_API_ORIGIN || '').trim().replace(/\/+$/, '')
+
 export default defineConfig({
   base,
   build: { assetsDir: base === '/' ? 'consumer-app/assets' : 'assets' },
   plugins: [uniPlugin.default(), consumerCatalogFixturePlugin()],
+  server: consumerApiOrigin
+    ? {
+        proxy: {
+          // B9 真实接口：fixture 未拦截时转发到本地/联调后端
+          '/api/app/v1/orders': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+            bypass(req) {
+              const url = String(req.url || '')
+              const pathOnly = url.split('?')[0]
+              const real = (
+                /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/events)?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+\/events$/.test(pathOnly)
+              )
+              return real ? undefined : req.url
+            },
+          },
+          '/api/app/v1/after-sales-records': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+        },
+      }
+    : undefined,
 })

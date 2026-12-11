@@ -1,25 +1,27 @@
 <template>
-  <view class="search-page">
-    <view class="search-header">
-      <view class="search-nav">
-        <HomeButton class="search-nav-btn" aria-label="返回" @click="back">
-          <view class="search-nav-icon"><HomeIcon name="back-white" inherit-size /></view>
-        </HomeButton>
-        <view class="search-input">
-          <view class="search-input-icon"><HomeIcon name="search" inherit-size /></view>
-          <input
-            v-model="query"
-            aria-label="搜索商品、品牌、店铺"
-            placeholder="搜索商品、品牌、店铺"
-            confirm-type="search"
-            :maxlength="80"
-            @confirm="submitSearch"
-          />
-        </view>
-        <HomeButton class="search-submit" @click="submitSearch">搜索</HomeButton>
-      </view>
-    </view>
+  <AppPageLayout class="search-page" :show-tab-bar="false" @reach-bottom="loadMore">
+    <template #nav>
+      <AppNavBar manual-back @back="back">
+        <template #center>
+          <view class="search-input">
+            <view class="search-input-icon"><HomeIcon name="search" inherit-size /></view>
+            <input
+              v-model="query"
+              aria-label="搜索商品、品牌、店铺"
+              placeholder="搜索商品、品牌、店铺"
+              confirm-type="search"
+              :maxlength="80"
+              @confirm="submitSearch"
+            />
+          </view>
+        </template>
+        <template #right>
+          <HomeButton class="search-submit" @click="submitSearch">搜索</HomeButton>
+        </template>
+      </AppNavBar>
+    </template>
 
+    <template #sticky>
     <view class="search-sort" role="tablist" aria-label="排序与筛选">
       <HomeButton
         class="search-sort-item"
@@ -51,22 +53,26 @@
         <view class="search-sort-icon is-filter"><HomeIcon name="filter" inherit-size /></view>
       </HomeButton>
     </view>
+    </template>
 
-    <scroll-view
-      scroll-y
-      class="search-list"
-      :lower-threshold="120"
-      @scrolltolower="loadMore"
-    >
-      <view class="search-list-inner">
-        <view v-if="loading && !products.length" class="search-state">正在搜索商品…</view>
-        <view v-else-if="error && !products.length" class="search-state">
-          <text>{{ error }}</text>
-          <HomeButton class="search-retry" @click="reload">重试</HomeButton>
-        </view>
-        <view v-else-if="!products.length" class="search-state">
-          <text>{{ emptyText }}</text>
-        </view>
+    <view class="search-list-inner">
+        <AppListState
+          v-if="loading && !products.length"
+          kind="loading"
+          title="正在搜索商品…"
+        />
+        <AppListState
+          v-else-if="error && !products.length"
+          kind="error"
+          :title="error"
+          action-label="重试"
+          @action="reload"
+        />
+        <AppListState
+          v-else-if="!products.length"
+          kind="empty"
+          :title="emptyText"
+        />
         <template v-else>
           <HomeButton
             v-for="item in products"
@@ -98,20 +104,20 @@
               </view>
             </view>
           </HomeButton>
-          <view class="search-foot-note">
-            <text v-if="loadingMore">正在加载更多…</text>
-            <text v-else-if="!hasMore">没有更多商品</text>
-            <text v-else>上拉加载更多</text>
-          </view>
+          <AppListState v-if="loadingMore" kind="more" title="正在加载更多…" />
+          <AppListState v-else-if="!hasMore" kind="end" title="没有更多商品" />
+          <AppListState v-else kind="more" title="上拉加载更多" />
         </template>
-      </view>
-    </scroll-view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
@@ -127,12 +133,17 @@ const priceOrder = ref('asc')
 const products = ref([])
 const page = ref(1)
 const total = ref(0)
+const serverHasMore = ref(null)
 const loading = ref(false)
 const loadingMore = ref(false)
 const error = ref('')
 let requestSeq = 0
 
-const hasMore = computed(() => products.value.length < total.value)
+const hasMore = computed(() => (
+  typeof serverHasMore.value === 'boolean'
+    ? serverHasMore.value
+    : products.value.length < total.value
+))
 const emptyText = computed(() => (
   query.value.trim()
     ? `没有找到与“${query.value.trim()}”相关的商品。`
@@ -195,10 +206,20 @@ async function fetchPage(nextPage, { append = false } = {}) {
     const mapped = result.items.map(normalizeProduct).filter(Boolean)
     products.value = append ? products.value.concat(mapped) : mapped
     page.value = nextPage
-    total.value = Number(result.total) || mapped.length
+    // 目录响应有 total、无 has_more；用 total 判断是否还有下一页，不另造 has_more。
+    if (typeof result.has_more === 'boolean') {
+      serverHasMore.value = result.has_more
+    } else {
+      serverHasMore.value = null
+    }
+    const reportedTotal = Number(result.total)
+    total.value = Number.isFinite(reportedTotal) ? reportedTotal : mapped.length
   } catch (err) {
     if (seq !== requestSeq) return
-    if (!append) products.value = []
+    if (!append) {
+      products.value = []
+      serverHasMore.value = null
+    }
     error.value = err?.status === 404
       ? '正式商品目录接口尚未开放，等待 A 线确认公开规则。'
       : (err?.message || '搜索服务暂不可用。')

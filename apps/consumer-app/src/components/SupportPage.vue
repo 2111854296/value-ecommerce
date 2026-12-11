@@ -1,13 +1,13 @@
 <template>
-  <view class="su-page">
+  <AppPageLayout class="su-page" :show-tab-bar="false">
+    <template #nav>
     <view class="su-chrome">
-      <view class="su-nav">
-        <HomeButton class="su-nav-btn" aria-label="返回" @click="back">
-          <image class="su-nav-icon" :src="assetUrl('static/support/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="su-nav-title">客服中心</text>
-        <view class="su-nav-spacer" />
-      </view>
+      <AppNavBar
+        title="客服中心"
+        manual-back
+        :back-icon="assetUrl('static/support/back.svg')"
+        @back="back"
+      />
 
       <view class="su-banner">
         <view class="su-banner-copy">
@@ -22,14 +22,17 @@
         />
       </view>
     </view>
+    </template>
 
-    <scroll-view scroll-y class="su-scroll" :show-scrollbar="false">
-      <view class="su-main">
-        <view
+    <view class="su-main">
+        <HomeButton
           v-for="item in supportItems"
           :key="item.id"
           class="su-card"
-          aria-disabled="true"
+          :class="{ 'is-disabled': !item.available }"
+          :aria-disabled="!item.available"
+          :disabled="!item.available"
+          @click="openItem(item)"
         >
           <view class="su-icon-bg">
             <image class="su-icon" :src="assetUrl(item.icon)" mode="aspectFit" />
@@ -44,25 +47,25 @@
             mode="aspectFit"
             aria-hidden="true"
           />
-        </view>
+        </HomeButton>
 
         <HomeButton class="su-disabled" disabled aria-disabled="true">
           联系客服待接入
         </HomeButton>
-      </view>
-    </scroll-view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
 
 /**
  * B7-03 客服中心：二级页，无底部 TabBar。
- * 设计稿为待接入预览；不自造客服渠道、工单流程或反馈规则，不模拟连接/提交成功。
- * 当前无已确认正式客服/工单接口，保持禁用态。
+ * 在线客服/工单仍待接入；帮助入口接通 B13-02 常见问题列表，不另建客服首页。
  */
 const supportItems = [
   {
@@ -70,20 +73,49 @@ const supportItems = [
     title: '在线客服',
     subtitle: '服务渠道待接入',
     icon: 'static/support/headset.svg',
+    available: false,
+    path: '',
+    message: '在线客服尚未接入',
   },
   {
     id: 'ticket',
     title: '工单服务',
     subtitle: '服务渠道待接入',
     icon: 'static/support/work-order.svg',
+    available: false,
+    path: '',
+    message: '工单服务尚未接入',
   },
   {
     id: 'help',
-    title: '帮助与反馈',
-    subtitle: '内容待配置',
+    title: '常见问题',
+    subtitle: '帮助中心',
     icon: 'static/support/help.svg',
+    available: true,
+    path: '/pages/faq/index',
+    message: '',
+  },
+  {
+    id: 'feedback',
+    title: '意见反馈',
+    subtitle: '提交建议与问题',
+    icon: 'static/support/work-order.svg',
+    available: true,
+    path: '/pages/feedback/index',
+    message: '',
   },
 ]
+
+function openItem(item) {
+  if (!item?.available || !item?.path) {
+    uni.showToast({ title: item?.message || '服务渠道待接入', icon: 'none' })
+    return
+  }
+  uni.navigateTo({
+    url: item.path,
+    fail: () => uni.showToast({ title: item.message || '入口尚未接通', icon: 'none' }),
+  })
+}
 
 function back() {
   uni.navigateBack({ fail: () => openTabPage('/pages/home/index') })

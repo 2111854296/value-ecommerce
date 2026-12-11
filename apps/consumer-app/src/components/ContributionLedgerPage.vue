@@ -1,41 +1,48 @@
 <template>
-  <view class="cl-page">
-    <view class="cl-header">
-      <view class="cl-nav">
-        <HomeButton class="cl-nav-btn" aria-label="返回" @click="back">
-          <image class="cl-nav-icon" :src="assetUrl('static/ledger/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="cl-nav-title">贡献值明细</text>
-        <view class="cl-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="cl-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="贡献值明细"
+        manual-back
+        :back-icon="assetUrl('static/ledger/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <view class="cl-body">
-      <view class="cl-tabs">
-        <HomeButton
-          v-for="tab in tabs"
-          :key="tab.id"
-          class="cl-tab"
-          :class="{ active: activeTab === tab.id }"
-          @click="switchTab(tab.id)"
-        >
-          {{ tab.label }}
-        </HomeButton>
+    <template #sticky>
+      <view class="cl-sticky">
+        <view class="cl-tabs">
+          <HomeButton
+            v-for="tab in tabs"
+            :key="tab.id"
+            class="cl-tab"
+            :class="{ active: activeTab === tab.id }"
+            @click="switchTab(tab.id)"
+          >
+            {{ tab.label }}
+          </HomeButton>
+        </view>
       </view>
+    </template>
 
-      <scroll-view
-        scroll-y
-        class="cl-scroll"
-        :show-scrollbar="false"
-        @scrolltolower="loadMore"
-      >
-        <view class="cl-scroll-inner">
-          <view v-if="loading && !entries.length" class="cl-state">正在读取明细…</view>
-          <view v-else-if="error" class="cl-state">
-            <text>{{ error }}</text>
-            <HomeButton class="cl-retry" @click="reload">重试</HomeButton>
-          </view>
-          <view v-else-if="!entries.length" class="cl-state">当前分类暂无记录</view>
+    <view class="cl-scroll-inner">
+          <AppListState
+            v-if="loading && !entries.length"
+            kind="loading"
+            title="正在读取明细…"
+          />
+          <AppListState
+            v-else-if="error"
+            kind="error"
+            :title="error"
+            action-label="重试"
+            @action="reload"
+          />
+          <AppListState
+            v-else-if="!entries.length"
+            kind="empty"
+            title="当前分类暂无记录"
+          />
           <view v-else class="cl-ledger">
             <view
               v-for="entry in entries"
@@ -68,10 +75,18 @@
             </view>
           </view>
 
-          <view v-if="loadingMore" class="cl-foot">加载中…</view>
-          <view v-else-if="!truncated && entries.length" class="cl-foot">没有更多了</view>
+          <AppPagination
+            v-if="showPager"
+            :page="page"
+            :page-size="pageSize"
+            :total="total"
+            :has-more="hasMore"
+            :disabled="loading"
+            @prev="goPrev"
+            @next="goNext"
+          />
 
-          <view v-if="footerNote" class="cl-notice">
+          <view v-if="footerNote && !error" class="cl-notice">
             <image
               class="cl-notice-icon"
               :src="assetUrl('static/ledger/info.svg')"
@@ -80,16 +95,18 @@
             <text class="cl-notice-text">{{ footerNote }}</text>
           </view>
 
-          <view v-if="previewNote" class="cl-preview-note">{{ previewNote }}</view>
-        </view>
-      </scroll-view>
+          <view v-if="previewNote && !error" class="cl-preview-note">{{ previewNote }}</view>
     </view>
-  </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
+import AppPagination from './AppPagination.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
@@ -105,14 +122,16 @@ const tabs = ref(DEFAULT_TABS.map((tab) => ({ ...tab })))
 const activeTab = ref('all')
 const entries = ref([])
 const loading = ref(false)
-const loadingMore = ref(false)
 const error = ref('')
 const page = ref(1)
-const truncated = ref(false)
+const total = ref(null)
+const hasMore = ref(false)
 const footerNote = ref('')
 const previewNote = ref('')
 const pageSize = 20
 let requestSeq = 0
+
+const showPager = computed(() => !error.value && (entries.value.length > 0 || page.value > 1))
 
 onShow(() => {
   reload()
@@ -132,11 +151,16 @@ function entryIcon(name) {
   return assetUrl(`static/ledger/${key}.svg`)
 }
 
-async function fetchPage(nextPage, { append = false } = {}) {
+function readTotal(value) {
+  if (value == null || value === '' || !Number.isFinite(Number(value))) return null
+  return Number(value)
+}
+
+async function fetchPage(nextPage) {
   const seq = ++requestSeq
-  if (append) loadingMore.value = true
-  else loading.value = true
-  if (!append) error.value = ''
+  loading.value = true
+  error.value = ''
+  entries.value = []
 
   try {
     const data = await consumerApi.contribution.entries({
@@ -151,52 +175,58 @@ async function fetchPage(nextPage, { append = false } = {}) {
     if (Array.isArray(data.tabs) && data.tabs.length) {
       tabs.value = data.tabs
     }
-    entries.value = append ? entries.value.concat(data.items) : data.items
+    entries.value = data.items
     page.value = Number(data.page) || nextPage
-    truncated.value = Boolean(data.truncated) || (Number(data.total) || 0) > entries.value.length
+    total.value = readTotal(data.total)
+    hasMore.value = data.truncated != null
+      ? Boolean(data.truncated)
+      : (total.value != null ? page.value * pageSize < total.value : false)
     footerNote.value = data.footer_note || ''
     previewNote.value = data.preview ? (data.note || '') : ''
   } catch (err) {
     if (seq !== requestSeq) return
-    if (!append) {
-      entries.value = []
-      error.value = err?.status === 404
-        ? '贡献值明细接口尚未开放。'
-        : (err?.message || '暂时无法读取贡献值明细。')
-    } else {
-      toast(err?.message || '加载更多失败')
-    }
+    entries.value = []
+    hasMore.value = false
+    error.value = err?.status === 404
+      ? '贡献值明细接口尚未开放。'
+      : (err?.message || '暂时无法读取贡献值明细。')
   } finally {
-    if (seq === requestSeq) {
-      loading.value = false
-      loadingMore.value = false
-    }
+    if (seq === requestSeq) loading.value = false
   }
 }
 
 function reload() {
   page.value = 1
-  truncated.value = false
-  return fetchPage(1, { append: false })
+  total.value = null
+  hasMore.value = false
+  return fetchPage(1)
 }
 
 function switchTab(tabId) {
-  if (activeTab.value === tabId) return
+  if (activeTab.value === tabId || loading.value) return
   activeTab.value = tabId
   reload()
 }
 
-function loadMore() {
-  if (loading.value || loadingMore.value || !truncated.value) return
-  fetchPage(page.value + 1, { append: true })
+function canGoNext() {
+  if (total.value != null && pageSize > 0) {
+    return page.value < Math.max(1, Math.ceil(total.value / pageSize))
+  }
+  return hasMore.value
+}
+
+function goPrev() {
+  if (loading.value || page.value <= 1) return
+  return fetchPage(page.value - 1)
+}
+
+function goNext() {
+  if (loading.value || !canGoNext()) return
+  return fetchPage(page.value + 1)
 }
 
 function back() {
   uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/contribution/index' }) })
-}
-
-function toast(title) {
-  uni.showToast({ title, icon: 'none' })
 }
 </script>
 

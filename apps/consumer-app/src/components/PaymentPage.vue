@@ -1,20 +1,27 @@
 <template>
-  <view class="pay-page">
-    <view class="pay-nav">
-      <HomeButton class="pay-nav-btn" aria-label="返回" @click="back">
-        <image class="pay-nav-icon" :src="assetUrl('static/pay/back.svg')" mode="aspectFit" />
-      </HomeButton>
-      <text class="pay-nav-title">支付订单</text>
-      <view class="pay-nav-spacer" />
-    </view>
+  <AppPageLayout class="pay-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="支付订单"
+        manual-back
+        :back-icon="assetUrl('static/pay/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view scroll-y class="pay-scroll" :show-scrollbar="false">
-      <view class="pay-scroll-inner">
-        <view v-if="loading" class="pay-state">正在读取支付信息…</view>
-        <view v-else-if="error" class="pay-state">
-          <text>{{ error }}</text>
-          <HomeButton class="pay-retry" @click="loadPreview">重试</HomeButton>
-        </view>
+    <view class="pay-scroll-inner">
+        <AppListState
+          v-if="loading"
+          kind="loading"
+          title="正在读取支付信息…"
+        />
+        <AppListState
+          v-else-if="error"
+          kind="error"
+          :title="error"
+          action-label="重试"
+          @action="loadPreview"
+        />
         <template v-else-if="intent">
           <view class="pay-amount-card">
             <text class="pay-label">应付金额</text>
@@ -68,10 +75,10 @@
 
           <view v-if="previewNote" class="pay-note">{{ previewNote }}</view>
         </template>
-      </view>
-    </scroll-view>
+    </view>
 
-    <view v-if="intent && !loading && !error" class="pay-footer">
+    <template #footer v-if="intent && !loading && !error">
+    <view class="pay-footer">
       <HomeButton
         class="pay-submit"
         :class="{ 'is-disabled': !canAttempt }"
@@ -81,15 +88,20 @@
         {{ paying ? '处理中…' : '立即支付' }}
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { onLoad, onHide, onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { beginWriteGuard, endWriteGuard } from '../utils/global-state.js'
 
 const orderId = ref('')
 const itemIds = ref([])
@@ -198,6 +210,11 @@ async function selectMethod(method) {
 
 async function payNow() {
   if (!canAttempt.value) return
+  const writeKey = `pay:${orderId.value || intent.value?.order_id || ''}`
+  if (!beginWriteGuard(writeKey)) {
+    toast('支付处理中，请勿重复提交')
+    return
+  }
   paying.value = true
   try {
     const data = await consumerApi.payments.attempt(orderId.value || intent.value?.order_id, {
@@ -208,7 +225,7 @@ async function payNow() {
 
     const attempt = data?.attempt
     if (attempt?.confirmed === true && attempt?.status === 'succeeded') {
-      // 仅服务端确认成功才跳转结果页
+      // 仅服务端确认成功才跳转结果页；失败/未知不自动重放
       uni.navigateTo({
         url: `/pages/result/index?order_id=${encodeURIComponent(orderId.value)}&status=succeeded`,
         fail: () => toast('支付结果页尚未接通'),
@@ -234,6 +251,7 @@ async function payNow() {
     toast(err?.message || '支付请求失败')
   } finally {
     paying.value = false
+    endWriteGuard(writeKey)
   }
 }
 

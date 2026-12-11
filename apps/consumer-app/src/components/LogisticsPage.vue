@@ -1,31 +1,39 @@
 <template>
-  <view class="lg-page">
-    <view class="lg-chrome">
-      <view class="lg-nav">
-        <HomeButton class="lg-nav-btn" aria-label="返回" @click="back">
-          <image class="lg-nav-icon" :src="icon('back')" mode="aspectFit" />
-        </HomeButton>
-        <text class="lg-nav-title">物流详情</text>
-        <view class="lg-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout
+    class="lg-page"
+    :show-tab-bar="false"
+    :footer-visible="true"
+    @reach-bottom="loadMoreEvents"
+  >
+    <template #nav>
+      <AppNavBar
+        title="物流详情"
+        manual-back
+        :back-icon="icon('back')"
+        @back="back"
+      />
+    </template>
 
     <view class="lg-body">
-      <view v-if="loading" class="lg-state">正在查询物流信息…</view>
-      <view v-else-if="loadError" class="lg-state">
-        <text>{{ loadError }}</text>
-        <HomeButton class="lg-retry" @click="loadLogistics">重新查询</HomeButton>
-      </view>
+      <view v-if="bootLoading" class="lg-state">正在查询物流信息…</view>
+      <AppGlobalState
+        v-else-if="loadError"
+        embed
+        :kind="loadErrorKind"
+        :title="loadErrorTitle"
+        :description="loadError"
+        @retry="reloadAll"
+      />
 
-      <template v-else-if="payload">
+      <template v-else>
         <view class="lg-card lg-status">
           <view class="lg-status-icon-wrap">
             <image class="lg-status-icon" :src="icon(statusIcon)" mode="aspectFit" />
           </view>
           <view class="lg-status-copy">
-            <text class="lg-status-title">{{ payload.status_label || '物流状态待确认' }}</text>
-            <text v-if="payload.status_desc" class="lg-status-desc">{{ payload.status_desc }}</text>
-            <text class="lg-status-note">{{ payload.footnote || '物流状态以服务端返回为准' }}</text>
+            <text class="lg-status-title">{{ statusTitle }}</text>
+            <text v-if="statusDesc" class="lg-status-desc">{{ statusDesc }}</text>
+            <text class="lg-status-note">物流状态以服务端返回为准，不推断签收结果</text>
           </view>
         </view>
 
@@ -40,7 +48,7 @@
             <view class="lg-waybill-no">
               <text class="lg-waybill-value" :class="{ 'is-muted': !trackingNo }">{{ trackingNo || '暂无' }}</text>
               <HomeButton
-                v-if="canCopyTracking"
+                v-if="trackingNo"
                 class="lg-copy"
                 aria-label="复制运单号"
                 @click="copyTracking"
@@ -49,199 +57,319 @@
               </HomeButton>
             </view>
           </view>
+          <view v-if="activeShipment?.delivery_method" class="lg-waybill-row">
+            <text class="lg-waybill-key">配送方式</text>
+            <text class="lg-waybill-value">{{ activeShipment.delivery_method }}</text>
+          </view>
         </view>
 
         <view class="lg-card">
           <text class="lg-card-title">物流轨迹</text>
 
-          <view v-if="packages.length > 1" class="lg-packages">
+          <view v-if="shipments.length > 1" class="lg-packages">
             <HomeButton
-              v-for="(pkg, index) in packages"
-              :key="pkg.id || index"
+              v-for="(pkg, index) in shipments"
+              :key="String(pkg.id)"
               class="lg-package-tab"
               :class="{ 'is-active': packageIndex === index }"
-              @click="packageIndex = index"
+              @click="selectPackage(index)"
             >
-              {{ pkg.label || `包裹${index + 1}` }}
+              包裹{{ index + 1 }}
             </HomeButton>
           </view>
 
-          <view v-if="isQueryFailed" class="lg-empty">
+          <view v-if="eventsLoading && !events.length" class="lg-empty">
+            <text class="lg-empty-desc">正在加载轨迹…</text>
+          </view>
+
+          <view v-else-if="eventsError" class="lg-empty">
             <view class="lg-empty-icon-wrap">
               <image class="lg-empty-icon" :src="icon('alert')" mode="aspectFit" />
             </view>
-            <text class="lg-empty-title">{{ errorTitle }}</text>
-            <text class="lg-empty-desc">{{ errorDesc }}</text>
-            <HomeButton
-              v-if="errorRetryable"
-              class="lg-retry"
-              @click="loadLogistics"
-            >
-              重新查询
-            </HomeButton>
+            <text class="lg-empty-title">轨迹加载失败</text>
+            <text class="lg-empty-desc">{{ eventsError }}</text>
+            <HomeButton class="lg-retry" @click="reloadEvents">重新查询</HomeButton>
+          </view>
+
+          <view v-else-if="!shipments.length" class="lg-empty">
+            <view class="lg-empty-icon-wrap">
+              <image class="lg-empty-icon" :src="icon('package')" mode="aspectFit" />
+            </view>
+            <text class="lg-empty-title">暂无发货记录</text>
+            <text class="lg-empty-desc">订单发货后可在此查看</text>
           </view>
 
           <view v-else-if="!events.length" class="lg-empty">
             <view class="lg-empty-icon-wrap">
-              <image class="lg-empty-icon" :src="icon(emptyIcon)" mode="aspectFit" />
+              <image class="lg-empty-icon" :src="icon('package')" mode="aspectFit" />
             </view>
-            <text class="lg-empty-title">{{ emptyTitle }}</text>
-            <text class="lg-empty-desc">{{ emptyDesc }}</text>
+            <text class="lg-empty-title">暂无物流轨迹</text>
+            <text class="lg-empty-desc">已核验轨迹出现后可在此查看</text>
           </view>
 
           <view v-else class="lg-timeline">
             <view
               v-for="(event, index) in events"
-              :key="event.id || index"
+              :key="String(event.id)"
               class="lg-event"
-              :class="{ 'is-current': event.current || index === 0 }"
+              :class="{ 'is-current': index === 0 }"
             >
               <view class="lg-event-dot" />
-              <text class="lg-event-title">{{ event.title }}</text>
-              <text v-if="event.description" class="lg-event-desc">{{ event.description }}</text>
-              <text v-if="event.display_time || event.occurred_at" class="lg-event-time">
-                {{ event.display_time || event.occurred_at }}
-              </text>
+              <text class="lg-event-title">{{ event.event_kind || '轨迹事件' }}</text>
+              <text v-if="event.message" class="lg-event-desc">{{ event.message }}</text>
+              <text v-if="event.location_summary" class="lg-event-desc">{{ event.location_summary }}</text>
+              <text class="lg-event-time">{{ formatTime(event.occurred_at || event.created_at) }}</text>
             </view>
           </view>
+
+          <view v-if="eventsLoadingMore" class="lg-state">加载更多轨迹…</view>
+          <AppPagination
+            v-if="showEventsPager"
+            :page="eventsPage"
+            :page-size="eventsPageSize"
+            :total="eventsTotal"
+            :has-more="eventsHasMore"
+            :disabled="eventsLoading || eventsLoadingMore"
+            @prev="goEventsPrev"
+            @next="goEventsNext"
+          />
         </view>
 
-        <text v-if="previewNote" class="lg-note">{{ previewNote }}</text>
+        <AppPagination
+          v-if="showShipmentsPager"
+          :page="shipmentsPage"
+          :page-size="shipmentsPageSize"
+          :total="shipmentsTotal"
+          :has-more="shipmentsHasMore"
+          :disabled="bootLoading"
+          @prev="goShipmentsPrev"
+          @next="goShipmentsNext"
+        />
       </template>
     </view>
 
-    <view class="lg-footer">
-      <HomeButton class="lg-back-order" @click="backToOrder">返回订单详情</HomeButton>
-    </view>
-  </view>
+    <template #footer>
+      <view class="lg-footer">
+        <HomeButton class="lg-back-order" @click="backToOrder">返回订单详情</HomeButton>
+      </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
+import AppGlobalState from './AppGlobalState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
+import AppPagination from './AppPagination.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { classifyApiError } from '../utils/global-state.js'
 
+/**
+ * B9-05 物流详情：对接真实
+ * GET /orders/{id}/logistics
+ * GET /orders/{id}/logistics/{shipment_id}/events
+ * 不使用模拟物流；ID 保持字符串；状态原样展示。
+ */
 const orderId = ref('')
-const forceUnavailable = ref(false)
-const loading = ref(false)
+const bootLoading = ref(false)
 const loadError = ref('')
-const payload = ref(null)
+const loadErrorKind = ref('network')
+const loadErrorTitle = ref('物流查询失败')
+const shipments = ref([])
+const shipmentsPage = ref(1)
+const shipmentsPageSize = 20
+const shipmentsTotal = ref(0)
 const packageIndex = ref(0)
 
-const packages = computed(() => (Array.isArray(payload.value?.packages) ? payload.value.packages : []))
-const activePackage = computed(() => packages.value[packageIndex.value] || null)
+const events = ref([])
+const eventsPage = ref(1)
+const eventsPageSize = 20
+const eventsTotal = ref(0)
+const eventsLoading = ref(false)
+const eventsLoadingMore = ref(false)
+const eventsError = ref('')
+let eventsSeq = 0
+let shipmentsSeq = 0
 
+const activeShipment = computed(() => shipments.value[packageIndex.value] || null)
 const carrierName = computed(() => {
-  return activePackage.value?.carrier_name
-    || payload.value?.carrier_name
-    || ''
+  const name = activeShipment.value?.carrier_name
+  return typeof name === 'string' && name.trim() ? name.trim() : ''
 })
-
 const trackingNo = computed(() => {
-  const value = activePackage.value?.tracking_no ?? payload.value?.tracking_no
+  const value = activeShipment.value?.tracking_number
   return typeof value === 'string' && value.trim() ? value.trim() : ''
 })
-
-const canCopyTracking = computed(() => {
-  if (!trackingNo.value) return false
-  if (activePackage.value?.tracking_no_copyable === false) return false
-  if (payload.value?.tracking_no_copyable === false) return false
-  return Boolean(activePackage.value?.tracking_no_copyable || payload.value?.tracking_no_copyable)
+const statusTitle = computed(() => {
+  const state = activeShipment.value?.state
+  return typeof state === 'string' && state.trim() ? state.trim() : (shipments.value.length ? '发货记录' : '暂无发货记录')
 })
-
-const events = computed(() => {
-  const list = activePackage.value?.events
-  return Array.isArray(list) ? list : []
+const statusDesc = computed(() => {
+  const shipped = formatTime(activeShipment.value?.shipped_at)
+  const delivered = formatTime(activeShipment.value?.delivered_at)
+  if (delivered) return `送达时间 ${delivered}`
+  if (shipped) return `发货时间 ${shipped}`
+  return ''
 })
-
-const statusIcon = computed(() => {
-  const name = String(payload.value?.status_icon || '').replace(/[^a-z0-9_-]/gi, '')
-  const allowed = new Set(['truck', 'package', 'alert', 'pin', 'check'])
-  return allowed.has(name) ? name : 'truck'
-})
-
-const isQueryFailed = computed(() => {
-  if (payload.value?.query_ok === false) return true
-  if (payload.value?.status === 'query_failed') return true
-  return Boolean(payload.value?.error)
-})
-
-const errorTitle = computed(() => payload.value?.error?.title || '物流信息加载失败')
-const errorDesc = computed(() => payload.value?.error?.description || '请检查网络后重试')
-const errorRetryable = computed(() => payload.value?.error?.retryable !== false)
-
-const emptyTitle = computed(() => {
-  // 暂无轨迹 ≠ 配送异常：只展示服务端 empty_tracks 文案
-  return payload.value?.empty_tracks?.title || '暂无物流轨迹'
-})
-const emptyDesc = computed(() => {
-  return payload.value?.empty_tracks?.description || '发货后可在此查看'
-})
-const emptyIcon = computed(() => {
-  const kind = payload.value?.empty_tracks?.kind
-  if (kind === 'exception') return 'alert'
-  return 'package'
-})
-
-const previewNote = computed(() => {
-  if (!payload.value?.preview) return ''
-  return payload.value.note || ''
-})
+const statusIcon = computed(() => (events.value.length ? 'truck' : 'package'))
+const shipmentsHasMore = computed(() => shipmentsPage.value * shipmentsPageSize < shipmentsTotal.value)
+const eventsHasMore = computed(() => eventsPage.value * eventsPageSize < eventsTotal.value)
+const showShipmentsPager = computed(() => !bootLoading.value && !loadError.value && (shipments.value.length > 0 || shipmentsPage.value > 1) && shipmentsTotal.value > shipmentsPageSize)
+const showEventsPager = computed(() => !eventsLoading.value && !eventsError.value && events.value.length > 0 && eventsTotal.value > eventsPageSize)
 
 function icon(name) {
   const key = String(name || 'truck').replace(/[^a-z0-9_-]/gi, '') || 'truck'
   return assetUrl(`static/logistics/${key}.svg`)
 }
 
-async function loadLogistics() {
-  if (!orderId.value && !forceUnavailable.value) {
-    payload.value = null
+function formatTime(value) {
+  if (value == null || value === '') return ''
+  return String(value)
+}
+
+function mapApiError(err, fallback) {
+  const mapped = classifyApiError(err)
+  if (mapped) {
+    loadErrorKind.value = mapped.kind
+    loadErrorTitle.value = mapped.title
+    return mapped.description || fallback
+  }
+  loadErrorKind.value = 'network'
+  loadErrorTitle.value = '物流查询失败'
+  return err?.message || fallback
+}
+
+async function loadShipments(page = 1) {
+  if (!orderId.value) {
     loadError.value = '订单编号无效。'
+    shipments.value = []
     return
   }
-  loading.value = true
+  const seq = ++shipmentsSeq
+  bootLoading.value = true
   loadError.value = ''
   try {
-    const data = await consumerApi.orders.logistics(orderId.value || 'unknown', {
-      unavailable: forceUnavailable.value ? 1 : undefined,
+    const data = await consumerApi.orders.logistics(orderId.value, {
+      page,
+      page_size: shipmentsPageSize,
+      sort: 'newest',
     })
-    if (!data || typeof data !== 'object') {
-      throw new Error('物流响应格式无法识别。')
-    }
-    // 禁止把无轨迹当成配送异常：若服务端误标，前端仍按 empty_tracks.kind 展示
-    if (data.empty_tracks?.kind === 'exception' && !data.exception_confirmed) {
-      data.empty_tracks = {
-        ...data.empty_tracks,
-        kind: 'no_tracks',
-        title: data.empty_tracks.title || '暂无物流轨迹',
-      }
-    }
-    payload.value = data
+    if (seq !== shipmentsSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('物流响应格式无法识别。')
+    shipments.value = data.items.map((row) => ({
+      ...row,
+      id: row?.id == null ? '' : String(row.id),
+    }))
+    shipmentsPage.value = Number(data.page) || page
+    shipmentsTotal.value = Number.isFinite(Number(data.total)) ? Number(data.total) : shipments.value.length
     packageIndex.value = 0
     if (typeof window !== 'undefined') {
       window.__logisticsDebug = {
         orderId: orderId.value,
-        status: data.status,
-        queryOk: data.query_ok,
-        events: Array.isArray(data.packages?.[0]?.events) ? data.packages[0].events.length : 0,
-        tracking: data.tracking_no || null,
-        emptyKind: data.empty_tracks?.kind || null,
+        shipmentCount: shipments.value.length,
+        total: shipmentsTotal.value,
+        activeShipmentId: shipments.value[0]?.id || null,
       }
     }
+    if (shipments.value.length) await loadEvents(1)
+    else {
+      events.value = []
+      eventsTotal.value = 0
+      eventsError.value = ''
+    }
   } catch (err) {
-    payload.value = null
-    loadError.value = err?.status === 404
-      ? '订单不存在或无权查看物流。'
-      : (err?.message || '物流查询失败，请稍后重试。')
+    if (seq !== shipmentsSeq) return
+    shipments.value = []
+    events.value = []
+    loadError.value = mapApiError(err, '物流查询失败，请稍后重试。')
   } finally {
-    loading.value = false
+    if (seq === shipmentsSeq) bootLoading.value = false
   }
 }
 
+async function loadEvents(page = 1, { append = false } = {}) {
+  const shipmentId = activeShipment.value?.id
+  if (!orderId.value || !shipmentId) {
+    events.value = []
+    eventsTotal.value = 0
+    return
+  }
+  const seq = ++eventsSeq
+  if (append) eventsLoadingMore.value = true
+  else eventsLoading.value = true
+  eventsError.value = ''
+  try {
+    const data = await consumerApi.orders.logisticsEvents(orderId.value, shipmentId, {
+      page,
+      page_size: eventsPageSize,
+      sort: 'newest',
+    })
+    if (seq !== eventsSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('物流轨迹响应格式无法识别。')
+    const list = data.items.map((row) => ({
+      ...row,
+      id: row?.id == null ? '' : String(row.id),
+    }))
+    events.value = append ? events.value.concat(list) : list
+    eventsPage.value = Number(data.page) || page
+    eventsTotal.value = Number.isFinite(Number(data.total)) ? Number(data.total) : events.value.length
+  } catch (err) {
+    if (seq !== eventsSeq) return
+    if (!append) events.value = []
+    eventsError.value = mapApiError(err, '轨迹查询失败，请稍后重试。')
+  } finally {
+    if (seq === eventsSeq) {
+      eventsLoading.value = false
+      eventsLoadingMore.value = false
+    }
+  }
+}
+
+function selectPackage(index) {
+  if (index === packageIndex.value) return
+  packageIndex.value = index
+  reloadEvents()
+}
+
+function reloadAll() {
+  loadShipments(shipmentsPage.value || 1)
+}
+
+function reloadEvents() {
+  loadEvents(1, { append: false })
+}
+
+function loadMoreEvents() {
+  if (eventsLoading.value || eventsLoadingMore.value || !eventsHasMore.value) return
+  loadEvents(eventsPage.value + 1, { append: true })
+}
+
+function goShipmentsPrev() {
+  if (shipmentsPage.value <= 1 || bootLoading.value) return
+  loadShipments(shipmentsPage.value - 1)
+}
+
+function goShipmentsNext() {
+  if (bootLoading.value || !shipmentsHasMore.value) return
+  loadShipments(shipmentsPage.value + 1)
+}
+
+function goEventsPrev() {
+  if (eventsPage.value <= 1 || eventsLoading.value) return
+  loadEvents(eventsPage.value - 1)
+}
+
+function goEventsNext() {
+  if (eventsLoading.value || eventsLoadingMore.value || !eventsHasMore.value) return
+  loadEvents(eventsPage.value + 1)
+}
+
 function copyTracking() {
-  if (!canCopyTracking.value || !trackingNo.value) {
+  if (!trackingNo.value) {
     toast('暂无运单号可复制')
     return
   }
@@ -278,12 +406,19 @@ function toast(title) {
 onLoad((query) => {
   try {
     if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
-  } catch { /* 二级页无五栏 */ }
+  } catch { /* */ }
   orderId.value = query?.order_id == null && query?.id == null
     ? ''
     : String(query.order_id ?? query.id)
-  forceUnavailable.value = query?.demo === 'error' || query?.unavailable === '1'
-  loadLogistics()
+  loadShipments(1)
+})
+
+onPullDownRefresh(async () => {
+  try {
+    await loadShipments(1)
+  } finally {
+    try { uni.stopPullDownRefresh() } catch { /* */ }
+  }
 })
 </script>
 

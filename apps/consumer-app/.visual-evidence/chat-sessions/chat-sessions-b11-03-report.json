@@ -1,0 +1,547 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "全部会话",
+      "cardCount": 4,
+      "names": [
+        "示例优选店铺",
+        "示例会话 A",
+        "示例生活店铺",
+        "示例会话 B"
+      ],
+      "summaries": [
+        "您好，商品咨询请留言。",
+        "收到，谢谢。",
+        "[图片]",
+        "好的，了解了。"
+      ],
+      "badges": [
+        "2",
+        "1"
+      ],
+      "emptyTitle": "",
+      "emptyDesc": "",
+      "hasRetry": false,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 4,
+        "total": 4,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 24,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "全部会话",
+      "cardCount": 4,
+      "names": [
+        "示例优选店铺",
+        "示例会话 A",
+        "示例生活店铺",
+        "示例会话 B"
+      ],
+      "summaries": [
+        "您好，商品咨询请留言。",
+        "收到，谢谢。",
+        "[图片]",
+        "好的，了解了。"
+      ],
+      "badges": [
+        "2",
+        "1"
+      ],
+      "emptyTitle": "",
+      "emptyDesc": "",
+      "hasRetry": false,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 4,
+        "total": 4,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 28,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "全部会话",
+      "cardCount": 4,
+      "names": [
+        "示例优选店铺",
+        "示例会话 A",
+        "示例生活店铺",
+        "示例会话 B"
+      ],
+      "summaries": [
+        "您好，商品咨询请留言。",
+        "收到，谢谢。",
+        "[图片]",
+        "好的，了解了。"
+      ],
+      "badges": [
+        "2",
+        "1"
+      ],
+      "emptyTitle": "",
+      "emptyDesc": "",
+      "hasRetry": false,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 4,
+        "total": 4,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 29,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "全部会话",
+      "cardCount": 4,
+      "names": [
+        "示例优选店铺",
+        "示例会话 A",
+        "示例生活店铺",
+        "示例会话 B"
+      ],
+      "summaries": [
+        "您好，商品咨询请留言。",
+        "收到，谢谢。",
+        "[图片]",
+        "好的，了解了。"
+      ],
+      "badges": [
+        "2",
+        "1"
+      ],
+      "emptyTitle": "",
+      "emptyDesc": "",
+      "hasRetry": false,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 4,
+        "total": 4,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 31,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "全部会话",
+      "cardCount": 4,
+      "names": [
+        "示例优选店铺",
+        "示例会话 A",
+        "示例生活店铺",
+        "示例会话 B"
+      ],
+      "summaries": [
+        "您好，商品咨询请留言。",
+        "收到，谢谢。",
+        "[图片]",
+        "好的，了解了。"
+      ],
+      "badges": [
+        "2",
+        "1"
+      ],
+      "emptyTitle": "",
+      "emptyDesc": "",
+      "hasRetry": false,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 4,
+        "total": 4,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 29,
+          "nw": 150
+        }
+      ]
+    },
+    "unread": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "未读会话",
+      "cardCount": 2,
+      "names": [
+        "示例优选店铺",
+        "示例会话 A"
+      ],
+      "summaries": [
+        "您好，商品咨询请留言。",
+        "收到，谢谢。"
+      ],
+      "badges": [
+        "2",
+        "1"
+      ],
+      "emptyTitle": "",
+      "emptyDesc": "",
+      "hasRetry": false,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 2,
+        "total": 2,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": true,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 29,
+          "nw": 150
+        }
+      ]
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "全部会话",
+      "cardCount": 0,
+      "names": [],
+      "summaries": [],
+      "badges": [],
+      "emptyTitle": "暂无私信",
+      "emptyDesc": "新的会话将在这里显示",
+      "hasRetry": false,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "unreadSessions": 0,
+        "unreadMessages": 0,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/chat.svg",
+          "dw": 33,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "全部会话",
+      "cardCount": 0,
+      "names": [],
+      "summaries": [],
+      "badges": [],
+      "emptyTitle": "会话加载失败",
+      "emptyDesc": "请检查网络连接后重试",
+      "hasRetry": true,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "unreadSessions": 0,
+        "unreadMessages": 0,
+        "unreadOnly": false,
+        "queryOk": false,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/alert.svg",
+          "dw": 33,
+          "nw": 150
+        }
+      ]
+    },
+    "fromCenter": {
+      "hasPage": true,
+      "title": "私信",
+      "activeFilter": "全部会话",
+      "cardCount": 4,
+      "names": [
+        "示例优选店铺",
+        "示例会话 A",
+        "示例生活店铺",
+        "示例会话 B"
+      ],
+      "summaries": [
+        "您好，商品咨询请留言。",
+        "收到，谢谢。",
+        "[图片]",
+        "好的，了解了。"
+      ],
+      "badges": [
+        "2",
+        "1"
+      ],
+      "emptyTitle": "",
+      "emptyDesc": "",
+      "hasRetry": false,
+      "note": "静态设计示例 · 非真实私信",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 4,
+        "total": 4,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-sessions/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/store.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-sessions/user.svg",
+          "dw": 29,
+          "nw": 150
+        }
+      ]
+    },
+    "chatTap": {
+      "toastText": "私信聊天详情尚未接入（B11-04） | 私信聊天详情尚未接入（B11-04）",
+      "debug": {
+        "count": 4,
+        "total": 4,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "beforeUnread": 3
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

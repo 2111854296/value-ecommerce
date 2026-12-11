@@ -5,21 +5,32 @@ const API_BASE = String(APP_ENV.VITE_CONSUMER_API_BASE_URL || '/api/app/v1').tri
 const MESSAGES = {
   API_NOT_CONFIGURED: '消费者 API 地址尚未配置。',
   NETWORK_ERROR: '无法连接消费者服务，请检查网络后重试。',
-  CAPABILITY_DISABLED: '消费者登录服务暂未启用。',
+  CAPABILITY_DISABLED: '服务暂不可用。',
+  SERVICE_UNAVAILABLE: '服务暂不可用，请稍后重试。',
+  MAINTENANCE: '服务维护中。',
   INVALID_CREDENTIALS: '账号或密码不正确。',
+  INVALID_REQUEST: '请求参数不正确。',
+  VALIDATION_ERROR: '请求参数不正确。',
   RATE_LIMITED: '操作过于频繁，请稍后再试。',
   UNAUTHENTICATED: '登录状态已失效，请重新登录。',
+  FORBIDDEN: '当前账号没有访问权限。',
+  ACCESS_DENIED: '当前账号没有访问权限。',
   CATALOG_UNAVAILABLE: '正式商品目录接口尚未开放。',
   HTTP_404: '消费者服务尚未部署该接口。',
-  NOT_FOUND: '暂时找不到该内容。',
+  HTTP_401: '登录状态已失效，请重新登录。',
+  HTTP_403: '当前账号没有访问权限。',
+  HTTP_422: '请求参数不正确。',
+  HTTP_503: '服务暂不可用，请稍后重试。',
+  NOT_FOUND: '记录不存在或不可访问。',
 }
 
 export class ConsumerApiError extends Error {
-  constructor(code, message, status = 0) {
+  constructor(code, message, status = 0, payload = undefined) {
     super(message || MESSAGES[code] || '服务暂时无法处理请求，请稍后重试。')
     this.name = 'ConsumerApiError'
     this.code = code
     this.status = status
+    if (payload !== undefined) this.payload = payload
   }
 }
 
@@ -51,9 +62,17 @@ export function clearConsumerToken() {
 }
 
 function apiError(response) {
+  const status = response?.statusCode || 0
   const body = response?.data
-  const code = typeof body?.code === 'string' ? body.code : `HTTP_${response?.statusCode || 0}`
-  return new ConsumerApiError(code, MESSAGES[code] || body?.message || '服务暂时无法处理请求，请稍后重试。', response?.statusCode || 0)
+  const code = typeof body?.code === 'string' ? body.code : `HTTP_${status}`
+  const payload = body && typeof body === 'object' && body.data !== undefined ? body.data : undefined
+  const statusMessage = MESSAGES[`HTTP_${status}`]
+  return new ConsumerApiError(
+    code,
+    MESSAGES[code] || statusMessage || body?.message || '服务暂时无法处理请求，请稍后重试。',
+    status,
+    payload,
+  )
 }
 
 async function fetchResponse(options) {
@@ -96,7 +115,31 @@ export function consumerRequest(path, { method = 'GET', data, headers = {}, auth
           resolve(body.data)
           return
         }
-        if (response.statusCode === 401) clearConsumerToken()
+        if (response.statusCode === 401) {
+          clearConsumerToken()
+          // 延迟通知会话宿主；捕获失败以免测试/无宿主环境产生未处理拒绝
+          queueMicrotask(() => {
+            import('../utils/global-state.js')
+              .then(({ handleSessionExpired }) => {
+                let restore = ''
+                try {
+                  const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
+                  const cur = pages?.[pages.length - 1]
+                  if (cur?.route) restore = `/${cur.route}`
+                  if (cur?.options && typeof cur.options === 'object') {
+                    const q = new URLSearchParams()
+                    Object.keys(cur.options).forEach((k) => {
+                      if (cur.options[k] != null) q.set(k, String(cur.options[k]))
+                    })
+                    const qs = q.toString()
+                    if (qs) restore += `?${qs}`
+                  }
+                } catch { /* */ }
+                handleSessionExpired({ restoreRoute: restore })
+              })
+              .catch(() => { /* optional host */ })
+          })
+        }
         reject(apiError(response))
   }
 

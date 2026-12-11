@@ -1,52 +1,72 @@
 <template>
-  <view class="orders-page">
-    <view class="orders-nav">
-      <HomeButton class="orders-nav-btn" aria-label="返回" @click="back">
-        <image class="orders-nav-icon" :src="assetUrl('static/orders/back.svg')" mode="aspectFit" />
-      </HomeButton>
-      <text class="orders-nav-title">我的订单</text>
-      <HomeButton class="orders-nav-btn" aria-label="搜索订单" @click="toggleSearch">
-        <image class="orders-nav-icon" :src="assetUrl('static/orders/search.svg')" mode="aspectFit" />
-      </HomeButton>
-    </view>
-
-    <view class="orders-tabs">
-      <HomeButton
-        v-for="tab in tabs"
-        :key="tab.id"
-        class="orders-tab"
-        :class="{ active: activeTab === tab.id }"
-        @click="switchTab(tab.id)"
+  <AppPageLayout
+    class="orders-page"
+    :show-tab-bar="false"
+    v-model:scroll-top="savedScrollTop"
+    @reach-bottom="loadMore"
+  >
+    <template #nav>
+      <AppNavBar
+        title="我的订单"
+        :back-icon="assetUrl('static/orders/back.svg')"
+        fallback-tab="/pages/mine/index"
       >
-        {{ tab.label }}
-      </HomeButton>
-    </view>
+        <template #right>
+          <HomeButton class="orders-nav-search" aria-label="搜索订单" @click="toggleSearch">
+            <image class="orders-nav-search-icon" :src="assetUrl('static/orders/search.svg')" mode="aspectFit" />
+          </HomeButton>
+        </template>
+      </AppNavBar>
+    </template>
 
-    <view v-if="searchOpen" class="orders-search">
-      <input
-        v-model="keyword"
-        class="orders-search-input"
-        type="text"
-        confirm-type="search"
-        placeholder="搜索店铺、商品或订单号"
-        @confirm="submitSearch"
-      />
-      <HomeButton class="orders-search-go" @click="submitSearch">搜索</HomeButton>
-    </view>
-
-    <scroll-view
-      scroll-y
-      class="orders-scroll"
-      :show-scrollbar="false"
-      @scrolltolower="loadMore"
-    >
-      <view class="orders-list">
-        <view v-if="loading && !orders.length" class="orders-state">正在读取订单…</view>
-        <view v-else-if="error" class="orders-state">
-          <text>{{ error }}</text>
-          <HomeButton class="orders-retry" @click="reload">重试</HomeButton>
+    <template #sticky>
+      <view class="orders-sticky">
+        <view class="orders-tabs" role="tablist" aria-label="订单状态">
+          <HomeButton
+            v-for="tab in tabs"
+            :key="tab.id"
+            class="orders-tab"
+            role="tab"
+            :aria-selected="activeTab === tab.id"
+            :class="{ active: activeTab === tab.id }"
+            @click="switchTab(tab.id)"
+          >
+            {{ tab.label }}
+          </HomeButton>
         </view>
-        <view v-else-if="!orders.length" class="orders-state">当前分类暂无订单</view>
+
+        <view v-if="searchOpen" class="orders-search">
+          <input
+            v-model="keyword"
+            class="orders-search-input"
+            type="text"
+            confirm-type="search"
+            placeholder="搜索店铺、商品或订单号"
+            @confirm="submitSearch"
+          />
+          <HomeButton class="orders-search-go" @click="submitSearch">搜索</HomeButton>
+        </view>
+      </view>
+    </template>
+
+    <view class="orders-list">
+        <AppListState
+          v-if="loading && !orders.length"
+          kind="loading"
+          title="正在读取订单…"
+        />
+        <AppListState
+          v-else-if="error"
+          kind="error"
+          :title="error"
+          action-label="重试"
+          @action="reload"
+        />
+        <AppListState
+          v-else-if="!orders.length"
+          kind="empty"
+          title="当前分类暂无订单"
+        />
         <template v-else>
           <view v-for="order in orders" :key="order.public_id" class="order-card">
             <HomeButton class="order-card-main" @click="openDetail(order)">
@@ -95,23 +115,28 @@
             </view>
           </view>
 
-          <view v-if="loadingMore" class="orders-foot">加载中…</view>
-          <view v-else-if="!truncated && orders.length" class="orders-foot">没有更多了</view>
+          <AppListState v-if="loadingMore" kind="more" title="加载中…" />
+          <AppListState
+            v-else-if="!truncated && orders.length"
+            kind="end"
+            title="没有更多了"
+          />
         </template>
 
         <view v-if="previewNote" class="orders-note">{{ previewNote }}</view>
-      </view>
-    </scroll-view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppPageLayout from './AppPageLayout.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
-import { openTabPage } from '../utils/tab.js'
 
 const DEFAULT_TABS = [
   { id: 'all', label: '全部' },
@@ -133,10 +158,14 @@ const previewNote = ref('')
 const searchOpen = ref(false)
 const keyword = ref('')
 const busyId = ref('')
+const savedScrollTop = ref(0)
 
 const pageSize = 20
 
 onShow(() => {
+  try {
+    if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
+  } catch { /* 二级页无五栏 */ }
   reload()
 })
 
@@ -227,6 +256,7 @@ function reload() {
 function switchTab(tabId) {
   if (activeTab.value === tabId) return
   activeTab.value = tabId
+  savedScrollTop.value = 0
   reload()
 }
 
@@ -234,11 +264,13 @@ function toggleSearch() {
   searchOpen.value = !searchOpen.value
   if (!searchOpen.value && keyword.value) {
     keyword.value = ''
+    savedScrollTop.value = 0
     reload()
   }
 }
 
 function submitSearch() {
+  savedScrollTop.value = 0
   reload()
 }
 
@@ -280,10 +312,6 @@ async function runAction(order, action) {
   } finally {
     busyId.value = ''
   }
-}
-
-function back() {
-  uni.navigateBack({ fail: () => openTabPage('/pages/mine/index') })
 }
 
 function toast(title) {

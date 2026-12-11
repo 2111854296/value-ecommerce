@@ -1,16 +1,15 @@
 <template>
-  <view class="vh-page">
-    <view class="vh-header">
-      <view class="vh-nav">
-        <HomeButton class="vh-nav-btn" aria-label="返回" @click="back">
-          <image class="vh-nav-icon" :src="assetUrl('static/voucher-history/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="vh-nav-title">代金券使用记录</text>
-        <view class="vh-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="vh-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="代金券使用记录"
+        manual-back
+        :back-icon="assetUrl('static/voucher-history/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <view class="vh-body">
+    <template #sticky>
       <view class="vh-tabs">
         <HomeButton
           v-for="tab in tabs"
@@ -22,20 +21,26 @@
           {{ tab.label }}
         </HomeButton>
       </view>
+    </template>
 
-      <scroll-view
-        scroll-y
-        class="vh-scroll"
-        :show-scrollbar="false"
-        @scrolltolower="loadMore"
-      >
-        <view class="vh-scroll-inner">
-          <view v-if="loading && !records.length" class="vh-state">正在读取使用记录…</view>
-          <view v-else-if="error" class="vh-state">
-            <text>{{ error }}</text>
-            <HomeButton class="vh-retry" @click="reload">重试</HomeButton>
-          </view>
-          <view v-else-if="!records.length" class="vh-state">当前分类暂无记录</view>
+    <view class="vh-scroll-inner">
+          <AppListState
+            v-if="loading && !records.length"
+            kind="loading"
+            title="正在读取使用记录…"
+          />
+          <AppListState
+            v-else-if="error"
+            kind="error"
+            :title="error"
+            action-label="重试"
+            @action="reload"
+          />
+          <AppListState
+            v-else-if="!records.length"
+            kind="empty"
+            title="当前分类暂无记录"
+          />
           <view v-else class="vh-list">
             <view
               v-for="item in records"
@@ -67,10 +72,18 @@
             </view>
           </view>
 
-          <view v-if="loadingMore" class="vh-foot">加载中…</view>
-          <view v-else-if="!truncated && records.length" class="vh-foot">没有更多了</view>
+          <AppPagination
+            v-if="showPager"
+            :page="page"
+            :page-size="pageSize"
+            :total="total"
+            :has-more="hasMore"
+            :disabled="loading"
+            @prev="goPrev"
+            @next="goNext"
+          />
 
-          <view v-if="footerNote" class="vh-notice">
+          <view v-if="footerNote && !error" class="vh-notice">
             <image
               class="vh-notice-icon"
               :src="assetUrl('static/voucher-history/info.svg')"
@@ -79,16 +92,18 @@
             <text class="vh-notice-text">{{ footerNote }}</text>
           </view>
 
-          <view v-if="previewNote" class="vh-preview-note">{{ previewNote }}</view>
-        </view>
-      </scroll-view>
+          <view v-if="previewNote && !error" class="vh-preview-note">{{ previewNote }}</view>
     </view>
-  </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
+import AppPagination from './AppPagination.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
@@ -103,14 +118,16 @@ const tabs = ref(DEFAULT_TABS.map((tab) => ({ ...tab })))
 const activeTab = ref('all')
 const records = ref([])
 const loading = ref(false)
-const loadingMore = ref(false)
 const error = ref('')
 const page = ref(1)
-const truncated = ref(false)
+const total = ref(null)
+const hasMore = ref(false)
 const footerNote = ref('')
 const previewNote = ref('')
 const pageSize = 20
 let requestSeq = 0
+
+const showPager = computed(() => !error.value && (records.value.length > 0 || page.value > 1))
 
 onShow(() => {
   reload()
@@ -135,11 +152,16 @@ function statusFallback(status) {
   return '—'
 }
 
-async function fetchPage(nextPage, { append = false } = {}) {
+function readTotal(value) {
+  if (value == null || value === '' || !Number.isFinite(Number(value))) return null
+  return Number(value)
+}
+
+async function fetchPage(nextPage) {
   const seq = ++requestSeq
-  if (append) loadingMore.value = true
-  else loading.value = true
-  if (!append) error.value = ''
+  loading.value = true
+  error.value = ''
+  records.value = []
 
   try {
     const data = await consumerApi.vouchers.usage({
@@ -154,52 +176,58 @@ async function fetchPage(nextPage, { append = false } = {}) {
     if (Array.isArray(data.tabs) && data.tabs.length) {
       tabs.value = data.tabs
     }
-    records.value = append ? records.value.concat(data.items) : data.items
+    records.value = data.items
     page.value = Number(data.page) || nextPage
-    truncated.value = Boolean(data.truncated) || (Number(data.total) || 0) > records.value.length
+    total.value = readTotal(data.total)
+    hasMore.value = data.truncated != null
+      ? Boolean(data.truncated)
+      : (total.value != null ? page.value * pageSize < total.value : false)
     footerNote.value = data.footer_note || ''
     previewNote.value = data.preview ? (data.note || '') : ''
   } catch (err) {
     if (seq !== requestSeq) return
-    if (!append) {
-      records.value = []
-      error.value = err?.status === 404
-        ? '使用记录接口尚未开放。'
-        : (err?.message || '暂时无法读取使用记录。')
-    } else {
-      toast(err?.message || '加载更多失败')
-    }
+    records.value = []
+    hasMore.value = false
+    error.value = err?.status === 404
+      ? '使用记录接口尚未开放。'
+      : (err?.message || '暂时无法读取使用记录。')
   } finally {
-    if (seq === requestSeq) {
-      loading.value = false
-      loadingMore.value = false
-    }
+    if (seq === requestSeq) loading.value = false
   }
 }
 
 function reload() {
   page.value = 1
-  truncated.value = false
-  return fetchPage(1, { append: false })
+  total.value = null
+  hasMore.value = false
+  return fetchPage(1)
 }
 
 function switchTab(tabId) {
-  if (activeTab.value === tabId) return
+  if (activeTab.value === tabId || loading.value) return
   activeTab.value = tabId
   reload()
 }
 
-function loadMore() {
-  if (loading.value || loadingMore.value || !truncated.value) return
-  fetchPage(page.value + 1, { append: true })
+function canGoNext() {
+  if (total.value != null && pageSize > 0) {
+    return page.value < Math.max(1, Math.ceil(total.value / pageSize))
+  }
+  return hasMore.value
+}
+
+function goPrev() {
+  if (loading.value || page.value <= 1) return
+  return fetchPage(page.value - 1)
+}
+
+function goNext() {
+  if (loading.value || !canGoNext()) return
+  return fetchPage(page.value + 1)
 }
 
 function back() {
   uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/coupons/index' }) })
-}
-
-function toast(title) {
-  uni.showToast({ title, icon: 'none' })
 }
 </script>
 

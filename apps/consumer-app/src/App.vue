@@ -1,14 +1,20 @@
 <script>
-export default {}
+export default {
+  onLaunch() {
+    // B17 宿主挂在 AppPageLayout；此处仅占位生命周期，不伪造业务成功
+  },
+}
 </script>
 
 <style>
+@import './styles/app-tokens.css';
+
 page {
-  --brand: #c5221f;
-  --surface: #fff;
-  --background: #f7f6f5;
-  --ink: #222;
-  --secondary: #595959;
+  --brand: var(--app-brand);
+  --surface: var(--app-surface);
+  --background: var(--app-bg);
+  --ink: var(--app-text);
+  --secondary: var(--app-muted);
   color: var(--ink);
   background: var(--background);
   font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;

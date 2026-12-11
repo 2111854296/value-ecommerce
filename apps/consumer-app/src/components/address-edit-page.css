@@ -76,7 +76,7 @@
 .ae-body {
   box-sizing: border-box;
   padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 32);
-  padding-bottom: calc(var(--or) * 160 + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--or) * 32);
 }
 
 .ae-state {
@@ -284,11 +284,14 @@
   opacity: 0.9;
 }
 
+.ae-page :deep(.app-page__footer) {
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+}
+
 .ae-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   z-index: 20;
   background: #fff;
   border-top: calc(var(--or) * 2) solid #e4e0de;

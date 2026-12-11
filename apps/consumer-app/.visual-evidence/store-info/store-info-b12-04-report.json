@@ -1,0 +1,58 @@
+{
+  "base": "http://localhost:5179",
+  "widthsOk": true,
+  "statesOk": true,
+  "behaviorOk": true,
+  "checks": {
+    "normal": {
+      "title": "生活优选旗舰店",
+      "hasContact": true,
+      "footerDisplay": "block",
+      "footerH": 68,
+      "tabVisible": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "hasStore": true,
+        "qualAvailable": true,
+        "qualExpanded": false,
+        "contactAvailable": true,
+        "scrollTop": 0
+      }
+    },
+    "partial": {
+      "title": "生活优选旗舰店",
+      "hasContact": true,
+      "footerDisplay": "block",
+      "footerH": 68,
+      "tabVisible": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "hasStore": true,
+        "qualAvailable": false,
+        "qualExpanded": false,
+        "contactAvailable": true,
+        "scrollTop": 0
+      }
+    },
+    "error": {
+      "title": "店铺信息加载失败",
+      "hasContact": false,
+      "footerDisplay": "none",
+      "footerH": 0,
+      "tabVisible": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "hasStore": false,
+        "qualAvailable": false,
+        "qualExpanded": false,
+        "contactAvailable": false,
+        "scrollTop": 0
+      }
+    },
+    "fromHomeUrl": "http://localhost:5179/#/pages/store-info/index?id=fixture-store-life",
+    "qualExpanded": true,
+    "contactUrl": "http://localhost:5179/#/pages/message-chat/index?id=chat-sess-001",
+    "backUrl": "http://localhost:5179/#/pages/store-info/index?id=fixture-store-life"
+  },
+  "ok": true
+}

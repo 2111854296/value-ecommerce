@@ -1,28 +1,32 @@
 <template>
-  <view class="ae-page" :style="pageStyle">
-    <view class="ae-chrome">
-      <view class="ae-nav">
-        <HomeButton class="ae-nav-btn" aria-label="返回" @click="back">
-          <image class="ae-nav-icon" :src="assetUrl('static/address-edit/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="ae-nav-title">{{ navTitle }}</text>
-        <view class="ae-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout
+    class="ae-page"
+    :style="pageStyle"
+    :show-tab-bar="false"
+    :scroll-into-view="scrollIntoView"
+  >
+    <template #nav>
+      <AppNavBar
+        :title="navTitle"
+        manual-back
+        :back-icon="assetUrl('static/address-edit/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view
-      scroll-y
-      class="ae-scroll"
-      :show-scrollbar="false"
-      :scroll-into-view="scrollIntoView"
-      :keyboard-avoid="true"
-    >
-      <view class="ae-body">
-        <view v-if="bootLoading" class="ae-state" role="status">正在读取地址…</view>
-        <view v-else-if="bootError" class="ae-state" role="status">
-          <text>{{ bootError }}</text>
-          <HomeButton class="ae-state-btn" @click="back">返回列表</HomeButton>
-        </view>
+    <view class="ae-body">
+        <AppListState
+          v-if="bootLoading"
+          kind="loading"
+          title="正在读取地址…"
+        />
+        <AppListState
+          v-else-if="bootError"
+          kind="error"
+          :title="bootError"
+          action-label="返回列表"
+          @action="back"
+        />
 
         <template v-else>
           <view class="ae-section-head">
@@ -149,10 +153,10 @@
             </view>
           </view>
         </template>
-      </view>
-    </scroll-view>
+    </view>
 
-    <view v-if="!bootLoading && !bootError" class="ae-footer">
+    <template #footer v-if="!bootLoading && !bootError">
+    <view class="ae-footer">
       <HomeButton
         class="ae-save"
         :disabled="saving"
@@ -162,12 +166,16 @@
         {{ saveLabel }}
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, onUnmounted, reactive, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'

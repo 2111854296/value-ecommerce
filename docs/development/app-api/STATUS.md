@@ -6,6 +6,13 @@
 - 阻塞：新增收藏及商品展示待A公开契约#1；店铺收藏、浏览记录缺已确认模型；头像、手机邮箱修改需要资源/验证规则。下批可独立推进本人评价读取；不修改前端。
 
 
+## 2026-12-11 B9 物流/售后读接口前端联调
+- 后端目标 Commit：`d498e81965aa2c54ed27ae4854da7d2deb2d2690`。CI Run [48694879790](https://github.com/2111854296/value-ecommerce/actions/runs/48694879790)：**consumer-api Job 149679344946 成功**；consumer-app Job 因 H5 字体布局失败导致整体 Run failure（与本批四接口无关）。
+- 契约四读接口已在 OpenAPI / `ConsumerOrderHistoryController` / `consumer.php`：发货列表、轨迹事件、售后记录、售后事件。金额与 ID 以字符串投影。
+- APP 已去掉 Vite 模拟数据并经本地隔离库真实 HTTP 联调；证据见 consumer-app STATUS 与 `.visual-evidence/*/b9-*-real.png`。
+- **生产库 017 与 PHP API 发布未确认**；不得假定公网 `/api/app/v1` 已可用。本批仅静态 H5 首页部署，不发布 PHP API。
+
+
 ## 2026-12-11 C 物流/售后只读候选
 - 01006da 后端 Run 48691801561 Job 149668817700 成功，122项已计数HTTP断言通过；原非法路径另有断言。
 - 新增本人订单物流/轨迹、售后记录/进度4个GET；使用既有017候选表，CI隔离应用017，生产迁移仍由A确认。仅已发货/已提交记录，轨迹仅verified_at非空；状态原样、不宣称真实退款到账，不暴露内部审阅备注/actor。真实分页、日期、排序、状态过滤、子记录归属；本批CI待验。物流与售后公开字段及事件种类仍须业务验收；不开放写入、退款执行或配送。
@@ -29,7 +36,6 @@
 - 发现 7a6c4ee 自动触发 API Route Deploy [48518243310](https://github.com/2111854296/value-ecommerce/actions/runs/48518243310)，公网 Job 149054175356 成功，日志称认证仍关闭、商品仍缺失；此前未发现该独立发布入口。eba3bad 将其改为手动触发，b0f503a 已移除 CI 自动首页发布。未授权进一步生产操作。
 - 本批候选：GET /orders 新增真实 COUNT/LIMIT/OFFSET、page(1..1000000)、page_size(1..100，默认100兼容旧客户端)、total、稳定排序及旧 truncated 字段，保留 buyer_id 隔离；OpenAPI 和真实 HTTP 测试同步，实际 CI 待核验。筛选/日期尚未实现，需核对业务枚举及日期契约。支付四路由固定503，不接受模拟成功。
 - 下一步核验本批 CI，补全商品等 fixture 安全门禁与 A 线契约，按 [APP_API_COVERAGE](APP_API_COVERAGE.md) 继续；无前端改动。
-
 
 ## C 线首页还原最新验收记录
 

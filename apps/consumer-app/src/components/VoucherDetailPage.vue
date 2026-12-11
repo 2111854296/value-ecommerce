@@ -1,17 +1,17 @@
 <template>
-  <view class="vd-page">
-    <scroll-view scroll-y class="vd-scroll" :show-scrollbar="false">
-      <view class="vd-body">
-        <view class="vd-top">
-          <view class="vd-nav">
-            <HomeButton class="vd-nav-btn" aria-label="返回" @click="back">
-              <image class="vd-nav-icon" :src="assetUrl('static/voucher-detail/back.svg')" mode="aspectFit" />
-            </HomeButton>
-            <text class="vd-nav-title">代金券详情</text>
-            <view class="vd-nav-spacer" />
-          </view>
+  <AppPageLayout class="vd-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="代金券详情"
+        manual-back
+        :back-icon="assetUrl('static/voucher-detail/back.svg')"
+        @back="back"
+      />
+    </template>
 
-          <view class="vd-hero">
+    <view class="vd-body">
+      <view class="vd-top">
+        <view class="vd-hero">
             <view v-if="loading" class="vd-coupon is-loading">正在读取代金券…</view>
             <view v-else-if="error" class="vd-coupon is-loading">
               <text>{{ error }}</text>
@@ -88,14 +88,15 @@
 
           <view v-if="previewNote" class="vd-preview-note">{{ previewNote }}</view>
         </view>
-      </view>
-    </scroll-view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

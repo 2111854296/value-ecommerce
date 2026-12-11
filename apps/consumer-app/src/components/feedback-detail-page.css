@@ -1,0 +1,277 @@
+/* B13-06 反馈处理详情：固定导航；进度时间线；底栏返回；无 TabBar */
+
+.fdl-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --fdl-brand: #c5221f;
+  --fdl-ink: #222222;
+  --fdl-muted: #595959;
+  --fdl-page: #f7f6f5;
+  --fdl-card: #ffffff;
+  --fdl-line: #e4e0de;
+  color: var(--fdl-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+.fdl-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+}
+
+.fdl-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+:deep(.app-page.fdl-page) {
+  background: var(--fdl-page);
+}
+
+.fdl-body {
+  padding: calc(var(--or) * 32);
+  box-sizing: border-box;
+}
+
+.fdl-card {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto calc(var(--or) * 24);
+  padding: calc(var(--or) * 24);
+  border-radius: calc(var(--or) * 24);
+  background: var(--fdl-card);
+  box-sizing: border-box;
+}
+
+.fdl-status {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 20);
+}
+
+.fdl-status-icon-wrap {
+  width: calc(var(--or) * 88);
+  height: calc(var(--or) * 88);
+  border-radius: calc(var(--or) * 44);
+  background: rgba(197, 34, 31, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fdl-status-icon-wrap.is-processing {
+  background: rgba(26, 111, 181, 0.1);
+}
+
+.fdl-status-icon-wrap.is-replied {
+  background: rgba(31, 138, 76, 0.1);
+}
+
+.fdl-status-icon-wrap.is-closed {
+  background: rgba(89, 89, 89, 0.1);
+}
+
+.fdl-status-icon {
+  width: calc(var(--or) * 44);
+  height: calc(var(--or) * 44);
+  display: block;
+}
+
+.fdl-status-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.fdl-status-title {
+  display: block;
+  font-size: calc(var(--or) * 34);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.fdl-status-sub {
+  display: block;
+  margin-top: calc(var(--or) * 6);
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 40);
+  color: var(--fdl-muted);
+}
+
+.fdl-heading {
+  display: block;
+  margin-bottom: calc(var(--or) * 16);
+  font-size: calc(var(--or) * 34);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.fdl-content {
+  display: block;
+  font-size: calc(var(--or) * 30);
+  line-height: calc(var(--or) * 50);
+  color: var(--fdl-ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.fdl-meta-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(var(--or) * 16);
+  margin-top: calc(var(--or) * 16);
+}
+
+.fdl-meta-key {
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 40);
+  color: var(--fdl-muted);
+  flex-shrink: 0;
+}
+
+.fdl-meta-value {
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 40);
+  color: var(--fdl-ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.fdl-reply-time {
+  display: block;
+  margin-top: calc(var(--or) * 12);
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fdl-muted);
+}
+
+.fdl-preview-tag {
+  display: block;
+  margin-top: calc(var(--or) * 8);
+  font-size: calc(var(--or) * 22);
+  line-height: calc(var(--or) * 34);
+  color: #b86b00;
+}
+
+.fdl-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.fdl-node {
+  position: relative;
+  padding-left: calc(var(--or) * 40);
+  padding-bottom: calc(var(--or) * 28);
+}
+
+.fdl-node:last-child {
+  padding-bottom: 0;
+}
+
+.fdl-node::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--or) * 11);
+  top: calc(var(--or) * 28);
+  bottom: 0;
+  width: calc(var(--or) * 2);
+  background: var(--fdl-line);
+}
+
+.fdl-node:last-child::before {
+  display: none;
+}
+
+.fdl-dot {
+  position: absolute;
+  left: 0;
+  top: calc(var(--or) * 8);
+  width: calc(var(--or) * 24);
+  height: calc(var(--or) * 24);
+  border-radius: 50%;
+  border: calc(var(--or) * 4) solid var(--fdl-line);
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.fdl-node.is-done .fdl-dot {
+  border-color: var(--fdl-brand);
+  background: var(--fdl-brand);
+}
+
+.fdl-node.is-latest .fdl-node-title {
+  color: var(--fdl-brand);
+}
+
+.fdl-node-title {
+  display: block;
+  font-size: calc(var(--or) * 30);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.fdl-node-desc {
+  display: block;
+  margin-top: calc(var(--or) * 6);
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 40);
+  color: var(--fdl-muted);
+  overflow-wrap: anywhere;
+}
+
+.fdl-node-time {
+  display: block;
+  margin-top: calc(var(--or) * 4);
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fdl-muted);
+}
+
+.fdl-empty-timeline {
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 40);
+  color: var(--fdl-muted);
+}
+
+.fdl-note {
+  display: block;
+  max-width: calc(var(--or) * 686);
+  margin: calc(var(--or) * 8) auto 0;
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fdl-muted);
+  text-align: center;
+}
+
+.fdl-state {
+  margin-top: calc(var(--or) * 48);
+}
+
+.fdl-footer {
+  padding: calc(var(--or) * 16) calc(var(--or) * 32);
+  padding-bottom: calc(calc(var(--or) * 16) + env(safe-area-inset-bottom));
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.fdl-footer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto;
+  min-height: max(calc(var(--or) * 96), 48px);
+  border-radius: calc(var(--or) * 48);
+  background: var(--fdl-brand);
+  color: #ffffff;
+  font-size: calc(var(--or) * 32);
+  font-weight: 600;
+}

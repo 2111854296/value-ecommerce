@@ -1,16 +1,17 @@
 /* V2 mapped from design/consumer-app/home/home-reference.rpx.css + tokens.json.
    Use --hr so H5 desktop max-width 600px keeps 750 design units. */
 
+.home-shell {
+  --hr: calc(min(100vw, 600px) / 750);
+  --label: calc(var(--hr) * 27);
+}
+
 .home-v2 {
   --hr: calc(min(100vw, 600px) / 750);
   --label: calc(var(--hr) * 27);
   box-sizing: border-box;
   width: 100%;
-  max-width: 600px;
   min-width: 0;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding-bottom: calc(var(--hr) * 113 + env(safe-area-inset-bottom, 0px));
   color: #171717;
   font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
   /* Page gradient length is fixed to content-top coords (status bar excluded in design). */
@@ -36,7 +37,7 @@
   background-color: #f9f8f9;
 }
 
-.home-v2 :where(button, .uni-button, uni-button) {
+.home-shell :where(button, .uni-button, uni-button) {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -53,15 +54,12 @@
   appearance: none;
 }
 
-.home-v2 :where(button, .uni-button, uni-button)::after {
+.home-shell :where(button, .uni-button, uni-button)::after {
   display: none;
   border: none;
 }
 
 .masthead {
-  position: sticky;
-  top: 0;
-  z-index: 4;
   padding:
     calc(var(--hr) * 13 + env(safe-area-inset-top, 0px))
     calc(var(--hr) * 22)

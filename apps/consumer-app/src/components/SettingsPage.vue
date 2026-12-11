@@ -1,17 +1,15 @@
 <template>
-  <view class="st-page">
-    <view class="st-chrome">
-      <view class="st-nav">
-        <HomeButton class="st-nav-btn" aria-label="返回" @click="back">
-          <image class="st-nav-icon" :src="assetUrl('static/settings/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="st-nav-title">设置</text>
-        <view class="st-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="st-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="设置"
+        manual-back
+        :back-icon="assetUrl('static/settings/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view scroll-y class="st-scroll" :show-scrollbar="false">
-      <view class="st-body">
+    <view class="st-body">
         <view class="st-card" role="list">
           <HomeButton
             v-for="item in settingItems"
@@ -59,14 +57,15 @@
             aria-hidden="true"
           />
         </HomeButton>
-      </view>
-    </scroll-view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { clearConsumerToken, getConsumerToken } from '../api/client.js'
@@ -85,8 +84,9 @@ const settingItems = [
   {
     id: 'security',
     title: '账号与安全',
-    status: '认证服务待接入',
+    status: '查看安全入口',
     icon: 'static/settings/shield.svg',
+    path: '/pages/security/index',
   },
   {
     id: 'notifications',
@@ -97,14 +97,16 @@ const settingItems = [
   {
     id: 'privacy',
     title: '隐私政策',
-    status: '文案待发布',
+    status: '正式文本未发布',
     icon: 'static/settings/lock.svg',
+    path: '/pages/privacy/index',
   },
   {
     id: 'about',
     title: '关于我们',
-    status: '信息待配置',
+    status: '版本与协议入口',
     icon: 'static/settings/info.svg',
+    path: '/pages/about/index',
   },
 ]
 
@@ -126,6 +128,13 @@ function toast(title) {
 }
 
 function onSettingClick(item) {
+  if (item?.path) {
+    uni.navigateTo({
+      url: item.path,
+      fail: () => toast(item.status || '页面尚未接通'),
+    })
+    return
+  }
   toast(item.status)
 }
 

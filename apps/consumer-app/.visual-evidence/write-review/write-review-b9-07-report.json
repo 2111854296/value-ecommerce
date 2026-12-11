@@ -1,0 +1,596 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "发表评价",
+      "productName": "新鲜红富士苹果 约2.5kg/箱",
+      "productSpec": "已购规格：2.5kg",
+      "ratingHint": "请选择评分",
+      "filledStars": 0,
+      "content": "",
+      "mediaCount": 0,
+      "hasAddMedia": true,
+      "hasAnonymous": true,
+      "submitText": "提交评价",
+      "submitDisabled": true,
+      "submitError": "",
+      "bootError": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-review-004",
+        "rating": 0,
+        "contentLength": 0,
+        "mediaCount": 0,
+        "anonymous": false,
+        "eligible": true,
+        "canSubmit": false,
+        "policyConfirmed": false,
+        "submitAttempted": false,
+        "submitError": "",
+        "formReady": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/write-review/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 58,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 32,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 32,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 32,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 32,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 32,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/camera.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "发表评价",
+      "productName": "新鲜红富士苹果 约2.5kg/箱",
+      "productSpec": "已购规格：2.5kg",
+      "ratingHint": "请选择评分",
+      "filledStars": 0,
+      "content": "",
+      "mediaCount": 0,
+      "hasAddMedia": true,
+      "hasAnonymous": true,
+      "submitText": "提交评价",
+      "submitDisabled": true,
+      "submitError": "",
+      "bootError": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-review-004",
+        "rating": 0,
+        "contentLength": 0,
+        "mediaCount": 0,
+        "anonymous": false,
+        "eligible": true,
+        "canSubmit": false,
+        "policyConfirmed": false,
+        "submitAttempted": false,
+        "submitError": "",
+        "formReady": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/write-review/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 68,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 37,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/camera.svg",
+          "dw": 22,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "发表评价",
+      "productName": "新鲜红富士苹果 约2.5kg/箱",
+      "productSpec": "已购规格：2.5kg",
+      "ratingHint": "请选择评分",
+      "filledStars": 0,
+      "content": "",
+      "mediaCount": 0,
+      "hasAddMedia": true,
+      "hasAnonymous": true,
+      "submitText": "提交评价",
+      "submitDisabled": true,
+      "submitError": "",
+      "bootError": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-review-004",
+        "rating": 0,
+        "contentLength": 0,
+        "mediaCount": 0,
+        "anonymous": false,
+        "eligible": true,
+        "canSubmit": false,
+        "policyConfirmed": false,
+        "submitAttempted": false,
+        "submitError": "",
+        "formReady": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/write-review/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 71,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/camera.svg",
+          "dw": 23,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "发表评价",
+      "productName": "新鲜红富士苹果 约2.5kg/箱",
+      "productSpec": "已购规格：2.5kg",
+      "ratingHint": "请选择评分",
+      "filledStars": 0,
+      "content": "",
+      "mediaCount": 0,
+      "hasAddMedia": true,
+      "hasAnonymous": true,
+      "submitText": "提交评价",
+      "submitDisabled": true,
+      "submitError": "",
+      "bootError": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-review-004",
+        "rating": 0,
+        "contentLength": 0,
+        "mediaCount": 0,
+        "anonymous": false,
+        "eligible": true,
+        "canSubmit": false,
+        "policyConfirmed": false,
+        "submitAttempted": false,
+        "submitError": "",
+        "formReady": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/write-review/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 75,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 41,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 41,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 41,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 41,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 41,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/camera.svg",
+          "dw": 24,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "initial": {
+      "hasPage": true,
+      "title": "发表评价",
+      "productName": "新鲜红富士苹果 约2.5kg/箱",
+      "productSpec": "已购规格：2.5kg",
+      "ratingHint": "请选择评分",
+      "filledStars": 0,
+      "content": "",
+      "mediaCount": 0,
+      "hasAddMedia": true,
+      "hasAnonymous": true,
+      "submitText": "提交评价",
+      "submitDisabled": true,
+      "submitError": "",
+      "bootError": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-review-004",
+        "rating": 0,
+        "contentLength": 0,
+        "mediaCount": 0,
+        "anonymous": false,
+        "eligible": true,
+        "canSubmit": false,
+        "policyConfirmed": false,
+        "submitAttempted": false,
+        "submitError": "",
+        "formReady": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/write-review/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 71,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-outline.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/camera.svg",
+          "dw": 23,
+          "nw": 150
+        }
+      ]
+    },
+    "filled": {
+      "hasPage": true,
+      "title": "发表评价",
+      "productName": "新鲜红富士苹果 约2.5kg/箱",
+      "productSpec": "已购规格：2.5kg",
+      "ratingHint": "5分",
+      "filledStars": 5,
+      "content": "商品与描述一致，包装完整。",
+      "mediaCount": 1,
+      "hasAddMedia": true,
+      "hasAnonymous": true,
+      "submitText": "提交评价",
+      "submitDisabled": false,
+      "submitError": "",
+      "bootError": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-review-004",
+        "rating": 5,
+        "contentLength": 13,
+        "mediaCount": 1,
+        "anonymous": false,
+        "eligible": true,
+        "canSubmit": false,
+        "policyConfirmed": false,
+        "submitAttempted": false,
+        "submitError": "",
+        "formReady": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/write-review/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 71,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 73,
+          "nw": 800
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "发表评价",
+      "productName": "新鲜红富士苹果 约2.5kg/箱",
+      "productSpec": "已购规格：2.5kg",
+      "ratingHint": "5分",
+      "filledStars": 5,
+      "content": "商品与描述一致，包装完整。",
+      "mediaCount": 1,
+      "hasAddMedia": true,
+      "hasAnonymous": true,
+      "submitText": "重新提交",
+      "submitDisabled": false,
+      "submitError": "评价提交暂不可用，内容已保留。",
+      "bootError": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-review-004",
+        "rating": 5,
+        "contentLength": 13,
+        "mediaCount": 1,
+        "anonymous": false,
+        "eligible": true,
+        "canSubmit": false,
+        "policyConfirmed": false,
+        "submitAttempted": true,
+        "submitError": "评价提交暂不可用，内容已保留。",
+        "formReady": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/write-review/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 71,
+          "nw": 800
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/write-review/star-filled.svg",
+          "dw": 38,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 73,
+          "nw": 800
+        }
+      ]
+    },
+    "orderEntry": {
+      "hasEntry": true,
+      "label": "去评价",
+      "afterNav": {
+        "hasPage": true,
+        "title": "发表评价",
+        "productName": "新鲜红富士苹果 约2.5kg/箱",
+        "productSpec": "已购规格：2.5kg",
+        "ratingHint": "请选择评分",
+        "filledStars": 0,
+        "content": "",
+        "mediaCount": 0,
+        "hasAddMedia": true,
+        "hasAnonymous": true,
+        "submitText": "提交评价",
+        "submitDisabled": true,
+        "submitError": "",
+        "bootError": "",
+        "visibleTabBar": false,
+        "overflowX": false,
+        "debug": {
+          "orderId": "fixture-order-review-004",
+          "rating": 0,
+          "contentLength": 0,
+          "mediaCount": 0,
+          "anonymous": false,
+          "eligible": true,
+          "canSubmit": false,
+          "policyConfirmed": false,
+          "submitAttempted": false,
+          "submitError": "",
+          "formReady": false
+        },
+        "icons": [
+          {
+            "src": "http://localhost:5177/static/write-review/back.svg",
+            "dw": 25,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/demo/apple.jpg",
+            "dw": 71,
+            "nw": 800
+          },
+          {
+            "src": "http://localhost:5177/static/write-review/star-outline.svg",
+            "dw": 38,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/write-review/star-outline.svg",
+            "dw": 38,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/write-review/star-outline.svg",
+            "dw": 38,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/write-review/star-outline.svg",
+            "dw": 38,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/write-review/star-outline.svg",
+            "dw": 38,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/write-review/camera.svg",
+            "dw": 23,
+            "nw": 150
+          }
+        ]
+      }
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

@@ -1,16 +1,15 @@
 <template>
-  <view class="rv-page">
-    <view class="rv-chrome">
-      <view class="rv-nav">
-        <HomeButton class="rv-nav-btn" aria-label="返回" @click="back">
-          <image class="rv-nav-icon" :src="icon('back')" mode="aspectFit" />
-        </HomeButton>
-        <text class="rv-nav-title">商品评价</text>
-        <view class="rv-nav-spacer" />
-      </view>
-    </view>
+  <AppPageLayout class="rv-page" :show-tab-bar="false" @reach-bottom="loadMore">
+    <template #nav>
+      <AppNavBar
+        title="商品评价"
+        manual-back
+        :back-icon="icon('back')"
+        @back="back"
+      />
+    </template>
 
-    <view class="rv-body" @scrolltolower="loadMore">
+    <view class="rv-body">
       <view v-if="bootLoading" class="rv-state">正在加载商品评价…</view>
 
       <view v-else-if="fatalError" class="rv-card rv-error">
@@ -133,12 +132,14 @@
         <text v-if="previewNote" class="rv-note">{{ previewNote }}</text>
       </template>
     </view>
-  </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

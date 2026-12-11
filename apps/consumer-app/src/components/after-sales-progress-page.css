@@ -1,8 +1,5 @@
 .asp-page {
   --or: calc(min(100vw, 600px) / 750);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   background: #f7f6f5;
   color: #222222;
   box-sizing: border-box;
@@ -71,12 +68,7 @@
 }
 
 .asp-body {
-  flex: 1;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 152 + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 24);
   box-sizing: border-box;
 }
 
@@ -419,13 +411,8 @@
 }
 
 .asp-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
   background: #f7f6f5;
-  padding: calc(var(--or) * 16) calc(var(--or) * 32) calc(var(--or) * 16 + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--or) * 16) calc(var(--or) * 32);
   box-sizing: border-box;
 }
 

@@ -8,7 +8,7 @@ function clone(value) {
 }
 
 function buildSeedVideos() {
-  return [
+  const base = [
     {
       id: 'fixture-video-apple',
       title: '新鲜红富士苹果开箱',
@@ -78,6 +78,18 @@ function buildSeedVideos() {
       preview: true,
     },
   ]
+  // 预览分页：复制变体覆盖多页触底加载（非正式媒资；正式接口到位后删除）
+  const extras = []
+  for (let page = 2; page <= 6; page += 1) {
+    base.forEach((item, index) => {
+      extras.push({
+        ...clone(item),
+        id: `${item.id}-p${page}-${index + 1}`,
+        title: `${item.title}（样例 ${page}-${index + 1}）`,
+      })
+    })
+  }
+  return base.concat(extras)
 }
 
 let videosState = null
@@ -107,12 +119,14 @@ export function buildVideoList({
   const start = (safePage - 1) * size
   const slice = clone(filtered.slice(start, start + size))
 
+  const hasMore = filtered.length > start + size
   return {
     items: slice,
     page: safePage,
     page_size: size,
     total: filtered.length,
-    truncated: filtered.length > start + size,
+    truncated: hasMore,
+    has_more: hasMore,
     channel: key || 'recommend',
     source: 'ui_fixture',
     preview: true,
@@ -121,17 +135,86 @@ export function buildVideoList({
   }
 }
 
-export function buildVideoDetail(id) {
+/**
+ * B14-01 视频播放详情。
+ * 不自动播放声音；观看≠奖励；play_url 空时仅展示封面与控件，不冒充可播。
+ */
+export function buildVideoDetail(id, {
+  queryFailed = false,
+  unavailable = false,
+} = {}) {
   const key = String(id || '').trim()
-  if (!key) return null
-  const item = ensureVideos().find((row) => row.id === key)
-  if (!item) return null
-  return {
-    ...clone(item),
-    source: 'ui_fixture',
+  const baseMeta = {
     preview: true,
     policy_confirmed: false,
-    note: '视频详情为 UI 预览样例；非正式已发布媒资。',
+    source: 'ui_fixture',
+    note: '视频详情为 UI 预览样例；非正式已发布媒资；观看不发放奖励。',
+  }
+
+  if (unavailable) {
+    return {
+      ...baseMeta,
+      contract_ready: false,
+      query_ok: false,
+      item: null,
+      error: {
+        title: '视频详情服务尚未接入',
+        description: '详情接口未开放，暂不可查看。',
+        retryable: true,
+        code: 'UNAVAILABLE',
+      },
+    }
+  }
+
+  if (queryFailed) {
+    return {
+      ...baseMeta,
+      contract_ready: true,
+      query_ok: false,
+      item: null,
+      error: {
+        title: '视频加载失败',
+        description: '请检查网络后重试',
+        retryable: true,
+        code: 'QUERY_FAILED',
+      },
+    }
+  }
+
+  const item = ensureVideos().find((row) => row.id === key)
+  if (!item) {
+    return {
+      ...baseMeta,
+      contract_ready: true,
+      query_ok: false,
+      item: null,
+      error: {
+        title: '视频不存在或未发布',
+        description: '请返回列表重新选择。',
+        retryable: false,
+        code: 'NOT_FOUND',
+      },
+    }
+  }
+
+  return {
+    ...baseMeta,
+    contract_ready: true,
+    query_ok: true,
+    item: {
+      ...clone(item),
+      aspect_ratio: '16:9',
+      muted_default: true,
+      autoplay: false,
+      reward_claimable: false,
+      reward_note: '观看视频不等于奖励到账，奖励以服务端核验为准。',
+      play_available: Boolean(item.play_url),
+      notice: {
+        title: '播放说明',
+        body: '默认静音；请使用播放/暂停控件。本页不发放贡献值或现金奖励。',
+      },
+      preview: true,
+    },
   }
 }
 

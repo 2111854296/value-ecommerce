@@ -75,7 +75,7 @@
 .ad-body {
   box-sizing: border-box;
   padding: calc(var(--or) * 28) calc(var(--or) * 32) calc(var(--or) * 32);
-  padding-bottom: calc(var(--or) * 160 + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--or) * 32);
 }
 
 .ad-hint {
@@ -302,11 +302,14 @@
   flex-shrink: 0;
 }
 
+.ad-page :deep(.app-page__footer) {
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+}
+
 .ad-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   z-index: 20;
   background: #fff;
   border-top: calc(var(--or) * 2) solid #e4e0de;

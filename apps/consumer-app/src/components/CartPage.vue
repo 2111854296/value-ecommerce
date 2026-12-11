@@ -1,26 +1,39 @@
 <template>
-  <view class="cart-page">
-    <view class="cart-nav">
-      <HomeButton class="cart-nav-btn" aria-label="返回" @click="back">
-        <view class="cart-nav-icon"><HomeIcon name="back-white" inherit-size /></view>
-      </HomeButton>
-      <text class="cart-nav-title">购物车({{ itemCount }})</text>
-      <HomeButton class="cart-nav-manage" @click="toggleManage">
-        {{ managing ? '完成' : '管理' }}
-      </HomeButton>
-    </view>
+  <AppPageLayout class="cart-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        :title="`购物车(${itemCount})`"
+        manual-back
+        @back="back"
+      >
+        <template #right>
+          <HomeButton class="cart-nav-manage" @click="toggleManage">
+            {{ managing ? '完成' : '管理' }}
+          </HomeButton>
+        </template>
+      </AppNavBar>
+    </template>
 
-    <scroll-view scroll-y class="cart-scroll" :show-scrollbar="false">
-      <view class="cart-scroll-inner">
-        <view v-if="loading" class="cart-state">正在读取购物车…</view>
-        <view v-else-if="error" class="cart-state">
-          <text>{{ error }}</text>
-          <HomeButton class="cart-retry" @click="loadCart">重试</HomeButton>
-        </view>
-        <view v-else-if="!groups.length" class="cart-state">
-          <text>购物车还是空的</text>
-          <HomeButton class="cart-retry" @click="goMall">去逛逛</HomeButton>
-        </view>
+    <view class="cart-scroll-inner">
+        <AppListState
+          v-if="loading"
+          kind="loading"
+          title="正在读取购物车…"
+        />
+        <AppListState
+          v-else-if="error"
+          kind="error"
+          :title="error"
+          action-label="重试"
+          @action="loadCart"
+        />
+        <AppListState
+          v-else-if="!groups.length"
+          kind="empty"
+          title="购物车还是空的"
+          action-label="去逛逛"
+          @action="goMall"
+        />
         <template v-else>
           <view v-for="group in groups" :key="group.store_id" class="cart-store">
             <view class="cart-store-head">
@@ -92,10 +105,10 @@
           </view>
           <text v-if="preview" class="cart-preview-note">UI 预览样例；合计由服务端按单价×数量核验，非正式结算</text>
         </template>
-      </view>
-    </scroll-view>
+    </view>
 
-    <view v-if="groups.length" class="cart-bar">
+    <template #footer v-if="groups.length">
+    <view class="cart-bar">
       <view class="cart-bar-left">
         <HomeButton
           class="cart-check"
@@ -131,12 +144,16 @@
         删除所选
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'

@@ -1,22 +1,24 @@
 <template>
-  <view class="vc-page">
-    <view class="vc-hero">
-      <view class="vc-wave" aria-hidden="true" />
-      <view class="vc-wave second" aria-hidden="true" />
-      <view class="vc-nav">
-        <HomeButton class="vc-nav-btn" aria-label="返回" @click="back">
-          <image class="vc-nav-icon" :src="assetUrl('static/vouchers/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="vc-nav-title">我的代金券</text>
-        <view class="vc-nav-spacer" />
+  <AppPageLayout class="vc-page" :show-tab-bar="false" @reach-bottom="loadMore">
+    <template #nav>
+      <view class="vc-hero">
+        <view class="vc-wave" aria-hidden="true" />
+        <view class="vc-wave second" aria-hidden="true" />
+        <AppNavBar
+          title="我的代金券"
+          manual-back
+          :back-icon="assetUrl('static/vouchers/back.svg')"
+          @back="back"
+        />
+        <image
+          class="vc-ticket-art"
+          :src="assetUrl('static/vouchers/hero-ticket.svg')"
+          mode="aspectFit"
+        />
       </view>
-      <image
-        class="vc-ticket-art"
-        :src="assetUrl('static/vouchers/hero-ticket.svg')"
-        mode="aspectFit"
-      />
-    </view>
+    </template>
 
+    <template #sticky>
     <view class="vc-tabs">
       <HomeButton
         v-for="tab in tabs"
@@ -28,20 +30,26 @@
         {{ tab.label_with_count || `${tab.label}(${tab.count || 0})` }}
       </HomeButton>
     </view>
+    </template>
 
-    <scroll-view
-      scroll-y
-      class="vc-scroll"
-      :show-scrollbar="false"
-      @scrolltolower="loadMore"
-    >
-      <view class="vc-scroll-inner">
-        <view v-if="loading && !vouchers.length" class="vc-state">正在读取代金券…</view>
-        <view v-else-if="error" class="vc-state">
-          <text>{{ error }}</text>
-          <HomeButton class="vc-retry" @click="reload">重试</HomeButton>
-        </view>
-        <view v-else-if="!vouchers.length" class="vc-state">当前分类暂无代金券</view>
+    <view class="vc-scroll-inner">
+        <AppListState
+          v-if="loading && !vouchers.length"
+          kind="loading"
+          title="正在读取代金券…"
+        />
+        <AppListState
+          v-else-if="error"
+          kind="error"
+          :title="error"
+          action-label="重试"
+          @action="reload"
+        />
+        <AppListState
+          v-else-if="!vouchers.length"
+          kind="empty"
+          title="当前分类暂无代金券"
+        />
         <view v-else class="vc-list">
           <view
             v-for="item in vouchers"
@@ -79,8 +87,8 @@
           </view>
         </view>
 
-        <view v-if="loadingMore" class="vc-foot">加载中…</view>
-        <view v-else-if="!truncated && vouchers.length" class="vc-foot">没有更多了</view>
+        <AppListState v-if="loadingMore" kind="more" title="加载中…" />
+        <AppListState v-else-if="!truncated && vouchers.length" kind="end" title="没有更多了" />
 
         <view v-if="footerNote" class="vc-notice">
           <image
@@ -92,14 +100,16 @@
         </view>
 
         <view v-if="previewNote" class="vc-preview-note">{{ previewNote }}</view>
-      </view>
-    </scroll-view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppListState from './AppListState.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

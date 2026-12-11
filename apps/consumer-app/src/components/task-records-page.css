@@ -1,0 +1,40 @@
+.trc-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --trc-brand: #c5221f;
+  --trc-ink: #222;
+  --trc-muted: #595959;
+  --trc-page: #f7f6f5;
+  color: var(--trc-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+.trc-page :where(button, .uni-button, uni-button) {
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit; box-shadow: none; line-height: inherit;
+}
+.trc-page :where(button, .uni-button, uni-button)::after { display: none; }
+:deep(.app-page.trc-page) { background: var(--trc-page); }
+.trc-filters {
+  display: flex; gap: calc(var(--or) * 12); padding: calc(var(--or) * 16) calc(var(--or) * 32);
+  background: #fff; overflow-x: auto; box-sizing: border-box;
+}
+.trc-filter {
+  flex-shrink: 0; min-height: max(calc(var(--or) * 64), 48px); min-width: 48px;
+  padding: 0 calc(var(--or) * 24); border-radius: calc(var(--or) * 32);
+  border: calc(var(--or) * 2) solid #e4e0de; background: var(--trc-page);
+  font-size: calc(var(--or) * 26); display: inline-flex; align-items: center; justify-content: center;
+}
+.trc-filter.is-active { border-color: var(--trc-brand); color: var(--trc-brand); background: rgba(197,34,31,.08); font-weight: 600; }
+.trc-body { padding: calc(var(--or) * 32); box-sizing: border-box; }
+.trc-card {
+  display: block; width: 100%; max-width: calc(var(--or) * 686); margin: 0 auto calc(var(--or) * 24);
+  padding: calc(var(--or) * 24); border-radius: calc(var(--or) * 24); background: #fff;
+  text-align: left; box-sizing: border-box;
+}
+.trc-row-head { display: flex; justify-content: space-between; gap: calc(var(--or) * 16); }
+.trc-title { font-size: calc(var(--or) * 30); font-weight: 600; }
+.trc-status { font-size: calc(var(--or) * 26); font-weight: 600; color: var(--trc-muted); }
+.trc-status.is-pending { color: #b86b00; }
+.trc-status.is-completed { color: #1f8a4c; }
+.trc-status.is-rejected { color: var(--trc-brand); }
+.trc-meta, .trc-hint, .trc-note { display: block; margin-top: calc(var(--or) * 8); font-size: calc(var(--or) * 24); color: var(--trc-muted); }
+.trc-reward { display: block; margin-top: calc(var(--or) * 12); font-size: calc(var(--or) * 28); }
+.trc-note { max-width: calc(var(--or) * 686); margin: calc(var(--or) * 8) auto 0; text-align: center; }

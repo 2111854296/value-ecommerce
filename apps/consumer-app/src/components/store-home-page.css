@@ -1,0 +1,314 @@
+.sh-body {
+  --or: calc(min(100vw, 600px) / 750);
+  padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 32);
+  box-sizing: border-box;
+}
+
+:deep(.app-page.sh-page) {
+  background: #f7f6f5;
+  color: #222222;
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+:global(.uni-tabbar),
+:global(.uni-tabbar-bottom) {
+  display: none !important;
+  height: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.sh-body :where(button, .uni-button, uni-button),
+.sh-sticky-chrome :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+  text-align: left;
+}
+
+.sh-body :where(button, .uni-button, uni-button)::after,
+.sh-sticky-chrome :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+.sh-boot {
+  padding: calc(var(--or) * 64) calc(var(--or) * 16);
+  text-align: center;
+  color: #595959;
+  font-size: calc(var(--or) * 28);
+}
+
+.sh-fatal {
+  margin-top: calc(var(--or) * 120);
+}
+
+.sh-card {
+  background: #ffffff;
+  border-radius: calc(var(--or) * 24);
+  padding: calc(var(--or) * 24);
+  box-sizing: border-box;
+  min-height: calc(var(--or) * 216);
+  margin-bottom: calc(var(--or) * 24);
+}
+
+.sh-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--or) * 20);
+}
+
+.sh-logo {
+  width: calc(var(--or) * 104);
+  height: calc(var(--or) * 104);
+  border-radius: calc(var(--or) * 24);
+  background: #fff0ea;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.sh-logo-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sh-logo-icon {
+  width: calc(var(--or) * 56);
+  height: calc(var(--or) * 56);
+  display: block;
+}
+
+.sh-card-copy {
+  flex: 1;
+  min-width: 0;
+  padding-top: calc(var(--or) * 8);
+}
+
+.sh-name {
+  display: block;
+  font-size: calc(var(--or) * 34);
+  line-height: calc(var(--or) * 48);
+  font-weight: 600;
+  color: #222222;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-summary {
+  display: block;
+  margin-top: calc(var(--or) * 8);
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 36);
+  color: #595959;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-fav {
+  flex: none;
+  min-width: calc(var(--or) * 168);
+  min-height: calc(var(--or) * 72);
+  height: calc(var(--or) * 72);
+  padding: 0 calc(var(--or) * 20);
+  border-radius: calc(var(--or) * 36);
+  background: #fff0ea;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--or) * 8);
+  box-sizing: border-box;
+}
+
+.sh-fav-icon {
+  width: calc(var(--or) * 32);
+  height: calc(var(--or) * 32);
+  display: block;
+}
+
+.sh-fav-text {
+  font-size: calc(var(--or) * 26);
+  line-height: 1;
+  color: #c5221f;
+  font-weight: 600;
+}
+
+.sh-fav.is-on {
+  background: #c5221f;
+}
+
+.sh-fav.is-on .sh-fav-text {
+  color: #ffffff;
+}
+
+.sh-fav.is-on .sh-fav-icon {
+  filter: brightness(10);
+}
+
+.sh-card-actions {
+  margin-top: calc(var(--or) * 28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--or) * 16);
+}
+
+.sh-link {
+  min-height: var(--app-touch-min, 48px);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--or) * 10);
+  font-size: calc(var(--or) * 26);
+  color: #c5221f;
+}
+
+.sh-link.is-muted {
+  color: #595959;
+}
+
+.sh-link-icon,
+.sh-chevron {
+  width: calc(var(--or) * 28);
+  height: calc(var(--or) * 28);
+  display: block;
+}
+
+.sh-chevron {
+  transform: rotate(-90deg);
+}
+
+.sh-filters,
+.sh-sticky-chrome {
+  --or: calc(min(100vw, 600px) / 750);
+  background: #f7f6f5;
+  padding-bottom: calc(var(--or) * 8);
+}
+
+.sh-sticky-chrome {
+  padding: calc(var(--or) * 16) calc(var(--or) * 32) calc(var(--or) * 8);
+  box-sizing: border-box;
+}
+
+.sh-search {
+  height: calc(var(--or) * 96);
+  border-radius: calc(var(--or) * 24);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 16);
+  padding: 0 calc(var(--or) * 28);
+  box-sizing: border-box;
+}
+
+.sh-search-icon {
+  width: calc(var(--or) * 36);
+  height: calc(var(--or) * 36);
+  flex: none;
+}
+
+.sh-search-input {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--or) * 96);
+  font-size: calc(var(--or) * 28);
+  color: #222222;
+}
+
+.sh-tabs {
+  margin-top: calc(var(--or) * 24);
+  height: calc(var(--or) * 96);
+  border-radius: calc(var(--or) * 24);
+  background: #ffffff;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  box-sizing: border-box;
+}
+
+.sh-tab {
+  flex: 1;
+  min-height: var(--app-touch-min, 48px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--or) * 28);
+  color: #595959;
+  position: relative;
+}
+
+.sh-tab.is-active {
+  color: #c5221f;
+  font-weight: 600;
+}
+
+.sh-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--or) * 12);
+  width: calc(var(--or) * 48);
+  height: calc(var(--or) * 6);
+  border-radius: calc(var(--or) * 3);
+  background: #c5221f;
+  transform: translateX(-50%);
+}
+
+.sh-section {
+  margin-top: calc(var(--or) * 24);
+  margin-bottom: calc(var(--or) * 20);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--or) * 16);
+}
+
+.sh-section-title {
+  font-size: calc(var(--or) * 30);
+  line-height: calc(var(--or) * 42);
+  font-weight: 600;
+  color: #222222;
+}
+
+.sh-sort {
+  min-height: var(--app-touch-min, 48px);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--or) * 6);
+  font-size: calc(var(--or) * 26);
+  color: #595959;
+}
+
+.sh-sort-icon {
+  width: calc(var(--or) * 24);
+  height: calc(var(--or) * 24);
+  display: block;
+  transform: rotate(180deg);
+}
+
+.sh-more-retry {
+  margin: calc(var(--or) * 16) auto 0;
+  min-height: var(--app-touch-min, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c5221f;
+  font-size: calc(var(--or) * 26);
+}
+
+.sh-note {
+  display: block;
+  margin-top: calc(var(--or) * 24);
+  text-align: center;
+  font-size: calc(var(--or) * 22);
+  color: #8a8a8a;
+}

@@ -71,12 +71,7 @@
 }
 
 .wr-body {
-  flex: 1;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 152 + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 24);
   box-sizing: border-box;
 }
 
@@ -405,11 +400,14 @@
   justify-content: center;
 }
 
+.wr-page :deep(.app-page__footer) {
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+}
+
 .wr-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   z-index: 20;
   background: #ffffff;
   padding: calc(var(--or) * 14) calc(var(--or) * 32) calc(var(--or) * 18 + env(safe-area-inset-bottom, 0px));

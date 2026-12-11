@@ -1,13 +1,13 @@
 <template>
-  <view class="me-page">
+  <AppPageLayout class="me-page" :show-tab-bar="false">
+    <template #nav>
     <view class="me-chrome">
-      <view class="me-nav">
-        <HomeButton class="me-nav-btn" aria-label="返回" @click="back">
-          <image class="me-nav-icon" :src="assetUrl('static/merchant-entry/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="me-nav-title">商家入驻</text>
-        <view class="me-nav-spacer" />
-      </view>
+      <AppNavBar
+        title="商家入驻"
+        manual-back
+        :back-icon="assetUrl('static/merchant-entry/back.svg')"
+        @back="back"
+      />
 
       <view class="me-banner">
         <view class="me-wave" aria-hidden="true" />
@@ -20,9 +20,9 @@
         />
       </view>
     </view>
+    </template>
 
-    <scroll-view scroll-y class="me-scroll" :show-scrollbar="false">
-      <view class="me-body">
+    <view class="me-body">
         <view class="me-card">
           <view class="me-card-heading">
             <image
@@ -53,12 +53,17 @@
         <HomeButton class="me-apply" disabled aria-disabled="true">
           申请功能待接入
         </HomeButton>
-      </view>
-    </scroll-view>
-  </view>
+
+        <HomeButton class="me-progress" @click="openProgress">
+          查看入驻进度 ›
+        </HomeButton>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
@@ -73,6 +78,13 @@ const infoRows = [
   { label: '准入条件待确认', icon: 'static/merchant-entry/shield.svg' },
   { label: '审核流程待确认', icon: 'static/merchant-entry/layers.svg' },
 ]
+
+function openProgress() {
+  uni.navigateTo({
+    url: '/pages/merchant-progress/index?id=app-001',
+    fail: () => uni.showToast({ title: '入驻进度尚未接通', icon: 'none' }),
+  })
+}
 
 function back() {
   uni.navigateBack({ fail: () => openTabPage('/pages/home/index') })

@@ -1,0 +1,455 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "店铺收藏",
+      "manageText": "管理",
+      "summary": "共 3 家店铺",
+      "switchActive": "店铺收藏",
+      "cards": 3,
+      "titles": [
+        "优选生活馆",
+        "四季生鲜店",
+        "简约家居馆"
+      ],
+      "visitBtns": [
+        "进入店铺",
+        "进入店铺"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/store-favorites/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 27,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 27,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 27,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "店铺收藏",
+      "manageText": "管理",
+      "summary": "共 3 家店铺",
+      "switchActive": "店铺收藏",
+      "cards": 3,
+      "titles": [
+        "优选生活馆",
+        "四季生鲜店",
+        "简约家居馆"
+      ],
+      "visitBtns": [
+        "进入店铺",
+        "进入店铺"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/store-favorites/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 32,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 32,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 32,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "店铺收藏",
+      "manageText": "管理",
+      "summary": "共 3 家店铺",
+      "switchActive": "店铺收藏",
+      "cards": 3,
+      "titles": [
+        "优选生活馆",
+        "四季生鲜店",
+        "简约家居馆"
+      ],
+      "visitBtns": [
+        "进入店铺",
+        "进入店铺"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/store-favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "店铺收藏",
+      "manageText": "管理",
+      "summary": "共 3 家店铺",
+      "switchActive": "店铺收藏",
+      "cards": 3,
+      "titles": [
+        "优选生活馆",
+        "四季生鲜店",
+        "简约家居馆"
+      ],
+      "visitBtns": [
+        "进入店铺",
+        "进入店铺"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/store-favorites/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 35,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 35,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 35,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "店铺收藏",
+      "manageText": "管理",
+      "summary": "共 3 家店铺",
+      "switchActive": "店铺收藏",
+      "cards": 3,
+      "titles": [
+        "优选生活馆",
+        "四季生鲜店",
+        "简约家居馆"
+      ],
+      "visitBtns": [
+        "进入店铺",
+        "进入店铺"
+      ],
+      "unavailable": [
+        "暂不可访问"
+      ],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/store-favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        }
+      ]
+    },
+    "manage": {
+      "hasPage": true,
+      "title": "店铺收藏",
+      "manageText": "完成",
+      "summary": "共 3 家店铺",
+      "switchActive": "店铺收藏",
+      "cards": 3,
+      "titles": [
+        "优选生活馆",
+        "四季生鲜店",
+        "简约家居馆"
+      ],
+      "visitBtns": [],
+      "unavailable": [],
+      "selected": 0,
+      "hasFooter": true,
+      "footerCount": "已选 1 家",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "managing": true,
+        "selected": 1,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/store-favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/selected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/store.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/unselected.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "店铺收藏",
+      "manageText": "",
+      "summary": "",
+      "switchActive": "店铺收藏",
+      "cards": 0,
+      "titles": [],
+      "visitBtns": [],
+      "unavailable": [],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "暂无收藏店铺",
+      "hasRetry": false,
+      "hasGoMall": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "managing": false,
+        "selected": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/store-favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/heart.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "店铺收藏",
+      "manageText": "",
+      "summary": "",
+      "switchActive": "",
+      "cards": 0,
+      "titles": [],
+      "visitBtns": [],
+      "unavailable": [],
+      "selected": 0,
+      "hasFooter": false,
+      "footerCount": "",
+      "emptyTitle": "店铺收藏加载失败",
+      "hasRetry": true,
+      "hasGoMall": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "managing": false,
+        "selected": 0,
+        "queryOk": false,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/store-favorites/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/store-favorites/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "visitToast": {
+      "toast": "店铺首页尚未接入（B12） | 店铺首页尚未接入（B12）",
+      "bodyText": true,
+      "clicked": true,
+      "clickResult": false
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

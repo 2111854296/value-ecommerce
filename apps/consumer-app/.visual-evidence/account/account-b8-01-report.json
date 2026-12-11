@@ -1,0 +1,236 @@
+[
+  {
+    "viewport": "320",
+    "errors": [],
+    "registerMetrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasAccountAssets": true,
+      "fields": [
+        {
+          "w": 283,
+          "h": 45
+        },
+        {
+          "w": 283,
+          "h": 45
+        },
+        {
+          "w": 283,
+          "h": 45
+        }
+      ],
+      "fieldCount": 3,
+      "submitDisabled": true,
+      "imgs": [
+        {
+          "src": "/static/account/back.svg?v=preview",
+          "nw": 32,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/account/checkbox-default.svg?v=preview",
+          "nw": 32,
+          "dw": 20,
+          "dh": 20
+        }
+      ],
+      "failedImgs": 0,
+      "hasRegisterCopy": true,
+      "hasLoginCopy": false,
+      "bodySample": "注册账号\n注册账号\n登录\n账号\n请输入账号\n设置密码\n请输入密码\n确认密码\n请再次输入密码\n服务协议与隐私政策待配置\n注册账号\n注册服务待接入，当前不可提交"
+    },
+    "loginMetrics": null,
+    "registerPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\account\\account-b8-01-register-320.png",
+    "loginPath": null
+  },
+  {
+    "viewport": "375",
+    "errors": [],
+    "registerMetrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasAccountAssets": true,
+      "fields": [
+        {
+          "w": 331,
+          "h": 53
+        },
+        {
+          "w": 331,
+          "h": 53
+        },
+        {
+          "w": 331,
+          "h": 53
+        }
+      ],
+      "fieldCount": 3,
+      "submitDisabled": true,
+      "imgs": [
+        {
+          "src": "/static/account/back.svg?v=preview",
+          "nw": 32,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/account/checkbox-default.svg?v=preview",
+          "nw": 32,
+          "dw": 24,
+          "dh": 24
+        }
+      ],
+      "failedImgs": 0,
+      "hasRegisterCopy": true,
+      "hasLoginCopy": false,
+      "bodySample": "注册账号\n注册账号\n登录\n账号\n请输入账号\n设置密码\n请输入密码\n确认密码\n请再次输入密码\n服务协议与隐私政策待配置\n注册账号\n注册服务待接入，当前不可提交"
+    },
+    "loginMetrics": null,
+    "registerPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\account\\account-b8-01-register-375.png",
+    "loginPath": null
+  },
+  {
+    "viewport": "390",
+    "errors": [],
+    "registerMetrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasAccountAssets": true,
+      "fields": [
+        {
+          "w": 344,
+          "h": 55
+        },
+        {
+          "w": 344,
+          "h": 55
+        },
+        {
+          "w": 344,
+          "h": 55
+        }
+      ],
+      "fieldCount": 3,
+      "submitDisabled": true,
+      "imgs": [
+        {
+          "src": "/static/account/back.svg?v=preview",
+          "nw": 32,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/account/checkbox-default.svg?v=preview",
+          "nw": 32,
+          "dw": 25,
+          "dh": 25
+        }
+      ],
+      "failedImgs": 0,
+      "hasRegisterCopy": true,
+      "hasLoginCopy": false,
+      "bodySample": "注册账号\n注册账号\n登录\n账号\n请输入账号\n设置密码\n请输入密码\n确认密码\n请再次输入密码\n服务协议与隐私政策待配置\n注册账号\n注册服务待接入，当前不可提交"
+    },
+    "loginMetrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasAccountAssets": true,
+      "fields": [
+        {
+          "w": 344,
+          "h": 55
+        },
+        {
+          "w": 344,
+          "h": 55
+        }
+      ],
+      "fieldCount": 2,
+      "submitDisabled": true,
+      "imgs": [
+        {
+          "src": "/static/account/back.svg?v=preview",
+          "nw": 32,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/account/checkbox-default.svg?v=preview",
+          "nw": 32,
+          "dw": 25,
+          "dh": 25
+        }
+      ],
+      "failedImgs": 0,
+      "hasRegisterCopy": false,
+      "hasLoginCopy": true,
+      "bodySample": "登录\n注册账号\n登录\n账号\n请输入账号\n登录密码\n请输入登录密码\n服务协议与隐私政策待配置\n登录\n登录将通过独立消费者 API 验证。",
+      "enabledState": {
+        "disabled": false,
+        "ariaDisabled": "false",
+        "classDisabled": false,
+        "label": "登录"
+      }
+    },
+    "registerPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\account\\account-b8-01-register-390.png",
+    "loginPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\account\\account-b8-01-login-390.png"
+  },
+  {
+    "viewport": "414",
+    "errors": [],
+    "registerMetrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasAccountAssets": true,
+      "fields": [
+        {
+          "w": 365,
+          "h": 59
+        },
+        {
+          "w": 365,
+          "h": 59
+        },
+        {
+          "w": 365,
+          "h": 59
+        }
+      ],
+      "fieldCount": 3,
+      "submitDisabled": true,
+      "imgs": [
+        {
+          "src": "/static/account/back.svg?v=preview",
+          "nw": 32,
+          "dw": 29,
+          "dh": 29
+        },
+        {
+          "src": "/static/account/checkbox-default.svg?v=preview",
+          "nw": 32,
+          "dw": 26,
+          "dh": 26
+        }
+      ],
+      "failedImgs": 0,
+      "hasRegisterCopy": true,
+      "hasLoginCopy": false,
+      "bodySample": "注册账号\n注册账号\n登录\n账号\n请输入账号\n设置密码\n请输入密码\n确认密码\n请再次输入密码\n服务协议与隐私政策待配置\n注册账号\n注册服务待接入，当前不可提交"
+    },
+    "loginMetrics": null,
+    "registerPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\account\\account-b8-01-register-414.png",
+    "loginPath": null
+  }
+]

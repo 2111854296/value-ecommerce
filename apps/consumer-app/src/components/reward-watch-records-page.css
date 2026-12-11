@@ -1,0 +1,44 @@
+.rwr-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --rwr-brand: #c5221f;
+  --rwr-ink: #222;
+  --rwr-muted: #595959;
+  --rwr-page: #f7f6f5;
+  color: var(--rwr-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+.rwr-page :where(button, .uni-button, uni-button) {
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit; box-shadow: none; line-height: inherit;
+}
+.rwr-page :where(button, .uni-button, uni-button)::after { display: none; }
+:deep(.app-page.rwr-page) { background: var(--rwr-page); }
+.rwr-filters {
+  display: flex; gap: calc(var(--or) * 12); padding: calc(var(--or) * 16) calc(var(--or) * 32);
+  background: #fff; overflow-x: auto; box-sizing: border-box;
+}
+.rwr-filter {
+  flex-shrink: 0; min-height: 48px; padding: 0 calc(var(--or) * 24);
+  border-radius: calc(var(--or) * 28); background: #f5f5f5;
+  font-size: calc(var(--or) * 26); color: var(--rwr-ink);
+}
+.rwr-filter.is-active { color: #fff; background: var(--rwr-brand); font-weight: 600; }
+.rwr-body { padding: calc(var(--or) * 24) calc(var(--or) * 32); box-sizing: border-box; }
+.rwr-card {
+  max-width: calc(var(--or) * 686); margin: 0 auto calc(var(--or) * 24);
+  padding: calc(var(--or) * 28); border-radius: calc(var(--or) * 24); background: #fff; box-sizing: border-box;
+}
+.rwr-row-head { display: flex; align-items: center; gap: calc(var(--or) * 16); }
+.rwr-icon { width: calc(var(--or) * 48); height: calc(var(--or) * 48); flex-shrink: 0; }
+.rwr-title { flex: 1; min-width: 0; font-size: calc(var(--or) * 32); font-weight: 600; }
+.rwr-status { display: block; margin-top: calc(var(--or) * 16); font-size: calc(var(--or) * 28); color: var(--rwr-muted); }
+.rwr-status.is-verified { color: #1f7a4c; }
+.rwr-status.is-rejected { color: var(--rwr-brand); }
+.rwr-meta, .rwr-reward, .rwr-hint {
+  display: block; margin-top: calc(var(--or) * 10);
+  font-size: calc(var(--or) * 26); color: var(--rwr-muted); line-height: calc(var(--or) * 38);
+}
+.rwr-hint { color: var(--rwr-brand); }
+.rwr-note {
+  display: block; margin-top: calc(var(--or) * 8); text-align: center;
+  font-size: calc(var(--or) * 24); color: var(--rwr-muted); line-height: calc(var(--or) * 36);
+}

@@ -1,13 +1,13 @@
 <template>
-  <view class="fo-page">
+  <AppPageLayout class="fo-page" :show-tab-bar="false" @reach-bottom="loadMore">
+    <template #nav>
     <view class="fo-header">
-      <view class="fo-nav">
-        <HomeButton class="fo-nav-btn" aria-label="返回" @click="back">
-          <image class="fo-nav-icon" :src="assetUrl('static/food/back.svg')" mode="aspectFit" />
-        </HomeButton>
-        <text class="fo-nav-title">大牌点餐</text>
-        <view class="fo-nav-spacer" />
-      </view>
+      <AppNavBar
+        title="大牌点餐"
+        manual-back
+        :back-icon="assetUrl('static/food/back.svg')"
+        @back="back"
+      />
 
       <view class="fo-search">
         <image class="fo-search-icon" :src="assetUrl('static/food/search.svg')" mode="aspectFit" />
@@ -23,14 +23,9 @@
         <HomeButton class="fo-search-btn" @click="runSearch">搜索</HomeButton>
       </view>
     </view>
+    </template>
 
-    <scroll-view
-      scroll-y
-      class="fo-scroll"
-      :show-scrollbar="false"
-      @scrolltolower="loadMore"
-    >
-      <view class="fo-body">
+    <view class="fo-body">
         <view class="fo-categories">
           <HomeButton
             v-for="cat in categories"
@@ -102,8 +97,8 @@
               <text class="fo-desc">{{ item.description || '' }}</text>
               <view class="fo-card-bottom">
                 <text class="fo-price">{{ item.price_note || '价格以页面为准' }}</text>
-                <HomeButton class="fo-menu" @click="openMenu(item)">
-                  查看菜单
+                <HomeButton class="fo-menu" @click="openBrand(item)">
+                  品牌详情
                   <image class="fo-menu-chevron" :src="assetUrl('static/food/chevron.svg')" mode="aspectFit" />
                 </HomeButton>
               </view>
@@ -116,17 +111,15 @@
 
         <view v-if="mediaNote" class="fo-media-note">{{ mediaNote }}</view>
         <view v-if="previewNote" class="fo-preview-note">{{ previewNote }}</view>
-      </view>
-    </scroll-view>
-
-    <AppTabBar current="home" />
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import AppTabBar from './AppTabBar.vue'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
@@ -253,19 +246,21 @@ function loadMore() {
   fetchPage(page.value + 1, { append: true })
 }
 
-function openMenu(item) {
-  const menu = item?.menu
-  if (!menu || menu.available !== true) {
-    toast(menu?.blocked_reason || '点餐及菜单服务尚未接入')
+function openBrand(item) {
+  const id = item?.public_id
+  if (!id) {
+    toast('品牌标识缺失')
     return
   }
-  if (!menu.path) {
-    toast(menu.blocked_reason || '菜单入口尚未开放')
+  const brand = item?.brand
+  if (brand && brand.available === false) {
+    toast(brand.blocked_reason || '品牌详情尚未接入')
     return
   }
+  const path = brand?.path || `/pages/food-brand/index?id=${encodeURIComponent(id)}`
   uni.navigateTo({
-    url: menu.path,
-    fail: () => toast('跳转失败'),
+    url: path,
+    fail: () => toast('品牌详情尚未接通'),
   })
 }
 

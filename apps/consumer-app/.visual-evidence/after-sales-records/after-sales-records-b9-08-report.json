@@ -1,0 +1,383 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "售后记录",
+      "filters": [
+        "全部",
+        "处理中",
+        "已结束"
+      ],
+      "activeFilter": "全部",
+      "records": 2,
+      "tickets": [
+        "售后单号：DEMO-001",
+        "售后单号：DEMO-002"
+      ],
+      "amounts": [
+        "¥29.90",
+        "¥59.00",
+        "¥59.00",
+        "¥59.00"
+      ],
+      "hasProgress": 2,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "filter": "all",
+        "count": 2,
+        "total": 2,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-records/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 24,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "售后记录",
+      "filters": [
+        "全部",
+        "处理中",
+        "已结束"
+      ],
+      "activeFilter": "全部",
+      "records": 2,
+      "tickets": [
+        "售后单号：DEMO-001",
+        "售后单号：DEMO-002"
+      ],
+      "amounts": [
+        "¥29.90",
+        "¥59.00",
+        "¥59.00",
+        "¥59.00"
+      ],
+      "hasProgress": 2,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "filter": "all",
+        "count": 2,
+        "total": 2,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-records/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 28,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "售后记录",
+      "filters": [
+        "全部",
+        "处理中",
+        "已结束"
+      ],
+      "activeFilter": "全部",
+      "records": 2,
+      "tickets": [
+        "售后单号：DEMO-001",
+        "售后单号：DEMO-002"
+      ],
+      "amounts": [
+        "¥29.90",
+        "¥59.00",
+        "¥59.00",
+        "¥59.00"
+      ],
+      "hasProgress": 2,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "filter": "all",
+        "count": 2,
+        "total": 2,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-records/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 29,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "售后记录",
+      "filters": [
+        "全部",
+        "处理中",
+        "已结束"
+      ],
+      "activeFilter": "全部",
+      "records": 2,
+      "tickets": [
+        "售后单号：DEMO-001",
+        "售后单号：DEMO-002"
+      ],
+      "amounts": [
+        "¥29.90",
+        "¥59.00",
+        "¥59.00",
+        "¥59.00"
+      ],
+      "hasProgress": 2,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "filter": "all",
+        "count": 2,
+        "total": 2,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-records/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 31,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "售后记录",
+      "filters": [
+        "全部",
+        "处理中",
+        "已结束"
+      ],
+      "activeFilter": "全部",
+      "records": 2,
+      "tickets": [
+        "售后单号：DEMO-001",
+        "售后单号：DEMO-002"
+      ],
+      "amounts": [
+        "¥29.90",
+        "¥59.00",
+        "¥59.00",
+        "¥59.00"
+      ],
+      "hasProgress": 2,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "filter": "all",
+        "count": 2,
+        "total": 2,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-records/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 29,
+          "nw": 150
+        }
+      ]
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "售后记录",
+      "filters": [
+        "全部",
+        "处理中",
+        "已结束"
+      ],
+      "activeFilter": "全部",
+      "records": 0,
+      "tickets": [],
+      "amounts": [],
+      "hasProgress": 0,
+      "emptyTitle": "暂无售后记录",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "filter": "all",
+        "count": 0,
+        "total": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-records/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/empty.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "售后记录",
+      "filters": [
+        "全部",
+        "处理中",
+        "已结束"
+      ],
+      "activeFilter": "全部",
+      "records": 0,
+      "tickets": [],
+      "amounts": [],
+      "hasProgress": 0,
+      "emptyTitle": "售后记录加载失败",
+      "hasRetry": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "filter": "all",
+        "count": 0,
+        "total": 0,
+        "queryOk": false,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-records/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "progressTap": {
+      "hasPage": true,
+      "title": "售后记录",
+      "filters": [
+        "全部",
+        "处理中",
+        "已结束"
+      ],
+      "activeFilter": "全部",
+      "records": 2,
+      "tickets": [
+        "售后单号：DEMO-001",
+        "售后单号：DEMO-002"
+      ],
+      "amounts": [
+        "¥29.90",
+        "¥59.00",
+        "¥59.00",
+        "¥59.00"
+      ],
+      "hasProgress": 2,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "filter": "all",
+        "count": 2,
+        "total": 2,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-records/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 29,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-records/package.svg",
+          "dw": 29,
+          "nw": 150
+        }
+      ],
+      "toastText": "售后进度页尚未接入（B9-09）"
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

@@ -1,0 +1,347 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "tabBars": 1,
+      "overflowX": false,
+      "title": "选择代金券",
+      "confirmText": "确认选择",
+      "confirmDisabled": false,
+      "estimate": "¥0.00",
+      "availableCards": 2,
+      "unavailableCards": 1,
+      "emptyTitle": "",
+      "selectedNone": true,
+      "selectedCards": [],
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/order-voucher/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/info.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-on.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ],
+      "debug": {
+        "contractReady": true,
+        "selection": "none",
+        "estimate": "¥0.00",
+        "available": 2,
+        "unavailable": 1,
+        "canConfirm": true
+      }
+    },
+    "375": {
+      "hasPage": true,
+      "tabBars": 1,
+      "overflowX": false,
+      "title": "选择代金券",
+      "confirmText": "确认选择",
+      "confirmDisabled": false,
+      "estimate": "¥0.00",
+      "availableCards": 2,
+      "unavailableCards": 1,
+      "emptyTitle": "",
+      "selectedNone": true,
+      "selectedCards": [],
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/order-voucher/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/info.svg",
+          "dw": 16,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-on.svg",
+          "dw": 22,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 22,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 22,
+          "nw": 150
+        }
+      ],
+      "debug": {
+        "contractReady": true,
+        "selection": "none",
+        "estimate": "¥0.00",
+        "available": 2,
+        "unavailable": 1,
+        "canConfirm": true
+      }
+    },
+    "390": {
+      "hasPage": true,
+      "tabBars": 1,
+      "overflowX": false,
+      "title": "选择代金券",
+      "confirmText": "确认选择",
+      "confirmDisabled": false,
+      "estimate": "¥0.00",
+      "availableCards": 2,
+      "unavailableCards": 1,
+      "emptyTitle": "",
+      "selectedNone": true,
+      "selectedCards": [],
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/order-voucher/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/info.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-on.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 23,
+          "nw": 150
+        }
+      ],
+      "debug": {
+        "contractReady": true,
+        "selection": "none",
+        "estimate": "¥0.00",
+        "available": 2,
+        "unavailable": 1,
+        "canConfirm": true
+      }
+    },
+    "414": {
+      "hasPage": true,
+      "tabBars": 1,
+      "overflowX": false,
+      "title": "选择代金券",
+      "confirmText": "确认选择",
+      "confirmDisabled": false,
+      "estimate": "¥0.00",
+      "availableCards": 2,
+      "unavailableCards": 1,
+      "emptyTitle": "",
+      "selectedNone": true,
+      "selectedCards": [],
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/order-voucher/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/info.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-on.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 24,
+          "nw": 150
+        }
+      ],
+      "debug": {
+        "contractReady": true,
+        "selection": "none",
+        "estimate": "¥0.00",
+        "available": 2,
+        "unavailable": 1,
+        "canConfirm": true
+      }
+    }
+  },
+  "states": {
+    "selected": {
+      "hasPage": true,
+      "tabBars": 1,
+      "overflowX": false,
+      "title": "选择代金券",
+      "confirmText": "确认选择",
+      "confirmDisabled": false,
+      "estimate": "¥20.00（示例）",
+      "availableCards": 2,
+      "unavailableCards": 1,
+      "emptyTitle": "",
+      "selectedNone": false,
+      "selectedCards": [
+        "全场通用券"
+      ],
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/order-voucher/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/info.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-on.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 23,
+          "nw": 150
+        }
+      ],
+      "debug": {
+        "contractReady": true,
+        "selection": "none",
+        "estimate": "¥0.00",
+        "available": 2,
+        "unavailable": 1,
+        "canConfirm": true
+      }
+    },
+    "none": {
+      "hasPage": true,
+      "tabBars": 1,
+      "overflowX": false,
+      "title": "选择代金券",
+      "confirmText": "确认选择",
+      "confirmDisabled": false,
+      "estimate": "¥0.00",
+      "availableCards": 2,
+      "unavailableCards": 1,
+      "emptyTitle": "",
+      "selectedNone": true,
+      "selectedCards": [],
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/order-voucher/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/info.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-on.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 23,
+          "nw": 150
+        }
+      ],
+      "debug": {
+        "contractReady": true,
+        "selection": "none",
+        "estimate": "¥0.00",
+        "available": 2,
+        "unavailable": 1,
+        "canConfirm": true
+      }
+    },
+    "unavailable": {
+      "hasPage": true,
+      "tabBars": 1,
+      "overflowX": false,
+      "title": "选择代金券",
+      "confirmText": "暂不可确认",
+      "confirmDisabled": true,
+      "estimate": "待核验",
+      "availableCards": 0,
+      "unavailableCards": 0,
+      "emptyTitle": "代金券服务暂不可用",
+      "selectedNone": false,
+      "selectedCards": [],
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/order-voucher/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/info.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/radio-off.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/order-voucher/ticket.svg",
+          "dw": 50,
+          "nw": 150
+        }
+      ],
+      "debug": {
+        "contractReady": false,
+        "selection": "",
+        "estimate": "待核验",
+        "available": 0,
+        "unavailable": 0,
+        "canConfirm": false
+      }
+    }
+  },
+  "widthsOk": false
+}

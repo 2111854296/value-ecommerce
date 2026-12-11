@@ -12,16 +12,11 @@
   --mine-card: #fefefe;
   --mine-line: #f0f0f0;
   --mine-radius: calc(12 * var(--mr));
-  position: relative;
-  max-width: 600px;
-  min-height: 100vh;
-  margin: 0 auto;
   background: var(--mine-page-bg);
   color: var(--mine-ink);
   box-sizing: border-box;
   overflow-x: hidden;
   font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
-  padding-bottom: calc(113 * var(--mr) + env(safe-area-inset-bottom, 0px));
 }
 
 .mine-page :where(button, .uni-button, uni-button) {
@@ -42,15 +37,13 @@
 
 .mine-hero {
   position: relative;
-  min-height: calc(220 * var(--mr));
+  min-height: calc(180 * var(--mr));
   padding:
     calc(12 * var(--mr) + env(safe-area-inset-top, 0px))
     calc(15 * var(--mr))
-    calc(52 * var(--mr));
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0) 58%, rgba(246, 246, 246, 0.55) 100%),
-    linear-gradient(180deg, rgba(229, 68, 52, 0) 0%, rgba(229, 68, 52, 0.22) 100%),
-    linear-gradient(115deg, var(--mine-red-a) 0%, var(--mine-red-b) 48%, var(--mine-red-c) 100%);
+    calc(20 * var(--mr));
+  /* 顶栏已固定在 #nav：去掉旧版「溶入正文」虚边，避免和滚动区叠成发糊 */
+  background: linear-gradient(115deg, var(--mine-red-a) 0%, var(--mine-red-b) 48%, var(--mine-red-c) 100%);
   box-sizing: border-box;
 }
 
@@ -199,8 +192,8 @@
 .mine-main {
   position: relative;
   z-index: 1;
-  margin-top: calc(-42 * var(--mr));
-  padding: 0 calc(15 * var(--mr)) calc(24 * var(--mr));
+  margin-top: 0;
+  padding: calc(12 * var(--mr)) calc(15 * var(--mr)) calc(24 * var(--mr));
   display: flex;
   flex-direction: column;
   gap: calc(13 * var(--mr));

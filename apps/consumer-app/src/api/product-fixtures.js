@@ -63,6 +63,10 @@ export const PRODUCT_UI_FIXTURES = [
     cover_url: '/static/home/preview/p2-bed.jpg',
     preview: true,
   },
+]
+
+/** 仅详情 / SKU 弹层预览；不进入商城热门列表，避免无封面与「价格待确认」挤爆三列卡。 */
+export const PRODUCT_DETAIL_ONLY_FIXTURES = [
   {
     id: 'fixture-sku-demo',
     name: '示例商品',
@@ -389,6 +393,7 @@ export function buildProductFixtureList({
 
 export function buildProductFixtureDetail(id) {
   const base = PRODUCT_UI_FIXTURES.find((item) => item.id === id)
+    || PRODUCT_DETAIL_ONLY_FIXTURES.find((item) => item.id === id)
     || SEARCH_UI_FIXTURES.find((item) => item.id === id)
   if (!base) return null
   const extra = DETAIL_BY_ID[id] || {}

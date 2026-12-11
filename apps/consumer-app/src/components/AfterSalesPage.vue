@@ -1,15 +1,15 @@
 <template>
-  <view class="as-page">
-    <view class="as-nav">
-      <HomeButton class="as-nav-btn" aria-label="返回" @click="back">
-        <image class="as-nav-icon" :src="assetUrl('static/after/back.svg')" mode="aspectFit" />
-      </HomeButton>
-      <text class="as-nav-title">申请售后</text>
-      <view class="as-nav-spacer" />
-    </view>
+  <AppPageLayout class="as-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="申请售后"
+        manual-back
+        :back-icon="assetUrl('static/after/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view scroll-y class="as-scroll" :show-scrollbar="false">
-      <view class="as-body">
+    <view class="as-body">
         <view v-if="loading" class="as-state">正在核验售后资格…</view>
         <view v-else-if="error" class="as-state">
           <text>{{ error }}</text>
@@ -134,10 +134,10 @@
             <view v-if="previewNote" class="as-note">{{ previewNote }}</view>
           </template>
         </template>
-      </view>
-    </scroll-view>
+    </view>
 
-    <view v-if="preview?.eligible" class="as-footer">
+    <template v-if="preview?.eligible" #footer>
+    <view class="as-footer">
       <HomeButton
         class="as-submit"
         :class="{ 'is-disabled': submitting }"
@@ -147,12 +147,15 @@
         {{ submitting ? '提交中…' : '提交申请' }}
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

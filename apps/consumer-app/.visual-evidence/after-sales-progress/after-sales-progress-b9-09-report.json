@@ -1,0 +1,407 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "售后进度",
+      "status": "售后处理中",
+      "ticket": "DEMO-001",
+      "hasCopy": true,
+      "amounts": [
+        "¥29.90",
+        "待核验",
+        "待核验"
+      ],
+      "events": [
+        "申请已受理",
+        "提交售后申请"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "footerText": "返回售后记录",
+      "footerOutline": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "fixture-asr-001",
+        "status": "processing",
+        "queryOk": true,
+        "events": 2,
+        "ticket": "DEMO-001",
+        "receivedPending": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/clock.svg",
+          "dw": 27,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/copy.svg",
+          "dw": 15,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/package.svg",
+          "dw": 20,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "售后进度",
+      "status": "售后处理中",
+      "ticket": "DEMO-001",
+      "hasCopy": true,
+      "amounts": [
+        "¥29.90",
+        "待核验",
+        "待核验"
+      ],
+      "events": [
+        "申请已受理",
+        "提交售后申请"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "footerText": "返回售后记录",
+      "footerOutline": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "fixture-asr-001",
+        "status": "processing",
+        "queryOk": true,
+        "events": 2,
+        "ticket": "DEMO-001",
+        "receivedPending": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/clock.svg",
+          "dw": 32,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/copy.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/package.svg",
+          "dw": 24,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "售后进度",
+      "status": "售后处理中",
+      "ticket": "DEMO-001",
+      "hasCopy": true,
+      "amounts": [
+        "¥29.90",
+        "待核验",
+        "待核验"
+      ],
+      "events": [
+        "申请已受理",
+        "提交售后申请"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "footerText": "返回售后记录",
+      "footerOutline": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "fixture-asr-001",
+        "status": "processing",
+        "queryOk": true,
+        "events": 2,
+        "ticket": "DEMO-001",
+        "receivedPending": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/clock.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/copy.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/package.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "售后进度",
+      "status": "售后处理中",
+      "ticket": "DEMO-001",
+      "hasCopy": true,
+      "amounts": [
+        "¥29.90",
+        "待核验",
+        "待核验"
+      ],
+      "events": [
+        "申请已受理",
+        "提交售后申请"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "footerText": "返回售后记录",
+      "footerOutline": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "fixture-asr-001",
+        "status": "processing",
+        "queryOk": true,
+        "events": 2,
+        "ticket": "DEMO-001",
+        "receivedPending": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/clock.svg",
+          "dw": 35,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/copy.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/package.svg",
+          "dw": 26,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "processing": {
+      "hasPage": true,
+      "title": "售后进度",
+      "status": "售后处理中",
+      "ticket": "DEMO-001",
+      "hasCopy": true,
+      "amounts": [
+        "¥29.90",
+        "待核验",
+        "待核验"
+      ],
+      "events": [
+        "申请已受理",
+        "提交售后申请"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "footerText": "返回售后记录",
+      "footerOutline": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "fixture-asr-001",
+        "status": "processing",
+        "queryOk": true,
+        "events": 2,
+        "ticket": "DEMO-001",
+        "receivedPending": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/clock.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/copy.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/package.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    },
+    "completed": {
+      "hasPage": true,
+      "title": "售后进度",
+      "status": "退款已完成",
+      "ticket": "DEMO-002",
+      "hasCopy": true,
+      "amounts": [
+        "¥59.00",
+        "¥59.00",
+        "¥59.00"
+      ],
+      "events": [
+        "退款已完成",
+        "申请已受理",
+        "提交售后申请"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "footerText": "返回售后记录",
+      "footerOutline": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "fixture-asr-002",
+        "status": "completed",
+        "queryOk": true,
+        "events": 3,
+        "ticket": "DEMO-002",
+        "receivedPending": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/check.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/copy.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/package.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "售后进度",
+      "status": "",
+      "ticket": "",
+      "hasCopy": false,
+      "amounts": [],
+      "events": [],
+      "emptyTitle": "售后进度查询失败",
+      "hasRetry": true,
+      "footerText": "返回售后记录",
+      "footerOutline": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "fixture-asr-001",
+        "status": "query_failed",
+        "queryOk": false,
+        "events": 0,
+        "ticket": null
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "fromList": {
+      "hasPage": true,
+      "title": "售后进度",
+      "status": "售后处理中",
+      "ticket": "DEMO-001",
+      "hasCopy": true,
+      "amounts": [
+        "¥29.90",
+        "待核验",
+        "待核验"
+      ],
+      "events": [
+        "申请已受理",
+        "提交售后申请"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "footerText": "返回售后记录",
+      "footerOutline": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "fixture-asr-001",
+        "status": "processing",
+        "queryOk": true,
+        "events": 2,
+        "ticket": "DEMO-001",
+        "receivedPending": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/clock.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/copy.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/after-sales-progress/package.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

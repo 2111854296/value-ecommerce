@@ -1,14 +1,14 @@
 <template>
-  <view class="detail-page">
-    <view class="detail-nav">
-      <HomeButton class="detail-nav-btn" aria-label="返回" @click="back">
-        <view class="detail-nav-icon"><HomeIcon name="back-white" inherit-size /></view>
-      </HomeButton>
-      <text class="detail-nav-title">商品详情</text>
-      <HomeButton class="detail-nav-btn" aria-label="分享" @click="share">
-        <view class="detail-nav-icon"><HomeIcon name="share-white" inherit-size /></view>
-      </HomeButton>
-    </view>
+  <AppPageLayout class="detail-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar title="商品详情" manual-back @back="back">
+        <template #right>
+          <HomeButton class="detail-nav-btn" aria-label="分享" @click="share">
+            <view class="detail-nav-icon"><HomeIcon name="share-white" inherit-size /></view>
+          </HomeButton>
+        </template>
+      </AppNavBar>
+    </template>
 
     <view class="detail-scroll">
       <view v-if="loading" class="detail-state">正在读取商品详情…</view>
@@ -113,7 +113,8 @@
       </template>
     </view>
 
-    <view v-if="product" class="detail-footer">
+    <template v-if="product" #footer>
+    <view class="detail-footer">
       <HomeButton class="detail-foot-icon" aria-label="客服" @click="openSupport">
         <view class="detail-foot-glyph"><HomeIcon name="headset-ink" inherit-size /></view>
         <text class="detail-foot-label">客服</text>
@@ -125,8 +126,10 @@
       <HomeButton class="detail-action detail-add" @click="addCart">加入购物车</HomeButton>
       <HomeButton class="detail-action detail-buy" @click="buyNow">立即购买</HomeButton>
     </view>
+    </template>
+  </AppPageLayout>
 
-    <SkuSelectorSheet
+  <SkuSelectorSheet
       :open="skuOpen"
       :product="product"
       :intent="skuIntent"
@@ -134,12 +137,13 @@
       @confirm="onSkuConfirm"
       @update:selection="onSkuSelection"
     />
-  </view>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import CartBadge from './CartBadge.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'

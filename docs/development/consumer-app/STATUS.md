@@ -1,5 +1,105 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 B16-01～07 首页业务延伸七项批量还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B16-ALL-Cursor-V2` 及七份独立包还原；复用 B5 点餐/本地生活、B6 激励视频/扫码、B7 礼包、B14-05 交易详情（B16-05 仅扫码渠道变体，不新建交易路由）。GLOBAL-UI-02：固定导航、内容独立滚动、详情 `#footer`+安全区、记录页可见 `AppPagination`、二级页无 TabBar。点餐/预约/核销/支付/礼包领取/奖励保持关闭；禁止伪造交易成功、奖励到账、商家评分、领取结果。
+
+| 页 | 路由 | 实现 | 预览接口 | 关键约束 |
+|---|---|---|---|---|
+| B16-01 | `pages/food-brand/index` | `FoodBrandDetailPage` | `GET /food/brands/:id` | 下单禁用；无价格承诺 |
+| B16-02 | `pages/local-merchant/index` | `LocalMerchantDetailPage` | `GET /local-life/merchants/:id` | 无虚构距离/评分；预约禁用 |
+| B16-03 | `pages/local-service/index` | `LocalServiceDetailPage` | `GET /local-life/services/:id` | 预约/核销/购买禁用 |
+| B16-04 | `pages/reward-records/index` | `RewardWatchRecordsPage` | `GET /reward-videos/records` | 可见分页；观看≠奖励 |
+| B16-05 | `pages/transaction-detail`（复用） | `TransactionDetailPage` | 既有 `GET /transactions/:id` + `txn-scan-001` | 扫码渠道徽章；未确认不显示成功；不重发支付 |
+| B16-06 | `pages/gift-detail/index` | `GiftDetailPage` | `GET /gifts/:id` | 领取禁用 |
+| B16-07 | `pages/gift-records/index` | `GiftRecordsPage` | `GET /gifts/records` | 可见分页；禁模拟领取 |
+
+入口：大牌点餐→品牌详情；本地生活→商家/服务详情；激励视频→观看记录；扫码支付→扫码交易详情；礼包→详情/记录。本地 H5 `b16-all-report.json`：`ok=true`。证据：`apps/consumer-app/.visual-evidence/b16-home/`。未改 C 后端正式路由；未部署；未提交。阻塞：正式点餐/本地生活/激励观看/扫码支付/礼包契约交 C 线。
+
+## 2026-12-11 B15-01～09 账户与安全九项批量还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B15-ALL-Cursor-V2` 及九份独立包还原；复用 B8 注册登录 / 个人资料 / 设置，不重复登录路由。GLOBAL-UI-02：固定导航、内容独立滚动、表单 `#footer` + `adaptKeyboard`/安全区、二级页无 TabBar。写操作（验证码/改密/换绑/注销）`writes_enabled=false`，Vite 层 `rejectSecurityWrite`，禁止伪造成功；协议/隐私 `published=false` 空正文，禁止编造条款。
+
+| 页 | 路由 | 实现 | 预览/真实 | 关键约束 |
+|---|---|---|---|---|
+| B15-01 | `pages/account/index`（复用） | `AccountPage` | 登录走真实 `auth.login`；注册因协议未发布不可提交 | 底栏提交；忘记密码/协议/隐私入口 |
+| B15-02 | `pages/forgot-password/index` | `ForgotPasswordPage` | `GET …/forgot-password`；写拒绝 | 提交禁用 |
+| B15-03 | `pages/change-password/index` | `ChangePasswordPage` | `GET …/change-password`；写拒绝 | 提交禁用；不回显密码 |
+| B15-04 | `pages/change-phone/index` | `ChangePhonePage` | `GET …/change-phone`；写拒绝 | 仅脱敏手机号；提交禁用 |
+| B15-05 | `pages/security/index` | `SecurityCenterPage` | `GET /account/security` | 入口接改密/换绑/注销 |
+| B15-06 | `pages/delete-account/index` | `DeleteAccountPage` | `GET …/delete-account`；写拒绝 | 风险说明；提交禁用 |
+| B15-07 | `pages/agreement/index` | `LegalDocumentPage` | `GET /legal/agreement` | 未发布不展示正文 |
+| B15-08 | `pages/privacy/index` | `LegalDocumentPage` | `GET /legal/privacy` | 未发布不展示正文 |
+| B15-09 | `pages/about/index` | `AboutPage` | `GET /about` | 版本 0.1.0；协议/隐私入口 |
+
+入口：设置→账号与安全/隐私/关于；登录→忘记密码/协议/隐私。本地 H5 验收 `b15-all-report.json`：`ok=true`（无 TabBar、写按钮禁用、协议未发明正文、安全中心 3 行、关于版本）。证据：`apps/consumer-app/.visual-evidence/b15-account/`。未改 C 后端正式路由；未部署；未提交。阻塞：正式安全写契约、法务审核正文、关于主体/备案资料交 C 线。
+
+## 2026-12-10 B14-01～06 核心功能补充六页批量还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B14-ALL-Cursor-V2` 及六份独立包还原；先核对现有视频 Tab / 任务 Tab / 激励视频占位 / 商家入驻占位 / 贡献明细，不重复开发已有页。GLOBAL-UI-02：固定导航、内容独立滚动、任务/交易记录可见 `AppPagination`、任务/入驻/交易详情固定底栏、视频 16:9、二级页无 TabBar。
+
+| 页 | 路由 | 实现 | 预览接口 | 关键约束 |
+|---|---|---|---|---|
+| B14-01 | `pages/video-detail/index` | `VideoDetailPage` | `GET /videos/:id` | 16:9；静音；观看≠奖励 |
+| B14-02 | `pages/task-detail/index` | `TaskDetailPage` | `GET /tasks/:id` | 底栏按 action.enabled；不推断奖励 |
+| B14-03 | `pages/task-records/index` | `TaskRecordsPage` | `GET /task-records` | 可见分页；提交≠完成 |
+| B14-04 | `pages/transaction-records/index` | `TransactionRecordsPage` | `GET /transactions` | 可见分页；支付/退款/到账分开展示 |
+| B14-05 | `pages/transaction-detail/index` | `TransactionDetailPage` | `GET /transactions/:id` | 未确认不显示支付成功；复制单号不触发交易 |
+| B14-06 | `pages/merchant-progress/index` | `MerchantProgressPage` | `GET /merchant-applications/:id/progress` | 事件仅服务端；身份原文脱敏 |
+
+入口：视频列表→详情；任务中心→详情/完成记录；我的/扫码支付→交易记录；商家入驻→进度。本地 H5 验收 `ok=true`；证据：`apps/consumer-app/.visual-evidence/b14-core/`。未改 C 后端；未部署；未提交。阻塞：正式任务/交易/入驻/视频发布契约交 C 线。
+
+## 2026-12-10 B13-03～06 客服与反馈四页批量还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B13-ALL-Cursor-V2` 及四份独立包（FAQ 详情 / 意见反馈 / 反馈记录 / 反馈详情）还原，复用 B7-03 客服中心与 B13-02 FAQ 列表，不重复开发。GLOBAL-UI-02：固定导航、内容独立滚动、反馈记录可见 `AppPagination`、提交/返回底栏 + `adaptKeyboard`/安全区、二级页无 TabBar；交付包 SVG 图标与 750rpx `--or`。
+
+| 页 | 路由 | 实现 | 预览接口（Vite fixture，`preview=true`） |
+|---|---|---|---|
+| B13-03 | `pages/faq-detail/index` | `FaqDetailPage` | `GET /faqs/:id` 纯文本段落，禁 HTML |
+| B13-04 | `pages/feedback/index` | `FeedbackSubmitPage` | `GET /feedback/meta` + `POST /feedback`（`confirmed=false` 本地预览写入） |
+| B13-05 | `pages/feedback-records/index` | `FeedbackRecordsPage` | `GET /feedback` 分页+状态筛选+总数 |
+| B13-06 | `pages/feedback-detail/index` | `FeedbackDetailPage` | `GET /feedback/:id` 原文/时间线/回复仅接口字段 |
+
+入口：客服中心「常见问题」「意见反馈」；FAQ 列表→详情；提交后进详情（toast 标明非正式成功）。本地 H5 多态/多宽度/入口/校验/分页验收 `ok=true`；证据：`apps/consumer-app/.visual-evidence/b13-support/`。未改 C 后端；未部署；未提交。阻塞：正式 FAQ/反馈契约与账户归属写入（交 C 线）。
+
+## 2026-12-10 B13-02「常见问题列表」页面样式还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B13-02-faq-list-Cursor-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / GLOBAL_LAYOUT_ADDENDUM / layout / reference.rpx.css，以 `list` / `filtered` / `empty` / `error` 四图为基准，新增常见问题列表二级页并接通 B7-03「帮助与反馈」：固定导航 + sticky 搜索/分类；列表独立滚动；`usePagedList` 真实分页去重；筛选重置；返回恢复；详情已由 B13-03 接通；**无 TabBar**；不另建客服首页。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/faq/*`。数据：`GET /api/app/v1/faqs`（Vite + `faq-fixtures`，`preview=true`，示例非正式政策）。实现：`FaqListPage.vue` + `faq-list-page.css`；路由 `pages/faq/index`。本地 H5 四态+多宽度；证据：`apps/consumer-app/.visual-evidence/faq/`。未改 C 后端；未部署；未提交。阻塞：正式 FAQ 契约。
+
+## 2026-12-10 B12-04「店铺信息详情」页面样式还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B12-04-store-info-Cursor-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / GLOBAL_LAYOUT_ADDENDUM / layout / reference.rpx.css，以 `normal` / `partial` / `error` 三图为基准，新增店铺信息二级页并接通 B12-01「店铺信息/店铺详情」：固定导航；资料区独立滚动；底部「联系店铺」固定并含安全区；简介/类目/公开资质来自接口；缺失显示「暂无/暂未提供」；不伪造执照号/实名/评分/隐私；公开资质仅有授权条目时可展开查看摘要；联系店铺对接 B11 私信；错误态无底栏；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/store-info/*`。数据：`GET /api/app/v1/stores/:id/info`（Vite + `store-info-fixtures`，`preview=true`）。实现：`StoreInfoPage.vue` + `store-info-page.css`；路由 `pages/store-info/index`。本地 H5 三态+多宽度；证据：`apps/consumer-app/.visual-evidence/store-info/`。未改 C 后端；未部署；未提交。阻塞：正式店铺信息契约。
+
+## 2026-12-10 B12-03「店铺分类」页面样式还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B12-03-store-categories-Cursor-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / GLOBAL_LAYOUT_ADDENDUM / layout / reference.rpx.css，以 `list` / `selected` / `empty` / `error` 四图为基准，新增店铺分类二级页并接通 B12-01「店铺分类」入口：固定红导航 + sticky「全部商品」；左右栏独立滚动（外层不滚）；左栏选中白底红字红指示线；右栏三列子类网格；点击子类/一级「查看该分类全部商品」进入 B12-02 并传真实 `store_id` + `category_id`；商品列表按 `category_id` 服务端分页筛选；分类树完整返回 `has_more=false` 不伪分页；切换一级保留左栏位置、右栏回顶；返回恢复选中与左右滚动；空/错/重试；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/store-categories/*`。数据：`GET /api/app/v1/stores/:id/categories`（Vite + `store-categories-fixtures`，`preview=true`）。实现：`StoreCategoriesPage.vue` + `store-categories-page.css`；路由 `pages/store-categories/index`；B12-02 增补 `category_id`。本地 H5 四态+320/375/430；证据：`apps/consumer-app/.visual-evidence/store-categories/`。未改 C 后端；未部署；未提交。阻塞：正式店铺分类契约。
+
+## 2026-12-10 B12-02「店铺商品列表」页面样式还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B12-02-store-products-Cursor-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / GLOBAL_LAYOUT_ADDENDUM / layout / reference.rpx.css，以 `list` / `filtered` / `loading-more` / `empty` / `error` 五图为基准，新增店铺商品列表二级页并接通 B12-01「店铺分类」：固定导航+搜索+分类+排序（`#sticky`）；仅商品区滚动；双列复用 `StoreProductGrid`（B12-01 同步改用）；`usePagedList` 真实分页/去重/防乱序；下拉刷新；筛选重置；返回恢复；清除筛选；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/store-products/*`。数据：`GET /api/app/v1/stores/:id/products`（Vite + `store-products-fixtures`，`preview=true`）。实现：`StoreProductsPage.vue` + `store-products-page.css`；路由 `pages/store-products/index`。本地 H5 五态+多宽度+分页/入口验收；`widthsOk/statesOk/behaviorOk=true`；证据：`apps/consumer-app/.visual-evidence/store-products/`。未改 C 后端；未部署；未提交。阻塞：正式店铺商品契约、真实商品图。
+
+## 2026-12-10 B12-01「店铺首页」页面样式还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B12-01-store-home-Cursor-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / GLOBAL_LAYOUT_ADDENDUM / layout / reference.rpx.css，以 `list` / `loading-more` / `empty` / `error` 四图为基准，新增店铺首页二级页并接通 B10-02「进入店铺」：固定红导航；店铺简介卡随内容滚动；搜索/分类滚过阈值后吸顶；双列商品；`usePagedList` 真实分页去重防乱序；搜索/排序重置分页；返回恢复筛选滚动；收藏与 B10-02 同源 `toggle`；联系店铺进 B11 私信；分类/详情未接入明确提示；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/store-home/*`。数据：`GET /api/app/v1/stores/:id`、`POST /store-favorites/toggle`（Vite + `store-home-fixtures` / 收藏同源，`preview=true`）。实现：`StoreHomePage.vue` + `store-home-page.css`；路由 `pages/store/index`。本地 H5 四态+多宽度+分页/吸顶/收藏/私信/返回验收；`widthsOk/statesOk/behaviorOk=true`；证据：`apps/consumer-app/.visual-evidence/store-home/`。未改 C 后端；未部署；未提交。阻塞：正式店铺契约、店铺分类/详情后续 B12、真实商品图。
+
+## 2026-12-10 B11-04「私信聊天详情」页面样式还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B11-04-chat-detail-Cursor-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / GLOBAL_LAYOUT_ADDENDUM / layout / reference.rpx.css，以 `normal` / `history` / `failed` / `empty` / `error` 五图为基准，新增私信聊天详情二级页并接通 B11-03 会话入口：`AppPageLayout` 固定导航 + 独立消息滚动 + `#footer` 输入栏（`bodyPadFooter=false`、`adaptKeyboard` 用 visualViewport）；无 TabBar；`before_id` 向上历史分页、锚点保位、请求序号防乱序/去重；发送中/失败/幂等 `client_msg_id` 重试；跨账户拒绝；不伪造在线/已读/发送成功；错误态禁用发送。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/chat-detail/{back,user,store,chat,alert,retry,send,clock,up,plus,image}.svg`（及 PNG）。数据：`GET/POST /api/app/v1/chat-sessions/:id/messages`（Vite + `chat-detail-fixtures`，`preview=true`）。实现：`ChatDetailPage.vue` + `chat-detail-page.css`；路由 `pages/message-chat/index`；B11-03 `chat.available=true`。本地 H5 五态+多宽度+历史分页/发送失败/返回恢复/键盘高度验收；`widthsOk/statesOk/behaviorOk=true`；证据：`apps/consumer-app/.visual-evidence/chat-detail/`。未改 C 后端；未部署；未提交。阻塞：正式私信契约、鉴权隔离、附件能力（接口未支持）。
+
+## 2026-12-10 GLOBAL-UI-02 全站规范化（进行中）
+
+分支 `dev/c-app-api`。公共骨架已建立；审计表**无 pending**（除 unavailable=na）。多数页 `in_progress`（布局已迁、多宽度视觉未完成）；视频/订单/收藏/浏览/消息/通知/私信为 `done`。
+
+- 组件：`AppPageLayout` / `AppNavBar` / `AppListState` / `AppPagination` / `usePagedList` / `app-tokens.css`
+- 文档：`GLOBAL_UI_STANDARD` 等已挂 AGENTS / UI Skill；清单见 `GLOBAL_UI_AUDIT.md`
+- 视频页：`layoutOk/behaviorOk=true`
+- Batch2 抽样 `batch2-report.json`：`ok=true`（video/mall/tasks/messages/chats/orders/favorites/history/cart/ledger）
+- 阻塞：正式目录/视频接口；部分列表无 `has_more`（已记缺口、未假分页）；全站人工视觉与提交待指示
+
+## 2026-12-10 B11-03「私信会话列表」页面样式还原
+
+分支 `dev/c-app-api`。按 `ui资料包/B11-03-chat-sessions-Cursor-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `list.png` / `unread.png` / `empty.png` / `error.png` 为基准，新增私信会话列表二级页并接通 B11-01「私信」入口：红渐变导航、全部/未读筛选、会话卡（头像占位或授权头像、名称、摘要、时间、未读胶囊）、图片消息摘要按类型展示、空态、查询失败重试、服务未接入/未登录态；列表读取不写已读；点击会话进入 B11-04（未接入明确提示）；返回保留筛选与滚动；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/chat-sessions/{back,user,store,chat,alert,retry,next,image}.svg`（及 PNG）。数据：`GET /api/app/v1/chat-sessions`（Vite + `chat-sessions-fixtures`，`preview=true`，`mark_read_on_list=false`）。实现：`ChatSessionsPage.vue` + `chat-sessions-page.css`；路由 `pages/message-chats/index`。本地 H5 四态+多宽度截图；`widthsOk/statesOk=true`；证据：`apps/consumer-app/.visual-evidence/chat-sessions/`。未改 C 后端；未部署；未提交。阻塞：正式私信契约、鉴权隔离、B11-04 聊天详情。
+
 ## 2026-12-10 B11-02「通知详情」页面样式还原
 
 分支 `dev/c-app-api`。按 `ui资料包/B11-02-notification-detail-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `notice.png` / `order.png` / `error.png` 为基准，新增通知详情二级页并接通 B11-01 消息入口：红渐变导航、类型图标/分类/时间、长标题与纯文本正文（禁 HTML/脚本）、订单通知「查看订单详情」（仅授权关联订单）、提示栏、失败重试；详情查询失败不标已读；已读仅在契约 `mark_read_on_view` 且读取成功后写入；返回消息中心保留筛选滚动；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/notification-detail/{back,bell,order,next,alert,retry,info}.svg`（及 PNG）。数据：`GET /api/app/v1/messages/{id}`、`POST /messages/mark-read`（Vite + `notification-detail-fixtures`，`preview=true`）。实现：`NotificationDetailPage.vue` + `notification-detail-page.css`；路由 `pages/notification/index`。本地 H5 三态+多宽度截图；证据：`apps/consumer-app/.visual-evidence/notification-detail/notification-detail-b11-02-final.png`。准备提交并经授权触发 Consumer App Homepage Deploy 发布静态根首页；PHP API 不在本次发布范围。阻塞：正式通知契约、鉴权与订单归属校验。
@@ -20,13 +120,21 @@
 
 分支 `dev/c-app-api`。按 `ui资料包/B10-01-product-favorites-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `list.png` / `manage.png` / `empty.png` / `error.png` 为基准，新增商品收藏二级页并接通「我的」→「我的收藏」：红渐变导航、统计、商品卡（图/名/价或不可售文案）、心形取消确认、管理模式（单选/全选当前已加载项/底部取消收藏与安全区）、空态去商城、失败重试；点击进真实详情；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/favorites/{back,heart,selected,unselected,package,alert,retry,trash}.svg`（及 PNG）。数据：`GET /api/app/v1/favorites`、`POST /favorites/remove`（Vite + `favorites-fixtures`，`preview=true`）；取消收藏≠删商品；批量按分项结果，部分失败保留；不可售不伪造价格。实现：`ProductFavoritesPage.vue` + `favorites-page.css`；路由 `pages/favorites/index`。本地 H5 四态+多宽度截图；证据：`apps/consumer-app/.visual-evidence/favorites/favorites-b10-01-final.png`。未部署；未提交。阻塞：正式收藏契约与鉴权。
 
+## 2026-12-11 B17 全站公共状态组件
+
+分支 `dev/c-app-api`。按 `ui资料包/B17-ALL-Cursor-V2`（含 B17-01…06）落地统一公共状态，**不按页重复造异常组件/路由**。实现：`AppGlobalState` / `AppUpdateDialog` / `AppGlobalHost`（挂 AppPageLayout）/ `utils/global-state.js` / `useApiGlobalState`；复用 `pages/unavailable?kind=`。分类基于真实 API 码；支付写保护；401 清凭据不重放写请求。更新弹窗仅 `normalizeTrustedUpdatePayload` 通过后展示（仓库尚无正式版本 API，不伪造更新成功）。H5 证据：`.visual-evidence/b17-global/`（`b17-report.json` ok）。全站核查：`docs/development/consumer-app/B1_B17_SITE_AUDIT.md`。未改 C 后端；真机与生产未测。
+
+## 2026-12-11 B9-05/08/09 真实接口对接
+
+分支 `dev/c-app-api`。对齐后端 Commit `d498e81965aa2c54ed27ae4854da7d2deb2d2690` / OpenAPI：`GET /orders/{id}/logistics`、`GET /orders/{id}/logistics/{shipment_id}/events`、`GET /after-sales-records`、`GET /orders/{id}/after-sales/{refund_id}/events`。后端 CI：Run [48694879790](https://github.com/2111854296/value-ecommerce/actions/runs/48694879790) 中 **consumer-api Job 149679344946 成功**（整体 Run 因 consumer-app 字体布局 Job 失败，与本批 API 无关）。Vite 去掉物流/售后列表/旧 progress fixture；`CONSUMER_API_ORIGIN` 代理真实后端。页面：`LogisticsPage` / `AfterSalesRecordsPage` / `AfterSalesProgressPage` 使用统一 Bearer 客户端；ID/金额保持字符串；状态原样展示；不解释签收/到账；401/404/422/503 分态；服务端分页+下拉刷新。本地隔离库 + PHP `127.0.0.1:18765` 真实 HTTP 联调通过；H5 证据：`b9-05-logistics-real.png`、`b9-08-after-sales-records-real.png`、`b9-09-after-sales-progress-real.png` 与 `logistics/b9-real-api-report.json`。**生产 017 迁移与 PHP API 发布未确认**，不得假定线上可用。未提交；真机人工视觉待完成。
+
 ## 2026-12-09 B9-09「售后进度详情」页面样式还原
 
-分支 `dev/c-app-api`。按 `ui资料包/B9-09-after-sales-progress-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `processing.png` / `completed.png` / `error.png` 为基准，新增售后进度详情二级页并接通 B9-08「查看进度」：红渐变导航、状态卡、售后信息（可复制真实单号）、商品快照、申请/核准/实际退款分立（未知显示待核验，不把受理当到账）、服务端时间轴、查询失败仅重试查询、底部返回售后记录（navigateBack 保留列表筛选与滚动）；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/after-sales-progress/{back,clock,check,alert,copy,package,chevron,retry}.svg`（及 PNG）。数据：`GET /api/app/v1/after-sales-records/{id}/progress`（Vite + `after-sales-progress-fixtures`，`preview=true`）；**不伪造进度/到账/ETA**。实现：`AfterSalesProgressPage.vue` + `after-sales-progress-page.css`；路由 `pages/after-sales-progress/index`；B9-08 `progress.available=true`。本地 H5 三态+多宽度截图；证据：`apps/consumer-app/.visual-evidence/after-sales-progress/after-sales-progress-b9-09-final.png`。未部署；未提交。阻塞：正式售后进度契约与鉴权。
+分支 `dev/c-app-api`。按 `ui资料包/B9-09-after-sales-progress-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `processing.png` / `completed.png` / `error.png` 为基准，新增售后进度详情二级页并接通 B9-08「查看进度」：红渐变导航、状态卡、售后信息（可复制真实单号）、商品快照、申请/核准/实际退款分立（未知显示待核验，不把受理当到账）、服务端时间轴、查询失败仅重试查询、底部返回售后记录（navigateBack 保留列表筛选与滚动）；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/after-sales-progress/{back,clock,check,alert,copy,package,chevron,retry}.svg`（及 PNG）。数据：已于 2026-12-11 改接真实 `GET /orders/{id}/after-sales/{refund_id}/events`（见上文）。实现：`AfterSalesProgressPage.vue` + `after-sales-progress-page.css`；路由 `pages/after-sales-progress/index`。样式期证据：`after-sales-progress-b9-09-final.png`。
 
 ## 2026-12-09 B9-08「售后记录」页面样式还原
 
-分支 `dev/c-app-api`。按 `ui资料包/B9-08-after-sales-records-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `list.png` / `empty.png` / `error.png` 为基准，新增售后记录二级页并接通「我的」→「退款/售后」入口：红渐变导航、接口下发筛选（全部/处理中/已结束）、售后单号/状态/商品快照/申请类型、申请/核准/到账金额分立展示、查看进度（B9-09 未接入明确提示）、空态与加载失败重试；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/after-sales-records/{back,empty,alert,package,check,clock,chevron,retry}.svg`（及 PNG）。数据：`GET /api/app/v1/after-sales-records`（Vite + `after-sales-records-fixtures`，`preview=true`）；**不自定状态归类与退款公式**；不可用态≠空列表。实现：`AfterSalesRecordsPage.vue` + `after-sales-records-page.css`；路由 `pages/after-sales-records/index`。本地 H5 三态+多宽度截图；证据：`apps/consumer-app/.visual-evidence/after-sales-records/after-sales-records-b9-08-final.png`。未部署；未提交。阻塞：正式售后记录契约与 B9-09 进度页。
+分支 `dev/c-app-api`。按 `ui资料包/B9-08-after-sales-records-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `list.png` / `empty.png` / `error.png` 为基准，新增售后记录二级页并接通「我的」→「退款/售后」入口：红渐变导航、接口下发筛选、售后单号/状态/申请类型、申请金额字符串展示、查看进度、空态与加载失败重试；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/after-sales-records/{back,empty,alert,package,check,clock,chevron,retry}.svg`（及 PNG）。数据：已于 2026-12-11 改接真实 `GET /after-sales-records`（见上文）。实现：`AfterSalesRecordsPage.vue` + `after-sales-records-page.css`；路由 `pages/after-sales-records/index`。样式期证据：`after-sales-records-b9-08-final.png`。
 
 ## 2026-12-09 B9-07「发表商品评价」页面样式还原
 
@@ -38,7 +146,7 @@
 
 ## 2026-12-09 B9-05「物流详情」页面样式还原
 
-分支 `dev/c-app-api`。按 `ui资料包/B9-05-logistics-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `transit.png` / `pending.png` / `error.png` 为基准，新增物流详情二级页并接通订单详情入口：红渐变导航、状态卡、运单卡（可复制真实运单号）、轨迹时间轴/空态/失败重试、底部返回订单详情；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/logistics/{back,truck,package,alert,copy,check,pin,refresh}.svg`（及 PNG）。数据：`GET /api/app/v1/orders/{id}/logistics`（Vite + `logistics-fixtures`，`preview=true`）；待发货空轨迹 `kind=pending` **不标配送异常**；查询失败与运输中分态；多包裹按 `packages[]`；不编造快递员/ETA。实现：`LogisticsPage.vue` + `logistics-page.css`；路由 `pages/logistics/index`；`OrderDetailPage` 物流行跳转本页。本地 H5 三态截图；证据：`apps/consumer-app/.visual-evidence/logistics/logistics-b9-05-final.png`。未部署；未提交。阻塞：正式承运物流查询契约与鉴权。
+分支 `dev/c-app-api`。按 `ui资料包/B9-05-logistics-V2` 的 CURSOR_TASK / UI_SPEC / ACCEPTANCE / API_NOTES / layout / reference.rpx.css，以 `transit.png` / `pending.png` / `error.png` 为基准，新增物流详情二级页并接通订单详情入口：红渐变导航、状态卡、运单卡（可复制真实运单号）、轨迹时间轴/空态/失败重试、底部返回订单详情；**无 TabBar**。尺寸 750rpx（`--or`）。正式素材：`apps/consumer-app/src/static/logistics/{back,truck,package,alert,copy,check,pin,refresh}.svg`（及 PNG）。数据：已于 2026-12-11 改接真实 `GET /orders/{id}/logistics` + `.../logistics/{shipment_id}/events`（见上文 B9 真实对接）。实现：`LogisticsPage.vue` + `logistics-page.css`；路由 `pages/logistics/index`；`OrderDetailPage` 物流行跳转本页。样式期证据：`logistics-b9-05-final.png`。
 
 ## 2026-12-09 B9-04「订单代金券选择」页面样式还原
 

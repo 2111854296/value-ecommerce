@@ -38,6 +38,18 @@
   display: none;
 }
 
+.search-page :deep(.app-nav) {
+  background: linear-gradient(180deg, #d90b0d 0%, #e61919 100%);
+}
+
+.search-page :deep(.app-nav__center) {
+  justify-content: stretch;
+}
+
+.search-page :deep(.app-nav__right) {
+  width: auto;
+}
+
 .search-header {
   flex-shrink: 0;
   color: #fff;
@@ -78,6 +90,7 @@
 
 .search-input {
   flex: 1;
+  width: 100%;
   min-width: 0;
   height: calc(var(--sr) * 84);
   border-radius: calc(var(--sr) * 42);

@@ -1,13 +1,15 @@
 <template>
-  <view class="result-page">
-    <view class="result-nav">
-      <HomeButton class="result-back-hit" aria-label="返回" @click="back">
-        <image class="result-back" :src="assetUrl('static/result/back.svg')" mode="aspectFit" />
-      </HomeButton>
-    </view>
+  <AppPageLayout class="result-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="支付结果"
+        manual-back
+        :back-icon="assetUrl('static/result/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view scroll-y class="result-scroll" :show-scrollbar="false">
-      <view class="result-body">
+    <view class="result-body">
         <view v-if="loading" class="result-state">正在核验支付结果…</view>
         <view v-else-if="error" class="result-state">
           <text>{{ error }}</text>
@@ -38,14 +40,15 @@
             <HomeButton class="result-button result-home" @click="goHome">返回首页</HomeButton>
           </view>
         </template>
-      </view>
-    </scroll-view>
-  </view>
+    </view>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

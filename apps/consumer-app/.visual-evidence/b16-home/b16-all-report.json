@@ -1,0 +1,71 @@
+{
+  "base": "http://localhost:5180",
+  "ok": true,
+  "checks": {
+    "foodBrand": {
+      "title": "汉堡简餐",
+      "footerDisabled": true,
+      "tabVisible": false
+    },
+    "foodBrandError": {
+      "title": "大牌点餐品牌详情",
+      "body": "大牌点餐品牌详情\n品牌详情加载失败\n请检查网络后重试\n重新加载",
+      "tabVisible": false
+    },
+    "localMerchant": {
+      "title": "餐饮美食商家",
+      "footerDisabled": true,
+      "noRating": false,
+      "tabVisible": false
+    },
+    "localService": {
+      "title": "餐饮美食服务",
+      "footerDisabled": true,
+      "tabVisible": false
+    },
+    "rewardRecords": {
+      "count": 4,
+      "pager": true,
+      "rewardFake": false,
+      "debug": {
+        "count": 4,
+        "total": 5,
+        "page": 1,
+        "showPager": false
+      },
+      "tabVisible": false
+    },
+    "rewardEmpty": {
+      "title": "激励视频观看记录",
+      "body": "激励视频观看记录\n全部\n待核验\n已核验\n未通过\n暂无观看记录\n有效观看并经核验后显示；观看不等于奖励到账\n静态设计示例 · 观看事件预览；观看不等于奖励到账",
+      "tabVisible": false
+    },
+    "scanTxn": {
+      "badge": "扫码渠道",
+      "successConfirmed": false,
+      "channelKind": "scan",
+      "repayEnabled": false,
+      "pending": true,
+      "tabVisible": false
+    },
+    "giftDetail": {
+      "title": "礼包内容待配置",
+      "footerDisabled": true,
+      "tabVisible": false
+    },
+    "giftRecords": {
+      "count": 4,
+      "pager": true,
+      "debug": {
+        "count": 4,
+        "total": 5,
+        "page": 1,
+        "showPager": true
+      },
+      "tabVisible": false
+    },
+    "entries": {
+      "recordsLink": true
+    }
+  }
+}

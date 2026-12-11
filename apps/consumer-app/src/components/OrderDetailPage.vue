@@ -1,15 +1,15 @@
 <template>
-  <view class="od-page">
-    <view class="od-nav">
-      <HomeButton class="od-nav-btn" aria-label="返回" @click="back">
-        <image class="od-nav-icon" :src="assetUrl('static/order-detail/back.svg')" mode="aspectFit" />
-      </HomeButton>
-      <text class="od-nav-title">订单详情</text>
-      <view class="od-nav-spacer" />
-    </view>
+  <AppPageLayout class="od-page" :show-tab-bar="false">
+    <template #nav>
+      <AppNavBar
+        title="订单详情"
+        manual-back
+        :back-icon="assetUrl('static/order-detail/back.svg')"
+        @back="back"
+      />
+    </template>
 
-    <scroll-view scroll-y class="od-scroll" :show-scrollbar="false">
-      <view class="od-scroll-inner">
+    <view class="od-scroll-inner">
         <view v-if="loading" class="od-state">正在读取订单详情…</view>
         <view v-else-if="error" class="od-state">
           <text>{{ error }}</text>
@@ -123,10 +123,10 @@
 
           <view v-if="previewNote" class="od-note">{{ previewNote }}</view>
         </template>
-      </view>
-    </scroll-view>
+    </view>
 
-    <view v-if="record && footerActions.length" class="od-footer">
+    <template v-if="record && footerActions.length" #footer>
+    <view class="od-footer">
       <HomeButton
         v-for="action in footerActions"
         :key="action.id"
@@ -138,12 +138,15 @@
         {{ action.label }}
       </HomeButton>
     </view>
-  </view>
+    </template>
+  </AppPageLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
+import AppNavBar from './AppNavBar.vue'
+import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'

@@ -1,0 +1,322 @@
+[
+  {
+    "viewport": "320",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasMerchantAssets": true,
+      "disabled": true,
+      "banner": {
+        "w": 320,
+        "h": 134
+      },
+      "art": {
+        "w": 145,
+        "h": 113
+      },
+      "imgs": [
+        {
+          "src": "/static/merchant-entry/back.svg?v=preview",
+          "nw": 150,
+          "dw": 19,
+          "dh": 19
+        },
+        {
+          "src": "/static/merchant-entry/storefront.svg?v=preview",
+          "nw": 189,
+          "dw": 145,
+          "dh": 113
+        },
+        {
+          "src": "/static/merchant-entry/store.svg?v=preview",
+          "nw": 150,
+          "dw": 32,
+          "dh": 32
+        },
+        {
+          "src": "/static/merchant-entry/document.svg?v=preview",
+          "nw": 150,
+          "dw": 20,
+          "dh": 20
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 11,
+          "dh": 11
+        },
+        {
+          "src": "/static/merchant-entry/shield.svg?v=preview",
+          "nw": 150,
+          "dw": 20,
+          "dh": 20
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 11,
+          "dh": 11
+        },
+        {
+          "src": "/static/merchant-entry/layers.svg?v=preview",
+          "nw": 150,
+          "dw": 20,
+          "dh": 20
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 11,
+          "dh": 11
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "商家入驻\n商家入驻申请\n入驻信息待确认\n申请材料待确认\n准入条件待确认\n审核流程待确认\n申请功能待接入"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\merchant-entry\\merchant-b7-01-320.png"
+  },
+  {
+    "viewport": "375",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasMerchantAssets": true,
+      "disabled": true,
+      "banner": {
+        "w": 375,
+        "h": 157
+      },
+      "art": {
+        "w": 170,
+        "h": 133
+      },
+      "imgs": [
+        {
+          "src": "/static/merchant-entry/back.svg?v=preview",
+          "nw": 150,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/merchant-entry/storefront.svg?v=preview",
+          "nw": 189,
+          "dw": 170,
+          "dh": 133
+        },
+        {
+          "src": "/static/merchant-entry/store.svg?v=preview",
+          "nw": 150,
+          "dw": 38,
+          "dh": 38
+        },
+        {
+          "src": "/static/merchant-entry/document.svg?v=preview",
+          "nw": 150,
+          "dw": 24,
+          "dh": 24
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 13,
+          "dh": 13
+        },
+        {
+          "src": "/static/merchant-entry/shield.svg?v=preview",
+          "nw": 150,
+          "dw": 24,
+          "dh": 24
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 13,
+          "dh": 13
+        },
+        {
+          "src": "/static/merchant-entry/layers.svg?v=preview",
+          "nw": 150,
+          "dw": 24,
+          "dh": 24
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 13,
+          "dh": 13
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "商家入驻\n商家入驻申请\n入驻信息待确认\n申请材料待确认\n准入条件待确认\n审核流程待确认\n申请功能待接入"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\merchant-entry\\merchant-b7-01-375.png"
+  },
+  {
+    "viewport": "390",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasMerchantAssets": true,
+      "disabled": true,
+      "banner": {
+        "w": 390,
+        "h": 163
+      },
+      "art": {
+        "w": 177,
+        "h": 138
+      },
+      "imgs": [
+        {
+          "src": "/static/merchant-entry/back.svg?v=preview",
+          "nw": 150,
+          "dw": 23,
+          "dh": 23
+        },
+        {
+          "src": "/static/merchant-entry/storefront.svg?v=preview",
+          "nw": 189,
+          "dw": 177,
+          "dh": 138
+        },
+        {
+          "src": "/static/merchant-entry/store.svg?v=preview",
+          "nw": 150,
+          "dw": 40,
+          "dh": 40
+        },
+        {
+          "src": "/static/merchant-entry/document.svg?v=preview",
+          "nw": 150,
+          "dw": 25,
+          "dh": 25
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        },
+        {
+          "src": "/static/merchant-entry/shield.svg?v=preview",
+          "nw": 150,
+          "dw": 25,
+          "dh": 25
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        },
+        {
+          "src": "/static/merchant-entry/layers.svg?v=preview",
+          "nw": 150,
+          "dw": 25,
+          "dh": 25
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "商家入驻\n商家入驻申请\n入驻信息待确认\n申请材料待确认\n准入条件待确认\n审核流程待确认\n申请功能待接入"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\merchant-entry\\merchant-b7-01-390.png"
+  },
+  {
+    "viewport": "414",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "pagePad": "0px",
+      "hasReference": false,
+      "hasMerchantAssets": true,
+      "disabled": true,
+      "banner": {
+        "w": 414,
+        "h": 173
+      },
+      "art": {
+        "w": 188,
+        "h": 146
+      },
+      "imgs": [
+        {
+          "src": "/static/merchant-entry/back.svg?v=preview",
+          "nw": 150,
+          "dw": 24,
+          "dh": 24
+        },
+        {
+          "src": "/static/merchant-entry/storefront.svg?v=preview",
+          "nw": 189,
+          "dw": 188,
+          "dh": 146
+        },
+        {
+          "src": "/static/merchant-entry/store.svg?v=preview",
+          "nw": 150,
+          "dw": 42,
+          "dh": 42
+        },
+        {
+          "src": "/static/merchant-entry/document.svg?v=preview",
+          "nw": 150,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        },
+        {
+          "src": "/static/merchant-entry/shield.svg?v=preview",
+          "nw": 150,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        },
+        {
+          "src": "/static/merchant-entry/layers.svg?v=preview",
+          "nw": 150,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/merchant-entry/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "商家入驻\n商家入驻申请\n入驻信息待确认\n申请材料待确认\n准入条件待确认\n审核流程待确认\n申请功能待接入"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\merchant-entry\\merchant-b7-01-414.png"
+  }
+]

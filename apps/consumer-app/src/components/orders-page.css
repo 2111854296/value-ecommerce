@@ -1,14 +1,29 @@
-.orders-page {
+.orders-sticky,
+.orders-list,
+.orders-nav-search {
   --or: calc(min(100vw, 600px) / 750);
-  min-height: 100vh;
-  background: #f5f5f5;
-  color: #222;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
 }
 
-.orders-page :where(button, .uni-button, uni-button) {
+.app-page.orders-page {
+  background: #f5f5f5;
+  color: #222;
+}
+
+.app-page.orders-page :deep(.app-nav) {
+  background: linear-gradient(180deg, #d9090d, #e91b18);
+}
+
+:global(.uni-tabbar),
+:global(.uni-tabbar-bottom) {
+  display: none !important;
+  height: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.orders-sticky :where(button, .uni-button, uni-button),
+.orders-list :where(button, .uni-button, uni-button),
+.orders-nav-search {
   margin: 0;
   padding: 0;
   border: 0;
@@ -20,47 +35,26 @@
   line-height: inherit;
 }
 
-.orders-page :where(button, .uni-button, uni-button)::after {
+.orders-sticky :where(button, .uni-button, uni-button)::after,
+.orders-list :where(button, .uni-button, uni-button)::after,
+.orders-nav-search::after {
   display: none;
 }
 
-.orders-nav {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  min-height: calc(var(--or) * 106);
-  padding:
-    calc(env(safe-area-inset-top, 0px) + var(--or) * 8)
-    calc(var(--or) * 32)
-    calc(var(--or) * 12);
-  background: linear-gradient(180deg, #d9090d, #e91b18);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-sizing: border-box;
-}
-
-.orders-nav-btn {
-  width: calc(var(--or) * 88);
-  height: calc(var(--or) * 88);
-  flex-shrink: 0;
+.orders-nav-search {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.orders-nav-icon {
+.orders-nav-search-icon {
   width: calc(var(--or) * 48);
   height: calc(var(--or) * 48);
-}
-
-.orders-nav-title {
-  flex: 1;
-  text-align: center;
-  font-size: calc(var(--or) * 40);
-  font-weight: 600;
-  line-height: 1.2;
+  display: block;
 }
 
 .orders-tabs {
@@ -73,6 +67,8 @@
 .orders-tab {
   flex: 1;
   position: relative;
+  min-height: 48px;
+  height: calc(var(--or) * 134);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -87,6 +83,7 @@
 }
 
 .orders-tab.active::after {
+  display: block;
   content: '';
   position: absolute;
   bottom: 0;
@@ -120,7 +117,8 @@
 
 .orders-search-go {
   flex-shrink: 0;
-  min-height: calc(var(--or) * 68);
+  min-height: 48px;
+  height: calc(var(--or) * 68);
   padding: 0 calc(var(--or) * 22);
   border-radius: calc(var(--or) * 34);
   background: #e60012;
@@ -131,17 +129,11 @@
   justify-content: center;
 }
 
-.orders-scroll {
-  flex: 1;
-  height: 0;
-  min-height: 0;
-}
-
 .orders-list {
   padding:
     calc(var(--or) * 22)
     calc(var(--or) * 22)
-    calc(var(--or) * 32 + env(safe-area-inset-bottom, 0px));
+    calc(var(--or) * 32);
   box-sizing: border-box;
 }
 
@@ -328,11 +320,4 @@
   color: #8b3c27;
   font-size: calc(var(--or) * 24);
   line-height: 1.45;
-}
-
-@media (min-width: 601px) {
-  .orders-page {
-    max-width: 600px;
-    margin: 0 auto;
-  }
 }
