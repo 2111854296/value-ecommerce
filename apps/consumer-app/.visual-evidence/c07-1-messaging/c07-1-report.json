@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "base": "http://localhost:5179",
+  "backend_commit": "cbdc889d95dcf75375c0212b85347471a0fb4679",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48733388773/job/149807848630",
+  "notes": [
+    "Local H5 evidence without production API / 029 claim.",
+    "Without CONSUMER_API_ORIGIN pages show auth/error — no fixture mock peers or send success."
+  ],
+  "checks": {
+    "messages": {
+      "body": "消息中心\n系统通知\n订单消息\n私信\n消息接口尚未开放\n消费者服务尚未部署该接口。\n重新加载",
+      "invented": false,
+      "tabVisible": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "unreadNotifications": "0",
+        "unreadPrivate": "0",
+        "unreadOnly": false,
+        "page": 1,
+        "hasMore": false
+      }
+    },
+    "notification": {
+      "body": "通知详情\n通知不存在或无权查看\n消费者服务尚未部署该接口。",
+      "invented": false,
+      "tabVisible": false,
+      "debug": {
+        "id": "n1",
+        "unread": null,
+        "markAttempted": false
+      }
+    },
+    "chats": {
+      "body": "私信\n全部会话\n未读会话\n私信接口尚未开放\n消费者服务尚未部署该接口。\n重新加载",
+      "invented": false,
+      "tabVisible": false,
+      "debug": {
+        "count": 0,
+        "display": 0,
+        "total": 0,
+        "unreadOnly": false,
+        "page": 1,
+        "hasMore": false
+      }
+    },
+    "chat": {
+      "body": "私信\n会话不存在或无权查看\n消费者服务尚未部署该接口。\n发送功能尚未开放\n发送",
+      "invented": false,
+      "tabVisible": false,
+      "debug": {
+        "sessionId": "c1",
+        "count": 0,
+        "hasMore": false,
+        "nextBefore": null,
+        "myPublicId": "",
+        "sendSupported": false
+      }
+    }
+  }
+}

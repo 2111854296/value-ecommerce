@@ -17,6 +17,10 @@
 - 下一批优先完成C07已读批处理及经确认的会话展示；并行核查C09/10及商品、店铺、购物车可交付契约，不重复优化已验收分页。
 
 
+## 2026-12-11 C07-1 消息与私信（前端对接）
+- 后端 Commit `cbdc889d`（及后续 bulk-read `6a3cb1c`/`adc8a61`）[Run 48733388773 / Job 149807848630](https://github.com/2111854296/value-ecommerce/actions/runs/48733388773/job/149807848630) 240项计数HTTP通过。
+- Cursor 前端已对接 B11-01～04：`/messages*`、`/chat/sessions*`；去掉 Vite 模拟；计数字符串、纯文本正文、发送保持 503 不可用；不编造头像/昵称/摘要。生产 029/API 未确认。
+
 ## 2026-12-11 C04 订单详情商品明细分页（前端对接）
 - 后端 Commit `0fcd78c9` [Run 48710026274 / Job 149730684930](https://github.com/2111854296/value-ecommerce/actions/runs/48710026274/job/149730684930) 211项计数HTTP通过。
 - Cursor 前端已对接：`orders.detail(id,{page,page_size})`、明细加载更多、金额只用 `total_amount` 字符串；去掉订单详情 Vite fixture。生产 PHP API 未确认。

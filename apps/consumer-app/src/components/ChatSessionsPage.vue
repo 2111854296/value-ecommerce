@@ -38,7 +38,7 @@
     </template>
 
     <view class="cs-body-inner">
-      <view v-if="bootLoading && !payload" class="cs-boot">正在加载私信会话…</view>
+      <view v-if="bootLoading && !items.length && !fatalError" class="cs-boot">正在加载私信会话…</view>
 
       <template v-else>
         <AppListState
@@ -62,38 +62,28 @@
 
           <template v-else>
             <view
-              v-for="item in items"
-              :key="item.session_id"
+              v-for="item in displayItems"
+              :key="item.public_id"
               class="cs-card"
               role="button"
               :aria-label="sessionAria(item)"
               @click="openSession(item)"
             >
-              <image
-                v-if="item.avatar_url"
-                class="cs-avatar"
-                :src="resolveMedia(item.avatar_url)"
-                mode="aspectFill"
-              />
-              <view v-else class="cs-avatar-fallback" aria-hidden="true">
-                <image
-                  class="cs-avatar-icon"
-                  :src="icon(item.avatar_fallback || (item.peer_type === 'store' ? 'store' : 'user'))"
-                  mode="aspectFit"
-                />
+              <view class="cs-avatar-fallback" aria-hidden="true">
+                <image class="cs-avatar-icon" :src="icon('user')" mode="aspectFit" />
               </view>
 
               <view class="cs-copy">
                 <view class="cs-row">
-                  <text class="cs-name">{{ item.peer_name || '会话' }}</text>
-                  <text class="cs-time">{{ item.time_label || '' }}</text>
+                  <text class="cs-name">私信会话</text>
+                  <text class="cs-time">{{ item.joined_at || item.created_at || '' }}</text>
                 </view>
                 <view class="cs-summary-row">
-                  <text class="cs-summary">{{ safeSummary(item) }}</text>
+                  <text class="cs-summary">{{ item.public_id }}</text>
                   <view
                     v-if="Number(item.unread_count) > 0"
                     class="cs-badge"
-                    :aria-label="item.unread_label || `未读 ${item.unread_count}`"
+                    :aria-label="`未读 ${item.unread_count}`"
                   >
                     {{ unreadText(item.unread_count) }}
                   </view>
@@ -110,14 +100,12 @@
               加载更多
             </HomeButton>
             <AppListState
-              v-else-if="items.length"
+              v-else-if="displayItems.length"
               kind="end"
-              :title="endLabel"
+              title="没有更多会话了"
             />
           </template>
         </template>
-
-        <text v-if="previewNote" class="cs-note">{{ previewNote }}</text>
       </template>
     </view>
   </AppPageLayout>
@@ -132,73 +120,41 @@ import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { classifyApiError } from '../utils/global-state.js'
 
-const forceUnavailable = ref(false)
-const forceQueryFailed = ref(false)
-const forceEmpty = ref(false)
-const forceUnauthorized = ref(false)
+/**
+ * B11-03 / C07-1：本人私信会话。
+ * 契约无对方昵称/头像/摘要；不编造。
+ */
+const PAGE_SIZE = 20
 const bootLoading = ref(false)
 const loadingMore = ref(false)
-const payload = ref(null)
+const fatalError = ref(null)
 const items = ref([])
 const page = ref(1)
+const totalCount = ref(0)
 const unreadOnly = ref(false)
 const savedScrollTop = ref(0)
+let requestSeq = 0
 
-const hasMore = computed(() => Boolean(payload.value?.has_more))
-const endLabel = computed(() => payload.value?.end_label || '— 已显示全部示例会话 —')
-
-const previewNote = computed(() => {
-  if (!payload.value?.preview) return ''
-  return payload.value.note || ''
-})
-
-const fatalError = computed(() => {
-  if (payload.value?.query_ok === false || payload.value?.error) {
-    const code = payload.value?.error?.code || ''
-    const isAuth = code === 'UNAUTHENTICATED' || /登录/.test(payload.value?.error?.title || '')
-    return {
-      title: payload.value?.error?.title || '会话加载失败',
-      description: payload.value?.error?.description || '请检查网络连接后重试',
-      retryable: payload.value?.error?.retryable !== false,
-      login: isAuth,
-      icon: isAuth ? 'user' : 'alert',
-    }
-  }
-  return null
+const hasMore = computed(() => page.value * PAGE_SIZE < totalCount.value)
+const displayItems = computed(() => {
+  if (!unreadOnly.value) return items.value
+  return items.value.filter((row) => Number(row.unread_count) > 0)
 })
 
 const emptyState = computed(() => {
-  if (fatalError.value) return null
-  if (items.value.length) return null
-  if (payload.value?.empty) return payload.value.empty
-  if (payload.value?.total === 0) {
-    return {
-      title: unreadOnly.value ? '暂无未读会话' : '暂无私信',
-      description: unreadOnly.value ? '当前没有未读会话' : '新的会话将在这里显示',
-    }
+  if (fatalError.value || bootLoading.value) return null
+  if (displayItems.value.length) return null
+  return {
+    title: unreadOnly.value ? '暂无未读会话' : '暂无私信',
+    description: unreadOnly.value ? '当前没有未读会话' : '新的会话将在这里显示',
   }
-  return null
 })
 
 function icon(name) {
   const key = String(name || 'back').replace(/[^a-z0-9_-]/gi, '') || 'back'
   return assetUrl(`static/chat-sessions/${key}.svg`)
-}
-
-function resolveMedia(url) {
-  const value = String(url || '').trim()
-  if (!value) return ''
-  if (/^https?:\/\//i.test(value) || value.startsWith('/') || value.startsWith('data:')) return value
-  return assetUrl(value)
-}
-
-function safeSummary(item) {
-  if (!item) return ''
-  if (item.last_message_type === 'image') {
-    return item.last_message_summary || '[图片]'
-  }
-  return String(item.last_message_summary || '').replace(/<\/?[^>]+>/g, '')
 }
 
 function unreadText(count) {
@@ -208,86 +164,106 @@ function unreadText(count) {
 }
 
 function sessionAria(item) {
-  const name = item?.peer_name || '会话'
   const unread = Number(item?.unread_count) || 0
-  const unreadPart = unread > 0 ? `，未读 ${unread}` : ''
-  return `${name}${unreadPart}`
+  return unread > 0 ? `私信会话，未读 ${unread}` : '私信会话'
+}
+
+function mapApiError(err) {
+  const status = Number(err?.status) || 0
+  const code = String(err?.code || '').toUpperCase()
+  if (status === 401 || code === 'UNAUTHENTICATED') {
+    return {
+      title: '请先登录',
+      description: '登录后可查看本人私信会话。',
+      retryable: false,
+      login: true,
+      icon: 'user',
+    }
+  }
+  if (status === 422) {
+    return { title: '请求参数不正确', description: err?.message || '请调整后重试', retryable: true }
+  }
+  if (status === 404) {
+    return {
+      title: '私信接口尚未开放',
+      description: err?.message || '生产环境可能尚未发布；隔离联调需 CONSUMER_API_ORIGIN 与 029',
+      retryable: true,
+    }
+  }
+  const mapped = classifyApiError(err)
+  if (mapped) {
+    return {
+      title: mapped.title,
+      description: mapped.description,
+      retryable: mapped.primaryAction === 'retry' || mapped.kind === 'session',
+      login: mapped.kind === 'session',
+      icon: mapped.kind === 'session' ? 'user' : 'alert',
+    }
+  }
+  return {
+    title: '会话加载失败',
+    description: err?.message || '请检查网络连接后重试',
+    retryable: true,
+  }
+}
+
+function normalizeItem(row) {
+  const id = row?.public_id == null ? '' : String(row.public_id)
+  if (!id) return null
+  return {
+    public_id: id,
+    created_at: row?.created_at == null ? '' : String(row.created_at),
+    joined_at: row?.joined_at == null ? '' : String(row.joined_at),
+    unread_count: row?.unread_count == null ? '0' : String(row.unread_count),
+  }
 }
 
 function syncDebug() {
   if (typeof window === 'undefined') return
   window.__chatSessionsDebug = {
     count: items.value.length,
-    total: payload.value?.total,
-    unreadSessions: payload.value?.unread_session_total,
-    unreadMessages: payload.value?.unread_message_total,
+    display: displayItems.value.length,
+    total: totalCount.value,
     unreadOnly: unreadOnly.value,
-    queryOk: payload.value?.query_ok,
-    markReadOnList: payload.value?.mark_read_on_list === true,
-    hasMore: payload.value?.has_more,
-    scrollTop: savedScrollTop.value,
+    page: page.value,
+    hasMore: hasMore.value,
   }
 }
 
 async function fetchPage(nextPage, { append = false } = {}) {
+  const seq = ++requestSeq
   if (append) loadingMore.value = true
   else bootLoading.value = true
+  if (!append) fatalError.value = null
+
   try {
     const data = await consumerApi.chatSessions.list({
       page: nextPage,
-      page_size: 20,
-      unread_only: unreadOnly.value ? 1 : undefined,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-      query_failed: forceQueryFailed.value ? 1 : undefined,
-      empty: forceEmpty.value ? 1 : undefined,
-      unauthorized: forceUnauthorized.value ? 1 : undefined,
-      reset: nextPage === 1 ? 1 : undefined,
+      page_size: PAGE_SIZE,
     })
-    if (!data || typeof data !== 'object') throw new Error('会话响应格式无法识别。')
+    if (seq !== requestSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('会话响应格式无法识别。')
 
-    if (data.mark_read_on_list === true) {
-      console.warn('[chat-sessions] mark_read_on_list ignored; list fetch must not mark read')
-    }
-
-    payload.value = data
-    const list = Array.isArray(data.items) ? data.items : []
-    if (append) {
-      const seen = new Set(items.value.map((row) => row.session_id))
-      items.value = items.value.concat(list.filter((row) => row?.session_id && !seen.has(row.session_id)))
-    } else {
-      items.value = list
-    }
+    const list = data.items.map(normalizeItem).filter(Boolean)
+    items.value = append ? items.value.concat(list) : list
     page.value = Number(data.page) || nextPage
+    totalCount.value = Number.isFinite(Number(data.total)) ? Number(data.total) : items.value.length
     syncDebug()
   } catch (err) {
+    if (seq !== requestSeq) return
     if (!append) {
       items.value = []
-      const status = Number(err?.status) || 0
-      const code = err?.code || ''
-      const unauth = status === 401 || code === 'UNAUTHENTICATED'
-      payload.value = {
-        query_ok: false,
-        mark_read_on_list: false,
-        error: {
-          title: unauth ? '请先登录' : (status === 404 ? '私信服务尚未接入' : '会话加载失败'),
-          description: unauth
-            ? '登录后可查看本人私信会话。'
-            : (status === 404
-              ? '会话列表接口未开放，暂不可查询私信。'
-              : (err?.message || '请检查网络连接后重试')),
-          retryable: !unauth,
-          code: unauth ? 'UNAUTHENTICATED' : (status === 404 ? 'UNAVAILABLE' : 'QUERY_FAILED'),
-        },
-        preview: true,
-        note: '静态设计示例 · 非真实私信',
-      }
+      totalCount.value = 0
+      fatalError.value = mapApiError(err)
     } else {
-      toast(err?.message || '加载更多失败')
+      toast(mapApiError(err).description)
     }
   } finally {
-    bootLoading.value = false
-    loadingMore.value = false
-    syncDebug()
+    if (seq === requestSeq) {
+      bootLoading.value = false
+      loadingMore.value = false
+      syncDebug()
+    }
   }
 }
 
@@ -301,23 +277,17 @@ function loadMore() {
   fetchPage(page.value + 1, { append: true })
 }
 
-function setFilter(nextUnreadOnly) {
-  if (unreadOnly.value === nextUnreadOnly) return
-  unreadOnly.value = nextUnreadOnly
+function setFilter(onlyUnread) {
+  unreadOnly.value = Boolean(onlyUnread)
   savedScrollTop.value = 0
-  reload()
+  syncDebug()
 }
 
 function openSession(item) {
-  if (!item?.session_id) return
-  const chat = item.chat || {}
-  if (!chat.available || !chat.path) {
-    toast(chat.message || '私信聊天详情尚未接入（B11-04）')
-    return
-  }
+  if (!item?.public_id) return
   uni.navigateTo({
-    url: chat.path,
-    fail: () => toast(chat.message || '私信聊天详情尚未接通'),
+    url: `/pages/message-chat/index?id=${encodeURIComponent(item.public_id)}`,
+    fail: () => toast('私信聊天页尚未接通'),
   })
 }
 
@@ -335,17 +305,13 @@ function toast(title) {
 onLoad((query) => {
   try {
     if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
-  } catch { /* 二级页无五栏 */ }
-  forceUnavailable.value = query?.demo === 'unavailable' || query?.unavailable === '1'
-  forceQueryFailed.value = query?.demo === 'error' || query?.query_failed === '1'
-  forceEmpty.value = query?.demo === 'empty' || query?.empty === '1'
-  forceUnauthorized.value = query?.demo === 'unauthorized' || query?.unauthorized === '1'
-  unreadOnly.value = query?.demo === 'unread' || query?.unread === '1'
+  } catch { /* */ }
+  unreadOnly.value = query?.unread === '1' || query?.demo === 'unread'
   reload()
 })
 
 onShow(() => {
-  syncDebug()
+  if (!bootLoading.value) reload()
 })
 </script>
 

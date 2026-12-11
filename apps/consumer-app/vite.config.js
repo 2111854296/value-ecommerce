@@ -50,25 +50,6 @@ import {
   resetBrowsingHistoryFixtureState,
 } from './src/api/browsing-history-fixtures.js'
 import {
-  buildMessageCenterList,
-  markAllMessagesRead,
-  resetMessageCenterFixtureState,
-} from './src/api/message-center-fixtures.js'
-import {
-  buildNotificationDetail,
-  markNotificationRead,
-  resetNotificationDetailFixtureState,
-} from './src/api/notification-detail-fixtures.js'
-import {
-  buildChatSessionsList,
-  resetChatSessionsFixtureState,
-} from './src/api/chat-sessions-fixtures.js'
-import {
-  buildChatMessages,
-  resetChatDetailFixtureState,
-  sendChatMessage,
-} from './src/api/chat-detail-fixtures.js'
-import {
   buildContributionEntries,
   buildContributionOverview,
   buildContributionRules,
@@ -406,186 +387,21 @@ function consumerCatalogFixturePlugin() {
             return
           }
 
-          if (pathOnly.startsWith('/api/app/v1/chat-sessions')) {
-            if (method === 'GET' && pathOnly === '/api/app/v1/chat-sessions') {
-              try {
-                const url = new URL(raw, 'http://localhost')
-                if (url.searchParams.get('reset') === '1') {
-                  resetChatSessionsFixtureState()
-                  resetChatDetailFixtureState()
-                }
-                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
-                const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
-                const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
-                const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
-                const unreadOnly = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unread_only') || '').toLowerCase())
-                sendJson(res, 200, {
-                  data: buildChatSessionsList({
-                    page: Number(url.searchParams.get('page') || 1),
-                    pageSize: Number(url.searchParams.get('page_size') || 20),
-                    unreadOnly,
-                    unavailable,
-                    queryFailed,
-                    empty,
-                    unauthorized,
-                  }),
-                })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-
-            const messagesMatch = pathOnly.match(/^\/api\/app\/v1\/chat-sessions\/([^/]+)\/messages$/)
-            if (messagesMatch) {
-              const sessionId = decodeURIComponent(messagesMatch[1] || '')
-              try {
-                if (method === 'GET') {
-                  const url = new URL(raw, 'http://localhost')
-                  if (url.searchParams.get('reset') === '1') {
-                    resetChatDetailFixtureState()
-                  }
-                  const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
-                  const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
-                  const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
-                  const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
-                  const foreign = ['1', 'true', 'yes'].includes(String(url.searchParams.get('foreign') || '').toLowerCase())
-                  const failedDemo = ['1', 'true', 'yes'].includes(String(url.searchParams.get('failed_demo') || '').toLowerCase())
-                  sendJson(res, 200, {
-                    data: buildChatMessages(sessionId, {
-                      before: url.searchParams.get('before') || '',
-                      pageSize: Number(url.searchParams.get('page_size') || 10),
-                      empty,
-                      queryFailed,
-                      unauthorized,
-                      unavailable,
-                      foreign,
-                      failedDemo,
-                    }),
-                  })
-                  return
-                }
-
-                if (method === 'POST') {
-                  const body = await readJsonBody(req)
-                  const forceFail = ['1', 'true', 'yes'].includes(String(body?.force_fail || '').toLowerCase())
-                  const data = sendChatMessage(sessionId, {
-                    content: body?.content,
-                    clientMsgId: body?.client_msg_id,
-                    forceFail,
-                    unauthorized: ['1', 'true', 'yes'].includes(String(body?.unauthorized || '').toLowerCase()),
-                    unavailable: ['1', 'true', 'yes'].includes(String(body?.unavailable || '').toLowerCase()),
-                    foreign: ['1', 'true', 'yes'].includes(String(body?.foreign || '').toLowerCase()),
-                  })
-                  sendJson(res, 200, { data })
-                  return
-                }
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                if (error?.payload) {
-                  sendJson(res, status, {
-                    code: error?.code || 'SEND_FAILED',
-                    message: error?.message || 'SEND_FAILED',
-                    data: error.payload,
-                  })
-                  return
-                }
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-
-            sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
+          // C07-1：消息/私信走真实后端（旧 /chat-sessions、fixture mark-read 废弃）
+          if (
+            pathOnly === '/api/app/v1/messages'
+            || pathOnly === '/api/app/v1/messages/unread-count'
+            || pathOnly === '/api/app/v1/messages/read-all'
+            || /^\/api\/app\/v1\/messages\/[^/]+(?:\/read)?$/.test(pathOnly)
+            || pathOnly === '/api/app/v1/chat/sessions'
+            || /^\/api\/app\/v1\/chat\/sessions\/[^/]+\/messages(?:\/[^/]+\/read)?$/.test(pathOnly)
+            || /^\/api\/app\/v1\/chat\/sessions\/[^/]+\/read-all$/.test(pathOnly)
+          ) {
+            next()
             return
           }
 
-          if (pathOnly.startsWith('/api/app/v1/messages')) {
-            if (method === 'GET' && pathOnly === '/api/app/v1/messages') {
-              try {
-                const url = new URL(raw, 'http://localhost')
-                if (url.searchParams.get('reset') === '1') {
-                  resetMessageCenterFixtureState()
-                  resetNotificationDetailFixtureState()
-                }
-                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
-                const empty = ['1', 'true', 'yes'].includes(String(url.searchParams.get('empty') || '').toLowerCase())
-                const unreadOnly = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unread_only') || '').toLowerCase())
-                sendJson(res, 200, {
-                  data: buildMessageCenterList({
-                    page: Number(url.searchParams.get('page') || 1),
-                    pageSize: Number(url.searchParams.get('page_size') || 20),
-                    unreadOnly,
-                    type: url.searchParams.get('type') || '',
-                    unavailable,
-                    empty,
-                  }),
-                })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-            const detailMatch = pathOnly.match(/^\/api\/app\/v1\/messages\/([^/]+)$/)
-            if (method === 'GET' && detailMatch) {
-              try {
-                const url = new URL(raw, 'http://localhost')
-                const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
-                const unauthorized = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unauthorized') || '').toLowerCase())
-                const notFound = ['1', 'true', 'yes'].includes(String(url.searchParams.get('not_found') || '').toLowerCase())
-                sendJson(res, 200, {
-                  data: buildNotificationDetail({
-                    id: decodeURIComponent(detailMatch[1]),
-                    unavailable,
-                    unauthorized,
-                    notFound,
-                  }),
-                })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-            if (method === 'POST' && pathOnly === '/api/app/v1/messages/mark-read') {
-              try {
-                const body = await readJsonBody(req)
-                sendJson(res, 200, { data: markNotificationRead(body) })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
-            if (method === 'POST' && pathOnly === '/api/app/v1/messages/mark-all-read') {
-              try {
-                const body = await readJsonBody(req)
-                sendJson(res, 200, { data: markAllMessagesRead(body) })
-              } catch (error) {
-                const status = Number(error?.status) || 500
-                sendJson(res, status, {
-                  code: error?.code || 'SERVER_ERROR',
-                  message: error?.message || 'SERVER_ERROR',
-                })
-              }
-              return
-            }
+          if (pathOnly.startsWith('/api/app/v1/chat-sessions') || pathOnly.startsWith('/api/app/v1/messages')) {
             sendJson(res, 404, { code: 'NOT_FOUND', message: 'NOT_FOUND' })
             return
           }
@@ -1527,6 +1343,14 @@ export default defineConfig({
             changeOrigin: true,
           },
           '/api/app/v1/addresses': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/messages': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/chat': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },

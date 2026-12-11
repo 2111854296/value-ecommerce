@@ -226,21 +226,30 @@ export const consumerApi = {
     list: (params = {}) => consumerRequest(`/browsing-history${queryString(params)}`),
     remove: (data) => consumerRequest('/browsing-history/remove', { method: 'POST', data }),
   },
+  /** C07-1：本人通知 / 未读计数 / 已读（OpenAPI；生产 029 未确认） */
   messages: {
     list: (params = {}) => consumerRequest(`/messages${queryString(params)}`),
-    detail: (id, params = {}) => consumerRequest(
-      `/messages/${encodeURIComponent(id)}${queryString(params)}`,
-    ),
-    markRead: (data = {}) => consumerRequest('/messages/mark-read', { method: 'POST', data }),
-    markAllRead: (data = {}) => consumerRequest('/messages/mark-all-read', { method: 'POST', data }),
+    detail: (id) => consumerRequest(`/messages/${encodeURIComponent(id)}`),
+    unreadCount: () => consumerRequest('/messages/unread-count'),
+    markRead: (id) => consumerRequest(`/messages/${encodeURIComponent(id)}/read`, { method: 'PATCH' }),
+    markAllRead: () => consumerRequest('/messages/read-all', { method: 'PATCH' }),
   },
+  /** C07-1：私信会话 / 历史游标 / 单条已读；发送固定 503 CAPABILITY_DISABLED */
   chatSessions: {
-    list: (params = {}) => consumerRequest(`/chat-sessions${queryString(params)}`),
+    list: (params = {}) => consumerRequest(`/chat/sessions${queryString(params)}`),
     messages: (sessionId, params = {}) => consumerRequest(
-      `/chat-sessions/${encodeURIComponent(sessionId)}/messages${queryString(params)}`,
+      `/chat/sessions/${encodeURIComponent(sessionId)}/messages${queryString(params)}`,
+    ),
+    markMessageRead: (sessionId, messageId) => consumerRequest(
+      `/chat/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/read`,
+      { method: 'PATCH' },
+    ),
+    markAllRead: (sessionId) => consumerRequest(
+      `/chat/sessions/${encodeURIComponent(sessionId)}/read-all`,
+      { method: 'PATCH' },
     ),
     sendMessage: (sessionId, data = {}) => consumerRequest(
-      `/chat-sessions/${encodeURIComponent(sessionId)}/messages`,
+      `/chat/sessions/${encodeURIComponent(sessionId)}/messages`,
       { method: 'POST', data },
     ),
   },

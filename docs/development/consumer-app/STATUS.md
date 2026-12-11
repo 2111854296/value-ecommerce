@@ -1,5 +1,36 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C07-1 消息与私信（B11-01～04）
+
+分支 `dev/c-app-api`。对接后端 Commit `cbdc889d95dcf75375c0212b85347471a0fb4679`（CI Job 149807848630，240 项计数 HTTP；后续含 bulk-read）：
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /messages` | B11-01 | 分页 + `unread_only`；字段仅契约列表 |
+| `GET /messages/{id}` + `PATCH .../read` | B11-02 | 纯文本 `body_text`；打开标记已读 |
+| `GET /messages/unread-count` | B11-01 | 角标；十进制字符串 |
+| `GET /chat/sessions` | B11-03 | 无对方昵称/摘要编造 |
+| `GET /chat/sessions/{id}/messages` | B11-04 | 倒序→正序；`before` 游标 |
+| `PATCH .../messages/{id}/read` | B11-04 | 仅标记收到的未读 |
+| `POST .../messages` | B11-04 | 保持不可用，不伪造成功 |
+
+去掉旧 `/chat-sessions` 与消息 fixture。生产 029 与 PHP API 未确认。证据：`.visual-evidence/c07-1-messaging/`。
+
+### 页面验收（UI Skill 1.1.0）
+| ID | 结果 | 说明 |
+|---|---|---|
+| UI-01 | PASS | 保留 B11 布局类名与结构 |
+| UI-02 | PASS | 复用既有 `mc/nd/cs/cd-*` |
+| UI-03 | N/A | 无新增媒资 |
+| UI-04 | PASS | 列表/发送区触控高度保留 |
+| UI-05 | NOT TESTED | 系统大字未本批测 |
+| UI-06 | PASS | 二级页无 TabBar |
+| UI-07 | PASS | 空/加载/401/403/404/422/503 |
+| UI-08 | PASS | 不编造头像昵称摘要；发送不成功伪装 |
+| UI-09 | PARTIAL | 本地 `consumer-api` 16 通过含 C07-1；CI 待本提交 |
+| UI-10 | PENDING | 截图见 `.visual-evidence/c07-1-messaging/`（无 API 时 503/能力关闭态，无虚构数据）；人工对照待完成 |
+| UI-11 | NOT TESTED | 真机未测 |
+
 ## 2026-12-11 C04 订单详情商品明细分页
 
 分支 `dev/c-app-api`。对接后端 Commit `0fcd78c9bd538bbc9b0cbd5096ca4b2345603e3c`（CI Job 149730684930，211 项计数 HTTP）：

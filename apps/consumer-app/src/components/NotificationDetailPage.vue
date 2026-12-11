@@ -14,7 +14,7 @@
     </template>
 
     <view class="nd-body-inner">
-      <view v-if="bootLoading && !payload" class="nd-boot">正在加载通知…</view>
+      <view v-if="bootLoading && !notice" class="nd-boot">正在加载通知…</view>
 
       <template v-else>
         <AppListState
@@ -31,40 +31,26 @@
           <view class="nd-card">
             <view class="nd-meta">
               <view class="nd-icon-wrap">
-                <image
-                  class="nd-icon"
-                  :src="icon(notice.icon || iconByType(notice.type))"
-                  mode="aspectFit"
-                />
+                <image class="nd-icon" :src="icon('bell')" mode="aspectFit" />
               </view>
               <view class="nd-meta-copy">
-                <text class="nd-type">{{ notice.type_label || typeLabel(notice.type) }}</text>
-                <text class="nd-time">{{ notice.time_label || notice.published_at || '' }}</text>
+                <text class="nd-type">通知</text>
+                <text class="nd-time">{{ notice.published_at || notice.received_at || '' }}</text>
               </view>
             </view>
 
             <text class="nd-title">{{ notice.title || '通知' }}</text>
-            <!-- 纯文本渲染：禁止 v-html / 脚本 / 未校验外链 -->
+            <!-- 纯文本渲染：禁止 v-html -->
             <text class="nd-body-text">{{ safeBody }}</text>
-            <text v-if="notice.signature" class="nd-signature">{{ notice.signature }}</text>
-
-            <HomeButton
-              v-if="orderAction"
-              class="nd-order-action"
-              @click="openOrder"
-            >
-              <text>{{ orderAction.label || '查看订单详情' }}</text>
-              <image class="nd-order-next" :src="icon('next')" mode="aspectFit" />
-            </HomeButton>
           </view>
 
-          <view v-if="infoHint" class="nd-info">
+          <view class="nd-info">
             <image class="nd-info-icon" :src="icon('info')" mode="aspectFit" />
-            <text class="nd-info-text">{{ infoHint }}</text>
+            <text class="nd-info-text">
+              {{ notice.read_at ? `已读于 ${notice.read_at}` : '未读 · 打开本页将标记已读' }}
+            </text>
           </view>
         </template>
-
-        <text v-if="previewNote" class="nd-note">{{ previewNote }}</text>
       </template>
     </view>
   </AppPageLayout>
@@ -76,50 +62,25 @@ import { onLoad } from '@dcloudio/uni-app'
 import AppPageLayout from './AppPageLayout.vue'
 import AppNavBar from './AppNavBar.vue'
 import AppListState from './AppListState.vue'
-import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
+import { classifyApiError } from '../utils/global-state.js'
 
+/**
+ * B11-02 / C07-1：通知详情 + PATCH 已读。
+ * 仅展示契约字段；不编造订单跳转。
+ */
 const messageId = ref('')
-const forceUnavailable = ref(false)
-const forceUnauthorized = ref(false)
-const forceNotFound = ref(false)
 const bootLoading = ref(false)
 const marking = ref(false)
-const payload = ref(null)
+const fatalError = ref(null)
+const notice = ref(null)
 const markAttempted = ref(false)
 
-const notice = computed(() => payload.value?.notice || null)
-
-const fatalError = computed(() => {
-  if (payload.value?.query_ok === false || payload.value?.error) {
-    return {
-      title: payload.value?.error?.title || '通知加载失败',
-      description: payload.value?.error?.description || '请检查网络连接后重试',
-      retryable: payload.value?.error?.retryable !== false,
-    }
-  }
-  return null
-})
-
-const previewNote = computed(() => {
-  if (!payload.value?.preview) return ''
-  return payload.value.note || ''
-})
-
-const infoHint = computed(() => notice.value?.info_hint || '')
-
 const safeBody = computed(() => {
-  // 仅展示纯文本正文；剥离可能混入的标签字符，不解析 HTML
-  const raw = String(notice.value?.body || '')
+  const raw = String(notice.value?.body_text || '')
   return raw.replace(/<\/?[^>]+>/g, '')
-})
-
-const orderAction = computed(() => {
-  const order = notice.value?.order
-  if (!order || !order.available || !order.authorized || !order.path) return null
-  return order
 })
 
 function icon(name) {
@@ -127,54 +88,64 @@ function icon(name) {
   return assetUrl(`static/notification-detail/${key}.svg`)
 }
 
-function iconByType(type) {
-  return type === 'order' ? 'order' : 'bell'
+function mapApiError(err) {
+  if (err?.status === 404) {
+    return {
+      title: '通知不存在或无权查看',
+      description: err?.message || '请返回消息中心后重试',
+      retryable: false,
+    }
+  }
+  if (err?.status === 422) {
+    return { title: '请求参数不正确', description: err?.message || '请重试', retryable: true }
+  }
+  const mapped = classifyApiError(err)
+  if (mapped) {
+    return {
+      title: mapped.title,
+      description: mapped.description,
+      retryable: mapped.primaryAction === 'retry' || mapped.kind === 'session',
+    }
+  }
+  return {
+    title: '通知加载失败',
+    description: err?.message || '请检查网络连接后重试',
+    retryable: true,
+  }
 }
 
-function typeLabel(type) {
-  return type === 'order' ? '订单消息' : '系统通知'
+function normalizeNotice(data) {
+  if (!data || typeof data !== 'object') return null
+  const id = data.public_id == null ? '' : String(data.public_id)
+  if (!id) return null
+  return {
+    public_id: id,
+    title: data.title == null ? '' : String(data.title),
+    body_text: data.body_text == null ? '' : String(data.body_text),
+    published_at: data.published_at == null ? '' : String(data.published_at),
+    received_at: data.received_at == null ? '' : String(data.received_at),
+    read_at: data.read_at == null || data.read_at === '' ? null : String(data.read_at),
+  }
 }
 
 function syncDebug() {
   if (typeof window === 'undefined') return
   window.__notificationDetailDebug = {
     id: messageId.value,
-    queryOk: payload.value?.query_ok,
-    type: notice.value?.type,
-    hasOrder: Boolean(orderAction.value),
-    unread: notice.value?.unread,
+    unread: notice.value ? !notice.value.read_at : null,
     markAttempted: markAttempted.value,
   }
 }
 
 async function maybeMarkRead() {
-  // 仅在详情查询成功且契约明确要求时标记；失败/重试不写已读
-  if (markAttempted.value || marking.value) return
-  if (!notice.value?.message_id) return
-  if (payload.value?.query_ok !== true) return
-  if (!notice.value.mark_read_on_view || !notice.value.mark_read_supported) return
-  if (notice.value.unread === false) return
-
+  if (markAttempted.value || marking.value || !notice.value?.public_id) return
+  if (notice.value.read_at) return
   markAttempted.value = true
   marking.value = true
   try {
-    const result = await consumerApi.messages.markRead({
-      message_id: notice.value.message_id,
-    })
-    if (result?.confirmed || result?.read) {
-      if (payload.value?.notice) {
-        payload.value = {
-          ...payload.value,
-          notice: {
-            ...payload.value.notice,
-            unread: false,
-          },
-        }
-      }
-    } else {
-      // 标记未确认：保留未读，不伪造成功
-      toast(result?.message || '已读状态未能确认')
-    }
+    const data = await consumerApi.messages.markRead(notice.value.public_id)
+    const updated = normalizeNotice(data)
+    if (updated) notice.value = updated
   } catch (err) {
     toast(err?.message || '已读标记失败，未读状态已保留')
   } finally {
@@ -184,34 +155,26 @@ async function maybeMarkRead() {
 }
 
 async function loadDetail() {
+  if (!messageId.value) {
+    notice.value = null
+    fatalError.value = {
+      title: '缺少通知编号',
+      description: '请从消息中心进入详情。',
+      retryable: false,
+    }
+    return
+  }
   bootLoading.value = true
+  fatalError.value = null
   try {
-    const data = await consumerApi.messages.detail(messageId.value || 'missing', {
-      unavailable: forceUnavailable.value ? 1 : undefined,
-      unauthorized: forceUnauthorized.value ? 1 : undefined,
-      not_found: forceNotFound.value ? 1 : undefined,
-    })
-    if (!data || typeof data !== 'object') throw new Error('通知响应格式无法识别。')
-    payload.value = data
+    const data = await consumerApi.messages.detail(messageId.value)
+    notice.value = normalizeNotice(data)
+    if (!notice.value) throw new Error('通知响应格式无法识别。')
     syncDebug()
-    if (data.query_ok === true && data.notice) {
-      await maybeMarkRead()
-    }
+    await maybeMarkRead()
   } catch (err) {
-    // 查询失败：不触发已读
-    payload.value = {
-      query_ok: false,
-      notice: null,
-      error: {
-        title: '通知加载失败',
-        description: err?.status === 404
-          ? '通知接口尚未开放或不存在。'
-          : (err?.message || '请检查网络连接后重试'),
-        retryable: true,
-      },
-      preview: true,
-      note: '静态设计示例 · 非真实通知',
-    }
+    notice.value = null
+    fatalError.value = mapApiError(err)
     syncDebug()
   } finally {
     bootLoading.value = false
@@ -223,24 +186,7 @@ function reload() {
   return loadDetail()
 }
 
-function openOrder() {
-  const order = orderAction.value
-  if (!order) {
-    toast('关联订单不可用')
-    return
-  }
-  if (!order.authorized) {
-    toast('无权查看该订单')
-    return
-  }
-  uni.navigateTo({
-    url: order.path,
-    fail: () => toast('订单详情页尚未接通'),
-  })
-}
-
 function back() {
-  // navigateBack 保留消息中心筛选与滚动
   uni.navigateBack({
     fail: () => uni.navigateTo({
       url: '/pages/messages/index',
@@ -256,13 +202,8 @@ function toast(title) {
 onLoad((query) => {
   try {
     if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
-  } catch { /* 二级页无五栏 */ }
+  } catch { /* */ }
   messageId.value = String(query?.id || query?.message_id || '').trim()
-  forceUnavailable.value = query?.demo === 'error' || query?.unavailable === '1'
-  forceUnauthorized.value = query?.demo === 'forbidden' || query?.unauthorized === '1'
-  forceNotFound.value = query?.demo === 'missing' || query?.not_found === '1'
-  if (query?.demo === 'order') messageId.value = messageId.value || 'msg-002'
-  if (query?.demo === 'notice') messageId.value = messageId.value || 'msg-001'
   loadDetail()
 })
 </script>

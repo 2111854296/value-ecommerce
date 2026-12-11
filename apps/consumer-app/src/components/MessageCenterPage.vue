@@ -31,7 +31,7 @@
             v-for="cat in categories"
             :key="cat.key"
             class="mc-category"
-            :class="{ 'is-active': activeType === cat.key && cat.action === 'filter' }"
+            :class="{ 'is-active': activeTab === cat.key }"
             @click="onCategory(cat)"
           >
             <view class="mc-category-icon-wrap">
@@ -45,7 +45,7 @@
     </template>
 
     <view class="mc-body-inner">
-      <view v-if="bootLoading && !payload" class="mc-boot">正在加载消息…</view>
+      <view v-if="bootLoading && !items.length && !fatalError" class="mc-boot">正在加载消息…</view>
 
       <template v-else>
         <AppListState
@@ -59,10 +59,10 @@
         />
 
         <template v-else>
-          <view v-if="!emptyState || unreadOnly || activeType" class="mc-section">
+          <view class="mc-section">
             <text class="mc-section-title">{{ sectionLabel }}</text>
             <HomeButton class="mc-section-action" @click="toggleUnreadFilter">
-              {{ unreadFilterLabel }}
+              {{ unreadOnly ? '查看全部' : '仅看未读' }}
             </HomeButton>
           </view>
 
@@ -77,30 +77,26 @@
           <template v-else>
             <view
               v-for="item in items"
-              :key="item.message_id"
+              :key="item.public_id"
               class="mc-card"
               @click="openMessage(item)"
             >
               <view class="mc-card-icon-wrap">
-                <image
-                  class="mc-card-icon"
-                  :src="icon(item.icon || iconByType(item.type))"
-                  mode="aspectFit"
-                />
+                <image class="mc-card-icon" :src="icon('bell')" mode="aspectFit" />
               </view>
 
               <view class="mc-card-copy">
                 <view class="mc-card-meta">
-                  <text class="mc-card-type">{{ item.type_label || typeLabel(item.type) }}</text>
-                  <text class="mc-card-time">{{ item.time_label || '' }}</text>
+                  <text class="mc-card-type">通知</text>
+                  <text class="mc-card-time">{{ item.published_at || item.received_at || '' }}</text>
                 </view>
                 <text class="mc-card-title">{{ item.title || '消息' }}</text>
                 <view class="mc-card-body">
-                  <view v-if="item.unread" class="mc-unread">
+                  <view v-if="!item.read_at" class="mc-unread">
                     <view class="mc-unread-dot" />
-                    <text class="mc-unread-text">{{ item.unread_label || '未读' }}</text>
+                    <text class="mc-unread-text">未读</text>
                   </view>
-                  <text class="mc-card-summary">{{ item.summary || '' }}</text>
+                  <text class="mc-card-summary">{{ item.received_at || '' }}</text>
                 </view>
               </view>
 
@@ -118,12 +114,10 @@
             <AppListState
               v-else-if="items.length"
               kind="end"
-              :title="endLabel"
+              title="没有更多通知了"
             />
           </template>
         </template>
-
-        <text v-if="previewNote" class="mc-note">{{ previewNote }}</text>
       </template>
     </view>
   </AppPageLayout>
@@ -138,80 +132,67 @@ import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { classifyApiError } from '../utils/global-state.js'
 
-const forceUnavailable = ref(false)
-const forceEmpty = ref(false)
+/**
+ * B11-01 / C07-1：本人通知收件箱。
+ * 契约无分类/摘要/跳转字段；不编造订单类型或业务摘要。
+ */
+const PAGE_SIZE = 20
 const bootLoading = ref(false)
 const loadingMore = ref(false)
 const marking = ref(false)
-const payload = ref(null)
+const fatalError = ref(null)
 const items = ref([])
 const page = ref(1)
+const totalCount = ref(0)
 const unreadOnly = ref(false)
-const activeType = ref('')
+const activeTab = ref('notice')
+const unreadNotifications = ref('0')
+const unreadPrivate = ref('0')
 const savedScrollTop = ref(0)
+let requestSeq = 0
 
-const categories = computed(() => (
-  Array.isArray(payload.value?.categories) && payload.value.categories.length
-    ? payload.value.categories
-    : [
-        { key: 'system', label: '系统通知', icon: 'bell', has_unread: false, action: 'filter' },
-        { key: 'order', label: '订单消息', icon: 'order', has_unread: false, action: 'filter' },
-        {
-          key: 'chat',
-          label: '私信',
-          icon: 'chat',
-          has_unread: false,
-          action: 'navigate',
-          navigate: {
-            available: true,
-            path: '/pages/message-chats/index',
-            message: '',
-          },
-        },
-      ]
-))
-
-const hasMore = computed(() => Boolean(payload.value?.has_more))
-const sectionLabel = computed(() => payload.value?.section_label || (unreadOnly.value ? '未读消息' : '全部消息'))
-const unreadFilterLabel = computed(() => payload.value?.unread_filter_label || (unreadOnly.value ? '查看全部' : '仅看未读'))
-const endLabel = computed(() => payload.value?.end_label || '— 已显示全部示例消息 —')
-const markAllSupported = computed(() => Boolean(payload.value?.mark_all_read_supported))
-const showMarkAll = computed(() => markAllSupported.value || Boolean(payload.value))
+const hasMore = computed(() => page.value * PAGE_SIZE < totalCount.value)
+const sectionLabel = computed(() => (unreadOnly.value ? '未读通知' : '全部通知'))
+const showMarkAll = computed(() => !fatalError.value)
 const canMarkAll = computed(() => (
-  markAllSupported.value
-  && payload.value?.query_ok !== false
-  && !marking.value
-  && Number(payload.value?.unread_total || 0) > 0
+  !marking.value
+  && !bootLoading.value
+  && Number(unreadNotifications.value) > 0
 ))
 
-const previewNote = computed(() => {
-  if (!payload.value?.preview) return ''
-  return payload.value.note || ''
-})
-
-const fatalError = computed(() => {
-  if (payload.value?.query_ok === false || payload.value?.error) {
-    return {
-      title: payload.value?.error?.title || '消息加载失败',
-      description: payload.value?.error?.description || '请检查网络连接后重试',
-      retryable: payload.value?.error?.retryable !== false,
-    }
-  }
-  return null
-})
+const categories = computed(() => ([
+  {
+    key: 'notice',
+    label: '系统通知',
+    icon: 'bell',
+    has_unread: Number(unreadNotifications.value) > 0,
+    action: 'filter',
+  },
+  {
+    key: 'order',
+    label: '订单消息',
+    icon: 'order',
+    has_unread: false,
+    action: 'hint',
+  },
+  {
+    key: 'chat',
+    label: '私信',
+    icon: 'chat',
+    has_unread: Number(unreadPrivate.value) > 0,
+    action: 'navigate',
+    path: '/pages/message-chats/index',
+  },
+]))
 
 const emptyState = computed(() => {
-  if (fatalError.value) return null
-  if (items.value.length) return null
-  if (payload.value?.empty) return payload.value.empty
-  if (payload.value?.total === 0) {
-    return {
-      title: unreadOnly.value ? '暂无未读消息' : '暂无消息',
-      description: unreadOnly.value ? '当前没有未读消息' : '新的通知将在这里显示',
-    }
+  if (fatalError.value || items.value.length || bootLoading.value) return null
+  return {
+    title: unreadOnly.value ? '暂无未读通知' : '暂无通知',
+    description: unreadOnly.value ? '当前没有未读通知' : '新的通知将在这里显示',
   }
-  return null
 })
 
 function icon(name) {
@@ -219,81 +200,103 @@ function icon(name) {
   return assetUrl(`static/message-center/${key}.svg`)
 }
 
-function iconByType(type) {
-  if (type === 'order') return 'order'
-  if (type === 'chat') return 'chat'
-  return 'bell'
+function mapApiError(err) {
+  if (err?.status === 422) {
+    return { title: '请求参数不正确', description: err?.message || '请调整后重试', retryable: true }
+  }
+  if (err?.status === 404) {
+    return {
+      title: '消息接口尚未开放',
+      description: err?.message || '生产环境可能尚未发布；隔离联调需 CONSUMER_API_ORIGIN 与 029',
+      retryable: true,
+    }
+  }
+  const mapped = classifyApiError(err)
+  if (mapped) {
+    return {
+      title: mapped.title,
+      description: mapped.description,
+      retryable: mapped.primaryAction === 'retry' || mapped.kind === 'session',
+    }
+  }
+  return {
+    title: '消息加载失败',
+    description: err?.message || '请检查网络连接后重试',
+    retryable: true,
+  }
 }
 
-function typeLabel(type) {
-  if (type === 'order') return '订单消息'
-  if (type === 'chat') return '私信'
-  return '系统通知'
+function normalizeItem(row) {
+  const id = row?.public_id == null ? '' : String(row.public_id)
+  if (!id) return null
+  return {
+    public_id: id,
+    title: row?.title == null ? '' : String(row.title),
+    published_at: row?.published_at == null ? '' : String(row.published_at),
+    received_at: row?.received_at == null ? '' : String(row.received_at),
+    read_at: row?.read_at == null || row.read_at === '' ? null : String(row.read_at),
+  }
 }
 
 function syncDebug() {
   if (typeof window === 'undefined') return
   window.__messageCenterDebug = {
     count: items.value.length,
-    total: payload.value?.total,
-    unreadTotal: payload.value?.unread_total,
+    total: totalCount.value,
+    unreadNotifications: unreadNotifications.value,
+    unreadPrivate: unreadPrivate.value,
     unreadOnly: unreadOnly.value,
-    activeType: activeType.value,
-    queryOk: payload.value?.query_ok,
-    markAllSupported: markAllSupported.value,
-    hasMore: payload.value?.has_more,
-    scrollTop: savedScrollTop.value,
+    page: page.value,
+    hasMore: hasMore.value,
+  }
+}
+
+async function loadUnreadBadges() {
+  try {
+    const data = await consumerApi.messages.unreadCount()
+    unreadNotifications.value = data?.notifications == null ? '0' : String(data.notifications)
+    unreadPrivate.value = data?.private_messages == null ? '0' : String(data.private_messages)
+  } catch {
+    /* 角标失败不阻断列表 */
   }
 }
 
 async function fetchPage(nextPage, { append = false } = {}) {
+  const seq = ++requestSeq
   if (append) loadingMore.value = true
   else bootLoading.value = true
+  if (!append) fatalError.value = null
+
   try {
+    if (!append) await loadUnreadBadges()
     const data = await consumerApi.messages.list({
       page: nextPage,
-      page_size: 20,
-      unread_only: unreadOnly.value ? 1 : undefined,
-      type: activeType.value || undefined,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-      empty: forceEmpty.value ? 1 : undefined,
-      reset: nextPage === 1 ? 1 : undefined,
+      page_size: PAGE_SIZE,
+      unread_only: unreadOnly.value ? '1' : '0',
     })
-    if (!data || typeof data !== 'object') throw new Error('消息响应格式无法识别。')
-    payload.value = data
-    const list = Array.isArray(data.items) ? data.items : []
-    if (append) {
-      const seen = new Set(items.value.map((row) => row.message_id))
-      items.value = items.value.concat(list.filter((row) => row?.message_id && !seen.has(row.message_id)))
-    } else {
-      items.value = list
-    }
+    if (seq !== requestSeq) return
+    if (!data || !Array.isArray(data.items)) throw new Error('消息响应格式无法识别。')
+
+    const list = data.items.map(normalizeItem).filter(Boolean)
+    items.value = append ? items.value.concat(list) : list
     page.value = Number(data.page) || nextPage
+    totalCount.value = Number.isFinite(Number(data.total)) ? Number(data.total) : items.value.length
     syncDebug()
   } catch (err) {
+    if (seq !== requestSeq) return
     if (!append) {
       items.value = []
-      payload.value = {
-        query_ok: false,
-        mark_all_read_supported: false,
-        categories: payload.value?.categories || categories.value,
-        error: {
-          title: '消息加载失败',
-          description: err?.status === 404
-            ? '消息接口尚未开放。'
-            : (err?.message || '请检查网络连接后重试'),
-          retryable: true,
-        },
-        preview: true,
-        note: '静态设计示例 · 非真实消息',
-      }
+      totalCount.value = 0
+      fatalError.value = mapApiError(err)
     } else {
-      toast(err?.message || '加载更多失败')
+      toast(mapApiError(err).description)
     }
   } finally {
-    bootLoading.value = false
-    loadingMore.value = false
-    syncDebug()
+    if (seq === requestSeq) {
+      bootLoading.value = false
+      loadingMore.value = false
+      syncDebug()
+    }
   }
 }
 
@@ -315,84 +318,44 @@ function toggleUnreadFilter() {
 
 function onCategory(cat) {
   if (!cat) return
-  if (cat.action === 'navigate' || cat.key === 'chat') {
-    const nav = cat.navigate || {}
-    if (!nav.available || !nav.path) {
-      toast(nav.message || '私信会话列表尚未接入（B11-03）')
-      return
-    }
+  if (cat.action === 'navigate') {
     uni.navigateTo({
-      url: nav.path,
-      fail: () => toast(nav.message || '私信会话列表尚未接通'),
+      url: cat.path || '/pages/message-chats/index',
+      fail: () => toast('私信会话列表尚未接通'),
     })
     return
   }
-  activeType.value = activeType.value === cat.key ? '' : cat.key
+  if (cat.action === 'hint') {
+    toast('订单消息分类字段尚未交付，当前展示全部通知')
+    activeTab.value = 'notice'
+    return
+  }
+  activeTab.value = cat.key
   savedScrollTop.value = 0
   reload()
 }
 
 function openMessage(item) {
-  if (!item) return
-  if (item.type === 'system' || item.type === 'order') {
-    const detail = item.detail || {}
-    if (detail.available && detail.path) {
-      uni.navigateTo({
-        url: detail.path,
-        fail: () => toast(detail.message || '通知详情尚未接通'),
-      })
-      return
-    }
-    if (item.type === 'order' && item.order_id) {
-      uni.navigateTo({
-        url: `/pages/order/index?id=${encodeURIComponent(item.order_id)}`,
-        fail: () => toast('订单详情页尚未接通'),
-      })
-      return
-    }
-    toast(detail.message || '通知详情尚未接入（B11-02）')
-    return
-  }
-  if (item.type === 'chat') {
-    const detail = item.detail || {}
-    if (detail.available && detail.path) {
-      uni.navigateTo({
-        url: detail.path,
-        fail: () => toast(detail.message || '私信会话列表尚未接通'),
-      })
-      return
-    }
-    uni.navigateTo({
-      url: '/pages/message-chats/index',
-      fail: () => toast(detail.message || '私信会话列表尚未接通'),
-    })
-    return
-  }
-  toast('该消息类型暂不可用')
+  if (!item?.public_id) return
+  uni.navigateTo({
+    url: `/pages/notification/index?id=${encodeURIComponent(item.public_id)}`,
+    fail: () => toast('通知详情尚未接通'),
+  })
 }
 
 async function markAllRead() {
   if (!canMarkAll.value) {
-    if (!markAllSupported.value) toast('全部已读接口未开放')
-    return
-  }
-  if (payload.value?.query_ok === false) {
-    toast('消息未加载成功，无法标记已读')
+    toast('暂无可标记的未读通知')
     return
   }
   marking.value = true
   try {
-    const result = await consumerApi.messages.markAllRead({
-      scope: activeType.value || 'all',
-    })
-    if (!result?.confirmed && !result?.accepted) {
-      toast(result?.message || '全部已读未完成')
-      return
-    }
-    toast(result?.message || '已全部标为已读')
+    const result = await consumerApi.messages.markAllRead()
+    const updated = result?.updated == null ? '0' : String(result.updated)
+    toast(Number(updated) > 0 ? `已标记 ${updated} 条` : '没有新的未读')
     await reload()
   } catch (err) {
-    toast(err?.message || '全部已读失败，未读状态已保留')
+    toast(mapApiError(err).description || '全部已读失败，未读状态已保留')
   } finally {
     marking.value = false
     syncDebug()
@@ -406,15 +369,14 @@ function toast(title) {
 onLoad((query) => {
   try {
     if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
-  } catch { /* 二级页无五栏 */ }
-  forceUnavailable.value = query?.demo === 'error' || query?.unavailable === '1'
-  forceEmpty.value = query?.demo === 'empty' || query?.empty === '1'
-  unreadOnly.value = query?.demo === 'unread' || query?.unread === '1'
-  if (query?.type) activeType.value = String(query.type)
+  } catch { /* */ }
+  unreadOnly.value = query?.unread === '1' || query?.demo === 'unread'
   reload()
 })
 
-onShow(syncDebug)
+onShow(() => {
+  if (!bootLoading.value) reload()
+})
 </script>
 
 <style scoped src="./message-center-page.css"></style>

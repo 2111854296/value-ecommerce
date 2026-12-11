@@ -107,6 +107,92 @@ test('C04 order detail client paginates item snapshots without recalculating tot
   assert.equal(detail.record.items[0].unit_price, '10.00')
 })
 
+test('C07-1 messaging client uses notification and chat paths with string counts', async () => {
+  storedToken = TOKEN
+  setResponse(200, {
+    data: {
+      items: [{
+        public_id: 'n1',
+        title: '通知',
+        published_at: '2026-12-11 00:00:00',
+        received_at: '2026-12-11 00:01:00',
+        read_at: null,
+      }],
+      total: '1',
+      page: 1,
+      page_size: 20,
+    },
+  })
+  const inbox = await consumerApi.messages.list({ page: 1, page_size: 20, unread_only: '1' })
+  assert.equal(lastRequest.url, '/api/app/v1/messages?page=1&page_size=20&unread_only=1')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+  assert.equal(inbox.total, '1')
+  assert.equal(inbox.items[0].read_at, null)
+
+  setResponse(200, { data: { notifications: '2', private_messages: '3' } })
+  const unread = await consumerApi.messages.unreadCount()
+  assert.equal(lastRequest.url, '/api/app/v1/messages/unread-count')
+  assert.equal(unread.notifications, '2')
+  assert.equal(unread.private_messages, '3')
+
+  setResponse(200, {
+    data: {
+      public_id: 'n1',
+      title: '通知',
+      published_at: '2026-12-11 00:00:00',
+      received_at: '2026-12-11 00:01:00',
+      read_at: '2026-12-11 00:02:00',
+      body_text: '正文',
+    },
+  })
+  const notice = await consumerApi.messages.detail('n1')
+  assert.equal(lastRequest.url, '/api/app/v1/messages/n1')
+  assert.equal(notice.body_text, '正文')
+
+  setResponse(200, { data: { ...notice, read_at: '2026-12-11 00:02:00' } })
+  await consumerApi.messages.markRead('n1')
+  assert.equal(lastRequest.url, '/api/app/v1/messages/n1/read')
+  assert.equal(lastRequest.method, 'PATCH')
+
+  setResponse(200, {
+    data: {
+      items: [{
+        public_id: 'c1',
+        created_at: '2026-12-11 00:00:00',
+        joined_at: '2026-12-11 00:00:00',
+        unread_count: '1',
+      }],
+      total: '1',
+      page: 1,
+      page_size: 20,
+    },
+  })
+  const sessions = await consumerApi.chatSessions.list({ page: 1, page_size: 20 })
+  assert.equal(lastRequest.url, '/api/app/v1/chat/sessions?page=1&page_size=20')
+  assert.equal(sessions.items[0].unread_count, '1')
+
+  setResponse(200, {
+    data: {
+      items: [{
+        public_id: 'm1',
+        sender_public_id: 'u2',
+        body_text: '你好',
+        created_at: '2026-12-11 00:03:00',
+        read_at: null,
+      }],
+      next_before: 'm0',
+    },
+  })
+  const history = await consumerApi.chatSessions.messages('c1', { page_size: 20, before: 'm9' })
+  assert.equal(lastRequest.url, '/api/app/v1/chat/sessions/c1/messages?page_size=20&before=m9')
+  assert.equal(history.next_before, 'm0')
+
+  setResponse(200, { data: { public_id: 'm1', read_at: '2026-12-11 00:04:00' } })
+  await consumerApi.chatSessions.markMessageRead('c1', 'm1')
+  assert.equal(lastRequest.url, '/api/app/v1/chat/sessions/c1/messages/m1/read')
+  assert.equal(lastRequest.method, 'PATCH')
+})
+
 test('missing production API route is reported as unavailable, not as a browser error', async () => {
   const previousUni = globalThis.uni
   const previousFetch = globalThis.fetch
