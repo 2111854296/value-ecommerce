@@ -743,3 +743,7 @@ AD-CATALOG-V2-01 实际验收：Commit 4e95b7b7e5db03a1d0c08b4297e81174bd05033f�
 
 ### A-MSG-05A-FIX1（待CI，2026-12-11）
 59d2f12 / Foundation 48755359405：7成功、2失败、1跳过。backend-api-v2 149881288918、backend-api 149881288939 均真实HTTP page=0预期422实际503；PHP语法通过，V2 A-MSG-03锁竞争与全量恢复仍通过（160/1520/314）。检查路由发现 AdminNotificationRead 未按现有模式 require_once，补显式类加载；不放宽权限、参数校验、测试断言或生产能力。下一轮完整CI验证后才能进入05B，未部署。
+
+
+## 2026-12-11 A-CATALOG-01A（Issue #1，优先解除C线阻塞，待CI）
+A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 48756066306 9成功1跳过；backend-api 149883706905 19项、backend-api-v2 149883706992 27项通知HTTP通过。按用户新优先级暂缓05B及非紧急后台UI。新增ConsumerCatalogRead内部只读候选，复用016正式商品/商家/门店/分类/SKU/库存字段，严格正向审核、上架、可售SKU、有效门店及未预留库存过滤，排除未知/草稿/未启用/归档/预售，金额精确字符串、真实分页、字面搜索、SKU门店组合，不暴露成本/私有图片键。此为保守候选谓词：approved、visibility=1、sale_status=1须业务确认，未开启生产或对外路由、未自动审核或上架、未假定币种/成交价/配送资格。新增隔离MySQL专项；CI待验。下一批01B受控HTTP/图片及OpenAPI，成功后向C交付受测SHA，紧接分类店铺、购物车、订单结算、正式券实例；不改B/C，不部署，不把本批候选称为Issue #1完成。

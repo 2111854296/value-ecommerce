@@ -351,3 +351,8 @@ SELECT 992003,id FROM app_notifications WHERE public_id='admin-notice-literal';
 SQL
 fi
 python3 ../tests/admin_notification_http.py
+
+# A-CATALOG-01A isolated real MySQL candidate; no production switch.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  php ../tests/consumer_catalog_read.php
+fi
