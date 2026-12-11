@@ -87,10 +87,15 @@ export const consumerApi = {
     ),
   },
   merchantApplications: {
+    /** 本地 UI 预览进度（Vite fixture）；正式本人申请见 merchantOnboarding.me */
     progress: (id, params = {}) => consumerRequest(
       `/merchant-applications/${encodeURIComponent(id)}/progress${queryString(params)}`,
       { auth: false },
     ),
+  },
+  /** C20-1：本人已提交商家入驻申请只读列表（非 draft；不授予商家角色） */
+  merchantOnboarding: {
+    me: (params = {}) => consumerRequest(`/merchant-onboarding/me${queryString(params)}`),
   },
   food: {
     stores: (params = {}) => consumerRequest(`/food/stores${queryString(params)}`, { auth: false }),
@@ -281,10 +286,14 @@ export const consumerApi = {
     }),
   },
   contribution: {
+    /** 本地 UI 总览拼装（Vite fixture）；正式契约为 account + entries */
     overview: (params = {}) => consumerRequest(`/contribution/overview${queryString(params)}`, { auth: false }),
-    account: () => consumerRequest('/contribution/account', { auth: false }),
-    entries: (params = {}) => consumerRequest(`/contribution/entries${queryString(params)}`, { auth: false }),
-    rules: () => consumerRequest('/contribution/rules', { auth: false }),
+    /** C09-1：本人贡献值账户（balance_units/revision 十进制字符串；缺账户 404） */
+    account: () => consumerRequest('/contribution/account'),
+    /** C09-1：本人账本条目；仅 page/page_size/sort/date_*，禁止多余 query */
+    entries: (params = {}) => consumerRequest(`/contribution/entries${queryString(params)}`),
+    /** C09-1：规则默认 503 CAPABILITY_DISABLED，未确认前不开放 */
+    rules: () => consumerRequest('/contribution/rules'),
   },
   vouchers: {
     list: (params = {}) => consumerRequest(`/vouchers${queryString(params)}`, { auth: false }),

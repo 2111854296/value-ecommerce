@@ -89,8 +89,9 @@ import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { buildMerchantProgressFromOnboarding } from '../utils/merchant-onboarding-map.js'
 
-const appId = ref('app-001')
+const appId = ref('')
 const bootLoading = ref(true)
 const payload = ref(null)
 const forceQueryFailed = ref(false)
@@ -98,7 +99,7 @@ const forceUnavailable = ref(false)
 const demoMode = ref('')
 
 const item = computed(() => payload.value?.item || null)
-const previewNote = computed(() => (payload.value?.preview ? (payload.value.note || '') : ''))
+const previewNote = computed(() => (payload.value?.preview ? (payload.value.note || '') : (payload.value?.note || '')))
 const fatalError = computed(() => {
   if (payload.value?.query_ok === true && item.value) return null
   const err = payload.value?.error
@@ -114,22 +115,96 @@ function icon(name) {
   return assetUrl(`static/merchant-progress/${String(name || 'back').replace(/[^a-z0-9_-]/gi, '') || 'back'}.svg`)
 }
 
+async function loadFromOnboardingMe() {
+  const data = await consumerApi.merchantOnboarding.me({
+    page: 1,
+    page_size: 20,
+    sort: 'newest',
+  })
+  const items = Array.isArray(data?.items) ? data.items : []
+  if (!items.length) {
+    return {
+      query_ok: false,
+      preview: false,
+      error: {
+        title: '暂无已提交的入驻申请',
+        description: '仅展示本人已提交、非 draft 的申请记录；申请提交仍待正式接口。',
+        retryable: false,
+      },
+    }
+  }
+  const wanted = appId.value
+  const raw = wanted
+    ? (items.find((row) => String(row?.id) === wanted) || null)
+    : items[0]
+  if (!raw) {
+    return {
+      query_ok: false,
+      preview: false,
+      error: {
+        title: '未找到对应申请',
+        description: '请从入驻说明重新进入，或查看本人最新申请。',
+        retryable: true,
+      },
+    }
+  }
+  if (!appId.value) appId.value = String(raw.id)
+  return buildMerchantProgressFromOnboarding(raw)
+}
+
+async function loadFixtureProgress() {
+  const id = appId.value || demoMode.value || 'app-001'
+  return consumerApi.merchantApplications.progress(id, {
+    query_failed: forceQueryFailed.value ? 1 : undefined,
+    unavailable: forceUnavailable.value ? 1 : undefined,
+    demo: demoMode.value || undefined,
+  })
+}
+
 async function reload() {
   bootLoading.value = true
   try {
-    const data = await consumerApi.merchantApplications.progress(appId.value, {
-      query_failed: forceQueryFailed.value ? 1 : undefined,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-      demo: demoMode.value || undefined,
-    })
-    payload.value = data
+    if (forceQueryFailed.value || forceUnavailable.value || demoMode.value) {
+      payload.value = await loadFixtureProgress()
+    } else {
+      try {
+        payload.value = await loadFromOnboardingMe()
+      } catch (primaryErr) {
+        if (primaryErr?.status === 401) {
+          payload.value = {
+            query_ok: false,
+            preview: true,
+            error: {
+              title: '请先登录',
+              description: '登录后可查看本人已提交的入驻申请进度。',
+              retryable: false,
+            },
+          }
+        } else {
+          // 本地无后端时回退 B14 fixture，保证客户可浏览页面
+          try {
+            payload.value = await loadFixtureProgress()
+          } catch {
+            payload.value = {
+              query_ok: false,
+              preview: true,
+              error: {
+                title: '入驻进度加载失败',
+                description: primaryErr?.message || '请检查网络后重试',
+                retryable: true,
+              },
+            }
+          }
+        }
+      }
+    }
     if (typeof window !== 'undefined') {
       window.__merchantProgressDebug = {
         id: appId.value,
-        queryOk: data?.query_ok,
-        status: data?.item?.status,
-        identityRedacted: data?.item?.identity_redacted === true,
-        timeline: Array.isArray(data?.item?.timeline) ? data.item.timeline.length : 0,
+        queryOk: payload.value?.query_ok,
+        status: payload.value?.item?.status,
+        identityRedacted: payload.value?.item?.identity_redacted === true,
+        timeline: Array.isArray(payload.value?.item?.timeline) ? payload.value.item.timeline.length : 0,
       }
     }
   } catch (err) {
@@ -167,7 +242,7 @@ function toast(title) {
 
 onLoad((query) => {
   try { if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false }) } catch { /* */ }
-  appId.value = String(query?.id || 'app-001').trim() || 'app-001'
+  appId.value = String(query?.id || '').trim()
   forceQueryFailed.value = query?.demo === 'error' || query?.query_failed === '1'
   forceUnavailable.value = query?.demo === 'unavailable' || query?.unavailable === '1'
   if (query?.demo === 'partial' || query?.demo === 'processing') demoMode.value = query.demo

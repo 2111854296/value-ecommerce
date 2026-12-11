@@ -130,7 +130,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import AppPageLayout from './AppPageLayout.vue'
 import AppNavBar from './AppNavBar.vue'
 import AppListState from './AppListState.vue'
@@ -161,6 +161,13 @@ const busyId = ref('')
 const savedScrollTop = ref(0)
 
 const pageSize = 20
+
+onLoad((query) => {
+  const status = String(query?.status || '').trim()
+  if (status && DEFAULT_TABS.some((tab) => tab.id === status)) {
+    activeTab.value = status
+  }
+})
 
 onShow(() => {
   try {

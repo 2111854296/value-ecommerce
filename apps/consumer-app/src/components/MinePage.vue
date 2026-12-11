@@ -115,23 +115,19 @@ const profileNickname = ref('')
 const profilePublicId = ref('')
 
 const orderEntries = [
-  { label: '待付款', icon: 'order-pay' },
-  { label: '待发货', icon: 'order-ship' },
-  { label: '待收货', icon: 'order-receive' },
-  { label: '待评价', icon: 'order-review' },
+  { label: '待付款', icon: 'order-pay', status: 'pending_payment' },
+  { label: '待发货', icon: 'order-ship', status: 'pending_shipment' },
+  { label: '待收货', icon: 'order-receive', status: 'pending_receipt' },
+  { label: '待评价', icon: 'order-review', status: 'pending_review' },
   { label: '退款/售后', icon: 'order-after', path: '/pages/after-sales-records/index', afterSales: true },
 ]
 
 const menu = [
-  { label: '我的收藏', icon: 'heart', path: '/pages/favorites/index', needAuth: true },
-  { label: '浏览记录', icon: 'history', path: '/pages/browsing-history/index', needAuth: true },
-  {
-    label: '收货地址',
-    icon: 'location',
-    path: '/pages/addresses/index',
-    needAuth: true,
-  },
-  { label: '交易记录', icon: 'order-pay', path: '/pages/transaction-records/index', needAuth: true },
+  { label: '我的收藏', icon: 'heart', path: '/pages/favorites/index' },
+  { label: '浏览记录', icon: 'history', path: '/pages/browsing-history/index' },
+  { label: '收货地址', icon: 'location', path: '/pages/addresses/index' },
+  { label: '交易记录', icon: 'order-pay', path: '/pages/transaction-records/index' },
+  { label: '商家入驻', icon: 'store', path: '/pages/merchant-join/index' },
   { label: '客服中心', icon: 'headset', path: '/pages/support/index' },
   { label: '帮助与反馈', icon: 'help', path: '/pages/faq/index' },
 ]
@@ -164,31 +160,20 @@ function goProfileOrAccount() {
   goAccount()
 }
 
-function goOrders() {
-  if (!authLoggedIn.value) {
-    go('/pages/account/index')
-    return
-  }
-  go('/pages/orders/index')
+function goOrders(status) {
+  const q = status ? `?status=${encodeURIComponent(status)}` : ''
+  go(`/pages/orders/index${q}`)
 }
 
 function openOrderEntry(item) {
-  if (!authLoggedIn.value) {
-    go('/pages/account/index')
-    return
-  }
   if (item?.afterSales) {
     go(item.path || '/pages/after-sales-records/index')
     return
   }
-  goOrders()
+  goOrders(item?.status)
 }
 
 function openAccount(label) {
-  if (!authLoggedIn.value) {
-    go('/pages/account/index')
-    return
-  }
   if (label === '我的贡献值') {
     go('/pages/contribution/index')
     return
@@ -201,10 +186,6 @@ function openAccount(label) {
 }
 
 function openMenu(item) {
-  if (item.needAuth && !authLoggedIn.value) {
-    go('/pages/account/index')
-    return
-  }
   if (item.path) {
     go(item.path)
     return

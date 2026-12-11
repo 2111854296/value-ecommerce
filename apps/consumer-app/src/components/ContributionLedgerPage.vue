@@ -110,6 +110,7 @@ import AppPagination from './AppPagination.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { mapContributionEntry } from '../utils/contribution-map.js'
 
 const DEFAULT_TABS = [
   { id: 'all', label: '全部' },
@@ -163,10 +164,11 @@ async function fetchPage(nextPage) {
   entries.value = []
 
   try {
+    // C09-1：正式接口禁止 category 等多余 query（422）；本地 fixture 无此限制但也不依赖
     const data = await consumerApi.contribution.entries({
-      category: activeTab.value,
       page: nextPage,
       page_size: pageSize,
+      sort: 'newest',
     })
     if (seq !== requestSeq) return
     if (!data || !Array.isArray(data.items)) {
@@ -174,22 +176,34 @@ async function fetchPage(nextPage) {
     }
     if (Array.isArray(data.tabs) && data.tabs.length) {
       tabs.value = data.tabs
+    } else {
+      tabs.value = DEFAULT_TABS.map((tab) => ({ ...tab }))
     }
-    entries.value = data.items
+    let mapped = data.items.map(mapContributionEntry).filter(Boolean)
+    if (activeTab.value && activeTab.value !== 'all') {
+      mapped = mapped.filter((entry) => entry.category === activeTab.value)
+    }
+    entries.value = mapped
     page.value = Number(data.page) || nextPage
     total.value = readTotal(data.total)
     hasMore.value = data.truncated != null
       ? Boolean(data.truncated)
       : (total.value != null ? page.value * pageSize < total.value : false)
     footerNote.value = data.footer_note || ''
-    previewNote.value = data.preview ? (data.note || '') : ''
+    previewNote.value = data.preview
+      ? (data.note || '')
+      : (data.note || '账本条目为整数单位变动；无兑换或收益说明。')
   } catch (err) {
     if (seq !== requestSeq) return
     entries.value = []
     hasMore.value = false
-    error.value = err?.status === 404
-      ? '贡献值明细接口尚未开放。'
-      : (err?.message || '暂时无法读取贡献值明细。')
+    if (err?.status === 401) {
+      error.value = '登录后可查看本人贡献值明细。'
+    } else if (err?.status === 404) {
+      error.value = '暂无本人贡献值账户。'
+    } else {
+      error.value = err?.message || '暂时无法读取贡献值明细。'
+    }
   } finally {
     if (seq === requestSeq) loading.value = false
   }

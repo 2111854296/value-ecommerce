@@ -81,7 +81,7 @@ const infoRows = [
 
 function openProgress() {
   uni.navigateTo({
-    url: '/pages/merchant-progress/index?id=app-001',
+    url: '/pages/merchant-progress/index',
     fail: () => uni.showToast({ title: '入驻进度尚未接通', icon: 'none' }),
   })
 }

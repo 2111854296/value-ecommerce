@@ -1,5 +1,16 @@
 # 消费者 APP — STATUS
 
+## 2026-12-11 C09/C20 + 客户浏览联通
+
+分支 `dev/c-app-api`。
+
+| 接口 | 页面 | 说明 |
+|---|---|---|
+| `GET /contribution/account` + `entries` | 贡献值 / 明细 | C09-1；缺账户空态；规则 503 友好说明 |
+| `GET /merchant-onboarding/me` | 入驻进度 | C20-1；原始 `review_status`；失败回退预览 |
+
+导航：首页扫码→扫码支付；我的订单分态、贡献值/券/收藏/地址/交易/商家入驻等入口可进页。生产未确认。
+
 ## 2026-12-11 C04-2 物流/售后商品明细
 
 分支 `dev/c-app-api`。对接后端 Commit `87f21a0dd1d4dac98576cdbd44b28913325bfe7f`（CI Job 149902502199，322 项计数 HTTP）：

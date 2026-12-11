@@ -1,5 +1,9 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## 2026-12-11 C09-1 贡献值 / C20-1 入驻进度（前端）
+- C09：`GET /contribution/account`、`GET /contribution/entries`；rules 503 友好空态；本地 fixture 可浏览。
+- C20：`GET /merchant-onboarding/me` → 入驻进度页；失败回退预览。生产未发布。
+
 ## 2026-12-11 C04-2 物流及售后商品明细
 - 后端 `87f21a0` [Run 48761552636 / Job 149902502199](https://github.com/2111854296/value-ecommerce/actions/runs/48761552636/job/149902502199) 322项计数HTTP。
 - 前端物流/售后页已对接 `.../items`；证据 `.visual-evidence/c04-2-line-items/`。生产未发布。
@@ -8,6 +12,7 @@
 - C04-2 实际受测 87f21a0d [Run 48761552636 / Job 149902502199](https://github.com/2111854296/value-ecommerce/actions/runs/48761552636/job/149902502199) 后端322项计数HTTP、OpenAPI及原有数据库不变量通过，已提供Cursor交付；前端独立Job失败。
 - 本批 GET /merchant-onboarding/me 使用016既有申请表，严格本人且已提交、非draft，返回申请ID、主体名称、类型、原始审核状态及提交/审核时间，真实分页、日期及排序，排除联系方式、审核内部理由、审核者、附件。不提交申请、不授予商家角色、不将审核状态当作正式开店授权。新增16项计数HTTP断言及OpenAPI，CI待验。
 - 下一批核查本人发票已开具记录、已核验支付记录及其状态边界；其余A依赖保持关闭。未修改A、B、前端及生产。
+- **前端已对接**（见上节）。
 
 
 ## 2026-12-11 C04-2 物流及售后商品明细候选

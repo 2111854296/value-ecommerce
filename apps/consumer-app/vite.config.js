@@ -883,6 +883,20 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/contribution')) {
+            // C09-1：配置了真实后端时 account/entries/rules 走 proxy；无后端时保留 UI fixture 供客户浏览
+            const contributionOrigin = String(process.env.CONSUMER_API_ORIGIN || '').trim()
+            if (
+              contributionOrigin
+              && method === 'GET'
+              && (
+                pathOnly === '/api/app/v1/contribution/account'
+                || pathOnly === '/api/app/v1/contribution/entries'
+                || pathOnly === '/api/app/v1/contribution/rules'
+              )
+            ) {
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/contribution/overview') {
               const url = new URL(raw, 'http://localhost')
               if (url.searchParams.get('reset') === '1') resetContributionFixtureState()
@@ -1196,6 +1210,12 @@ function consumerCatalogFixturePlugin() {
             }
           }
 
+          // C20-1：本人入驻申请列表走真实后端
+          if (method === 'GET' && pathOnly === '/api/app/v1/merchant-onboarding/me') {
+            next()
+            return
+          }
+
           {
             const merchantProgressMatch = pathOnly.match(/^\/api\/app\/v1\/merchant-applications\/([^/]+)\/progress$/)
             if (merchantProgressMatch && method === 'GET') {
@@ -1363,6 +1383,23 @@ export default defineConfig({
             changeOrigin: true,
           },
           '/api/app/v1/chat': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/contribution': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+            bypass(req) {
+              const pathOnly = String(req.url || '').split('?')[0]
+              const real = (
+                pathOnly === '/api/app/v1/contribution/account'
+                || pathOnly === '/api/app/v1/contribution/entries'
+                || pathOnly === '/api/app/v1/contribution/rules'
+              )
+              return real ? undefined : req.url
+            },
+          },
+          '/api/app/v1/merchant-onboarding': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },

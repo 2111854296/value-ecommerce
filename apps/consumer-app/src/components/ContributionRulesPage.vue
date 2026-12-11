@@ -135,10 +135,33 @@ async function loadRules() {
     }
     rules.value = data
   } catch (err) {
-    rules.value = null
-    error.value = err?.status === 404
-      ? '规则说明接口尚未开放。'
-      : (err?.message || '暂时无法读取规则说明。')
+    if (err?.status === 503 || err?.code === 'CAPABILITY_DISABLED') {
+      rules.value = {
+        hero: {
+          title: '关于贡献值',
+          subtitle: '正式规则尚未确认，当前不展示兑换或收益说明。',
+        },
+        sections: [],
+        notice: {
+          id: 'pending',
+          icon: 'info',
+          title: '规则待确认',
+          bullets: [
+            '发放、兑换与单位换算规则尚未开放',
+            '本人账本余额与明细可在贡献值页查看',
+            '不构成收益或兑换承诺',
+          ],
+        },
+        preview: true,
+        note: 'GET /contribution/rules 默认不可用（CAPABILITY_DISABLED）。',
+      }
+      error.value = ''
+    } else {
+      rules.value = null
+      error.value = err?.status === 404
+        ? '规则说明接口尚未开放。'
+        : (err?.message || '暂时无法读取规则说明。')
+    }
   } finally {
     loading.value = false
   }

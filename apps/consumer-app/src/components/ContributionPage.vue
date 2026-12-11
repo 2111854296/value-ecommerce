@@ -151,6 +151,12 @@ import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import {
+  buildContributionOverviewFromC09,
+  emptyContributionOverview,
+  mapContributionAccount,
+  mapContributionEntry,
+} from '../utils/contribution-map.js'
 import { openTabPage } from '../utils/tab.js'
 
 const loading = ref(false)
@@ -217,16 +223,47 @@ async function loadOverview() {
   loading.value = true
   error.value = ''
   try {
-    const data = await consumerApi.contribution.overview()
-    if (!data?.account) {
-      throw new Error('贡献值响应格式无法识别。')
+    // C09-1：正式契约为 account + entries；本地无后端时再回退 overview fixture
+    try {
+      const [accountRaw, entriesRaw] = await Promise.all([
+        consumerApi.contribution.account(),
+        consumerApi.contribution.entries({ page: 1, page_size: 5, sort: 'newest' }),
+      ])
+      const mapped = buildContributionOverviewFromC09(accountRaw, entriesRaw)
+      if (!mapped?.account) throw new Error('贡献值响应格式无法识别。')
+      overview.value = mapped
+      return
+    } catch (primaryErr) {
+      if (primaryErr?.status === 404) {
+        overview.value = emptyContributionOverview('暂无本人贡献值账户，不虚构余额。')
+        return
+      }
+      if (primaryErr?.status === 401) {
+        overview.value = emptyContributionOverview('登录后可查看本人贡献值账户。')
+        return
+      }
+      try {
+        const data = await consumerApi.contribution.overview()
+        if (data?.account) {
+          overview.value = {
+            ...data,
+            account: mapContributionAccount(data.account) || data.account,
+            recent_entries: Array.isArray(data.recent_entries)
+              ? data.recent_entries.map(mapContributionEntry).filter(Boolean)
+              : [],
+          }
+          return
+        }
+      } catch { /* overview 仅本地预览 */ }
+      if (primaryErr?.status === 503) {
+        overview.value = emptyContributionOverview('贡献值服务暂不可用，可先浏览明细与规则入口。')
+        return
+      }
+      throw primaryErr
     }
-    overview.value = data
   } catch (err) {
-    overview.value = null
-    error.value = err?.status === 404
-      ? '贡献值接口尚未开放。'
-      : (err?.message || '暂时无法读取贡献值。')
+    overview.value = emptyContributionOverview(err?.message || '暂时无法读取贡献值。')
+    error.value = ''
   } finally {
     loading.value = false
   }

@@ -304,12 +304,21 @@ function activateFeature(feature) {
     激励视频: '/pages/reward-video/index',
     礼包专区: '/pages/gifts/index',
     签到: '/pages/tasks/index',
+    大牌点餐: '/pages/food/index',
+    商家入驻: '/pages/merchant-join/index',
+    扫码支付: '/pages/scan-pay/index',
   }
   if (feature.label === '签到') {
     openTabPage('/pages/tasks/index')
     return
   }
-  if (routes[feature.label]) return uni.navigateTo({ url: routes[feature.label] })
+  if (routes[feature.label]) {
+    uni.navigateTo({
+      url: routes[feature.label],
+      fail: () => uni.showToast({ title: '暂时无法打开页面', icon: 'none' }),
+    })
+    return
+  }
   openFeature(feature.label)
 }
 
@@ -318,6 +327,25 @@ function openFeature(title, options = {}) {
     uni.navigateTo({
       url: '/pages/messages/index',
       fail: () => uni.showToast({ title: '暂时无法打开消息中心', icon: 'none' }),
+    })
+    return
+  }
+  if (title === '扫码' || title === '扫码支付') {
+    uni.navigateTo({
+      url: '/pages/scan-pay/index',
+      fail: () => uni.showToast({ title: '暂时无法打开扫码支付', icon: 'none' }),
+    })
+    return
+  }
+  const known = {
+    大牌点餐: '/pages/food/index',
+    商家入驻: '/pages/merchant-join/index',
+    客服中心: '/pages/support/index',
+  }
+  if (known[title]) {
+    uni.navigateTo({
+      url: known[title],
+      fail: () => uni.showToast({ title: '暂时无法打开页面', icon: 'none' }),
     })
     return
   }
