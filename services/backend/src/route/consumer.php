@@ -95,3 +95,5 @@ Route::get('api/app/v1/contribution/entries', static fn (\think\Request $r) => \
 Route::get('api/app/v1/contribution/rules', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'rules'));
 
 Route::get('api/app/v1/account/security-events', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::securityEvents($r));
+
+Route::get('api/app/v1/orders/:id/status-events', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::orderEvents($r))->pattern(['id'=>'[a-fA-F0-9-]{36}']);

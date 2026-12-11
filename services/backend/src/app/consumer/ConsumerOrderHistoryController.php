@@ -88,6 +88,11 @@ final class ConsumerOrderHistoryController
                     $q->execute([$order['merchant_id'], $order['id'], $child]);
                     if (!$q->fetchColumn()) { return self::error('NOT_FOUND', 404); }
                     break;
+                case 'order_events':
+                    $fields = 'r.from_status,r.to_status,r.created_at';
+                    $scope = ' FROM order_status_events r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=?';
+                    $bindings = [$buyer, $order['id'], $order['merchant_id']];
+                    break;
                 case 'reviews':
                     $fields = 'CAST(r.id AS CHAR) AS id,CAST(r.order_item_id AS CHAR) AS order_item_id,CAST(r.product_id AS CHAR) AS product_id,CAST(r.sku_id AS CHAR) AS sku_id,CAST(r.product_rating AS CHAR) AS product_rating,CAST(r.service_rating AS CHAR) AS service_rating,r.review_text,CAST(r.anonymous_flag AS CHAR) AS anonymous_flag,r.moderation_status,r.created_at,r.updated_at,r.published_at';
                     $scope = ' FROM product_reviews r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=? AND r.archived_at IS NULL';
@@ -122,6 +127,8 @@ final class ConsumerOrderHistoryController
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
     }
+
+    public static function orderEvents(Request $request): Response { return self::read($request, 'order_events'); }
 
     public static function reviewRecords(Request $request): Response { return self::read($request, 'reviews'); }
 

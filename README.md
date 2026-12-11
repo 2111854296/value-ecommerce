@@ -1,5 +1,11 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
+## 2026-12-11 C03-2 本人订单状态历史候选
+- 最新实际受测 dca09cfe [Run 48751146118 / Job 149866926561](https://github.com/2111854296/value-ecommerce/actions/runs/48751146118/job/149866926561) 后端290项计数HTTP、OpenAPI及原有数据库不变量通过；C08-2已交付Cursor；前端独立Job失败。
+- 新增 GET /orders/{id}/status-events：使用003现有order_status_events，严格本人订单及商家归属，只投影原始from_status/to_status/created_at，不暴露内部事件键、ID或操作者，不推断支付、收货或退款结果。真实分页、日期、排序，新增HTTP回归及OpenAPI，CI待验。未改A、B、前端及生产。
+- 后续核查客服正式可读范围及A公开商城、代金券等契约；业务未确认项保持关闭，不重复优化已验收分页。
+
+
 ## 2026-12-11 C08-2 本人账户安全事件候选
 - C09-1 最新实际受测 fd4df25c [Run 48747450378 / Job 149854561872](https://github.com/2111854296/value-ecommerce/actions/runs/48747450378/job/149854561872) 后端275项计数HTTP、OpenAPI及原有数据库不变量通过，已交付Cursor；前端独立Job失败。
 - 本批 GET /account/security-events 使用017现有表，严格本人范围，仅事件种类、结果、渠道、时间，真实分页、日期、排序及事务内读取。不暴露内部事件键、原因码及操作者，不将现有事件表称为完整登录审计，不生成虚构记录。新增HTTP回归及OpenAPI，CI待验；未改A、B、前端或生产。

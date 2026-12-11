@@ -272,6 +272,19 @@ assert se2["total"] == "1" and se2["items"][0]["outcome"] == "failure"
 assert expect(security_events, 200, token=token_a)["data"]["total"] == "0"
 for bad in ("page=0","page_size=101","sort=bad","date_from=2026-02-30","date_from=2026-02-01&date_to=2026-01-01","user_id=901"):
     expect(security_events+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
+events_path = "/api/app/v1/orders/70000000-0000-4000-8000-000000000001/status-events"
+expect(events_path, 401, "UNAUTHENTICATED")
+expect(events_path, 404, "NOT_FOUND", token=other_token)
+ev = expect(events_path+"?page_size=1", 200, token=owner_token)["data"]
+assert ev["total"] == 2 and ev["items"][0]["to_status"] == "reserved"
+assert set(ev["items"][0]) == {"from_status","to_status","created_at"}
+assert expect(events_path+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"][0]["from_status"] is None
+assert expect(events_path+"?page=3&page_size=1", 200, token=owner_token)["data"]["items"] == []
+assert expect(events_path+"?sort=oldest", 200, token=owner_token)["data"]["items"][0]["to_status"] == "draft"
+assert expect(events_path+"?date_from=2026-01-02&date_to=2026-01-02", 200, token=owner_token)["data"]["total"] == 1
+assert expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000002/status-events", 200, token=other_token)["data"]["total"] == 0
+for bad in ("page=0","page_size=101","sort=bad","date_from=2026-02-30","buyer_id=1"):
+    expect(events_path+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

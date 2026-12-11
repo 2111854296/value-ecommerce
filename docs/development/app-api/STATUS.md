@@ -1,5 +1,11 @@
 # C 线路实际状态
 
+## 2026-12-11 C03-2 本人订单状态历史候选
+- 最新实际受测 dca09cfe [Run 48751146118 / Job 149866926561](https://github.com/2111854296/value-ecommerce/actions/runs/48751146118/job/149866926561) 后端290项计数HTTP、OpenAPI及原有数据库不变量通过；C08-2已交付Cursor；前端独立Job失败。
+- 新增 GET /orders/{id}/status-events：使用003现有order_status_events，严格本人订单及商家归属，只投影原始from_status/to_status/created_at，不暴露内部事件键、ID或操作者，不推断支付、收货或退款结果。真实分页、日期、排序，新增HTTP回归及OpenAPI，CI待验。未改A、B、前端及生产。
+- 后续核查客服正式可读范围及A公开商城、代金券等契约；业务未确认项保持关闭，不重复优化已验收分页。
+
+
 ## 2026-12-11 C08-2 账户安全事件（前端对接）
 - 后端 Commit `165a1cc` [Run 48749069103 / Job 149859970943](https://github.com/2111854296/value-ecommerce/actions/runs/48749069103/job/149859970943) 290项计数HTTP通过。
 - Cursor 前端已对接 B15-05「安全记录」：`GET /account/security-events`；仅 event_kind/outcome/channel/created_at；total 十进制字符串；不暴露 event_key/actor/reason；不宣称完整登录审计。生产 017/API 未确认。

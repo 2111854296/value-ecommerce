@@ -80,3 +80,6 @@ $pdo->exec("INSERT INTO contribution_entries(account_id,revision,event_key,actor
 $pdo->exec("INSERT INTO account_security_events(user_id,event_key,event_kind,outcome,channel,reason_code,actor_user_id,created_at) SELECT id,'ci-security-1','password_change','success','consumer','CI_INTERNAL',id,'2026-01-01 00:00:00' FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO account_security_events(user_id,event_key,event_kind,outcome,channel,reason_code,actor_user_id,created_at) SELECT id,'ci-security-2','session_revoke','success',NULL,'CI_INTERNAL',id,'2026-01-02 00:00:00' FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO account_security_events(user_id,event_key,event_kind,outcome,channel,created_at) SELECT id,'ci-security-1','password_change','failure','consumer','2026-01-01 00:00:00' FROM users WHERE public_id='ci-order-other'");
+
+$pdo->exec("INSERT INTO order_status_events(merchant_id,order_id,actor_user_id,event_key,from_status,to_status,created_at) SELECT merchant_id,id,buyer_id,'ci-order-created',NULL,'draft','2026-01-01 00:00:00' FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO order_status_events(merchant_id,order_id,actor_user_id,event_key,from_status,to_status,created_at) SELECT merchant_id,id,buyer_id,'ci-order-reserved','draft','reserved','2026-01-02 00:00:00' FROM orders WHERE id=901");
