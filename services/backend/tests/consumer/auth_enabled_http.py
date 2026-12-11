@@ -131,6 +131,28 @@ expect(events.replace("/901/events", "/902/events"), 404, "NOT_FOUND", token=own
 for bad in ("page=0", "sort=bad", "date_from=2026-02-30", "buyer_id=2", "state%5B%5D=draft"):
     expect(refunds + "?" + bad, 422, "INVALID_REQUEST", token=owner_token)
 
+profile = "/api/app/v1/profile"
+favorites = "/api/app/v1/favorites"
+expect(profile, 401, "UNAUTHENTICATED")
+assert expect(profile, 200, token=owner_token)["data"]["nickname"] is None
+updated = expect(profile, 200, method="PATCH", body={"nickname":"CI 用户"}, token=owner_token)["data"]
+assert updated["nickname"] == "CI 用户" and updated["public_id"] == "ci-order-owner", updated
+assert expect(profile, 200, token=other_token)["data"]["nickname"] is None
+for bad in ({"nickname":""},{"nickname":"x"*81},{"nickname":"test","user_id":2},{"avatar_key":"private"},{"nickname":123}):
+    expect(profile, 422, "INVALID_REQUEST", method="PATCH", body=bad, token=owner_token)
+expect(profile+"?user_id=2", 422, "INVALID_REQUEST", token=owner_token)
+expect(favorites, 401, "UNAUTHENTICATED")
+fav = expect(favorites+"?page_size=1", 200, token=owner_token)["data"]
+assert fav["total"] == 1 and fav["items"][0]["product_id"] == "901", fav
+assert set(fav["items"][0]) == {"merchant_id","product_id","created_at"}
+assert expect(favorites+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
+expect(favorites+"?user_id=2", 422, "INVALID_REQUEST", token=owner_token)
+expect(favorites+"?page_size=101", 422, "INVALID_REQUEST", token=owner_token)
+expect(favorites+"/901/901", 200, method="DELETE", token=owner_token)
+expect(favorites+"/901/901", 200, method="DELETE", token=owner_token)
+assert expect(favorites, 200, token=owner_token)["data"]["total"] == 0
+assert expect(favorites, 200, token=other_token)["data"]["total"] == 1
+expect(favorites+"/901/18446744073709551616", 404, "NOT_FOUND", method="DELETE", token=owner_token)
 # C-issued credentials must not authenticate to the A portal.
 status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)

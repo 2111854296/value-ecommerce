@@ -138,7 +138,7 @@ jobs:
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/016_commerce_master_data.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/017_commerce_operations.sql
           db_password="$(openssl rand -hex 24)"
-          docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.user_address_defaults TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"
+          docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.user_address_defaults TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.product_favorites TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"
           db_port="$(docker port "$db_container" 3306/tcp | head -n1 | awk -F: '{print $NF}')"
           {
             echo 'VALUE_DB_HOST=127.0.0.1'

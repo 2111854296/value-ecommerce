@@ -63,3 +63,9 @@ Route::get('api/app/v1/orders/:id/logistics', static fn (\think\Request $request
 Route::get('api/app/v1/orders/:id/logistics/:shipment_id/events', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::tracking($request))->pattern(['id' => '[a-fA-F0-9-]{36}', 'shipment_id' => '[0-9]{1,20}']);
 Route::get('api/app/v1/after-sales-records', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refunds($request));
 Route::get('api/app/v1/orders/:id/after-sales/:refund_id/events', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refundEvents($request))->pattern(['id' => '[a-fA-F0-9-]{36}', 'refund_id' => '[0-9]{1,20}']);
+
+require_once dirname(__DIR__) . '/app/consumer/ConsumerProfileController.php';
+Route::get('api/app/v1/profile', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::show($r));
+Route::patch('api/app/v1/profile', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::update($r));
+Route::get('api/app/v1/favorites', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::favorites($r));
+Route::delete('api/app/v1/favorites/:merchant_id/:product_id', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::removeFavorite($r))->pattern(['merchant_id'=>'[0-9]{1,20}','product_id'=>'[0-9]{1,20}']);

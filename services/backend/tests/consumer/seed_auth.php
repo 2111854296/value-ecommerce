@@ -55,3 +55,5 @@ $pdo->exec("INSERT INTO shipment_tracking_events (id,merchant_id,order_id,shipme
 $pdo->exec("INSERT INTO order_refund_requests (id,merchant_id,order_id,buyer_id,request_key,request_kind,requested_amount,currency_code,state,submitted_at) SELECT 901,901,901,buyer_id,'ci-refund','refund',12.50,'CNY','submitted',UTC_TIMESTAMP() FROM orders WHERE id=901");
 $pdo->exec("INSERT INTO order_refund_requests (id,merchant_id,order_id,buyer_id,request_key,request_kind,requested_amount,currency_code) SELECT 902,901,901,buyer_id,'ci-refund-draft','refund',10.00,'CNY' FROM orders WHERE id=901");
 $pdo->exec("INSERT INTO refund_request_events (merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,to_state) SELECT 901,901,901,buyer_id,'ci-submitted','submit','submitted' FROM orders WHERE id=901");
+
+$pdo->exec("INSERT INTO product_favorites (user_id,merchant_id,product_id) SELECT id,901,901 FROM users WHERE public_id IN ('ci-order-owner','ci-order-other')");
