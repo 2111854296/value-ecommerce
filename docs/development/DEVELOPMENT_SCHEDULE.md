@@ -1046,3 +1046,7 @@ R1-02B实际受测8418005e6c28aca1be11a20192224db0b77db9e6，Foundation 49233845
 
 ## 2026-12-14 R1-02E3-FIX1 端到端测试编译修复（待CI）
 实际失败提交552417a707592d35f1cd868f8a5761922791219d，Foundation 49271384226 completed/failure，backend-api-v2 Job 151590246074；8成功1失败1条件跳过。日志11:04:24Z PHP Fatal error: Constant expression contains invalid operations，merchant_catalog_creation_e2e.php:76，变量作为默认参数不符合PHP语法。改为null常量默认值并在闭包内使用空合并运算符读取捕获的变量，保留测试覆盖、生产安全门禁及既有服务不变。前序专项113项通过；新端到端尚未执行成功。下一步核验修复CI，失败继续修复，成功进入R1-02F正式商品状态控制。未修改B/C、生产或数据库部署。
+
+
+## 2026-12-14 R1-02E3-FIX2 补齐端到端测试类加载（待CI）
+实测5582e833004eacfaf0172ad55e3965523eff73fe，Foundation 49273113385 failure，backend-api-v2 151596202402，8成功1失败1条件跳过。日志11:14:17Z CatalogProductCreation.php:152 Class app\\CatalogDraftRead not found，前序113项通过，端到端执行缺少显式类加载。按原catalog_product_creation.php测试依赖补CatalogDraftRead、CatalogImageUpload，不改业务服务或测试断言。新CI待验；成功后进入R1-02F正式商品状态控制；失败继续修复。未改B/C及生产。

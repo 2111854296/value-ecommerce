@@ -6,6 +6,8 @@ require_once __DIR__.'/../src/app/MerchantCatalogDraftTransfer.php';
 require_once __DIR__.'/../src/app/CatalogDraftInput.php';
 require_once __DIR__.'/../src/app/CatalogDraftService.php';
 require_once __DIR__.'/../src/app/CatalogTransferProvenance.php';
+require_once __DIR__.'/../src/app/CatalogDraftRead.php';
+require_once __DIR__.'/../src/app/CatalogImageUpload.php';
 require_once __DIR__.'/../src/app/CatalogProductCreation.php';
 require_once __DIR__.'/../src/app/CatalogCreationReceiptIssuer.php';
 if(PHP_SAPI!=='cli'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted'||getenv('VALUE_CI_USE_V2')!=='1')exit(1);
