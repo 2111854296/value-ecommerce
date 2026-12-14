@@ -35,7 +35,33 @@ final class CatalogProductStatus
         // Exclude time-derived admission flag from the content hash; it is
         // checked again on every transition.
         $admitted=(int)$m['admitted']===1;unset($m['admitted']);
-        $hash=hash('sha256',json_encode([$m,$p,$category,$skus],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+        $content=['merchant'=>$m,'product'=>$p,'category'=>$category,'skus'=>$skus];
+        foreach([
+            'product_catalog_links'=>['product_id',1],
+            'product_parameters'=>['id',50],
+            'product_options'=>['id',8],
+            'product_option_values'=>['id',400],
+            'product_sku_option_values'=>['sku_id,option_id',800],
+            'product_media'=>['id',100],
+        ] as $table=>[$order,$limit]){
+            $rows=self::q($db,"SELECT * FROM $table WHERE merchant_id=? AND product_id=? ORDER BY $order LIMIT ".($limit+1)." FOR UPDATE",[$merchant,$product])->fetchAll(PDO::FETCH_ASSOC);
+            if(count($rows)>$limit)self::fail('PREFILL_INCOMPLETE');
+            $content[$table]=$rows;
+        }
+        $link=$content['product_catalog_links'][0]??[];
+        if(isset($link['brand_id'])){
+            $content['brand']=self::q($db,'SELECT * FROM catalog_brands WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$link['brand_id']])->fetch(PDO::FETCH_ASSOC);
+        }
+        $categoryId=$link['platform_category_id']??null;
+        $chain=[];
+        while($categoryId!==null){
+            if(count($chain)>=3)self::fail('INVALID_CATEGORY');
+            $row=self::q($db,'SELECT * FROM platform_catalog_categories WHERE id=? FOR UPDATE',[$categoryId])->fetch(PDO::FETCH_ASSOC);
+            if(!$row)self::fail('INVALID_CATEGORY');
+            $chain[]=$row;$categoryId=$row['parent_id'];
+        }
+        $content['platform_categories']=$chain;
+        $hash=hash('sha256',json_encode($content,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
         return ['fingerprint'=>$hash,'status'=>(int)$p['status'],'review_status'=>$p['review_status'],'published_at'=>$p['published_at'],'archived'=>$p['archived_at']!==null,'ordinary_sale'=>$p['presale_starts_at']===null&&$p['presale_ends_at']===null,'merchant_admitted'=>$admitted,'category_visible'=>$category&&(int)$category['visibility']===1,'stock_available'=>$sellable];
     }
     public static function transition(PDO $db,string $sessionHash,string $merchant,string $product,string $action,string $expected,string $key,?callable $authorize=null): array

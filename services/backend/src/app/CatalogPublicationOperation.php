@@ -126,6 +126,10 @@ final class CatalogPublicationOperation
                 }
                 if (self::canonical($expected)!==self::canonical($observed)) self::fail('PUBLICATION_READBACK_MISMATCH');
             }
+            // A separately authorized content edit is not formal review.
+            // Fail closed: an approved product must be reviewed again before sale.
+            // Keep publication history; do not invent a new review enum.
+            self::q($db,"UPDATE products SET status=0,review_status=NULL WHERE merchant_id=? AND id=? AND BINARY review_status='approved'",$args);
             $after=CatalogPublicationScope::inspect($db,$merchant,$product,$draft,$revision)['catalog_fingerprint'];
             self::q($db,'INSERT INTO catalog_media_role_operations(merchant_id,product_id,draft_id,revision,actor_user_id,request_key,request_hash,before_fingerprint,after_fingerprint) VALUES (?,?,?,?,?,?,?,?,?)',[$merchant,$product,$draft,$revision,$actor,$key,$hash,$catalog,$after]);
             $op=$db->lastInsertId();

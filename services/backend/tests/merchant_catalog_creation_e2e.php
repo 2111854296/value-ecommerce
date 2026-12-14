@@ -156,6 +156,15 @@ try{
     $st->execute([$tenant,$sku]);
     $st=$db->prepare('UPDATE product_skus SET sale_status=1 WHERE merchant_id=? AND id=?');
     $st->execute([$tenant,$sku]);
+    $original=$state();
+    $st=$db->prepare('INSERT INTO product_parameters(merchant_id,product_id,parameter_name,parameter_value,sort_order) VALUES(?,?,?,?,1)');
+    $st->execute([$tenant,$product,'CI fingerprint parameter','original']);
+    $changed=$state();
+    check($changed['fingerprint']!==$original['fingerprint'],'parameter changes invalidate status fingerprint');
+    reject(fn()=>$change('publish',$allow,null,$original['fingerprint'],str_repeat('f',32)),'VERSION_CONFLICT');
+    $st=$db->prepare('UPDATE product_parameters SET parameter_value=? WHERE merchant_id=? AND product_id=? AND parameter_name=?');
+    $st->execute(['changed',$tenant,$product,'CI fingerprint parameter']);
+    check($state()['fingerprint']!==$changed['fingerprint'],'parameter edit changes fingerprint');
     $ready=$state();
     check($ready['stock_available'],'stock available');
     reject($detail,'NOT_FOUND');
