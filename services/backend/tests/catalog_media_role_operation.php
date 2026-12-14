@@ -24,6 +24,9 @@ function untouched(PDO $db): array {
 function countOps(PDO $db): array {
     return [(int)$db->query('SELECT COUNT(*) FROM catalog_media_role_operations')->fetchColumn(),(int)$db->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_media_role_operation'")->fetchColumn()];
 }
+$originalLifecycle=$db->query('SELECT status,review_status,published_at FROM products WHERE merchant_id=101 AND id=101')->fetch();
+$approveFixture=static fn()=> $db->exec("UPDATE products SET status=1,review_status='approved',published_at=UTC_TIMESTAMP()-INTERVAL 1 DAY WHERE merchant_id=101 AND id=101");
+$approveFixture();
 $before=rows($db);$other=untouched($db);
 $db->beginTransaction();
 try {
@@ -59,7 +62,7 @@ $st->execute([$actor,hash('sha256','catalog-media-role:'.$actor.':'.$bad),str_re
 $failed=false;
 try {$run($db,$bad);} catch (PDOException $e) {$failed=(int)($e->errorInfo[1]??0)===1062;}
 check($failed&&!$db->inTransaction(),'audit uniqueness failure rolls back transaction');
-check(rows($second)===$before&&countOps($second)===[0,0],'no partial media or operation visible after audit failure');
+check(rows($second)===$before&&untouched($second)===$other&&countOps($second)===[0,0],'no partial media, lifecycle or operation visible after audit failure');
 $first=$run($db,$key);
 check(!$first['replayed']&&$first['after_fingerprint']!==$hash,'committed operation result');
 check(countOps($second)===[1,1],'independent connection sees exactly one operation and audit');
@@ -84,16 +87,20 @@ check((string)$record['merchant_id']==='101'&&(string)$record['product_id']==='1
 check($record['before_fingerprint']===$hash&&$record['after_fingerprint']===$first['after_fingerprint']&&$event['detail_hash']===$record['request_hash']&&(string)$event['actor_user_id']===$actor&&$event['resource_reference']===$first['operation_id'],'audit linked to operation and actor');
 $otherRows=static fn($rs)=>array_values(array_filter($rs,static fn($r)=>(string)$r['merchant_id']!=='101'||(string)$r['product_id']!=='101'||$r['media_kind']!=='image'));
 check($otherRows($committed)===$otherRows($before)&&count($committed)===count($before),'other rows and row count unchanged');
-check(untouched($second)===$other,'non-media business tables unchanged');
+foreach ($other['products'] as &$row) if ((string)$row['id']==='101') {$row['status']=0;$row['review_status']=null;}
+unset($row);
+check(untouched($second)===$other,'classification invalidates approval and sale only on target; preserves publication history');
 check($second->query('SELECT * FROM catalog_product_drafts ORDER BY id')->fetchAll()===$drafts&&$second->query('SELECT * FROM catalog_product_draft_revisions ORDER BY merchant_id,draft_id,revision')->fetchAll()===$revisions,'operation leaves saved draft history unchanged');
 echo "Catalog media operation real MySQL: $checks checks passed (committed classification, persistent replay, role, tenant, audit atomicity; isolated CI only)\n";
 
 $checks=0;
+$approveFixture();
 $baseline=rows($db);$baselineBusiness=untouched($db);
 $own=(string)$db->query("SELECT object_key FROM catalog_image_assets WHERE merchant_id=101 LIMIT 1")->fetchColumn();
 $foreign=(string)$db->query("SELECT object_key FROM catalog_image_assets WHERE merchant_id=102 LIMIT 1")->fetchColumn();
 check($own!==''&&$foreign!==''&&$own!==$foreign,'actual uploaded asset fixtures');
-$priorHash=$first['after_fingerprint'];
+$db->beginTransaction();
+try{$priorHash=Candidate::snapshot($db,'101','101')['fingerprint'];$db->commit();}finally{if($db->inTransaction())$db->rollBack();}
 $db->beginTransaction();
 try {
     $st=$db->prepare('SELECT payload FROM catalog_product_draft_revisions WHERE merchant_id=101 AND draft_id=? AND revision=5');$st->execute([$draft]);
@@ -171,11 +178,11 @@ check(count($finalRows)===count($baseline)+1,'exactly one new row');
 $byId=array_column($finalRows,null,'id');
 foreach ($baseline as $r) check($byId[$r['id']]===$r,'original row unchanged');
 $expectedBusiness=$baselineBusiness;
-foreach ($expectedBusiness['products'] as &$p) if ((string)$p['id']==='101') $p['cover_key']=$own;
+foreach ($expectedBusiness['products'] as &$p) if ((string)$p['id']==='101') {$p['cover_key']=$own;$p['status']=0;$p['review_status']=null;}
 unset($p);
 foreach ($expectedBusiness['product_skus'] as &$sku) if ((string)$sku['id']==='201') $sku['image_key']=$own;
 unset($sku);
-check(untouched($second)===$expectedBusiness,'only target cover and SKU changed in business tables');
+check(untouched($second)===$expectedBusiness,'additive change invalidates target approval and sale, preserves publication history and unrelated rows');
 check($add($second,$addKey)===array_replace($result,['replayed'=>true]),'persistent additive replay');
 reject(fn()=>Operation::execute($second,$actor,'101','101',$draft,'6',$priorHash,$addKey),'IDEMPOTENCY_CONFLICT');
 reject(fn()=>$add($second,'catalog-ci-additive-apply-002'),'MEDIA_VERSION_CONFLICT');
@@ -266,3 +273,6 @@ try {
 } finally {if ($second->inTransaction()) $second->rollBack();}
 check(count(rows($second))===count($baselineRows)&&untouched($second)===$baselineBusiness,'no duplicate media or unrelated changes');
 echo "Catalog removal preview and concurrent replay real MySQL: $checks checks passed (explicit scope, no deletion, two process commit/replay, audit uniqueness; isolated CI only)\n";
+
+$restore=$db->prepare('UPDATE products SET status=?,review_status=?,published_at=? WHERE merchant_id=101 AND id=101');
+$restore->execute([$originalLifecycle['status'],$originalLifecycle['review_status'],$originalLifecycle['published_at']]);
