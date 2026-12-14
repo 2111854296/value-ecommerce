@@ -51,9 +51,12 @@ Route::get('api/app/v1/food/stores', static fn (\think\Request $request) => json
 Route::get('api/app/v1/food/menu/:id', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']))->pattern(['id' => '[A-Za-z0-9_-]{1,128}']);
 Route::get('api/app/v1/local-life/categories', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 Route::get('api/app/v1/local-life/services', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
-Route::get('api/app/v1/cart', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
-Route::patch('api/app/v1/cart/items/:id', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']))->pattern(['id' => '[A-Za-z0-9_-]{1,128}']);
-Route::delete('api/app/v1/cart/items/:id', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']))->pattern(['id' => '[A-Za-z0-9_-]{1,128}']);
+require_once dirname(__DIR__) . '/app/ConsumerCart.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerRealCartController.php';
+Route::get('api/app/v1/cart', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'list'));
+Route::post('api/app/v1/cart/items', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'put'));
+Route::patch('api/app/v1/cart/items/:id', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'update'))->pattern(['id'=>'[A-Za-z0-9_-]{1,128}']);
+Route::delete('api/app/v1/cart/items/:id', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'remove'))->pattern(['id'=>'[A-Za-z0-9_-]{1,128}']);
 Route::post('api/app/v1/cart/stores/:store_id/select', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']))->pattern(['store_id' => '[A-Za-z0-9_-]{1,128}']);
 Route::post('api/app/v1/cart/select-all', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 Route::delete('api/app/v1/cart/selected', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));

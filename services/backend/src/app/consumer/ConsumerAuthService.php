@@ -270,6 +270,15 @@ final class ConsumerAuthService
         }
     }
 
+    public static function recheckConsumerSession(PDO $db, Request $request, string $actor): bool
+    {
+        if (!$db->inTransaction()) {
+            throw new \LogicException('Transaction required');
+        }
+        $session = self::session($db, $request, true);
+        return $session !== null && $session['user_id'] === $actor;
+    }
+
     public static function logout(Request $request): Response
     {
         if ($disabled = self::failClosed()) {
