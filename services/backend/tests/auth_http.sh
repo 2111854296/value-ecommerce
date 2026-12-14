@@ -421,3 +421,8 @@ fi
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/merchant_catalog_draft_transfer.php
 fi
+
+# R1-02E3 last isolated CI fixture, commits synthetic rows only in disposable DB.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  php ../tests/merchant_catalog_creation_e2e.php
+fi
