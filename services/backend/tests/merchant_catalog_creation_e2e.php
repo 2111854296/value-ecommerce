@@ -73,7 +73,7 @@ try{
 }finally{if($db->inTransaction())$db->rollBack();}
 $actor='996201';$tenant='996201';$draft=$r['draft_id'];$revision='1';
 $fp=$pre['fingerprint'];$ref=$issued['receipt_ref'];
-$execute=fn(string $token=$admin,string $request=$issueKey,string $receipt=$ref)=>app\CatalogProductCreation::execute($db,$actor,$tenant,$draft,$revision,$fp,$request,$receipt,$token);
+$execute=fn(?string $token=null,?string $request=null,?string $receipt=null)=>app\CatalogProductCreation::execute($db,$actor,$tenant,$draft,$revision,$fp,$request??$issueKey,$receipt??$ref,$token??$admin);
 $scalar=function(string $sql,array $args=[])use($db){$s=$db->prepare($sql);$s->execute($args);return $s->fetchColumn();};
 $unchanged=function()use($scalar,$tenant,$ref):bool{return (string)$scalar('SELECT COUNT(*) FROM products WHERE merchant_id=?',[$tenant])==='0'&&(string)$scalar('SELECT COUNT(*) FROM catalog_product_creation_links WHERE merchant_id=?',[$tenant])==='0'&&$scalar('SELECT operation_id FROM catalog_product_creation_receipts WHERE receipt_ref=?',[$ref])===null;};
 reject(fn()=>$execute($merchant),'UNAUTHENTICATED');
