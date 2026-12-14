@@ -8,3 +8,6 @@
 
 ## 2026-12-11 A-CATALOG-03A-FIX1（待CI）
 实际受测71f9f2201789a9ebe0602c12b6a916c414086443，Foundation [48779257144](https://github.com/2111854296/value-ecommerce/actions/runs/48779257144) 8成功1失败1条件跳过。backend-api-v2 Job149963055761 12:07:37Z：前置商品及目录专项通过，购物车执行本人删除时 MySQL 1142 DELETE command denied for shopping_cart_items（ConsumerCart.php:85，consumer_cart.php:44）。根因CI应用账户仅SELECT/INSERT/UPDATE，非购物车所有权断言失败。仅在隔离V2测试子shell中授予shopping_cart_items表DELETE并EXIT撤销，沿用product_media已有最小授权测试模式；新增users DELETE权限拒绝断言，不删除真实用户、不放宽其他表权限、不跳过原删除/隔离/回滚测试。业务服务未改，生产未授权或部署。下一步完整CI重测，成功后03B消费者鉴权HTTP及最小权限契约。
+
+## 2026-12-14 A-CATALOG-03A-FIX1 已验 / A-CATALOG-03B 接续
+实际受测 `cb66d27ad53a33212943bae5d76c11c47a64c790`，[Foundation 48780781358](https://github.com/2111854296/value-ecommerce/actions/runs/48780781358) completed/success，9成功1条件跳过；backend-api-v2 [149968323997](https://github.com/2111854296/value-ecommerce/actions/runs/48780781358/job/149968323997) 2026-12-11T12:17:26Z 真实MySQL 25项通过：购物车所有权、绝对数量、库存、权限撤销、回滚。修复仅隔离测试DELETE最小权限，不表示生产授权。后续3个提交仅文档。A内部服务可按受测SHA交付C隔离接入，C负责消费者鉴权和HTTP；A继续最小权限/事务契约及正式商品发布、审核、库存缺口核对（R1-01/02）。生产购物车、真实消费者HTTP、支付及部署未验。
