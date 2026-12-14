@@ -1908,8 +1908,7 @@
                   "selected": {
                     "type": "boolean"
                   }
-                },
-                "required": []
+                }
               }
             }
           }
