@@ -1,5 +1,10 @@
 # 价值电商 V1.0 研发进度表（用户确认）
 
+## 2026-12-14 C02 真实商品目录后端已验 / 购物车接续
+- 实际受测 `820d3f15532f2614f6efbe1ec4c184930f65586b`，[Run 49251728092 / consumer-api Job 151523218278](https://github.com/2111854296/value-ecommerce/actions/runs/49251728092/job/151523218278) success；MySQL 5.7.44、OpenAPI、原有鉴权及隔离回归、C02 48项真实HTTP（关闭8、开启34、撤销6）通过。前端独立Job不作为C后端阻塞。
+- `/api/app/v1` 下 GET /products, /products/{id}, /products/{id}/cover, /categories, /merchants, /merchants/{merchant_public_id}, /stores, /stores/{id}；真实可售过滤、十进制价格字符串、注册图片字节校验，CONSUMER_CATALOG_ENABLED 默认关闭。品牌、首页配置、评价、配送、成交价及生产启用不在本批验收范围。Cursor 前端对接未验，不修改前端或生产。
+- 下一批按V1.1及受测A-CATALOG-03A复用016购物车服务，真实消费者会话与所有权、最小权限、事务及HTTP回归；不预占库存、不生成订单、不推断业务公式。旧记录保留，以本节为最新状态。
+
 ## 2026-12-11 C20-1 本人商家入驻申请进度候选（正式 C-08）
 - C04-2 实际受测 87f21a0d [Run 48761552636 / Job 149902502199](https://github.com/2111854296/value-ecommerce/actions/runs/48761552636/job/149902502199) 后端322项计数HTTP、OpenAPI及原有数据库不变量通过，已提供Cursor交付；前端独立Job失败。
 - 本批 GET /merchant-onboarding/me 使用016既有申请表，严格本人且已提交、非draft，返回申请ID、主体名称、类型、原始审核状态及提交/审核时间，真实分页、日期及排序，排除联系方式、审核内部理由、审核者、附件。不提交申请、不授予商家角色、不将审核状态当作正式开店授权。新增16项计数HTTP断言及OpenAPI，CI待验。
