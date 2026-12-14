@@ -406,3 +406,8 @@ fi
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/inventory_maintenance.php
 fi
+
+# R1-02B audited stock adjustment; isolated candidate only.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  php ../tests/inventory_adjustment.php
+fi

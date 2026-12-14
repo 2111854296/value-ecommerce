@@ -1018,3 +1018,7 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 
 ## 2026-12-14 R1-02A 库存维护内部候选（待CI）
 基线 cb66d27ad53a33212943bae5d76c11c47a64c790 / Foundation 48780781358 / backend-api-v2 149968323997，购物车25项已验。新增 InventoryMaintenance 内部服务及真实MySQL测试，复用现有库存表，商家优先锁、活动用户及同商家owner复核、门店/SKU归属、归档拒绝、预期数量冲突、预占下限、事务回滚；只维护现有库存行，不改预占、不创建订单、不开放HTTP、不改正式发布门禁。owner是保守候选限制，不授予生产写权限；数量比较不是完整版本号，ABA、审计流水、独立并发、真实鉴权HTTP及首次库存登记待后续。新CI未验；下一步先查真实CI，失败修复，成功补授权、审计及正式商品发布。未部署、不改B/C。
+
+
+## 2026-12-14 R1-02A 已验 / R1-02B 库存审计与会话授权候选（待CI）
+实际受测 `0af36517184bc7bb29fc47598d41591bc9de9015`，[Foundation 49230545531](https://github.com/2111854296/value-ecommerce/actions/runs/49230545531) completed/success，9成功1条件跳过；backend-api-v2 [151453208949](https://github.com/2111854296/value-ecommerce/actions/runs/49230545531/job/151453208949) 日志2026-12-14T06:53:52Z真实库存18项、购物车25项通过。R1-02B复用017 inventory_movement_records，无新增迁移；新增内部InventoryAdjustment，要求可信服务端授权回调（默认禁止，非角色自动授予）、真实merchant会话及实时owner复核，商家优先锁，按merchant/store/sku/请求键幂等，精确核对actor/原新数量/原因，重复返回历史流水而不覆盖当前库存；库存与有符号差额审计同一事务，调用方异常必须回滚。技术候选状态recorded及kind manual_quantity_candidate，不假设仓库或支付规则；零变化保留独立审计。CI合成授权不是生产授权；无HTTP、无生产开放、无新表、不改B/C及部署。真实MySQL新专项待CI。仍待独立并发、全局库存版本/ABA、最小DB权限及审计不可篡改策略、首次库存登记、正式发布及审核。下一步先核验本轮CI，成功后按R1-02继续正式商品审核发布。
