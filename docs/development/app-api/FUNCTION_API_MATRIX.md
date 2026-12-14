@@ -1,5 +1,8 @@
 # APP 页面—API—数据—交付边界
 
+## 2026-12-14 当前交付基准（仅文档调整）
+以 [V1.1交付路线](../RELEASE_ROADMAP_V1.1.md) 为准。优先小程序商城真实交易API：实时检查CI，核对A-CATALOG-01B/02与03A实际受测契约，优先真实目录及购物车、结算下单、支付回调和履约退款；复用已有个人地址、订单、物流、售后等接口，缺失能力保持安全关闭。权益依正式规则与合规门禁；外部生态及非必要IM后置。Cursor负责消费者前端及授权发布。 历史记录保留；旧“APP最后开发”顺序不再适用。未改变实现或测试状态。
+
 需求来源：[首页功能](../consumer-app/HOME_REQUIREMENTS.md)；B 线固定版本 [设计归档](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/docs/development/consumer-app/design/b-ui/README.md)、[pages.json](https://github.com/2111854296/value-ecommerce/blob/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages.json)、[页面源码](https://github.com/2111854296/value-ecommerce/tree/8a4bb80c781f27b3dee273e4c2584a3489424223/apps/consumer-app/src/pages)。B 当前 pages.json 登记32页，另有 mine 等实际源码（以 JSON 与树为准）；预览 UI 不代表 API 已接通。前缀统一 /api/app/v1。C-01A/01B 的健康、注册、登录、退出、身份接口已实现并真实 CI 验证，认证默认关闭；其余矩阵仍为计划接口，不是生产承诺。G=GET，P=POST，PATCH/DELETE 仅用于授权消费者自身资源；公开读 PUBL，身份必需 AUTH，BLOCK 表示仅评审/关闭，不允许执行真实交易或奖励。
 
 | 任务 | 页面/功能（B 路径简称） | 建议请求（相对前缀） | 数据/业务依据与交付边界 |

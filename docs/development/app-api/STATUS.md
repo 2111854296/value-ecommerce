@@ -1,5 +1,8 @@
 # C 线路实际状态
 
+## 2026-12-14 当前交付基准（仅文档调整）
+以 [V1.1交付路线](../RELEASE_ROADMAP_V1.1.md) 为准。优先小程序商城真实交易API：实时检查CI，核对A-CATALOG-01B/02与03A实际受测契约，优先真实目录及购物车、结算下单、支付回调和履约退款；复用已有个人地址、订单、物流、售后等接口，缺失能力保持安全关闭。权益依正式规则与合规门禁；外部生态及非必要IM后置。Cursor负责消费者前端及授权发布。 历史记录保留；旧“APP最后开发”顺序不再适用。未改变实现或测试状态。
+
 ## 2026-12-11 C09/C20 前端对接 + 客户浏览联通
 - C09-1 后端 `4e0a27b2` consumer-api [Job 149853736913](https://github.com/2111854296/value-ecommerce/actions/runs/48747206245/job/149853736913) 成功；前端已接贡献值 `account`/`entries`（规则 503 友好空态），本地无后端仍可用 overview fixture 浏览。
 - C20-1 后端 `d605c0c9` consumer-api [Job 149911064458](https://github.com/2111854296/value-ecommerce/actions/runs/48764039146/job/149911064458) 成功；前端入驻进度优先 `GET /merchant-onboarding/me`，失败回退预览 fixture。
