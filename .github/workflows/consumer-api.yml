@@ -166,3 +166,14 @@ jobs:
         run: bash services/backend/tests/consumer/auth_http.sh
       - name: Real C02 catalog visibility, directory and registered cover HTTP
         run: bash services/backend/tests/consumer/catalog_http.sh
+      - name: Real authenticated cart HTTP with isolated table-only delete privilege
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_container="$(docker ps --format '{{.Image}} {{.ID}}' | awk '$1 == "mysql:5.7.44" {print $2; exit}')"
+          test -n "$db_container"
+          docker exec "$db_container" mysql -uroot -e "GRANT DELETE ON consumer_api_ci.shopping_cart_items TO 'consumer_ci'@'%'"
+          trap 'docker exec "$db_container" mysql -uroot -e "REVOKE DELETE ON consumer_api_ci.shopping_cart_items FROM '\''consumer_ci'\''@'\''%'\''"' EXIT
+          php services/backend/tests/consumer/catalog_seed.php restore-cart
+          bash services/backend/tests/consumer/cart_http.sh
+

@@ -4,6 +4,10 @@ if(getenv('VALUE_DB_NAME')!=='consumer_api_ci') throw new RuntimeException('Isol
 $db=new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT').';dbname='.getenv('VALUE_DB_NAME').';charset=utf8mb4',getenv('VALUE_DB_USER'),getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
 $db->beginTransaction();
 try {
+    if(($argv[1]??'')==='restore-cart'){
+        $db->exec("UPDATE products SET status=1 WHERE id=994001 AND merchant_id=994001");
+        $db->commit();exit;
+    }
     if(($argv[1]??'')==='revoke'){
         $db->exec("UPDATE products SET status=0 WHERE id IN (994001,994010) AND merchant_id=994001");
         $db->commit();exit;
