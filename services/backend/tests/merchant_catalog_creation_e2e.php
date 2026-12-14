@@ -122,6 +122,33 @@ check((string)$scalar('SELECT COUNT(*) FROM inventory WHERE merchant_id=?',[$ten
 check((string)$scalar('SELECT operation_id FROM catalog_product_creation_receipts WHERE receipt_ref=?',[$ref])===$result['operation_id'],'receipt consumed by operation');
 check($execute()===array_replace($result,['replayed'=>true]),'durable replay');
 check((string)$scalar('SELECT COUNT(*) FROM catalog_product_creation_links WHERE merchant_id=?',[$tenant])==='1','no duplicate product link');
+echo "R1-02E3 real MySQL reviewed creation end-to-end: $n checks passed (including setup, issue, consume, drift, rollback, replay and unpublished state)\n";
+$n=0;
+require_once __DIR__.'/../src/app/CatalogProductStatus.php';
+$db->beginTransaction();
+try{
+    $state=fn()=>app\CatalogProductStatus::inspect($db,$tenant,$product);
+    $before=$state();
+    $change=fn(string $action,?callable $p=null,?string $token=null,?string $fp=null,string $key='99999999999999999999999999999999')=>app\CatalogProductStatus::transition($db,$token??$admin,$tenant,$product,$action,$fp??$before['fingerprint'],$key,$p);
+    $allow=static fn(array $v):bool=>$v['actor_user_id']==='996201'&&$v['merchant_id']==='996201';
+    check($before['status']===0&&$before['review_status']===null&&!$before['stock_available'],'created product remains offline and unapproved');
+    reject(fn()=>$change('approve'),'STATUS_TRANSITION_DISABLED');
+    reject(fn()=>$change('approve',$allow,$merchant),'FORBIDDEN');
+    reject(fn()=>$change('approve',static fn(array $v):bool=>false),'FORBIDDEN');
+    reject(fn()=>$change('approve',$allow,null,str_repeat('0',64)),'VERSION_CONFLICT');
+    reject(fn()=>$change('publish',$allow),'SALE_NOT_READY');
+    check($state()===$before,'denials do not mutate product');
+    $db->exec("UPDATE merchants SET review_status='approved',approved_at=UTC_TIMESTAMP() WHERE id=996201");
+    $admitted=$state();
+    $approved=$change('approve',$allow,null,$admitted['fingerprint']);
+    check($approved['after']['review_status']==='approved'&&$approved['after']['status']===0,'formal approval does not publish');
+    reject(fn()=>$change('publish',$allow,null,$approved['after']['fingerprint'],str_repeat('a',32)),'SALE_NOT_READY');
+    check($state()['published_at']===null,'no stock no publication');
+    check((string)$scalar("SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_product_status' AND resource_reference=?",[$tenant.':'.$product])==='1','approval audit recorded');
+    $db->rollBack();
+}catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+$db->beginTransaction();
+try{check($state()['review_status']===null,'rollback restores unapproved state');}finally{$db->rollBack();}
 $db->exec("UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE user_id=996201");
 reject(fn()=>$execute(),'UNAUTHENTICATED');
-echo "R1-02E3 real MySQL reviewed creation end-to-end: $n checks passed (including setup, issue, consume, drift, rollback, replay and unpublished state)\n";
+echo "R1-02F1 real MySQL formal status candidate: $n checks passed\n";

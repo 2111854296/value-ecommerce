@@ -967,3 +967,7 @@ R1-02B实际受测8418005e6c28aca1be11a20192224db0b77db9e6，Foundation 49233845
 
 ## 2026-12-14 R1-02E3-FIX2 补齐端到端测试类加载（待CI）
 实测5582e833004eacfaf0172ad55e3965523eff73fe，Foundation 49273113385 failure，backend-api-v2 151596202402，8成功1失败1条件跳过。日志11:14:17Z CatalogProductCreation.php:152 Class app\\CatalogDraftRead not found，前序113项通过，端到端执行缺少显式类加载。按原catalog_product_creation.php测试依赖补CatalogDraftRead、CatalogImageUpload，不改业务服务或测试断言。新CI待验；成功后进入R1-02F正式商品状态控制；失败继续修复。未改B/C及生产。
+
+
+## 2026-12-14 R1-02E3 已验 / R1-02F1 正式商品状态候选（待CI）
+实测a86ac7238751af9c568852bdb0b16966b31e6c6a，Foundation 49274904719 success，backend-api-v2 151602413492，9成功1条件跳过；端到端45、转换/来源/签发30、审核14、库存26+18、购物车25，共158项检查（含重复setup）。新增CatalogProductStatus事务内正式审核/上架/下架候选，复用消费者现有approved/status/published_at门禁，锁商家、商品、分类、SKU、库存，默认拒绝可信策略、真实平台会话、指纹与审计；新增真实MySQL拒绝、正式审核不自动上架、缺库存、审计回滚测试。仅内部候选，暂未启用HTTP/生产；上架/下架成功、独立并发、完整商品内容指纹、已审核商品编辑后审核失效、拒绝/撤回业务规则仍需后续补齐。下一步查CI，成功补真实上架/下架及消费者可见性测试；失败修复。无B/C或生产变更。
