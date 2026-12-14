@@ -84,4 +84,21 @@ final class ConsumerCart
         self::actor($db,$actor);self::owned($db,$actor,$id);
         self::q($db,'DELETE FROM shopping_cart_items WHERE user_id=? AND id=?',[$actor,$id]);
     }
+
+    public static function selectBatch(PDO $db,string $actor,?string $store,bool $selected): array
+    {
+        self::actor($db,$actor);
+        $where='user_id=?';$args=[$actor];
+        if($store!==null){$where.=' AND store_id=?';$args[]=self::id($store);}
+        $rows=self::q($db,'SELECT CAST(id AS CHAR) AS id,CAST(sku_id AS CHAR) AS sku_id,CAST(store_id AS CHAR) AS store_id,quantity FROM shopping_cart_items WHERE '.$where.' ORDER BY id FOR UPDATE',$args)->fetchAll(PDO::FETCH_ASSOC);
+        if($selected)foreach($rows as $row)self::requireOffer($db,$row['sku_id'],$row['store_id'],(int)$row['quantity']);
+        self::q($db,'UPDATE shopping_cart_items SET selected=?,updated_at=UTC_TIMESTAMP() WHERE '.$where,[(int)$selected,...$args]);
+        return ['matched_count'=>(string)count($rows),'selected'=>$selected];
+    }
+    public static function removeSelected(PDO $db,string $actor): array
+    {
+        self::actor($db,$actor);
+        $q=self::q($db,'DELETE FROM shopping_cart_items WHERE user_id=? AND selected=1',[$actor]);
+        return ['deleted_count'=>(string)$q->rowCount()];
+    }
 }

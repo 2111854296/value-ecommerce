@@ -48,4 +48,19 @@ else:
     assert req('DELETE','cart/items/'+ident,200)['deleted']
     req('DELETE','cart/items/'+ident,404,code='NOT_FOUND')
     assert req('GET','cart',200)['total']=='0'
+if sys.argv[1]=='disabled':
+    for method,path,body in [('POST','cart/select-all',{'selected':True}),('POST','cart/stores/994001/select',{'selected':True}),('DELETE','cart/selected',None)]:
+        req(method,path,503,body=body,code='CAPABILITY_DISABLED')
+else:
+    row=req('POST','cart/items',200,body=item)
+    other_row=req('POST','cart/items',200,token=other,body=item)
+    assert req('POST','cart/stores/994001/select',200,body={'selected':False})=={'matched_count':'1','selected':False}
+    assert not req('GET','cart',200)['items'][0]['selected']
+    assert req('GET','cart',200,token=other)['items'][0]['selected']
+    assert req('DELETE','cart/selected',200)['deleted_count']=='0'
+    req('POST','cart/select-all',422,body={'selected':1},code='INVALID_REQUEST')
+    assert req('POST','cart/select-all',200,body={'selected':True})['matched_count']=='1'
+    assert req('DELETE','cart/selected',200)['deleted_count']=='1'
+    assert req('GET','cart',200,token=other)['total']=='1'
+    assert req('DELETE','cart/selected',200,token=other)['deleted_count']=='1'
 print(f'C cart {sys.argv[1]}: {count} real HTTP requests passed')

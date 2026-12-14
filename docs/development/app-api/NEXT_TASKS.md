@@ -1,5 +1,8 @@
 # C 线路开发任务清单（Codex 执行）
 
+## 2026-12-14 购物车基础已验 / 批量操作候选
+实际受测 1872439b6138479db8f8af79268b5785e7b1c17b，[Run 49257654634 / Job 151543297521](https://github.com/2111854296/value-ecommerce/actions/runs/49257654634/job/151543297521) 后端成功，购物车34项、目录48项HTTP通过。本批门店勾选、全选及删除已选候选，事务内仅本人，选中不可售项整批拒绝，取消勾选不受可售限制。新CI待验。下一批补齐异常及并发回归、结算预览，生产默认关闭，不修改前端。
+
 ## 2026-12-14 C02 真实商品目录后端已验 / 购物车接续
 - 实际受测 `820d3f15532f2614f6efbe1ec4c184930f65586b`，[Run 49251728092 / consumer-api Job 151523218278](https://github.com/2111854296/value-ecommerce/actions/runs/49251728092/job/151523218278) success；MySQL 5.7.44、OpenAPI、原有鉴权及隔离回归、C02 48项真实HTTP（关闭8、开启34、撤销6）通过。前端独立Job不作为C后端阻塞。
 - `/api/app/v1` 下 GET /products, /products/{id}, /products/{id}/cover, /categories, /merchants, /merchants/{merchant_public_id}, /stores, /stores/{id}；真实可售过滤、十进制价格字符串、注册图片字节校验，CONSUMER_CATALOG_ENABLED 默认关闭。品牌、首页配置、评价、配送、成交价及生产启用不在本批验收范围。Cursor 前端对接未验，不修改前端或生产。

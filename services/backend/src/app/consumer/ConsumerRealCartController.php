@@ -63,6 +63,14 @@ final class ConsumerRealCartController
                 if($q!==[]||$r->getContent()!=='') throw new \InvalidArgumentException();
                 ConsumerCart::remove($db,$actor,self::id($r->route('id')));
                 $data=['deleted'=>true];
+            } elseif($action==='select-store'||$action==='select-all'){
+                if($q!==[]) throw new \InvalidArgumentException();
+                $b=self::body($r,['selected'],['selected']);
+                $store=$action==='select-store'?self::id($r->route('store_id')):null;
+                $data=ConsumerCart::selectBatch($db,$actor,$store,$b['selected']);
+            } elseif($action==='remove-selected'){
+                if($q!==[]||$r->getContent()!=='') throw new \InvalidArgumentException();
+                $data=ConsumerCart::removeSelected($db,$actor);
             } else { throw new \LogicException(); }
             $db->commit();
             return json(['data'=>$data])->header(['Cache-Control'=>'no-store']);

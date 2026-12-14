@@ -57,9 +57,9 @@ Route::get('api/app/v1/cart', static fn (\think\Request $r) => \app\consumer\Con
 Route::post('api/app/v1/cart/items', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'put'));
 Route::patch('api/app/v1/cart/items/:id', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'update'))->pattern(['id'=>'[A-Za-z0-9_-]{1,128}']);
 Route::delete('api/app/v1/cart/items/:id', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'remove'))->pattern(['id'=>'[A-Za-z0-9_-]{1,128}']);
-Route::post('api/app/v1/cart/stores/:store_id/select', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']))->pattern(['store_id' => '[A-Za-z0-9_-]{1,128}']);
-Route::post('api/app/v1/cart/select-all', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
-Route::delete('api/app/v1/cart/selected', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
+Route::post('api/app/v1/cart/stores/:store_id/select', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'select-store'))->pattern(['store_id' => '[A-Za-z0-9_-]{1,128}']);
+Route::post('api/app/v1/cart/select-all', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'select-all'));
+Route::delete('api/app/v1/cart/selected', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'remove-selected'));
 Route::post('api/app/v1/cart/checkout-preview', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 Route::get('api/app/v1/payments/preview', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::preview($request));
 Route::get('api/app/v1/payments/result', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::result($request));
