@@ -416,3 +416,8 @@ fi
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/merchant_catalog_review_decision.php
 fi
+
+# R1-02D transfer approved candidate into isolated platform draft only.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  php ../tests/merchant_catalog_draft_transfer.php
+fi

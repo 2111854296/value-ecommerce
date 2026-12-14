@@ -943,3 +943,7 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 
 ## 2026-12-14 R1-02B 已验 / R1-02C 审核决策证据候选（待CI）
 R1-02B实际受测8418005e6c28aca1be11a20192224db0b77db9e6，Foundation 49233845771 completed/success，9成功1条件跳过；backend-api-v2 151463864570真实日志库存审计26项、库存维护18项、购物车25项通过。R1-02C新增MerchantCatalogReviewDecision内部服务，真实平台admin会话、可信策略默认拒绝、商家/申请/当前版本/原始payload哈希绑定、每申请一次不可覆盖的决策证据及精确重放；复用platform_audit_event_records，测试包含越权、过期版本、冲突、撤销、回滚及不发布。accept_candidate/reject_candidate仅技术候选，不代表正式审批，不签发凭证、不改正式商品、不开放HTTP，不修改B/C或生产。下一步查真实CI，失败修复，成功补平台草稿转换与凭证绑定；正式审核政策、审计DB不可篡改、独立并发仍待验。
+
+
+## 2026-12-14 R1-02C 已验 / R1-02D 商家审核转平台草稿候选（待CI）
+实测461dfa91282d693219804319541f22bf945cf047，Foundation 49245118078 success，9成功1条件跳过；backend-api-v2 151500985461 审核14项、库存审计26项、库存18项通过。R1-02D新增MerchantCatalogDraftTransfer：真实admin会话、默认拒绝的可信转换策略、重验接受决策哈希、当前商家版本、归属及内容；复用CatalogDraftInput/CatalogDraftService重新验证并转换新商品草稿，唯一事件及内容哈希防重复，源/目标变更拒绝；真实MySQL测试待验。不开放HTTP、不发正式凭证、不发布商品、不改B/C或生产。仅支持新商品，已有商品编辑转换、正式凭证签发与消费时源版本原子复核、正式审核策略仍待后续；审计数据库防篡改、独立并发亦未验。下一步先核验本轮CI，成功后补正式发布凭证绑定。
