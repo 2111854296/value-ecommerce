@@ -79,6 +79,8 @@ final class CatalogMediaRemovalOperation
             foreach ($plan['remove_media_ids'] as $id) {
                 if (self::q($db,"DELETE FROM product_media WHERE merchant_id=? AND product_id=? AND id=? AND media_kind='image'",[$merchant,$product,$id])->rowCount()!==1) self::fail('MEDIA_VERSION_CONFLICT');
             }
+            // Media changes invalidate formal approval in the same transaction.
+            self::q($db,"UPDATE products SET status=0,review_status=NULL WHERE merchant_id=? AND id=? AND BINARY review_status='approved'",[$merchant,$product]);
             // Do not renumber retained rows; never remove registry rows or files.
             $after=CatalogMediaRoleCandidate::snapshot($db,$merchant,$product)['fingerprint'];
             self::q($db,'INSERT INTO catalog_media_role_operations(merchant_id,product_id,draft_id,revision,actor_user_id,request_key,request_hash,before_fingerprint,after_fingerprint) VALUES (?,?,?,?,?,?,?,?,?)',[$merchant,$product,$draft,$revision,$actor,$key,$hash,$expected,$after]);

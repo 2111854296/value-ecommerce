@@ -50,7 +50,9 @@ final class CatalogMediaRoleOperation
                 return $result;
             }
             $after=CatalogMediaRoleCandidate::applyDraft($db,$merchant,$product,$draft,$revision,$expected,$additive);
-            $fingerprint=$after['fingerprint'];
+            // Media changes invalidate formal approval in the same transaction.
+            self::q($db,"UPDATE products SET status=0,review_status=NULL WHERE merchant_id=? AND id=? AND BINARY review_status='approved'",[$merchant,$product]);
+            $fingerprint=CatalogMediaRoleCandidate::snapshot($db,$merchant,$product)['fingerprint'];
             self::q($db,'INSERT INTO catalog_media_role_operations(merchant_id,product_id,draft_id,revision,actor_user_id,request_key,request_hash,before_fingerprint,after_fingerprint) VALUES (?,?,?,?,?,?,?,?,?)',[$merchant,$product,$draft,$revision,$actor,$key,$hash,$expected,$fingerprint]);
             $operation=$db->lastInsertId();
             self::q($db,"INSERT INTO platform_audit_event_records(actor_user_id,event_key,resource_kind,resource_reference,action_code,outcome_code,detail_hash,correlation_key) VALUES (?,?,'catalog_media_role_operation',?,?,'success',?,?)",[$actor,hash('sha256','catalog-media-role:'.$actor.':'.$key),$operation,$additive?'apply_additive':'apply_roles',$hash,$key]);

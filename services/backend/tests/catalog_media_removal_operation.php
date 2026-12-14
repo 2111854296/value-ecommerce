@@ -23,6 +23,8 @@ function business(PDO $db): array {
 function ops(PDO $db): array {
     return [(int)$db->query('SELECT COUNT(*) FROM catalog_media_role_operations')->fetchColumn(),(int)$db->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_media_role_operation'")->fetchColumn()];
 }
+$originalLifecycle=$db->query('SELECT status,review_status,published_at FROM products WHERE merchant_id=101 AND id=101')->fetch();
+$db->exec("UPDATE products SET status=1,review_status='approved',published_at=UTC_TIMESTAMP()-INTERVAL 1 DAY WHERE merchant_id=101 AND id=101");
 $baseline=business($db);
 $db->beginTransaction();
 try {
@@ -88,7 +90,8 @@ check(!$result['replayed']&&$result['after_fingerprint']!==$hash&&ops($second)==
 check(consumed($second,$approval)===$result['operation_id'],'receipt consumed with operation');
 $expected=$baseline;
 $expected['product_media']=array_values(array_filter($expected['product_media'],static fn($r)=>(string)$r['id']!==$id));
-foreach ($expected['products'] as &$p) if ((string)$p['id']==='101') $p['cover_key']=null;
+foreach ($expected['products'] as &$p) if ((string)$p['id']==='101') { $p['cover_key']=null; $p['status']=0; $p['review_status']=null; }
+
 unset($p);
 foreach ($expected['product_skus'] as &$sku) if ((string)$sku['id']==='201') $sku['image_key']=null;
 unset($sku);
@@ -103,4 +106,9 @@ reject(fn()=>$run($second,$key,$approval,['media_ids'=>[$id],'sku_ids'=>[],'clea
 reject(fn()=>$run($second,'catalog-ci-removal-apply-002',$approval,$confirm),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
 check(ops($second)===[4,4]&&business($second)===$expected,'replay cannot repeat removal');
 check((int)$second->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_media_role_operation' AND action_code='apply_removal'")->fetchColumn()===1,'single removal audit');
+check((string)$second->query("SELECT status FROM products WHERE merchant_id=101 AND id=101")->fetchColumn()==='0','media removal offlines approved product');
+check($second->query("SELECT review_status FROM products WHERE merchant_id=101 AND id=101")->fetchColumn()===null,'media removal invalidates review');
 echo "Catalog approved removal candidate real MySQL: $checks checks passed (receipt binding, expiry/revocation, scoped deletion/clears, original file retained, atomic audit/replay; isolated CI only)\n";
+
+$restore=$db->prepare('UPDATE products SET status=?,review_status=?,published_at=? WHERE merchant_id=101 AND id=101');
+$restore->execute([$originalLifecycle['status'],$originalLifecycle['review_status'],$originalLifecycle['published_at']]);
