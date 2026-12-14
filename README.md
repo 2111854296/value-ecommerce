@@ -931,3 +931,7 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 
 ## 2026-12-14 A-CATALOG-03A-FIX1 已验 / A-CATALOG-03B 接续
 实际受测 `cb66d27ad53a33212943bae5d76c11c47a64c790`，[Foundation 48780781358](https://github.com/2111854296/value-ecommerce/actions/runs/48780781358) completed/success，9成功1条件跳过；backend-api-v2 [149968323997](https://github.com/2111854296/value-ecommerce/actions/runs/48780781358/job/149968323997) 2026-12-11T12:17:26Z 真实MySQL 25项通过：购物车所有权、绝对数量、库存、权限撤销、回滚。修复仅隔离测试DELETE最小权限，不表示生产授权。后续3个提交仅文档。A内部服务可按受测SHA交付C隔离接入，C负责消费者鉴权和HTTP；A继续最小权限/事务契约及正式商品发布、审核、库存缺口核对（R1-01/02）。生产购物车、真实消费者HTTP、支付及部署未验。
+
+
+## 2026-12-14 R1-02A 库存维护内部候选（待CI）
+基线 cb66d27ad53a33212943bae5d76c11c47a64c790 / Foundation 48780781358 / backend-api-v2 149968323997，购物车25项已验。新增 InventoryMaintenance 内部服务及真实MySQL测试，复用现有库存表，商家优先锁、活动用户及同商家owner复核、门店/SKU归属、归档拒绝、预期数量冲突、预占下限、事务回滚；只维护现有库存行，不改预占、不创建订单、不开放HTTP、不改正式发布门禁。owner是保守候选限制，不授予生产写权限；数量比较不是完整版本号，ABA、审计流水、独立并发、真实鉴权HTTP及首次库存登记待后续。新CI未验；下一步先查真实CI，失败修复，成功补授权、审计及正式商品发布。未部署、不改B/C。

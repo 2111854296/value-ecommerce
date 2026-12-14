@@ -401,3 +401,8 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
     php ../tests/consumer_cart.php
   )
 fi
+
+# R1-02A isolated stock maintenance candidate.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  php ../tests/inventory_maintenance.php
+fi
