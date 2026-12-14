@@ -83,6 +83,8 @@ final class CatalogProductCreation
     }
     public static function inspect(PDO $db,string $merchant,string $draft,string $revision): array
     {
+        require_once __DIR__.'/CatalogTransferProvenance.php';
+        CatalogTransferProvenance::verify($db,$merchant,$draft,$revision);
         $v=self::load($db,$merchant,$draft,$revision);
         return ['draft_id'=>$draft,'revision'=>$revision,'fingerprint'=>$v['fingerprint'],'execution_allowed'=>false];
     }
@@ -116,6 +118,8 @@ final class CatalogProductCreation
                 return ['product_id'=>$prior['product_id'],'operation_id'=>$prior['operation_id'],'after_fingerprint'=>$prior['after_fingerprint'],'replayed'=>true];
             }
             if ($approval['operation_id']!==null||(int)$approval['unexpired']!==1) self::fail('PUBLICATION_APPROVAL_REQUIRED');
+            require_once __DIR__.'/CatalogTransferProvenance.php';
+            CatalogTransferProvenance::verify($db,$merchant,$draft,$revision);
             $loaded=self::load($db,$merchant,$draft,$revision);
             if (!hash_equals($loaded['fingerprint'],$fingerprint)) self::fail('PUBLICATION_SCOPE_CONFLICT');
             $d=$loaded['data'];$a=$d['attributes']??[];$media=$d['media']??['cover_key'=>null,'gallery'=>[],'detail'=>[],'sku_images'=>[]];
