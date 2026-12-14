@@ -939,3 +939,7 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 
 ## 2026-12-14 R1-02A 已验 / R1-02B 库存审计与会话授权候选（待CI）
 实际受测 `0af36517184bc7bb29fc47598d41591bc9de9015`，[Foundation 49230545531](https://github.com/2111854296/value-ecommerce/actions/runs/49230545531) completed/success，9成功1条件跳过；backend-api-v2 [151453208949](https://github.com/2111854296/value-ecommerce/actions/runs/49230545531/job/151453208949) 日志2026-12-14T06:53:52Z真实库存18项、购物车25项通过。R1-02B复用017 inventory_movement_records，无新增迁移；新增内部InventoryAdjustment，要求可信服务端授权回调（默认禁止，非角色自动授予）、真实merchant会话及实时owner复核，商家优先锁，按merchant/store/sku/请求键幂等，精确核对actor/原新数量/原因，重复返回历史流水而不覆盖当前库存；库存与有符号差额审计同一事务，调用方异常必须回滚。技术候选状态recorded及kind manual_quantity_candidate，不假设仓库或支付规则；零变化保留独立审计。CI合成授权不是生产授权；无HTTP、无生产开放、无新表、不改B/C及部署。真实MySQL新专项待CI。仍待独立并发、全局库存版本/ABA、最小DB权限及审计不可篡改策略、首次库存登记、正式发布及审核。下一步先核验本轮CI，成功后按R1-02继续正式商品审核发布。
+
+
+## 2026-12-14 R1-02B 已验 / R1-02C 审核决策证据候选（待CI）
+R1-02B实际受测8418005e6c28aca1be11a20192224db0b77db9e6，Foundation 49233845771 completed/success，9成功1条件跳过；backend-api-v2 151463864570真实日志库存审计26项、库存维护18项、购物车25项通过。R1-02C新增MerchantCatalogReviewDecision内部服务，真实平台admin会话、可信策略默认拒绝、商家/申请/当前版本/原始payload哈希绑定、每申请一次不可覆盖的决策证据及精确重放；复用platform_audit_event_records，测试包含越权、过期版本、冲突、撤销、回滚及不发布。accept_candidate/reject_candidate仅技术候选，不代表正式审批，不签发凭证、不改正式商品、不开放HTTP，不修改B/C或生产。下一步查真实CI，失败修复，成功补平台草稿转换与凭证绑定；正式审核政策、审计DB不可篡改、独立并发仍待验。

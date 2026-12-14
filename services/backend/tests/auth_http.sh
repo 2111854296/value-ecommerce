@@ -411,3 +411,8 @@ fi
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/inventory_adjustment.php
 fi
+
+# R1-02C review decision evidence, no publication grant.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  php ../tests/merchant_catalog_review_decision.php
+fi
