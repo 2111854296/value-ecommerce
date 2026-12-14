@@ -1,5 +1,8 @@
 # 数据库设计 V0.1（草案）
 
+## 2026-12-14 当前交付基准
+按 [V1.1交付路线](RELEASE_ROADMAP_V1.1.md) 优先核对正式商品/库存、订单、支付退款幂等、商家结算、独立权益账本与迁移兼容。先复用已验结构，缺口再迁移；不推定业务公式，不执行生产DDL。
+
 目标：MySQL 5.7，InnoDB，utf8mb4，UTC 时间，版本化迁移。初始 SQL： [001_identity_tenant.sql](../../services/backend/database/migrations/001_identity_tenant.sql)。尚不是生产结构。
 
 ## ER 与数据字典（首批）

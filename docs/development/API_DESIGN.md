@@ -1,5 +1,8 @@
 # API 设计 V0.1（草案）
 
+## 2026-12-14 当前交付基准
+按 [V1.1交付路线](RELEASE_ROADMAP_V1.1.md) 优先真实目录、购物车、结算下单、支付回调、退款及履约；共享服务由A交付受测SHA/OpenAPI，C接入，Cursor按契约联调。外部生态后置，必要支付接口不延期。
+
 ThinkPHP 8.1 API；前后端分离。统一 /api/v1；JSON；HTTPS；鉴权及权限在服务端实施，前端不直连数据库。初始只读仪表盘契约见 services/backend/contracts/dashboard.openapi.json。
 
 - 角色从服务端会话/令牌解析，不接受客户端自报权限。
