@@ -18,6 +18,10 @@ function snapshot(PDO $db): array {
     return $out;
 }
 function countEdits(PDO $db): int {return (int)$db->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE action_code='apply_catalog_edit'")->fetchColumn();}
+$originalLifecycle=$db->query('SELECT status,review_status,published_at FROM products WHERE merchant_id=101 AND id=101')->fetch();
+// Explicitly exercise the approved-product branch in disposable CI.
+// Seed only the existing synthetic target, before baseline and preflight.
+$db->exec("UPDATE products SET status=1,review_status='approved',published_at=UTC_TIMESTAMP()-INTERVAL 1 DAY WHERE merchant_id=101 AND id=101");
 $baseline=snapshot($db);
 $db->beginTransaction();
 try {
@@ -76,7 +80,22 @@ foreach (['products','product_skus','product_media','product_parameters','produc
     check($outside($after[$table])===$outside($baseline[$table]),'other product/tenant '.$table);
 }
 $beforeProduct=array_column($baseline['products'],null,'id')[101];$afterProduct=array_column($after['products'],null,'id')[101];
-check($beforeProduct['status']===$afterProduct['status']&&$beforeProduct['review_status']===$afterProduct['review_status']&&$beforeProduct['published_at']===$afterProduct['published_at'],'no lifecycle transition');
+check((int)$beforeProduct['status']===1&&$beforeProduct['review_status']==='approved','approved fixture');
+check((int)$afterProduct['status']===0&&$afterProduct['review_status']===null,'approved content edit invalidates approval and sale');
+check($afterProduct['published_at']===$beforeProduct['published_at'],'publication history preserved');
+$checksBeforeVisibility=$checks;
+require_once dirname(__DIR__).'/src/app/ConsumerCatalogRead.php';
+$other->beginTransaction();
+try{
+    reject(fn()=>app\ConsumerCatalogRead::read($other,['id'=>'101'],true),'NOT_FOUND');
+}finally{$other->rollBack();}
+check($checks===$checksBeforeVisibility+1,'edited product hidden from consumer');
+
 check($run($other,$key,$receipt)===array_replace($result,['replayed'=>true]),'durable replay');
 check(snapshot($other)===$after&&countEdits($other)===1,'no duplicate mutation');
-echo "Catalog combined edit real MySQL: $checks checks passed (receipt, basic fields, prices, parameters, physical SKU, media, atomic rollback, replay; no lifecycle transition)\n";
+echo "Catalog combined edit real MySQL: $checks checks passed (receipt, basic fields, prices, parameters, physical SKU, media, atomic rollback, replay; approved edit invalidates approval and sale)\n";
+
+// Subsequent legacy CI fixtures expect the original lifecycle fields. Restore
+// only those fields after all assertions; keep actual edited content.
+$restore=$db->prepare('UPDATE products SET status=?,review_status=?,published_at=? WHERE merchant_id=101 AND id=101');
+$restore->execute([$originalLifecycle['status'],$originalLifecycle['review_status'],$originalLifecycle['published_at']]);
