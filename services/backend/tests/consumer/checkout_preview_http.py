@@ -80,6 +80,25 @@ else:
     preview(own,409,code='SKU_UNAVAILABLE')
     assert fixture('snapshot')==before
     fixture('restore')
+    # Batch selection must be atomic even when an existing item becomes unavailable.
+    req('POST','cart/select-all',200,body={'selected':False})
+    fixture('low-stock')
+    before=fixture('snapshot')
+    req('POST','cart/select-all',409,body={'selected':True},code='INSUFFICIENT_STOCK')
+    assert fixture('snapshot')==before
+    req('POST','cart/stores/994001/select',409,body={'selected':True},code='INSUFFICIENT_STOCK')
+    assert fixture('snapshot')==before
+    assert all(not row['selected'] for row in req('GET','cart',200)['items'])
+    assert all(row['selected'] for row in req('GET','cart',200,token=other)['items'])
+    fixture('restore')
+    req('POST','cart/select-all',200,body={'selected':True})
+    fixture('off-shelf')
+    assert req('POST','cart/select-all',200,body={'selected':False})['selected'] is False
+    before=fixture('snapshot')
+    req('POST','cart/stores/994001/select',409,body={'selected':True},code='SKU_UNAVAILABLE')
+    assert fixture('snapshot')==before
+    fixture('restore')
+    req('POST','cart/select-all',200,body={'selected':True})
     fixture('second-store')
     req('POST','cart/items',200,body=large|{'store_id':'994002'})
     before=fixture('snapshot')
