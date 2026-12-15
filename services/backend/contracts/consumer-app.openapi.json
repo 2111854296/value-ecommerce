@@ -7171,6 +7171,77 @@
           }
         }
       }
+    },
+    "/api/app/v1/favorites/{product_id}": {
+      "post": {
+        "operationId": "consumerFavoriteAdd",
+        "summary": "Idempotently add own eligible product reference",
+        "description": "Requires consumer authentication and both CONSUMER_FAVORITES_WRITE_ENABLED and CONSUMER_CATALOG_ENABLED. Default off. Merchant derived from current eligible product; no request body or query. Repeated request preserves created_at. Hidden or unavailable products return 404.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own favorite reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "merchant_id",
+                        "product_id",
+                        "created_at"
+                      ],
+                      "properties": {
+                        "merchant_id": {
+                          "type": "string"
+                        },
+                        "product_id": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "Product not found or not eligible"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {

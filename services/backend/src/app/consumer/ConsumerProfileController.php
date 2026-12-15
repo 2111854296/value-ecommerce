@@ -187,6 +187,49 @@ final class ConsumerProfileController
             && (strlen($v)<20 || strcmp($v,'18446744073709551615')<=0);
     }
 
+    /** Create only an own reference to a currently eligible public catalog product. */
+    public static function addFavorite(Request $request): Response
+    {
+        if (getenv('CONSUMER_FAVORITES_WRITE_ENABLED') !== '1' || getenv('CONSUMER_CATALOG_ENABLED') !== '1') {
+            return self::error('CAPABILITY_DISABLED',503);
+        }
+        $product=$request->route('product_id');
+        if ($request->get(false)!==[] || $request->getContent()!=='') return self::error('INVALID_REQUEST',422);
+        if (!self::id($product)) return self::error('NOT_FOUND',404);
+        $ctx=ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) return $ctx;
+        $db=$ctx['db'];$actor=$ctx['session']['user_id'];
+        try {
+            $db->beginTransaction();
+            if (!ConsumerAuthService::recheckConsumerSession($db,$request,$actor)) {
+                $db->rollBack();return self::error('UNAUTHENTICATED',401);
+            }
+            // Resolve ownership server-side and reuse the public eligibility contract.
+            $detail=\app\ConsumerCatalogRead::read($db,['id'=>$product],true);
+            $eligible=false;$merchant=null;
+            foreach ($detail['skus'] as $sku) {
+                $offer=\app\ConsumerCatalogRead::offer($db,$sku['id'],$sku['store_id']);
+                if ($offer && $offer['product_id']===$product && $offer['merchant_public_id']===$detail['merchant_public_id']) {
+                    $merchant=$offer['merchant_id'];$eligible=true;break;
+                }
+            }
+            if (!$eligible) throw new \DomainException('NOT_FOUND');
+            $q=$db->prepare('INSERT INTO product_favorites(user_id,merchant_id,product_id) VALUES(?,?,?) ON DUPLICATE KEY UPDATE created_at=created_at');
+            $q->execute([$actor,$merchant,$product]);
+            $q=$db->prepare('SELECT CAST(merchant_id AS CHAR) AS merchant_id,CAST(product_id AS CHAR) AS product_id,created_at FROM product_favorites WHERE user_id=? AND merchant_id=? AND product_id=?');
+            $q->execute([$actor,$merchant,$product]);$row=$q->fetch(\PDO::FETCH_ASSOC);
+            if (!$row) throw new \RuntimeException('Missing favorite');
+            $db->commit();
+            return self::reply(['data'=>$row]);
+        } catch (\DomainException $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            return $e->getMessage()==='NOT_FOUND'?self::error('NOT_FOUND',404):self::error('SERVICE_UNAVAILABLE',503);
+        } catch (\Throwable) {
+            if ($db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function removeFavorite(Request $request): Response
     {
         $merchant = $request->route('merchant_id'); $product = $request->route('product_id');

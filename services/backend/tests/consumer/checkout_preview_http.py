@@ -37,9 +37,35 @@ def preview(address,status=200,token=owner,code=None):
     return req('POST','cart/checkout-preview',status,token,{'address_id':address},code)
 
 if sys.argv[1]=='disabled':
+    req('POST','favorites/994001',503,code='CAPABILITY_DISABLED')
     preview('1',503,code='CAPABILITY_DISABLED')
     req('POST','cart/checkout-confirmation',503,body={'address_id':'1','snapshot_token':'0'*64},code='CAPABILITY_DISABLED')
 else:
+    # Isolated catalog fixtures; no assumptions about pre-existing favorites.
+    def favorites(token=owner):
+        return [x for x in req('GET','favorites',200,token=token)['items'] if x['product_id']=='994001']
+    for token in [None,'a'*64,'b'*64,'c'*64,'d'*64,'e'*64,'f'*64]:
+        req('POST','favorites/994001',401,token=token,code='UNAUTHENTICATED')
+    req('POST','favorites/994001?user_id=1',422,code='INVALID_REQUEST')
+    req('POST','favorites/994001',422,body={'merchant_id':'994002'},code='INVALID_REQUEST')
+    for hidden in ['994002','994003','994004','994005','994006','994007','994008','994009','994011','994012','18446744073709551616']:
+        req('POST','favorites/'+hidden,404,code='NOT_FOUND')
+    row=req('POST','favorites/994001',200)
+    assert row['merchant_id']=='994001' and row['product_id']=='994001'
+    before=fixture('snapshot')
+    assert req('POST','favorites/994001',200)==row
+    assert fixture('snapshot')==before
+    assert favorites()==[row] and favorites(other)==[]
+    other_row=req('POST','favorites/994001',200,token=other)
+    assert favorites(other)==[other_row]
+    fixture('off-shelf')
+    before=fixture('snapshot')
+    req('POST','favorites/994001',404,code='NOT_FOUND')
+    assert fixture('snapshot')==before
+    assert req('DELETE','favorites/994001/994001',200)['removed']
+    assert favorites()==[] and favorites(other)==[other_row]
+    assert req('DELETE','favorites/994001/994001',200,token=other)['removed']
+    fixture('restore')
     address={'recipient_name':'CI Recipient','recipient_phone':'12345678901','country_code':'CN','province_name':'CI Province','city_name':'CI City','district_name':'CI District','street_address':'CI Street'}
     own=req('POST','addresses',201,body=address)['record']['id']
     foreign=req('POST','addresses',201,token=other,body=address)['record']['id']
