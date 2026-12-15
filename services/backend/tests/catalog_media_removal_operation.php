@@ -47,7 +47,11 @@ try {
 } finally {if ($db->inTransaction()) $db->rollBack();}
 $confirm=['media_ids'=>[$id],'sku_ids'=>['201'],'clear_cover'=>true];
 $key='catalog-ci-removal-apply-001';$approval='catalog-ci-removal-receipt-001';
-$run=static fn(PDO $c,string $k,string $a,array $scope,string $version='8',?string $fp=null)=>Removal::execute($c,$actor,'101','101',$draft,$version,$fp??$hash,$k,$a,$scope,static fn(array $context): bool => true);
+$session=hash('sha256','ci-media-3-'.bin2hex(random_bytes(16)));
+$wrongSession=hash('sha256','ci-media-wrong-3-'.bin2hex(random_bytes(16)));
+$sessionInsert=$db->prepare("INSERT INTO auth_sessions(token_hash,user_id,portal,merchant_id,expires_at) VALUES (?,?,'admin',NULL,UTC_TIMESTAMP()+INTERVAL 1 HOUR)");
+$sessionInsert->execute([$session,$actor]);$sessionInsert->execute([$wrongSession,'104']);
+$run=static fn(PDO $c,string $k,string $a,array $scope,string $version='8',?string $fp=null)=>Removal::execute($c,$actor,'101','101',$draft,$version,$fp??$hash,$k,$a,$scope,static fn(array $context): bool => true,$session);
 $bind=static fn(string $k,string $a,array $scope,string $version='8',?string $fp=null)=>Removal::requestHash($actor,'101','101',$draft,$version,$fp??$hash,$k,$a,$scope);
 // Synthetic receipts only. No real approval issuer or production permissions.
 function receipt(PDO $db,string $ref,string $actor,string $hash,bool $expired=false,bool $revoked=false): void {
@@ -58,11 +62,13 @@ function consumed(PDO $db,string $ref): ?string {
     $st=$db->prepare('SELECT CAST(operation_id AS CHAR) FROM catalog_media_removal_approvals WHERE approval_ref=?');$st->execute([$ref]);return $st->fetchColumn();
 }
 check(ops($db)===[3,3],'preceding operations intact');
+reject(fn()=>Removal::execute($db,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $ctx): bool => true),'UNAUTHENTICATED');
+reject(fn()=>Removal::execute($db,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $ctx): bool => true,$wrongSession),'UNAUTHENTICATED');
 reject(fn()=>$run($db,$key,$approval,$confirm),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
 receipt($db,$approval,$actor,$bind($key,$approval,$confirm));
 reject(fn()=>Removal::execute($db,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm),'MEDIA_REMOVAL_DISABLED');
-reject(fn()=>Removal::execute($db,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $ctx): bool => false),'FORBIDDEN');
-reject(fn()=>Removal::execute($db,'104','101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $context): bool => true),'FORBIDDEN');
+reject(fn()=>Removal::execute($db,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $ctx): bool => false,$session),'FORBIDDEN');
+reject(fn()=>Removal::execute($db,'104','101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $context): bool => true,$wrongSession),'FORBIDDEN');
 reject(fn()=>$run($db,$key,$approval,['media_ids'=>[$id],'sku_ids'=>[],'clear_cover'=>true]),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
 reject(fn()=>$run($db,$key,$approval,$confirm,'7'),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
 $expired='catalog-ci-removal-expired-001';receipt($db,$expired,$actor,$bind($key,$expired,$confirm),true);
@@ -96,7 +102,7 @@ try {
     $lock=$db->prepare('SELECT id FROM users WHERE id=? FOR UPDATE');
     $lock->execute([$actor]);$lock->fetchColumn();$lock->closeCursor();
     for ($i=0;$i<2;$i++) {
-        $cmd=[PHP_BINARY,__DIR__.'/catalog_media_removal_worker.php',$actor,$draft,$hash,$key,$approval,json_encode($confirm,JSON_THROW_ON_ERROR),$dir.'/ready'.$i];
+        $cmd=[PHP_BINARY,__DIR__.'/catalog_media_removal_worker.php',$actor,$draft,$hash,$key,$approval,json_encode($confirm,JSON_THROW_ON_ERROR),$dir.'/ready'.$i,$session];
         $proc=proc_open($cmd,[0=>['pipe','r'],1=>['file',$dir.'/out'.$i,'w'],2=>['file',$dir.'/err'.$i,'w']],$pipes);
         if (!is_resource($proc)) throw new RuntimeException('Worker start failed');
         fclose($pipes[0]);$workers[$i]=$proc;
@@ -135,8 +141,11 @@ $read=\app\CatalogDraftRead::prepareProduct($second,'101','101');
 $media=$read['payload']['media'];
 check($media['cover_key']===null&&array_column($media['gallery'],'object_key')===['demo-products/orange.jpg']&&array_column($media['detail'],'object_key')===['demo-products/apple.jpg'],'formal prefill after removal');
 check(!isset(array_column($media['sku_images'],'object_key','sku_code')[$code]),'cleared SKU absent from prefill');
-reject(fn()=>Removal::execute($second,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $ctx): bool => false),'FORBIDDEN');
+reject(fn()=>Removal::execute($second,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $ctx): bool => false,$session),'FORBIDDEN');
 check($run($second,$key,$approval,$confirm)===array_replace($result,['replayed'=>true]),'durable exact replay');
+$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash=?')->execute([$session]);
+reject(fn()=>$run($second,$key,$approval,$confirm),'UNAUTHENTICATED');
+$db->prepare('UPDATE auth_sessions SET revoked_at=NULL WHERE token_hash=?')->execute([$session]);
 reject(fn()=>$run($second,$key,$approval,['media_ids'=>[$id],'sku_ids'=>[],'clear_cover'=>true]),'IDEMPOTENCY_CONFLICT');
 reject(fn()=>$run($second,'catalog-ci-removal-apply-002',$approval,$confirm),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
 check(ops($second)===[4,4]&&business($second)===$expected,'replay cannot repeat removal');
@@ -147,3 +156,5 @@ echo "Catalog approved removal candidate real MySQL: $checks checks passed (rece
 
 $restore=$db->prepare('UPDATE products SET status=?,review_status=?,published_at=? WHERE merchant_id=101 AND id=101');
 $restore->execute([$originalLifecycle['status'],$originalLifecycle['review_status'],$originalLifecycle['published_at']]);
+
+$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash IN (?,?)')->execute([$session,$wrongSession]);

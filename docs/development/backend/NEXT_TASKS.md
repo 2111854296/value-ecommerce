@@ -913,3 +913,7 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-15 R1-02F6B-4-FIX1 会话测试最小权限修复（待CI）
 受测 2576e288be1f87649421644f9fe2baf810431dbc，Foundation [49460363388](https://github.com/2111854296/value-ecommerce/actions/runs/49460363388) 8成功1失败1条件跳过，backend-api-v2 152255623143 原始日志确认 catalog_publication_operation.php:112 SQLSTATE 42000/1142，ci_app无auth_sessions DELETE权限。两份专项测试末尾改为撤销合成会话而非删除，不改变授权门禁、不增加数据库权限。待新CI验证；R1-02未完成，不改B/C或生产。
+
+
+## 2026-12-15 R1-02F6B-4-FIX1 已验 / R1-02F6B-5 媒体管理员会话门禁（待CI）
+实测 c6ad6c64525ee8cdc4b778be48289d949058a92e，Foundation [49460868355](https://github.com/2111854296/value-ecommerce/actions/runs/49460868355) 9成功1条件跳过，backend-api-v2 152257304657 综合编辑35、新建30、审核创建44、媒体移除34项通过。本批分类、新增和移除入口在原可信策略/审批检查外要求有效admin会话及actor一致，重放亦检查撤销；隔离测试补缺省、错会话、撤销重放，独立进程使用同一合成会话，结束撤销不删除。待新CI。生产权限未开放；库存低层写入门禁及正式策略仍待复核，不改B/C。

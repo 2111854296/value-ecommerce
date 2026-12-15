@@ -40,13 +40,16 @@ final class CatalogMediaRemovalOperation
         return hash('sha256',json_encode(['media-removal-v1',$actor,$merchant,$product,$draft,$revision,$expected,$key,$approval,$scope],JSON_THROW_ON_ERROR));
     }
 
-    public static function execute(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key,string $approval,array $confirmation,?callable $authorize=null): array
+    public static function execute(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key,string $approval,array $confirmation,?callable $authorize=null,?string $sessionHash=null): array
     {
         if ($db->inTransaction()) throw new \LogicException('Operation owns transaction');
         $hash=self::requestHash($actor,$merchant,$product,$draft,$revision,$expected,$key,$approval,$confirmation);
         if ($authorize===null) self::fail('MEDIA_REMOVAL_DISABLED');
         $db->beginTransaction();
         try {
+            if ($sessionHash===null||!preg_match('/\A[0-9a-f]{64}\z/D',$sessionHash)) self::fail('UNAUTHENTICATED');
+            $sessionActor=self::q($db,"SELECT CAST(user_id AS CHAR) FROM auth_sessions WHERE token_hash=? AND portal='admin' AND merchant_id IS NULL AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() FOR UPDATE",[$sessionHash])->fetchColumn();
+            if ($sessionActor===false||$sessionActor!==$actor) self::fail('UNAUTHENTICATED');
             if (self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn()===false
                 ||self::q($db,"SELECT r.id FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.scope='platform' AND r.code='platform-admin' FOR UPDATE",[$actor])->fetchColumn()===false) self::fail('FORBIDDEN');
             if (self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()===false) self::fail('NOT_FOUND');
