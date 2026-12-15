@@ -47,7 +47,7 @@ try {
 } finally {if ($db->inTransaction()) $db->rollBack();}
 $confirm=['media_ids'=>[$id],'sku_ids'=>['201'],'clear_cover'=>true];
 $key='catalog-ci-removal-apply-001';$approval='catalog-ci-removal-receipt-001';
-$run=static fn(PDO $c,string $k,string $a,array $scope,string $version='8',?string $fp=null)=>Removal::execute($c,$actor,'101','101',$draft,$version,$fp??$hash,$k,$a,$scope);
+$run=static fn(PDO $c,string $k,string $a,array $scope,string $version='8',?string $fp=null)=>Removal::execute($c,$actor,'101','101',$draft,$version,$fp??$hash,$k,$a,$scope,static fn(array $context): bool => true);
 $bind=static fn(string $k,string $a,array $scope,string $version='8',?string $fp=null)=>Removal::requestHash($actor,'101','101',$draft,$version,$fp??$hash,$k,$a,$scope);
 // Synthetic receipts only. No real approval issuer or production permissions.
 function receipt(PDO $db,string $ref,string $actor,string $hash,bool $expired=false,bool $revoked=false): void {
@@ -60,7 +60,9 @@ function consumed(PDO $db,string $ref): ?string {
 check(ops($db)===[3,3],'preceding operations intact');
 reject(fn()=>$run($db,$key,$approval,$confirm),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
 receipt($db,$approval,$actor,$bind($key,$approval,$confirm));
-reject(fn()=>Removal::execute($db,'104','101','101',$draft,'8',$hash,$key,$approval,$confirm),'FORBIDDEN');
+reject(fn()=>Removal::execute($db,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm),'MEDIA_REMOVAL_DISABLED');
+reject(fn()=>Removal::execute($db,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $ctx): bool => false),'FORBIDDEN');
+reject(fn()=>Removal::execute($db,'104','101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $context): bool => true),'FORBIDDEN');
 reject(fn()=>$run($db,$key,$approval,['media_ids'=>[$id],'sku_ids'=>[],'clear_cover'=>true]),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
 reject(fn()=>$run($db,$key,$approval,$confirm,'7'),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
 $expired='catalog-ci-removal-expired-001';receipt($db,$expired,$actor,$bind($key,$expired,$confirm),true);
@@ -101,6 +103,7 @@ $read=\app\CatalogDraftRead::prepareProduct($second,'101','101');
 $media=$read['payload']['media'];
 check($media['cover_key']===null&&array_column($media['gallery'],'object_key')===['demo-products/orange.jpg']&&array_column($media['detail'],'object_key')===['demo-products/apple.jpg'],'formal prefill after removal');
 check(!isset(array_column($media['sku_images'],'object_key','sku_code')[$code]),'cleared SKU absent from prefill');
+reject(fn()=>Removal::execute($second,$actor,'101','101',$draft,'8',$hash,$key,$approval,$confirm,static fn(array $ctx): bool => false),'FORBIDDEN');
 check($run($second,$key,$approval,$confirm)===array_replace($result,['replayed'=>true]),'durable exact replay');
 reject(fn()=>$run($second,$key,$approval,['media_ids'=>[$id],'sku_ids'=>[],'clear_cover'=>true]),'IDEMPOTENCY_CONFLICT');
 reject(fn()=>$run($second,'catalog-ci-removal-apply-002',$approval,$confirm),'MEDIA_REMOVAL_APPROVAL_REQUIRED');
