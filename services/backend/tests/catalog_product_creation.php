@@ -33,14 +33,20 @@ try {
     $db->commit();
 } finally {if ($db->inTransaction()) $db->rollBack();}
 $fp=$pre['fingerprint'];$key='catalog-ci-create-apply-001';$receipt='catalog-ci-create-receipt-001';
-$run=static fn(PDO $c,string $k,string $r)=>Create::execute($c,$actor,'101',$draft,'1',$fp,$k,$r);
+$session=hash('sha256','ci-create-session-'.bin2hex(random_bytes(16)));
+$wrongSession=hash('sha256','ci-create-wrong-'.bin2hex(random_bytes(16)));
+$sessionInsert=$db->prepare("INSERT INTO auth_sessions(token_hash,user_id,portal,merchant_id,expires_at) VALUES (?,?,'admin',NULL,UTC_TIMESTAMP()+INTERVAL 1 HOUR)");
+$sessionInsert->execute([$session,$actor]);$sessionInsert->execute([$wrongSession,'104']);
+$run=static fn(PDO $c,string $k,string $r)=>Create::execute($c,$actor,'101',$draft,'1',$fp,$k,$r,$session);
 $bind=static fn(string $k,string $r)=>Create::requestHash($actor,'101',$draft,'1',$fp,$k,$r);
 function issue(PDO $db,string $r,string $actor,string $h): void {
     $s=$db->prepare('INSERT INTO catalog_product_creation_receipts(receipt_ref,actor_user_id,request_hash,expires_at) VALUES (?,?,?,UTC_TIMESTAMP()+INTERVAL 1 HOUR)');$s->execute([$r,$actor,$h]);
 }
 reject(fn()=>$run($db,$key,$receipt),'PUBLICATION_APPROVAL_REQUIRED');
 issue($db,$receipt,$actor,$bind($key,$receipt));
-reject(fn()=>Create::execute($db,'104','101',$draft,'1',$fp,$key,$receipt),'FORBIDDEN');
+reject(fn()=>Create::execute($db,'104','101',$draft,'1',$fp,$key,$receipt,$wrongSession),'FORBIDDEN');
+reject(fn()=>Create::execute($db,$actor,'101',$draft,'1',$fp,$key,$receipt),'UNAUTHENTICATED');
+reject(fn()=>Create::execute($db,$actor,'101',$draft,'1',$fp,$key,$receipt,$wrongSession),'UNAUTHENTICATED');
 reject(fn()=>$run($db,'catalog-ci-create-apply-other',$receipt),'PUBLICATION_APPROVAL_REQUIRED');
 $badKey='catalog-ci-create-audit-fail';$badRef='catalog-ci-create-receipt-fail';
 issue($db,$badRef,$actor,$bind($badKey,$badRef));
@@ -64,7 +70,12 @@ foreach (['products','product_skus','product_catalog_links','product_parameters'
 $p=array_column($after['products'],null,'id')[$product];
 check((string)$p['status']==='0'&&$p['published_at']===null&&$p['review_status']===null,'new product not published or approved');
 check($run($other,$key,$receipt)===array_replace($result,['replayed'=>true]),'durable replay');
+$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash=?')->execute([$session]);
+reject(fn()=>$run($other,$key,$receipt),'UNAUTHENTICATED');
+$db->prepare('UPDATE auth_sessions SET revoked_at=NULL WHERE token_hash=?')->execute([$session]);
 $newKey='catalog-ci-create-apply-002';$newRef='catalog-ci-create-receipt-002';issue($db,$newRef,$actor,$bind($newKey,$newRef));
 reject(fn()=>$run($db,$newKey,$newRef),'CATALOG_ALREADY_CREATED');
 check(state($other)===$after&&(int)$other->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE action_code='create_catalog_product'")->fetchColumn()===1,'no duplicate creation');
 echo "Catalog new product creation real MySQL: $checks checks passed (receipt, complete SKU/options/attributes/media, unpublished status, atomic rollback, replay; isolated CI only)\n";
+
+$db->prepare('DELETE FROM auth_sessions WHERE token_hash IN (?,?)')->execute([$session,$wrongSession]);

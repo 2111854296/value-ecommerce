@@ -101,7 +101,8 @@ final class CatalogProductCreation
         $hash=self::requestHash($actor,$merchant,$draft,$revision,$fingerprint,$key,$receipt);
         $db->beginTransaction();
         try {
-            if ($sessionHash!==null) {
+            if ($sessionHash===null||!preg_match('/\A[0-9a-f]{64}\z/D',$sessionHash)) self::fail('UNAUTHENTICATED');
+            {
                 $sessionActor=self::q($db,"SELECT CAST(s.user_id AS CHAR) FROM auth_sessions s WHERE s.token_hash=? AND s.portal='admin' AND s.merchant_id IS NULL AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",[$sessionHash])->fetchColumn();
                 if ($sessionActor===false||$sessionActor!==$actor) self::fail('UNAUTHENTICATED');
             }

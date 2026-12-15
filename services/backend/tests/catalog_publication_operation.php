@@ -46,7 +46,11 @@ try {
 } finally {if ($db->inTransaction()) $db->rollBack();}
 $catalog=$scope['catalog_fingerprint'];$payload=$scope['draft_fingerprint'];
 $key='catalog-ci-edit-apply-001';$receipt='catalog-ci-edit-receipt-001';
-$run=static fn(PDO $c,string $k,string $r)=>Edit::execute($c,$actor,'101','101',$draft,'9',$catalog,$payload,$k,$r);
+$session=hash('sha256','ci-edit-session-'.bin2hex(random_bytes(16)));
+$wrongSession=hash('sha256','ci-edit-wrong-'.bin2hex(random_bytes(16)));
+$sessionInsert=$db->prepare("INSERT INTO auth_sessions(token_hash,user_id,portal,merchant_id,expires_at) VALUES (?,?,'admin',NULL,UTC_TIMESTAMP()+INTERVAL 1 HOUR)");
+$sessionInsert->execute([$session,$actor]);$sessionInsert->execute([$wrongSession,'104']);
+$run=static fn(PDO $c,string $k,string $r)=>Edit::execute($c,$actor,'101','101',$draft,'9',$catalog,$payload,$k,$r,$session);
 function issue(PDO $db,string $ref,string $actor,string $hash,bool $expired=false): void {
     $st=$db->prepare("INSERT INTO catalog_publication_receipts(receipt_ref,actor_user_id,request_hash,expires_at) VALUES (?,?,?,UTC_TIMESTAMP() ".($expired?'-':'+')." INTERVAL 1 HOUR)");
     $st->execute([$ref,$actor,$hash]);
@@ -54,7 +58,9 @@ function issue(PDO $db,string $ref,string $actor,string $hash,bool $expired=fals
 $bind=static fn(string $k,string $r)=>Edit::requestHash($actor,'101','101',$draft,'9',$catalog,$payload,$k,$r);
 reject(fn()=>$run($db,$key,$receipt),'PUBLICATION_APPROVAL_REQUIRED');
 issue($db,$receipt,$actor,$bind($key,$receipt));
-reject(fn()=>Edit::execute($db,'104','101','101',$draft,'9',$catalog,$payload,$key,$receipt),'FORBIDDEN');
+reject(fn()=>Edit::execute($db,'104','101','101',$draft,'9',$catalog,$payload,$key,$receipt,$wrongSession),'FORBIDDEN');
+reject(fn()=>Edit::execute($db,$actor,'101','101',$draft,'9',$catalog,$payload,$key,$receipt),'UNAUTHENTICATED');
+reject(fn()=>Edit::execute($db,$actor,'101','101',$draft,'9',$catalog,$payload,$key,$receipt,$wrongSession),'UNAUTHENTICATED');
 reject(fn()=>$run($db,'catalog-ci-edit-apply-other',$receipt),'PUBLICATION_APPROVAL_REQUIRED');
 $expired='catalog-ci-edit-expired-001';issue($db,$expired,$actor,$bind($key,$expired),true);
 reject(fn()=>$run($db,$key,$expired),'PUBLICATION_APPROVAL_REQUIRED');
@@ -92,6 +98,9 @@ try{
 check($checks===$checksBeforeVisibility+1,'edited product hidden from consumer');
 
 check($run($other,$key,$receipt)===array_replace($result,['replayed'=>true]),'durable replay');
+$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash=?')->execute([$session]);
+reject(fn()=>$run($other,$key,$receipt),'UNAUTHENTICATED');
+$db->prepare('UPDATE auth_sessions SET revoked_at=NULL WHERE token_hash=?')->execute([$session]);
 check(snapshot($other)===$after&&countEdits($other)===1,'no duplicate mutation');
 echo "Catalog combined edit real MySQL: $checks checks passed (receipt, basic fields, prices, parameters, physical SKU, media, atomic rollback, replay; approved edit invalidates approval and sale)\n";
 
@@ -99,3 +108,5 @@ echo "Catalog combined edit real MySQL: $checks checks passed (receipt, basic fi
 // only those fields after all assertions; keep actual edited content.
 $restore=$db->prepare('UPDATE products SET status=?,review_status=?,published_at=? WHERE merchant_id=101 AND id=101');
 $restore->execute([$originalLifecycle['status'],$originalLifecycle['review_status'],$originalLifecycle['published_at']]);
+
+$db->prepare('DELETE FROM auth_sessions WHERE token_hash IN (?,?)')->execute([$session,$wrongSession]);
