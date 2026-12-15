@@ -78,4 +78,4 @@ reject(fn()=>$run($db,$newKey,$newRef),'CATALOG_ALREADY_CREATED');
 check(state($other)===$after&&(int)$other->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE action_code='create_catalog_product'")->fetchColumn()===1,'no duplicate creation');
 echo "Catalog new product creation real MySQL: $checks checks passed (receipt, complete SKU/options/attributes/media, unpublished status, atomic rollback, replay; isolated CI only)\n";
 
-$db->prepare('DELETE FROM auth_sessions WHERE token_hash IN (?,?)')->execute([$session,$wrongSession]);
+$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash IN (?,?)')->execute([$session,$wrongSession]);

@@ -1115,3 +1115,7 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-15 R1-02F6B-3 已验 / R1-02F6B-4 商品创建编辑强制会话（待CI）
 实测 51672ba0afbe6665f65227905c138634be3ab728，Foundation [49457993248](https://github.com/2111854296/value-ecommerce/actions/runs/49457993248) 9成功1条件跳过，backend-api-v2 152247739924 分类29、新增33、并发20、移除34项通过。本批正式商品创建和综合编辑服务关闭缺省会话旁路，强制有效管理员会话与actor匹配，保留既有审批凭证及权限校验；隔离测试增加无会话、错会话、撤销后重放拒绝，并清理合成会话。待CI；未开放生产权限，剩余媒体/库存入口及正式策略继续复核，不改B/C。
+
+
+## 2026-12-15 R1-02F6B-4-FIX1 会话测试最小权限修复（待CI）
+受测 2576e288be1f87649421644f9fe2baf810431dbc，Foundation [49460363388](https://github.com/2111854296/value-ecommerce/actions/runs/49460363388) 8成功1失败1条件跳过，backend-api-v2 152255623143 原始日志确认 catalog_publication_operation.php:112 SQLSTATE 42000/1142，ci_app无auth_sessions DELETE权限。两份专项测试末尾改为撤销合成会话而非删除，不改变授权门禁、不增加数据库权限。待新CI验证；R1-02未完成，不改B/C或生产。

@@ -109,4 +109,4 @@ echo "Catalog combined edit real MySQL: $checks checks passed (receipt, basic fi
 $restore=$db->prepare('UPDATE products SET status=?,review_status=?,published_at=? WHERE merchant_id=101 AND id=101');
 $restore->execute([$originalLifecycle['status'],$originalLifecycle['review_status'],$originalLifecycle['published_at']]);
 
-$db->prepare('DELETE FROM auth_sessions WHERE token_hash IN (?,?)')->execute([$session,$wrongSession]);
+$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash IN (?,?)')->execute([$session,$wrongSession]);
