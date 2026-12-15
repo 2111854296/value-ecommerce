@@ -1,4 +1,6 @@
 import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import sys
 import urllib.error
@@ -7,8 +9,9 @@ import urllib.request
 base = 'http://127.0.0.1:18766/api/app/v1/'
 owner, other = '1'*64, '2'*64
 count = 0
+count_lock = threading.Lock()
 
-def req(method,path,status,token=owner,body=None,code=None):
+def req(method,path,status,token=owner,body=None,code=None,endpoint=base):
     global count
     headers = {'Accept':'application/json'}
     if token: headers['Authorization'] = 'Bearer '+token
@@ -16,14 +19,15 @@ def req(method,path,status,token=owner,body=None,code=None):
     if body is not None:
         headers['Content-Type']='application/json'
         raw=json.dumps(body).encode()
-    try: r=urllib.request.urlopen(urllib.request.Request(base+path,data=raw,headers=headers,method=method),timeout=10)
+    try: r=urllib.request.urlopen(urllib.request.Request(endpoint+path,data=raw,headers=headers,method=method),timeout=10)
     except urllib.error.HTTPError as e: r=e
     with r:
-        assert r.status==status,(method,path,r.status,status,r.read())
+        assert r.status in (status if isinstance(status,tuple) else (status,)),(method,path,r.status,status,r.read())
         assert r.headers.get('Cache-Control')=='no-store'
         result=json.load(r)
         if code: assert result['code']==code,(path,result)
-        count+=1
+        with count_lock:
+            count+=1
         return result.get('data',result)
 
 def fixture(action):
@@ -127,6 +131,36 @@ else:
     assert fixture('snapshot')==before
     fixture('restore')
     req('POST','cart/select-all',200,body={'selected':True})
+    # Two independent PHP listeners share the isolated MySQL database.
+    # Either serialized order is legal; a successful confirmation must
+    # equal the old complete snapshot, never a mixture of old/new values.
+    peer='http://127.0.0.1:18767/api/app/v1/'
+    other_before=req('GET','cart',200,token=other)
+    for iteration in range(3):
+        old=preview(own)
+        line=next(x for x in old['items'] if x['sku_id']=='994001')
+        qty=2 if line['quantity']==3 else 3
+        gate=threading.Barrier(2,timeout=10)
+        def change():
+            gate.wait()
+            return req('PATCH','cart/items/'+line['cart_item_id'],200,body={'quantity':qty},endpoint=peer)
+        def check():
+            gate.wait()
+            return req('POST','cart/checkout-confirmation',(200,409),body={'address_id':own,'snapshot_token':old['snapshot_token']})
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            changed=pool.submit(change)
+            checked=pool.submit(check)
+            assert changed.result(timeout=25)['quantity']==qty
+            result=checked.result(timeout=25)
+        assert result==old or result.get('code')=='CHECKOUT_CHANGED',result
+        after=preview(own)
+        assert after['snapshot_token']!=old['snapshot_token']
+        assert after['goods_amount']!=old['goods_amount']
+        before=fixture('snapshot')
+        confirm(old['snapshot_token'],409,code='CHECKOUT_CHANGED')
+        assert confirm(after['snapshot_token'])==after
+        assert fixture('snapshot')==before
+    assert req('GET','cart',200,token=other)==other_before
     fixture('second-store')
     req('POST','cart/items',200,body=large|{'store_id':'994002'})
     before=fixture('snapshot')
