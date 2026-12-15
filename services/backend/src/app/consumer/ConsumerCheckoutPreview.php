@@ -19,7 +19,7 @@ final class ConsumerCheckoutPreview
     {
         return intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT);
     }
-    public static function preview(PDO $db,string $actor,string $address): array
+    public static function preview(PDO $db,string $actor,string $address,?string $expected=null): array
     {
         if (!$db->inTransaction() || PHP_INT_SIZE<8) throw new \LogicException('Transaction and 64-bit integers required');
         if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn())
@@ -49,8 +49,12 @@ final class ConsumerCheckoutPreview
             $lines[]=['cart_item_id'=>$r['id'],'sku_id'=>$r['sku_id'],'product_id'=>$offer['product_id'],
                 'name'=>$offer['name'],'spec_label'=>$offer['spec_label'],'quantity'=>$qty,'unit_price'=>$price,'line_amount'=>self::money($line)];
         }
-        return ['address_id'=>$address,'store_id'=>$store,'merchant_public_id'=>$offer['merchant_public_id'],
+        $result=['address_id'=>$address,'store_id'=>$store,'merchant_public_id'=>$offer['merchant_public_id'],
             'items'=>$lines,'goods_amount'=>self::money($total),'shipping_amount'=>null,'discount_amount'=>null,
             'voucher_amount'=>null,'payable_amount'=>null,'delivery_status'=>'unverified','status'=>'subtotal_only','can_create_order'=>false];
+        // Non-authorizing change detector; no secret or address details are returned.
+        $result['snapshot_token']=hash('sha256',json_encode([$actor,$a,$result],JSON_THROW_ON_ERROR));
+        if ($expected!==null&&!hash_equals($result['snapshot_token'],$expected)) throw new DomainException('CHECKOUT_CHANGED');
+        return $result;
     }
 }

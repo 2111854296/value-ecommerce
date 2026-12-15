@@ -34,6 +34,7 @@ def preview(address,status=200,token=owner,code=None):
 
 if sys.argv[1]=='disabled':
     preview('1',503,code='CAPABILITY_DISABLED')
+    req('POST','cart/checkout-confirmation',503,body={'address_id':'1','snapshot_token':'0'*64},code='CAPABILITY_DISABLED')
 else:
     address={'recipient_name':'CI Recipient','recipient_phone':'12345678901','country_code':'CN','province_name':'CI Province','city_name':'CI City','district_name':'CI District','street_address':'CI Street'}
     own=req('POST','addresses',201,body=address)['record']['id']
@@ -61,14 +62,28 @@ else:
     assert all(p[k] is None for k in ['shipping_amount','discount_amount','voucher_amount','payable_amount'])
     assert preview(foreign,token=other)['goods_amount']=='37.02'
     assert preview(own)==p
+    def confirm(snapshot,status=200,token=owner,address_id=own,code=None):
+        return req('POST','cart/checkout-confirmation',status,token,{'address_id':address_id,'snapshot_token':snapshot},code)
+    token=p['snapshot_token']
+    assert len(token)==64 and confirm(token)==p
+    confirm('0'*64,409,code='CHECKOUT_CHANGED')
+    confirm('invalid',422,code='INVALID_REQUEST')
+    confirm(token,401,token=None,code='UNAUTHENTICATED')
+    confirm(token,404,token=other,code='NOT_FOUND')
+    confirm(token,409,token=other,address_id=foreign,code='CHECKOUT_CHANGED')
     assert fixture('snapshot')==before
     req('POST','cart/items',200,body=small)
     before=fixture('snapshot')
     assert preview(own)['goods_amount']=='2000000000037.00'
+    confirm(token,409,code='CHECKOUT_CHANGED')
+    new_token=preview(own)['snapshot_token']
     assert fixture('snapshot')==before
     fixture('price-change')
     before=fixture('snapshot')
     assert preview(own)['goods_amount']=='2000000000000.28'
+    confirm(new_token,409,code='CHECKOUT_CHANGED')
+    current=preview(own)
+    assert confirm(current['snapshot_token'])==current
     assert fixture('snapshot')==before
     fixture('low-stock')
     before=fixture('snapshot')
