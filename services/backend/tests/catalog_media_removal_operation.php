@@ -87,7 +87,39 @@ $st->execute([$actor,hash('sha256','catalog-media-role:'.$actor.':'.$badKey),str
 $blocked=false;
 try {$run($db,$badKey,$badRef,$confirm);} catch (PDOException $e) {$blocked=(int)($e->errorInfo[1]??0)===1062;}
 check($blocked&&business($second)===$baseline&&ops($second)===[3,3]&&consumed($second,$badRef)===null,'audit fault rolls back deletion and clears');
-$result=$run($db,$key,$approval,$confirm);
+// Independent processes compete for the same receipt while the actor row is locked.
+$dir=sys_get_temp_dir().'/catalog-removal-race-'.bin2hex(random_bytes(8));
+if (!mkdir($dir,0700)) throw new RuntimeException('Race directory unavailable');
+$workers=[];$outputs=[];
+try {
+    $db->beginTransaction();
+    $lock=$db->prepare('SELECT id FROM users WHERE id=? FOR UPDATE');
+    $lock->execute([$actor]);$lock->fetchColumn();$lock->closeCursor();
+    for ($i=0;$i<2;$i++) {
+        $cmd=[PHP_BINARY,__DIR__.'/catalog_media_removal_worker.php',$actor,$draft,$hash,$key,$approval,json_encode($confirm,JSON_THROW_ON_ERROR),$dir.'/ready'.$i];
+        $proc=proc_open($cmd,[0=>['pipe','r'],1=>['file',$dir.'/out'.$i,'w'],2=>['file',$dir.'/err'.$i,'w']],$pipes);
+        if (!is_resource($proc)) throw new RuntimeException('Worker start failed');
+        fclose($pipes[0]);$workers[$i]=$proc;
+    }
+    $deadline=microtime(true)+8;
+    while ((!is_file($dir.'/ready0')||!is_file($dir.'/ready1'))&&microtime(true)<$deadline) usleep(10000);
+    check(is_file($dir.'/ready0')&&is_file($dir.'/ready1'),'independent removal workers ready');
+    check(business($second)===$baseline&&consumed($second,$approval)===null,'no removal before lock release');
+    $db->commit();
+    foreach ($workers as $i=>$proc) {
+        $status=proc_close($proc);unset($workers[$i]);
+        if ($status!==0) throw new RuntimeException('Removal worker failed: '.$status);
+        $outputs[]=json_decode(file_get_contents($dir.'/out'.$i),true,16,JSON_THROW_ON_ERROR);
+    }
+} finally {
+    if ($db->inTransaction()) $db->rollBack();
+    foreach ($workers as $proc) {proc_terminate($proc);proc_close($proc);}
+    foreach (glob($dir.'/*') as $f) unlink($f);
+    rmdir($dir);
+}
+check(count($outputs)===2&&$outputs[0]['replayed']!==$outputs[1]['replayed'],'one removal and one replay');
+check($outputs[0]['operation_id']===$outputs[1]['operation_id']&&$outputs[0]['after_fingerprint']===$outputs[1]['after_fingerprint'],'same durable receipt and fingerprint');
+$result=$outputs[0]['replayed']?$outputs[1]:$outputs[0];
 check(!$result['replayed']&&$result['after_fingerprint']!==$hash&&ops($second)===[4,4],'removal committed once');
 check(consumed($second,$approval)===$result['operation_id'],'receipt consumed with operation');
 $expected=$baseline;
