@@ -40,7 +40,7 @@ final class InventoryAdjustment
             return ['movement_id'=>$prior['id'],'store_id'=>$store,'sku_id'=>$sku,'before_quantity'=>$expected,'after_quantity'=>$desired,'delta_quantity'=>$desired-$expected,'replayed'=>true];
         }
         // Existing candidate enforces ownership, stock floor and current quantity.
-        InventoryMaintenance::setQuantity($db,$actor,$merchant,$store,$sku,$expected,$desired);
+        InventoryMaintenance::setQuantity($db,$actor,$merchant,$store,$sku,$expected,$desired,$sessionHash,static fn(array $scope): bool => $scope===array_intersect_key($context,$scope));
         self::q($db,"INSERT INTO inventory_movement_records(merchant_id,store_id,sku_id,actor_user_id,event_key,movement_kind,delta_quantity,before_quantity,after_quantity,state,reason_code,recorded_at) VALUES(?,?,?,?,?,'manual_quantity_candidate',?,?,?,'recorded',?,UTC_TIMESTAMP())",[$merchant,$store,$sku,$actor,$event,$desired-$expected,$expected,$desired,$reason]);
         $id=self::q($db,'SELECT CAST(id AS CHAR) FROM inventory_movement_records WHERE merchant_id=? AND store_id=? AND sku_id=? AND event_key=?',[$merchant,$store,$sku,$event])->fetchColumn();
         if($id===false)throw new \RuntimeException('Missing inventory movement');
