@@ -19,14 +19,14 @@ final class ConsumerCheckoutPreview
     {
         return intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT);
     }
-    public static function preview(PDO $db,string $actor,string $address,?string $expected=null): array
+    public static function preview(PDO $db,string $actor,string $address,string $sessionKey,?string $expected=null): array
     {
         if (!$db->inTransaction() || PHP_INT_SIZE<8) throw new \LogicException('Transaction and 64-bit integers required');
         if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn())
             throw new DomainException('FORBIDDEN');
-        $a=self::q($db,'SELECT recipient_name,recipient_phone,province_name,city_name,district_name,street_address FROM user_addresses WHERE user_id=? AND id=? AND archived_at IS NULL FOR UPDATE',[$actor,$address])->fetch(PDO::FETCH_ASSOC);
+        $a=self::q($db,'SELECT recipient_name,recipient_phone,province_name,city_name,district_name,street_address,country_code,postal_code FROM user_addresses WHERE user_id=? AND id=? AND archived_at IS NULL FOR UPDATE',[$actor,$address])->fetch(PDO::FETCH_ASSOC);
         if (!$a) throw new DomainException('NOT_FOUND');
-        foreach ($a as $field) {
+        foreach (array_slice($a,0,6) as $field) {
             if (!is_string($field)||trim($field)==='') throw new DomainException('ADDRESS_INCOMPLETE');
         }
         // Align technical maximum with the existing A draft service, not a sales rule.
@@ -53,7 +53,7 @@ final class ConsumerCheckoutPreview
             'items'=>$lines,'goods_amount'=>self::money($total),'shipping_amount'=>null,'discount_amount'=>null,
             'voucher_amount'=>null,'payable_amount'=>null,'delivery_status'=>'unverified','status'=>'subtotal_only','can_create_order'=>false];
         // Non-authorizing change detector; no secret or address details are returned.
-        $result['snapshot_token']=hash('sha256',json_encode([$actor,$a,$result],JSON_THROW_ON_ERROR));
+        $result['snapshot_token']=hash_hmac('sha256',json_encode(['checkout-v2',$actor,$a,$result],JSON_THROW_ON_ERROR),$sessionKey);
         if ($expected!==null&&!hash_equals($result['snapshot_token'],$expected)) throw new DomainException('CHECKOUT_CHANGED');
         return $result;
     }

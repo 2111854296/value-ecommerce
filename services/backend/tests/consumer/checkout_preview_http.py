@@ -72,10 +72,23 @@ else:
     confirm(token,404,token=other,code='NOT_FOUND')
     confirm(token,409,token=other,address_id=foreign,code='CHECKOUT_CHANGED')
     assert fixture('snapshot')==before
+    # Country and postal code participate even when optional for an address.
+    req('PATCH','addresses/'+own,200,body={'postal_code':'100000'})
+    before=fixture('snapshot')
+    confirm(token,409,code='CHECKOUT_CHANGED')
+    postal_token=preview(own)['snapshot_token']
+    assert confirm(postal_token)['snapshot_token']==postal_token
+    assert fixture('snapshot')==before
+    req('PATCH','addresses/'+own,200,body={'country_code':'US'})
+    before=fixture('snapshot')
+    confirm(postal_token,409,code='CHECKOUT_CHANGED')
+    country_token=preview(own)['snapshot_token']
+    assert confirm(country_token)['snapshot_token']==country_token
+    assert fixture('snapshot')==before
     req('POST','cart/items',200,body=small)
     before=fixture('snapshot')
     assert preview(own)['goods_amount']=='2000000000037.00'
-    confirm(token,409,code='CHECKOUT_CHANGED')
+    confirm(country_token,409,code='CHECKOUT_CHANGED')
     new_token=preview(own)['snapshot_token']
     assert fixture('snapshot')==before
     fixture('price-change')

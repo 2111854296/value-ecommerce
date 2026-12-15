@@ -2481,7 +2481,7 @@
       "post": {
         "operationId": "consumerCheckoutPreview",
         "summary": "Read current selected cart goods subtotal only",
-        "description": "Requires verified consumer session, CONSUMER_CART_ENABLED=1 and CONSUMER_CHECKOUT_PREVIEW_ENABLED=1. Both default off. Single merchant/store, owned unarchived complete address, 1–50 selected rows; eligible offer and stock rechecked under transaction. Current stored prices only, not a final quote; no delivery policy or order authorization. Unknown charges and payable amount are null, never zero. No writes or reservation. 409 includes EMPTY_SELECTION, SELECTION_LIMIT, MULTI_STORE_UNSUPPORTED, ADDRESS_INCOMPLETE, INVALID_QUANTITY, INVALID_PRICE, SKU_UNAVAILABLE and INSUFFICIENT_STOCK.",
+        "description": "Requires verified consumer session, CONSUMER_CART_ENABLED=1 and CONSUMER_CHECKOUT_PREVIEW_ENABLED=1. Both default off. Single merchant/store, owned unarchived complete address, 1–50 selected rows; eligible offer and stock rechecked under transaction. Current stored prices only, not a final quote; no delivery policy or order authorization. Unknown charges and payable amount are null, never zero. No writes or reservation. 409 includes EMPTY_SELECTION, SELECTION_LIMIT, MULTI_STORE_UNSUPPORTED, ADDRESS_INCOMPLETE, INVALID_QUANTITY, INVALID_PRICE, SKU_UNAVAILABLE and INSUFFICIENT_STOCK. Snapshot token is session-bound; obtain a new preview after session change. Country and postal code changes invalidate the snapshot.",
         "security": [
           {
             "consumerBearer": []
@@ -2655,7 +2655,7 @@
                         "snapshot_token": {
                           "type": "string",
                           "pattern": "^[a-f0-9]{64}$",
-                          "description": "Opaque non-authorizing change detector; not a payment quote or order token."
+                          "description": "Session-bound opaque change detector, not authorization or a final quote."
                         }
                       }
                     }
@@ -6871,7 +6871,7 @@
       "post": {
         "operationId": "consumerCheckoutConfirmation",
         "summary": "Recheck a previously viewed goods subtotal snapshot",
-        "description": "Same gates and ownership checks as preview; requires snapshot_token returned by preview. Recomputes current address and selected goods; mismatch returns 409 CHECKOUT_CHANGED. No writes, reservation, final price, or order authorization.",
+        "description": "Same gates and ownership checks as preview; requires snapshot_token returned by preview. Recomputes current address and selected goods; mismatch returns 409 CHECKOUT_CHANGED. No writes, reservation, final price, or order authorization. Snapshot token is session-bound; obtain a new preview after session change. Country and postal code changes invalidate the snapshot.",
         "security": [
           {
             "consumerBearer": []
@@ -7050,7 +7050,7 @@
                         "snapshot_token": {
                           "type": "string",
                           "pattern": "^[a-f0-9]{64}$",
-                          "description": "Opaque non-authorizing change detector; not a payment quote or order token."
+                          "description": "Session-bound opaque change detector, not authorization or a final quote."
                         }
                       }
                     }

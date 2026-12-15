@@ -59,7 +59,9 @@ final class ConsumerRealCartController
                 $b=self::body($r,$fields,$fields);
                 $expected=$confirm?$b['snapshot_token']:null;
                 if($confirm&&(!is_string($expected)||!preg_match('/\A[a-f0-9]{64}\z/D',$expected))) throw new \InvalidArgumentException();
-                $data=ConsumerCheckoutPreview::preview($db,$actor,self::id($b['address_id']),$expected);
+                // Authorization has already been rechecked in this transaction.
+                $sessionKey=substr((string)$r->header('authorization',''),7);
+                $data=ConsumerCheckoutPreview::preview($db,$actor,self::id($b['address_id']),$sessionKey,$expected);
             } elseif($action==='put'){
                 if($q!==[]) throw new \InvalidArgumentException();
                 $b=self::body($r,['sku_id','store_id','quantity','selected'],['sku_id','store_id','quantity']);
