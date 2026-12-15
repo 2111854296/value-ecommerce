@@ -1,5 +1,11 @@
 # C 线路实际状态
 
+## 2026-12-15 C-03 购物车批量操作已验 / C-04 结算预览候选
+- 实际受测 `f8397992bf9378acc9139bddb8aa2bd0119b880d`，[Run 49266447130 / consumer-api Job 151573323967](https://github.com/2111854296/value-ecommerce/actions/runs/49266447130/job/151573323967) success；购物车48项（关闭7、开启41，较34项净增14）、目录48项、认证与地址288项真实HTTP；前端独立Job 151573324543 failure，整体failure不阻塞C后端。批量选中不可售项整批拒绝仍为待业务确认候选。额外并发及不可售批量回归仍待补。
+- 本批 C-04 `POST /api/app/v1/cart/checkout-preview` 候选：独立默认关闭 `CONSUMER_CHECKOUT_PREVIEW_ENABLED`，还需购物车及认证开关；本人选中商品、本人有效完整地址、A已受测可售offer、事务重验、精确整数分、当前价格及库存。保守单商家/门店和50行技术上限；未知配送、优惠、代金券及应付均null，can_create_order=false，不预占、不下单、不支付、不写账。请求仅address_id，拒绝客户端金额。CI及Cursor联调待验，未部署。
+- A HEAD `23f8df3b130d97e459be2bc8fcfebe47df646f24` / [Foundation 49302122157 backend-api-v2 151696885956](https://github.com/2111854296/value-ecommerce/actions/runs/49302122157/job/151696885956) success。A内部OrderDraftService/OrderStockService已有草稿及预占/释放基础，但正式配送、优惠、支付回调及买家授权契约尚需核准；不直接公开内部服务。下一步先核验本批consumer-api，补真实异常/并发回归，再推进订单确认与创建的授权契约；生产门禁不变。
+
+
 ## 2026-12-14 购物车基础已验 / 批量操作候选
 实际受测 1872439b6138479db8f8af79268b5785e7b1c17b，[Run 49257654634 / Job 151543297521](https://github.com/2111854296/value-ecommerce/actions/runs/49257654634/job/151543297521) 后端成功，购物车34项、目录48项HTTP通过。本批门店勾选、全选及删除已选候选，事务内仅本人，选中不可售项整批拒绝，取消勾选不受可售限制。新CI待验。下一批补齐异常及并发回归、结算预览，生产默认关闭，不修改前端。
 

@@ -142,6 +142,7 @@ jobs:
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/021_catalog_image_assets.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/029_app_messaging.sql
           db_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$db_password"
           docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.user_address_defaults TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.product_favorites TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"
           db_port="$(docker port "$db_container" 3306/tcp | head -n1 | awk -F: '{print $NF}')"
           {

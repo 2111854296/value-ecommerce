@@ -36,6 +36,7 @@ final class ConsumerRealCartController
     public static function handle(Request $r,string $action): Response
     {
         if(getenv('CONSUMER_CART_ENABLED')!=='1') return self::error('CAPABILITY_DISABLED',503);
+        if($action==='checkout-preview' && getenv('CONSUMER_CHECKOUT_PREVIEW_ENABLED')!=='1') return self::error('CAPABILITY_DISABLED',503);
         $context=ConsumerAuthService::consumerContext($r);
         if($context instanceof Response) return $context;
         $db=$context['db'];
@@ -51,6 +52,10 @@ final class ConsumerRealCartController
             if($action==='list'){
                 if(array_diff(array_keys($q),['page','page_size'])||$r->getContent()!=='') throw new \InvalidArgumentException();
                 $data=ConsumerCart::list($db,$actor,self::number($q['page']??'1',10000),self::number($q['page_size']??'20',100));
+            } elseif($action==='checkout-preview'){
+                if($q!==[]) throw new \InvalidArgumentException();
+                $b=self::body($r,['address_id'],['address_id']);
+                $data=ConsumerCheckoutPreview::preview($db,$actor,self::id($b['address_id']));
             } elseif($action==='put'){
                 if($q!==[]) throw new \InvalidArgumentException();
                 $b=self::body($r,['sku_id','store_id','quantity','selected'],['sku_id','store_id','quantity']);
@@ -84,6 +89,7 @@ final class ConsumerRealCartController
                 'FORBIDDEN'=>self::error('UNAUTHENTICATED',401),
                 'SKU_UNAVAILABLE'=>self::error('SKU_UNAVAILABLE',409),
                 'INSUFFICIENT_STOCK'=>self::error('INSUFFICIENT_STOCK',409),
+                'EMPTY_SELECTION','SELECTION_LIMIT','MULTI_STORE_UNSUPPORTED','ADDRESS_INCOMPLETE','INVALID_QUANTITY','INVALID_PRICE'=>self::error($e->getMessage(),409),
                 default=>self::error('SERVICE_UNAVAILABLE',503),
             };
         } catch(\Throwable) {

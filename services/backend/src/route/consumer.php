@@ -60,7 +60,8 @@ Route::delete('api/app/v1/cart/items/:id', static fn (\think\Request $r) => \app
 Route::post('api/app/v1/cart/stores/:store_id/select', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'select-store'))->pattern(['store_id' => '[A-Za-z0-9_-]{1,128}']);
 Route::post('api/app/v1/cart/select-all', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'select-all'));
 Route::delete('api/app/v1/cart/selected', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'remove-selected'));
-Route::post('api/app/v1/cart/checkout-preview', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
+require_once dirname(__DIR__) . '/app/consumer/ConsumerCheckoutPreview.php';
+Route::post('api/app/v1/cart/checkout-preview', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'checkout-preview'));
 Route::get('api/app/v1/payments/preview', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::preview($request));
 Route::get('api/app/v1/payments/result', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::result($request));
 Route::post('api/app/v1/payments/select-method', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::selectMethod($request));
