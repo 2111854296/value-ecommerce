@@ -20,21 +20,22 @@ final class CatalogMediaRoleOperation
         if (!preg_match('/\A[1-9][0-9]{0,19}\z/D',$value)||strlen($value)===20&&strcmp($value,'18446744073709551615')>0) self::fail('INVALID_REQUEST');
     }
 
-    public static function execute(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key): array
+    public static function execute(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key,?callable $authorize=null): array
     {
-        return self::executeMode($db,$actor,$merchant,$product,$draft,$revision,$expected,$key,false);
+        return self::executeMode($db,$actor,$merchant,$product,$draft,$revision,$expected,$key,false,$authorize);
     }
 
-    public static function executeAdditive(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key): array
+    public static function executeAdditive(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key,?callable $authorize=null): array
     {
-        return self::executeMode($db,$actor,$merchant,$product,$draft,$revision,$expected,$key,true);
+        return self::executeMode($db,$actor,$merchant,$product,$draft,$revision,$expected,$key,true,$authorize);
     }
 
-    private static function executeMode(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key,bool $additive): array
+    private static function executeMode(PDO $db,string $actor,string $merchant,string $product,string $draft,string $revision,string $expected,string $key,bool $additive,?callable $authorize): array
     {
         if ($db->inTransaction()) throw new \LogicException('Operation owns transaction');
         foreach ([$actor,$merchant,$product,$draft,$revision] as $id) self::id($id);
         if (!preg_match('/\A[0-9a-f]{64}\z/D',$expected)||!preg_match('/\A[A-Za-z0-9_-]{16,64}\z/D',$key)) self::fail('INVALID_REQUEST');
+        if ($authorize===null) self::fail('MEDIA_OPERATION_DISABLED');
         $hash=hash('sha256',json_encode([$additive?'media-additive-v1':'media-role-v1',$actor,$merchant,$product,$draft,$revision,$expected],JSON_THROW_ON_ERROR));
         $db->beginTransaction();
         try {
@@ -42,6 +43,8 @@ final class CatalogMediaRoleOperation
             if (self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn()===false
                 ||self::q($db,"SELECT r.id FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.scope='platform' AND r.code='platform-admin' FOR UPDATE",[$actor])->fetchColumn()===false) self::fail('FORBIDDEN');
             if (self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()===false) self::fail('NOT_FOUND');
+            // A trusted server-side policy must authorize this exact request, including replay.
+            if ($authorize(['actor_user_id'=>$actor,'merchant_id'=>$merchant,'product_id'=>$product,'draft_id'=>$draft,'revision'=>$revision,'fingerprint'=>$expected,'request_key'=>$key,'action'=>$additive?'apply_additive':'apply_roles','request_hash'=>$hash])!==true) self::fail('FORBIDDEN');
             $prior=self::q($db,'SELECT CAST(id AS CHAR) AS operation_id,request_hash,after_fingerprint FROM catalog_media_role_operations WHERE actor_user_id=? AND request_key=? FOR UPDATE',[$actor,$key])->fetch();
             if ($prior) {
                 if (!hash_equals($prior['request_hash'],$hash)) self::fail('IDEMPOTENCY_CONFLICT');

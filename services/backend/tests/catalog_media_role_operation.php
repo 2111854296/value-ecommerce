@@ -47,10 +47,14 @@ try {
 $drafts=$db->query('SELECT * FROM catalog_product_drafts ORDER BY id')->fetchAll();
 $revisions=$db->query('SELECT * FROM catalog_product_draft_revisions ORDER BY merchant_id,draft_id,revision')->fetchAll();
 $key='catalog-ci-role-commit-001';
-$run=static fn(PDO $conn,string $request,string $version='5',?string $expected=null)=>Operation::execute($conn,$actor,'101','101',$draft,$version,$expected??$hash,$request);
+$run=static fn(PDO $conn,string $request,string $version='5',?string $expected=null)=>Operation::execute($conn,$actor,'101','101',$draft,$version,$expected??$hash,$request,static fn(array $context): bool => true);
 check(countOps($db)===[0,0],'empty operation ledger');
-reject(fn()=>Operation::execute($db,'104','101','101',$draft,'5',$hash,$key),'FORBIDDEN');
-reject(fn()=>Operation::execute($db,$actor,'102','101',$draft,'5',$hash,$key),'NOT_FOUND');
+reject(fn()=>Operation::execute($db,$actor,'101','101',$draft,'5',$hash,$key),'MEDIA_OPERATION_DISABLED');
+reject(fn()=>Operation::executeAdditive($db,$actor,'101','101',$draft,'5',$hash,$key),'MEDIA_OPERATION_DISABLED');
+reject(fn()=>Operation::execute($db,$actor,'101','101',$draft,'5',$hash,$key,static fn(array $ctx): bool => false),'FORBIDDEN');
+check(rows($second)===$before&&untouched($second)===$other&&countOps($second)===[0,0],'missing or denied policy leaves all business and audit rows unchanged');
+reject(fn()=>Operation::execute($db,'104','101','101',$draft,'5',$hash,$key,static fn(array $context): bool => true),'FORBIDDEN');
+reject(fn()=>Operation::execute($db,$actor,'102','101',$draft,'5',$hash,$key,static fn(array $context): bool => true),'NOT_FOUND');
 reject(fn()=>$run($db,$key,'4'),'VERSION_CONFLICT');
 reject(fn()=>$run($db,$key,'5',str_repeat('0',64)),'MEDIA_VERSION_CONFLICT');
 check(rows($db)===$before&&countOps($db)===[0,0],'negative requests leave state unchanged');
@@ -76,6 +80,7 @@ try {
     $second->commit();
 } finally {if ($second->inTransaction()) $second->rollBack();}
 $committed=rows($second);
+reject(fn()=>Operation::execute($second,$actor,'101','101',$draft,'5',$hash,$key,static fn(array $ctx): bool => false),'FORBIDDEN');
 $again=$run($second,$key);
 check($again===array_replace($first,['replayed'=>true]),'persistent replay from independent session');
 reject(fn()=>$run($second,$key,'4'),'IDEMPOTENCY_CONFLICT');
@@ -122,11 +127,11 @@ try {
     $db->commit();
 } finally {if ($db->inTransaction()) $db->rollBack();}
 $addKey='catalog-ci-additive-apply-001';
-$add=static fn(PDO $conn,string $request,string $version='6',?string $expected=null)=>Operation::executeAdditive($conn,$actor,'101','101',$draft,$version,$expected??$priorHash,$request);
-reject(fn()=>Operation::execute($db,$actor,'101','101',$draft,'6',$priorHash,$addKey),'MEDIA_DRAFT_INCOMPATIBLE');
+$add=static fn(PDO $conn,string $request,string $version='6',?string $expected=null)=>Operation::executeAdditive($conn,$actor,'101','101',$draft,$version,$expected??$priorHash,$request,static fn(array $context): bool => true);
+reject(fn()=>Operation::execute($db,$actor,'101','101',$draft,'6',$priorHash,$addKey,static fn(array $context): bool => true),'MEDIA_DRAFT_INCOMPATIBLE');
 reject(fn()=>$add($db,$addKey,'5'),'VERSION_CONFLICT');
 reject(fn()=>$add($db,$addKey,'6',str_repeat('0',64)),'MEDIA_VERSION_CONFLICT');
-reject(fn()=>Operation::executeAdditive($db,$actor,'102','101',$draft,'6',$priorHash,$addKey),'NOT_FOUND');
+reject(fn()=>Operation::executeAdditive($db,$actor,'102','101',$draft,'6',$priorHash,$addKey,static fn(array $context): bool => true),'NOT_FOUND');
 check(rows($db)===$baseline&&untouched($db)===$baselineBusiness&&countOps($db)===[1,1],'failed operations unchanged');
 // Test a corrupt registered file after a valid draft was saved.
 $file=getenv('VALUE_CATALOG_IMAGE_ROOT').'/'.basename($own);
@@ -184,7 +189,7 @@ foreach ($expectedBusiness['product_skus'] as &$sku) if ((string)$sku['id']==='2
 unset($sku);
 check(untouched($second)===$expectedBusiness,'additive change invalidates target approval and sale, preserves publication history and unrelated rows');
 check($add($second,$addKey)===array_replace($result,['replayed'=>true]),'persistent additive replay');
-reject(fn()=>Operation::execute($second,$actor,'101','101',$draft,'6',$priorHash,$addKey),'IDEMPOTENCY_CONFLICT');
+reject(fn()=>Operation::execute($second,$actor,'101','101',$draft,'6',$priorHash,$addKey,static fn(array $context): bool => true),'IDEMPOTENCY_CONFLICT');
 reject(fn()=>$add($second,'catalog-ci-additive-apply-002'),'MEDIA_VERSION_CONFLICT');
 check(countOps($second)===[2,2]&&rows($second)===$finalRows&&untouched($second)===$expectedBusiness,'replays and conflicts do not duplicate writes');
 check((int)$second->query("SELECT COUNT(*) FROM platform_audit_event_records WHERE resource_kind='catalog_media_role_operation' AND action_code='apply_additive'")->fetchColumn()===1,'distinct additive audit action');
