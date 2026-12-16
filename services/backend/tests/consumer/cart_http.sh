@@ -8,6 +8,7 @@ peer_pid=''
 cleanup(){ if [[ -n "$peer_pid" ]]; then kill "$peer_pid" 2>/dev/null || true; wait "$peer_pid" 2>/dev/null || true; fi; if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; rm -rf "$work"; }
 trap cleanup EXIT
 export CONSUMER_AUTH_ENABLED=1
+export CONSUMER_ORDER_TRANSACTION_ENABLED=0
 export CONSUMER_CART_ENABLED=0
 export CONSUMER_CHECKOUT_PREVIEW_ENABLED=0
 export CONSUMER_FAVORITES_WRITE_ENABLED=0
@@ -20,6 +21,7 @@ start(){
 }
 start
 python3 ../tests/consumer/cart_http.py disabled
+python3 ../tests/consumer/transaction_http.py disabled
 kill "$pid"; wait "$pid" 2>/dev/null || true; pid=''
 export CONSUMER_CART_ENABLED=1
 start
@@ -28,6 +30,7 @@ python3 ../tests/consumer/cart_http.py enabled
 python3 ../tests/consumer/checkout_preview_http.py disabled
 kill "$pid"; wait "$pid" 2>/dev/null || true; pid=''
 export CONSUMER_CHECKOUT_PREVIEW_ENABLED=1
+export CONSUMER_ORDER_TRANSACTION_ENABLED=1
 export CONSUMER_FAVORITES_WRITE_ENABLED=1
 start
 php -S 127.0.0.1:18767 -t public ../tests/router.php >"$work/peer.log" 2>&1 &
@@ -39,3 +42,5 @@ for i in $(seq 1 20); do
 done
 test "$ready" = 1
 python3 ../tests/consumer/checkout_preview_http.py enabled
+
+python3 ../tests/consumer/transaction_http.py enabled

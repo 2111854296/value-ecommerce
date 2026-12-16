@@ -7782,6 +7782,355 @@
           }
         }
       }
+    },
+    "/api/app/v1/orders/quote": {
+      "post": {
+        "operationId": "consumerTransactionQuote",
+        "summary": "Consumer Quote (nonpayable draft lifecycle)",
+        "description": "Default off CONSUMER_ORDER_TRANSACTION_ENABLED. Authenticated buyer only. Merchandise subtotal, no final payable or delivery promise. No payment or new reservation.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "merchant_id",
+                  "store_id",
+                  "address_id",
+                  "items"
+                ],
+                "properties": {
+                  "merchant_id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "store_id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "address_id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "sku_id",
+                        "quantity"
+                      ],
+                      "properties": {
+                        "sku_id": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{0,18}$"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transaction result; no payment authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "can_pay",
+                        "payable_amount"
+                      ],
+                      "properties": {
+                        "can_pay": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ]
+                        },
+                        "payable_amount": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "State, price, stock or idempotency conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/orders/drafts": {
+      "post": {
+        "operationId": "consumerTransactionDraft",
+        "summary": "Consumer Draft (nonpayable draft lifecycle)",
+        "description": "Default off CONSUMER_ORDER_TRANSACTION_ENABLED. Authenticated buyer only. Merchandise subtotal, no final payable or delivery promise. No payment or new reservation.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "merchant_id",
+                  "store_id",
+                  "address_id",
+                  "items",
+                  "quote_fingerprint",
+                  "idempotency_key"
+                ],
+                "properties": {
+                  "merchant_id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "store_id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "address_id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "sku_id",
+                        "quantity"
+                      ],
+                      "properties": {
+                        "sku_id": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{0,18}$"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000
+                        }
+                      }
+                    }
+                  },
+                  "quote_fingerprint": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,80}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transaction result; no payment authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "can_pay",
+                        "payable_amount"
+                      ],
+                      "properties": {
+                        "can_pay": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ]
+                        },
+                        "payable_amount": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "State, price, stock or idempotency conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/orders/{id}/cancel": {
+      "post": {
+        "operationId": "consumerTransactionCancel",
+        "summary": "Consumer Cancel (nonpayable draft lifecycle)",
+        "description": "Default off CONSUMER_ORDER_TRANSACTION_ENABLED. Authenticated buyer only. Merchandise subtotal, no final payable or delivery promise. No payment or new reservation.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "idempotency_key"
+                ],
+                "properties": {
+                  "idempotency_key": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,80}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transaction result; no payment authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "can_pay",
+                        "payable_amount"
+                      ],
+                      "properties": {
+                        "can_pay": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ]
+                        },
+                        "payable_amount": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "State, price, stock or idempotency conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
