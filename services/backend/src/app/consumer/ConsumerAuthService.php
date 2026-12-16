@@ -270,6 +270,17 @@ final class ConsumerAuthService
         }
     }
 
+    /** Trusted checkout callback; binds authenticated identity to the same PDO transaction. */
+    public static function checkoutAuthenticator(Request $request, string $actor): callable
+    {
+        if (!self::enabled() || !preg_match('/^[1-9][0-9]*$/D', $actor)) {
+            throw new \\DomainException('CHECKOUT_DISABLED');
+        }
+        return static function (PDO $db) use ($request, $actor): ?string {
+            return self::enabled() && self::recheckConsumerSession($db, $request, $actor) ? $actor : null;
+        };
+    }
+
     public static function recheckConsumerSession(PDO $db, Request $request, string $actor): bool
     {
         if (!$db->inTransaction()) {

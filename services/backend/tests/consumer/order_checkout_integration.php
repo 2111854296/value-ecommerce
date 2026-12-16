@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 use app\ConsumerOrderCheckout as Checkout;
-foreach(['ConsumerCatalogRead','OrderDraftService','OrderStockService','ConsumerOrderCheckout'] as $class)require dirname(__DIR__,2).'/src/app/'.$class.'.php';
+foreach(['ConsumerCatalogRead','OrderDraftService','OrderStockService','ConsumerOrderCheckout','ConsumerCheckoutSession'] as $class)require dirname(__DIR__,2).'/src/app/'.$class.'.php';
 if(PHP_SAPI!=='cli'||getenv('VALUE_DB_NAME')!=='consumer_api_ci'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted')exit(1);
 $db=new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT').';dbname='.getenv('VALUE_DB_NAME').';charset=utf8mb4',getenv('VALUE_DB_USER'),getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 $n=0;
@@ -16,11 +16,12 @@ try{
     $db->exec("INSERT INTO products(id,merchant_id,category_id,name,status,review_status,published_at) VALUES(995301,995301,995301,'CI Cart Product',1,'approved','2020-01-01')");
     $db->exec("INSERT INTO product_skus(id,merchant_id,product_id,sku_code,price,sale_status) VALUES(995301,995301,995301,'CI-CHECKOUT-SKU',12.34,1)");
     $db->exec("INSERT INTO inventory(merchant_id,store_id,sku_id,quantity,reserved_quantity) VALUES(995301,995301,995301,8,2),(995301,995302,995301,8,0)");
+    $db->exec("UPDATE product_skus SET spec_label='CI Red / L' WHERE id=995301");
     $db->commit();
 }finally{if($db->inTransaction())$db->rollBack();}
 $buyer=995301;$merchant=995301;$store=995301;
 $auth=static fn(PDO $db):string=>'995301';$wrong=static fn(PDO $db):string=>'995302';
-$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['create','reserve','cancel'],true);
+$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['quote','create','reserve','cancel','snapshot'],true);
 $items=[['sku_id'=>995301,'quantity'=>2]];
 $create=fn(string $key,?callable $a=null,?callable $p=null)=>Checkout::create($db,$merchant,$buyer,$store,$key,$items,$a,$p);
 $snapshot=static fn()=>[(int)$db->query('SELECT COUNT(*) FROM orders WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_items WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_status_events WHERE merchant_id=995301')->fetchColumn(),$db->query('SELECT quantity,reserved_quantity FROM inventory WHERE merchant_id=995301 ORDER BY store_id')->fetchAll()];
@@ -71,4 +72,133 @@ check($move('cancel','ci-cancel',$auth,$policy)['status']==='cancelled','release
 check((int)$db->query('SELECT reserved_quantity FROM inventory WHERE merchant_id=995301 AND store_id=995301')->fetchColumn()===2,'original reserved quantity restored');
 check($move('cancel','ci-cancel',$auth,$policy)['replayed'],'cancel replay');
 reject(fn()=>$move('cancel','ci-cancel',$wrong,$policy),'FORBIDDEN');
-echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, eligibility, price drift, snapshot integrity, reservation, release and replay)\n";
+// Read-only quote and confirmation; no new order on stale quote.
+$db->exec('UPDATE products SET status=1 WHERE id=995301');
+$db->exec('UPDATE product_skus SET price=12.34 WHERE id=995301');
+$quote=fn(?callable $a=null,?callable $p=null)=>Checkout::quote($db,$merchant,$buyer,$store,$items,$a,$p);
+$beforeQuote=$snapshot();
+reject(fn()=>$quote(),'CHECKOUT_DISABLED');
+reject(fn()=>$quote($wrong,$policy),'FORBIDDEN');
+$q=$quote($auth,$policy);
+check($q['merchandise_subtotal']==='24.68'&&$q['items'][0]['unit_price']==='12.34'&&$q['items'][0]['line_amount']==='24.68','exact merchandise quote');
+check($snapshot()===$beforeQuote&&$quote($auth,$policy)===$q,'quote read only and stable');
+$confirmed=fn(string $fingerprint,?callable $a=null)=>Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-confirmed',$items,$fingerprint,$a,$policy);
+$db->exec('UPDATE product_skus SET price=13.34 WHERE id=995301');
+reject(fn()=>$confirmed($q['quote_fingerprint'],$auth),'QUOTE_CHANGED');
+check($snapshot()===$beforeQuote,'stale quote leaves no writes');
+$new=$quote($auth,$policy);
+check($new['merchandise_subtotal']==='26.68'&&$new['quote_fingerprint']!==$q['quote_fingerprint'],'changed quote fingerprint');
+reject(fn()=>$confirmed($new['quote_fingerprint'],$wrong),'FORBIDDEN');
+$order2=$confirmed($new['quote_fingerprint'],$auth);
+check($order2['total_amount']==='26.68'&&!$order2['replayed'],'confirmed draft exact subtotal');
+reject(fn()=>$confirmed($q['quote_fingerprint'],$auth),'IDEMPOTENCY_CONFLICT');
+$db->exec('UPDATE product_skus SET price=15.00 WHERE id=995301');
+check($confirmed($new['quote_fingerprint'],$auth)['replayed'],'confirmed replay preserves amount');
+check($confirmed($new['quote_fingerprint'],$auth)['total_amount']==='26.68','confirmed replay exact snapshot');
+$read=fn(?callable $a=null,?callable $p=null)=>Checkout::snapshot($db,$merchant,$buyer,$order2['public_id'],$a,$p);
+$beforeRead=$snapshot();
+reject(fn()=>$read(),'CHECKOUT_DISABLED');
+reject(fn()=>$read($wrong,$policy),'FORBIDDEN');
+reject(fn()=>Checkout::snapshot($db,$merchant,995302,$order2['public_id'],$wrong,static fn(array $scope):bool=>true),'ORDER_NOT_FOUND');
+$detail=$read($auth,$policy);
+check($detail['merchandise_subtotal']==='26.68'&&$detail['items'][0]['unit_price']==='13.34'&&$detail['items'][0]['line_amount']==='26.68','saved order prices independent of catalog');
+$db->exec("UPDATE products SET name='Changed catalog name',status=0 WHERE id=995301");
+check($read($auth,$policy)===$detail,'saved name and price unchanged after catalog edit');
+check($snapshot()===$beforeRead,'snapshot read only');
+$amountUpdate->execute(['26.67',$order2['public_id']]);
+reject(fn()=>$read($auth,$policy),'ORDER_AMOUNT_MISMATCH');
+$amountUpdate->execute(['26.68',$order2['public_id']]);
+check($read($auth,$policy)===$detail,'snapshot restored');
+// Resource-scoped authorization: a grant for one order/store cannot authorize another.
+$scopeRead=static fn(array $scope):bool=>$scope['action']==='snapshot'&&$scope['order_public_id']===$order2['public_id'];
+check($read($auth,$scopeRead)===$detail,'order-specific read grant');
+reject(fn()=>Checkout::snapshot($db,$merchant,$buyer,$public,$auth,$scopeRead),'FORBIDDEN');
+$scopeQuote=static fn(array $scope):bool=>$scope['action']==='quote'&&$scope['store_id']==='995301'&&$scope['items']===$items;
+$db->exec('UPDATE products SET status=1 WHERE id=995301');
+check($quote($auth,$scopeQuote)['merchandise_subtotal']==='30.00','store and item scoped quote grant');
+reject(fn()=>Checkout::quote($db,$merchant,$buyer,$store,[['sku_id'=>995301,'quantity'=>1]],$auth,$scopeQuote),'FORBIDDEN');
+$scopeCreate=static fn(array $scope):bool=>$scope['action']==='create'&&$scope['quote_fingerprint']===$new['quote_fingerprint']&&$scope['idempotency_key']==='ci-confirmed'&&$scope['items']===$items;
+check(Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-confirmed',$items,$new['quote_fingerprint'],$auth,$scopeCreate)['replayed'],'scoped confirmed replay');
+reject(fn()=>Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-other-key',$items,$new['quote_fingerprint'],$auth,$scopeCreate),'FORBIDDEN');
+$scopeCancel=static fn(array $scope):bool=>$scope['action']==='cancel'&&$scope['order_public_id']===$public&&$scope['idempotency_key']==='ci-cancel'&&$scope['expires_at']===null;
+check($move('cancel','ci-cancel',$auth,$scopeCancel)['replayed'],'order and operation specific cancel replay');
+reject(fn()=>$move('cancel','ci-other-key',$auth,$scopeCancel),'FORBIDDEN');
+// Real hashed consumer sessions; all tokens are randomly generated synthetic fixtures.
+$oldFlag=getenv('CONSUMER_AUTH_ENABLED');
+$tokens=[];$insert=$db->prepare("INSERT INTO auth_sessions(token_hash,user_id,portal,merchant_id,expires_at) VALUES (?,?,?,?,UTC_TIMESTAMP()+INTERVAL 1 HOUR)");
+foreach (['valid'=>[995301,'consumer',null],'other'=>[995302,'consumer',null],'admin'=>[995301,'admin',null],'expired'=>[995301,'consumer',null],'revoked'=>[995301,'consumer',null],'disabled'=>[995303,'consumer',null]] as $kind=>$fields) {
+    $tokens[$kind]=bin2hex(random_bytes(32));$insert->execute([hash('sha256',$tokens[$kind]),...$fields]);
+}
+$change=$db->prepare('UPDATE auth_sessions SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE token_hash=?');$change->execute([hash('sha256',$tokens['expired'])]);
+$revoke=$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash=?');$revoke->execute([hash('sha256',$tokens['revoked'])]);
+try {
+    putenv('CONSUMER_AUTH_ENABLED=0');
+    reject(fn()=>\app\ConsumerCheckoutSession::authenticator($tokens['valid']),'CHECKOUT_DISABLED');
+    putenv('CONSUMER_AUTH_ENABLED=1');
+    reject(fn()=>\app\ConsumerCheckoutSession::authenticator('bad-token'),'FORBIDDEN');
+    $real=\app\ConsumerCheckoutSession::authenticator($tokens['valid']);
+    check($read($real,$policy)===$detail,'real consumer session resolves owner');
+    foreach (['other','admin','expired','revoked','disabled'] as $kind) {
+        reject(fn()=>$read(\app\ConsumerCheckoutSession::authenticator($tokens[$kind]),$policy),'FORBIDDEN');
+    }
+    reject(fn()=>$read(\app\ConsumerCheckoutSession::authenticator(bin2hex(random_bytes(32))),$policy),'FORBIDDEN');
+    reject(fn()=>$read($real,static fn(array $scope):bool=>false),'FORBIDDEN');
+    check($confirmed($new['quote_fingerprint'],$real)['replayed'],'real session confirmed replay');
+    $revoke->execute([hash('sha256',$tokens['valid'])]);
+    reject(fn()=>$confirmed($new['quote_fingerprint'],$real),'FORBIDDEN');
+    putenv('CONSUMER_AUTH_ENABLED=0');
+    reject(fn()=>$read($real,$policy),'FORBIDDEN');
+} finally {
+    foreach ($tokens as $token) $revoke->execute([hash('sha256',$token)]);
+    putenv($oldFlag===false?'CONSUMER_AUTH_ENABLED':'CONSUMER_AUTH_ENABLED='.$oldFlag);
+}
+// V2 persisted SKU metadata and line amount do not follow current catalog edits.
+check($detail['items'][0]['sku_code']==='CI-CHECKOUT-SKU'&&$detail['items'][0]['spec_label']==='CI Red / L','persisted SKU specification');
+$db->exec("UPDATE product_skus SET sku_code='CI-CHANGED-SKU',spec_label='CI Blue / M' WHERE id=995301");
+check($read($auth,$policy)===$detail,'historical SKU metadata stays unchanged');
+$lineUpdate=$db->prepare('UPDATE order_items i JOIN orders o ON o.merchant_id=i.merchant_id AND o.id=i.order_id SET i.line_amount=? WHERE o.merchant_id=995301 AND o.public_id=?');
+$lineUpdate->execute(['26.67',$order2['public_id']]);
+reject(fn()=>$read($auth,$policy),'ORDER_AMOUNT_MISMATCH');
+$lineUpdate->execute(['26.68',$order2['public_id']]);
+check($read($auth,$policy)===$detail,'line snapshot restored');
+// Delivery snapshot: existing V2 table; PII never accepted directly from client.
+$db->exec("INSERT INTO user_addresses(id,user_id,recipient_name,recipient_phone,street_address) VALUES(995301,995301,'Synthetic A','00000000001','Synthetic Street A'),(995302,995302,'Synthetic B','00000000002','Synthetic Street B')");
+$deliveryPolicy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['quote','create','snapshot','delivery_snapshot'],true);
+$deliveryQuote=fn(int $address)=>Checkout::quote($db,$merchant,$buyer,$store,$items,$auth,$deliveryPolicy,$address);
+reject(fn()=>$deliveryQuote(995302),'ADDRESS_NOT_FOUND');
+$delivery=$deliveryQuote(995301);
+check($delivery['delivery_address']['street_address']==='Synthetic Street A','owner address quoted');
+$deliveryCreate=fn(string $fingerprint,int $address=995301)=>Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-delivery-confirmed',$items,$fingerprint,$auth,$deliveryPolicy,$address);
+$beforeDelivery=$snapshot();
+$db->exec("UPDATE user_addresses SET street_address='Synthetic Street Updated' WHERE id=995301");
+reject(fn()=>$deliveryCreate($delivery['quote_fingerprint']),'QUOTE_CHANGED');
+check($snapshot()===$beforeDelivery,'changed address leaves no order or inventory writes');
+$delivery=$deliveryQuote(995301);
+$deliveryOrder=$deliveryCreate($delivery['quote_fingerprint']);
+$deliveryRead=fn(callable $p)=>Checkout::snapshot($db,$merchant,$buyer,$deliveryOrder['public_id'],$auth,$p);
+check(!array_key_exists('delivery_address',$deliveryRead($policy)),'ordinary order grant excludes PII');
+$storedDelivery=$deliveryRead($deliveryPolicy)['delivery_address'];
+check($storedDelivery['street_address']==='Synthetic Street Updated','address persisted in order transaction');
+$db->exec("UPDATE user_addresses SET street_address='Synthetic Street Later',archived_at=UTC_TIMESTAMP() WHERE id=995301");
+check($deliveryRead($deliveryPolicy)['delivery_address']===$storedDelivery,'archived address does not change history');
+check($deliveryCreate($delivery['quote_fingerprint'])['replayed'],'successful address draft replay preserves history');
+reject(fn()=>$deliveryCreate($delivery['quote_fingerprint'],995302),'IDEMPOTENCY_CONFLICT');
+reject(fn()=>$deliveryQuote(995301),'ADDRESS_NOT_FOUND');
+reject(fn()=>Checkout::snapshot($db,$merchant,995302,$deliveryOrder['public_id'],$wrong,static fn(array $scope):bool=>true),'ORDER_NOT_FOUND');
+// Cancel an unreserved draft without touching inventory or the immutable snapshot.
+$cancelDraft=fn(string $key,?callable $a=null,?callable $p=null)=>Checkout::transition($db,$merchant,$buyer,$deliveryOrder['public_id'],'cancel',$key,null,$a,$p);
+$beforeCancelDraft=$snapshot();
+reject(fn()=>$cancelDraft('ci-draft-cancel',$wrong,$policy),'FORBIDDEN');
+reject(fn()=>$cancelDraft('ci-draft-cancel',$auth,static fn(array $scope):bool=>false),'FORBIDDEN');
+check($snapshot()===$beforeCancelDraft,'unauthorized draft cancellation has no writes');
+$cancelled=$cancelDraft('ci-draft-cancel',$auth,$policy);
+check($cancelled['status']==='cancelled'&&!$cancelled['replayed'],'unreserved draft cancelled');
+$afterCancelDraft=$snapshot();
+check($afterCancelDraft[0]===$beforeCancelDraft[0]&&$afterCancelDraft[1]===$beforeCancelDraft[1]&&$afterCancelDraft[2]===$beforeCancelDraft[2]+1&&$afterCancelDraft[3]===$beforeCancelDraft[3],'only one audit event and no inventory mutation');
+check($cancelDraft('ci-draft-cancel',$auth,$policy)['replayed'],'draft cancellation replay');
+reject(fn()=>$cancelDraft('ci-draft-cancel',$wrong,$policy),'FORBIDDEN');
+reject(fn()=>$cancelDraft('ci-draft-cancel-other',$auth,$policy),'INVALID_STATE');
+reject(fn()=>Checkout::transition($db,$merchant,$buyer,$deliveryOrder['public_id'],'reserve','ci-reserve-cancelled',null,$auth,$policy),'INVALID_STATE');
+check($deliveryRead($deliveryPolicy)['delivery_address']===$storedDelivery,'cancel preserves delivery snapshot');
+check($snapshot()===$afterCancelDraft,'replay and rejected transitions leave state untouched');
+echo "R1-03A/B/C internal V2 checkout real MySQL: $n checks passed (authorization, sessions, quote, snapshot integrity, reservation, draft cancellation, release and replay)\n";
