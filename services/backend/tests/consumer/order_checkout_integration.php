@@ -269,3 +269,37 @@ reject(fn()=>$claimWx($binding),'PAYMENT_REQUIRES_RECONCILIATION');
 $verify->execute([$wx['intent_id']]);$row=$verify->fetch();
 check($row['state']==='dispatch_pending'&&$row['provider_reference']===null&&$row['verified_at']===null,'binding is not payment success');
 echo 'C-05 atomic WeChat dispatch binding: '.($n-$beforeBindingChecks)." checks passed; no provider call\n";
+
+
+// C-05 authenticated evidence, exact replay and conflicting callbacks; no payment transition.
+foreach(['WechatPaymentCallbackVerifier','WechatPaymentCallbackDecoder','WechatPaymentCallbackMatcher','WechatPaymentEvidenceService'] as $class)require dirname(__DIR__,2).'/src/app/'.$class.'.php';
+$startEvidence=$n;
+$privateKey=openssl_pkey_new(['private_key_bits'=>2048,'private_key_type'=>OPENSSL_KEYTYPE_RSA]);
+$publicKey=openssl_pkey_get_public(openssl_pkey_get_details($privateKey)['key']);
+$secret=random_bytes(32);$now=time();$nonce='SyntheticNonce';
+$amountParts=explode('.',$wx['requested_amount']);$minor=(int)$amountParts[0]*100+(int)$amountParts[1];
+$makeCallback=static function(string $event,string $transaction,int $total)use($privateKey,$secret,$now,$nonce):array{
+    $payload=['appid'=>'ci_app','mchid'=>'123456','out_trade_no'=>'CI_bind_001','trade_state'=>'SUCCESS','transaction_id'=>$transaction,'amount'=>['total'=>$total,'currency'=>'CNY']];
+    $iv=bin2hex(random_bytes(6));$aad='transaction';
+    $encrypted=openssl_encrypt(json_encode($payload,JSON_THROW_ON_ERROR),'aes-256-gcm',$secret,OPENSSL_RAW_DATA,$iv,$tag,$aad);
+    $body=json_encode(['id'=>$event,'event_type'=>'TRANSACTION.SUCCESS','resource_type'=>'encrypt-resource','resource'=>['original_type'=>'transaction','algorithm'=>'AEAD_AES_256_GCM','nonce'=>$iv,'associated_data'=>$aad,'ciphertext'=>base64_encode($encrypted.$tag)]],JSON_THROW_ON_ERROR);
+    openssl_sign($now."\n".$nonce."\n".$body."\n",$sig,$privateKey,OPENSSL_ALGO_SHA256);
+    return [$body,base64_encode($sig)];
+};
+$callback=$makeCallback('ci_event_001','123456789',$minor);
+$grant=static fn(array $s):bool=>$s['action']==='payment_callback_evidence'&&$s['merchant_id']==='995301'&&$s['mchid']==='123456'&&$s['appid']==='ci_app';
+$record=static fn(array $msg,?callable $policy=null,string $merchantCode='123456')=>\app\WechatPaymentEvidenceService::record($db,'ABC123',(string)$now,$nonce,$msg[0],$msg[1],['ABC123'=>$publicKey],$now,300,$secret,$merchantCode,'ci_app',$policy);
+reject(fn()=>$record($callback),'PAYMENT_DISABLED');
+reject(fn()=>$record($callback,static fn(array $scope):bool=>false),'FORBIDDEN');
+reject(fn()=>$record([$callback[0].' ',$callback[1]],$grant),'INVALID_CALLBACK_SIGNATURE');
+reject(fn()=>$record($callback,$grant,'654321'),'CALLBACK_IDENTITY_MISMATCH');
+reject(fn()=>$record($makeCallback('ci_wrong_amount','123456789',$minor+1),$grant),'CALLBACK_AMOUNT_MISMATCH');
+$evidenceCount=$db->prepare('SELECT COUNT(*) FROM wechat_callback_evidence WHERE payment_intent_id=?');
+$evidenceCount->execute([$wx['intent_id']]);check((int)$evidenceCount->fetchColumn()===0,'denied callback has no evidence write');
+$first=$record($callback,$grant);check($first['evidence_recorded']&&!$first['replayed']&&$first['payment_state']==='not_confirmed','authenticated evidence stored only');
+check($record($callback,$grant)['replayed'],'exact callback replay');
+reject(fn()=>$record($makeCallback('ci_event_002','123456789',$minor),$grant),'CALLBACK_REQUIRES_RECONCILIATION');
+reject(fn()=>$record($makeCallback('ci_event_001','987654321',$minor),$grant),'CALLBACK_REQUIRES_RECONCILIATION');
+$evidenceCount->execute([$wx['intent_id']]);check((int)$evidenceCount->fetchColumn()===1,'one evidence row');
+$verify->execute([$wx['intent_id']]);$row=$verify->fetch();check($row['state']==='dispatch_pending'&&$row['provider_reference']===null&&$row['verified_at']===null,'evidence never confirms payment');
+echo 'C-05 authenticated callback evidence and replay: '.($n-$startEvidence)." checks passed; no payment transition\n";

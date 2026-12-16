@@ -11,6 +11,7 @@ on:
       - 'services/backend/database/upgrade-candidates/021_catalog_image_assets.sql'
       - 'services/backend/database/upgrade-candidates/029_app_messaging.sql'
       - 'services/backend/database/upgrade-candidates/030_c_payment_dispatch_bindings.sql'
+      - 'services/backend/database/upgrade-candidates/031_c_wechat_callback_evidence.sql'
       - 'services/backend/contracts/consumer-app.openapi.json'
       - 'services/backend/tests/consumer/**'
       - 'docs/development/app-api/**'
@@ -124,6 +125,7 @@ jobs:
           php -l services/backend/src/app/WechatPaymentCallbackVerifier.php
           php -l services/backend/src/app/WechatPaymentCallbackDecoder.php
           php -l services/backend/src/app/WechatPaymentCallbackMatcher.php
+          php -l services/backend/src/app/WechatPaymentEvidenceService.php
           php -l services/backend/tests/consumer/wechat_offline.php
           php -l services/backend/tests/consumer/order_checkout_integration.php
           python3 -m json.tool services/backend/contracts/consumer-app.openapi.json > /dev/null
@@ -154,6 +156,7 @@ jobs:
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/021_catalog_image_assets.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/029_app_messaging.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/030_c_payment_dispatch_bindings.sql
+          docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/031_c_wechat_callback_evidence.sql
           db_password="$(openssl rand -hex 24)"
           echo "::add-mask::$db_password"
           docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.user_address_defaults TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.product_favorites TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"
