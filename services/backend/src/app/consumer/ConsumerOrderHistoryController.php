@@ -187,6 +187,22 @@ final class ConsumerOrderHistoryController
             && (strlen($value) < 20 || strcmp($value, '18446744073709551615') <= 0);
     }
 
+    /** Historical delivery region only; never fall back to current address or expose contact PII. */
+    public static function deliverySnapshot(Request $request): Response
+    {
+        if ($request->get(false)!==[] || trim((string)$request->getContent())!=='') return self::error('INVALID_REQUEST',422);
+        $ctx=ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) return $ctx;
+        $id=$request->route('id');
+        if (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/Di',$id)) return self::error('NOT_FOUND',404);
+        try {
+            $q=$ctx['db']->prepare('SELECT o.public_id AS order_id,d.country_code,d.province_name,d.city_name,d.district_name,d.created_at FROM order_delivery_snapshots d JOIN orders o ON o.merchant_id=d.merchant_id AND o.id=d.order_id WHERE o.public_id=? AND o.buyer_id=CAST(? AS UNSIGNED)');
+            $q->execute([strtolower($id),$ctx['session']['user_id']]);
+            $row=$q->fetch(\PDO::FETCH_ASSOC);
+            return $row ? json(['data'=>['record'=>$row]])->header(['Cache-Control'=>'no-store']) : self::error('NOT_FOUND',404);
+        } catch (\Throwable) { return self::error('SERVICE_UNAVAILABLE',503); }
+    }
+
     public static function paymentObservations(Request $request): Response { return self::read($request, 'payment_observations'); }
     public static function invoices(Request $request): Response { return self::read($request, 'invoices'); }
     public static function shipments(Request $request): Response { return self::read($request, 'shipments'); }

@@ -72,6 +72,17 @@ orders = "/api/app/v1/orders"
 expect(orders, 401, "UNAUTHENTICATED")
 owner_token = "1" * 64
 other_token = "2" * 64
+delivery = "/api/app/v1/orders/70000000-0000-4000-8000-000000000001/delivery-snapshot"
+expect(delivery,401,"UNAUTHENTICATED")
+expect(delivery+"?buyer_id=1",422,"INVALID_REQUEST",token=owner_token)
+expect(delivery,404,"NOT_FOUND",token=other_token)
+expect(delivery,404,"NOT_FOUND",token=token_a)
+d=expect(delivery,200,token=owner_token)["data"]["record"]
+assert d["order_id"] == "70000000-0000-4000-8000-000000000001"
+assert d["country_code"] == "CN" and d["city_name"] == "CI City"
+assert set(d) == {"order_id","country_code","province_name","city_name","district_name","created_at"}
+expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000002/delivery-snapshot",404,"NOT_FOUND",token=other_token)
+
 membership = "/api/app/v1/membership"
 expect(membership, 401, "UNAUTHENTICATED")
 expect(membership+"?user_id=1",422,"INVALID_REQUEST",token=owner_token)

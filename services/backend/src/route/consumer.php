@@ -123,3 +123,5 @@ Route::get('api/app/v1/invoices', static fn (\think\Request $r) => \app\consumer
 Route::get('api/app/v1/payment-observations', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::paymentObservations($r));
 
 Route::get('api/app/v1/membership', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::membership($r));
+
+Route::get('api/app/v1/orders/:id/delivery-snapshot', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::deliverySnapshot($r))->pattern(['id'=>'[a-fA-F0-9-]{36}']);

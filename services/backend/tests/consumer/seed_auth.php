@@ -111,3 +111,6 @@ $pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_ki
 $pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_kind,status,actor_user_id) SELECT buyer_id,901,'ci-unreviewed','ci','reviewed',buyer_id FROM orders WHERE id=901");
 $pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_kind,status,reviewed_at,actor_user_id) SELECT buyer_id,902,'ci-draft-tier','ci','reviewed',UTC_TIMESTAMP(),buyer_id FROM orders WHERE id=901");
 $pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_kind,reviewed_at,actor_user_id) SELECT buyer_id,901,'ci-draft-record','ci',UTC_TIMESTAMP(),buyer_id FROM orders WHERE id=901");
+
+ // Synthetic historical delivery snapshot, deliberately distinct from current address.
+$pdo->exec("INSERT INTO order_delivery_snapshots (merchant_id,order_id,recipient_name,recipient_phone,country_code,province_name,city_name,district_name,street_address,postal_code) SELECT merchant_id,id,'CI Historical Recipient','00000000000','CN','CI Province','CI City','CI District','CI Private Street','000000' FROM orders WHERE id=901");

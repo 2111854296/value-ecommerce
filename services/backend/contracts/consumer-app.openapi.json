@@ -7687,6 +7687,101 @@
           }
         }
       }
+    },
+    "/api/app/v1/orders/{id}/delivery-snapshot": {
+      "get": {
+        "operationId": "consumerOrderDeliverySnapshot",
+        "summary": "Read own recorded historical delivery region",
+        "description": "Read-only order buyer scope. No recipient name, phone, street or postal code; no live address fallback, no proof of shipment or delivery. Missing or foreign snapshot returns 404.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded delivery region",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "record"
+                      ],
+                      "properties": {
+                        "record": {
+                          "type": "object",
+                          "required": [
+                            "order_id",
+                            "country_code",
+                            "province_name",
+                            "city_name",
+                            "district_name",
+                            "created_at"
+                          ],
+                          "properties": {
+                            "order_id": {
+                              "type": "string"
+                            },
+                            "country_code": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "province_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "city_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "district_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "created_at": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "Order or snapshot not found in own scope"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
