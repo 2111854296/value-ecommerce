@@ -31,7 +31,7 @@ final class OrderDraftService
         return (int)$m[1]*100+(int)$m[2];
     }
 
-    public static function create(PDO $db,int $merchant,int $buyer,int $actor,int $store,string $key,array $items): array
+    public static function create(PDO $db,int $merchant,int $buyer,int $actor,int $store,string $key,array $items,?callable $eligible=null,?callable $authorize=null): array
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
         if (min($merchant,$buyer,$actor,$store)<1 || !preg_match('/^[a-z0-9_-]{1,80}$/D',$key) ||
@@ -53,6 +53,7 @@ final class OrderDraftService
             if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$buyer])->fetchColumn()
                 || !self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn())
                 throw new DomainException('INVALID_ACCOUNT');
+            if ($authorize!==null && $authorize($db,$merchant,$buyer,$actor)!==true) throw new DomainException('FORBIDDEN');
             $existing=self::q($db,'SELECT public_id,status,total_amount,request_hash FROM orders WHERE merchant_id=? AND buyer_id=? AND idempotency_key=? FOR UPDATE',[$merchant,$buyer,$key])->fetch(PDO::FETCH_ASSOC);
             if ($existing) {
                 if (!is_string($existing['request_hash'])||!hash_equals($existing['request_hash'],$hash))
@@ -71,6 +72,12 @@ final class OrderDraftService
                 $row=self::q($db,'SELECT s.price,p.name,p.status,i.quantity,i.reserved_quantity FROM product_skus s JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id JOIN inventory i ON i.merchant_id=s.merchant_id AND i.sku_id=s.id WHERE s.merchant_id=? AND s.id=? AND i.store_id=? FOR UPDATE',[$merchant,$sku,$store])->fetch(PDO::FETCH_ASSOC);
                 if (!$row||(int)$row['status']!==1) throw new DomainException('SKU_UNAVAILABLE');
                 if ((int)$row['quantity']-(int)$row['reserved_quantity']<$qty) throw new DomainException('INSUFFICIENT_STOCK');
+                if ($eligible!==null) {
+                    $offer=$eligible($db,(string)$sku,(string)$store);
+                    if (!is_array($offer)||($offer['merchant_id']??null)!==(string)$merchant) throw new DomainException('SKU_UNAVAILABLE');
+                    if ((int)$offer['available_quantity']<$qty) throw new DomainException('INSUFFICIENT_STOCK');
+                    if ($offer['price']!==(string)$row['price']) throw new DomainException('PRICE_CHANGED');
+                }
                 $unit=self::cents((string)$row['price']);
                 $total+=$unit*$qty;
                 if ($total>self::MAX_CENTS) throw new DomainException('AMOUNT_OVERFLOW');

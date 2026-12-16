@@ -178,3 +178,6 @@ jobs:
           php services/backend/tests/consumer/catalog_seed.php restore-cart
           bash services/backend/tests/consumer/cart_http.sh
 
+
+      - name: R1-03 internal checkout integration on consumer schema
+        run: php services/backend/tests/consumer/order_checkout_integration.php
