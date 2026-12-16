@@ -14,7 +14,7 @@ final class OrderStockService
     {
         $st=$db->prepare($sql);$st->execute($args);return $st;
     }
-    public static function transition(PDO $db,int $merchant,int $actor,string $public,string $action,string $key,?int $expiresAt=null): array
+    public static function transition(PDO $db,int $merchant,int $actor,string $public,string $action,string $key,?int $expiresAt=null,?callable $eligible=null,?callable $authorize=null): array
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
         if (min($merchant,$actor)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!in_array($action,['reserve','cancel','expire'],true)||!preg_match('/^[a-z0-9_-]{1,80}$/D',$key)||$key==='draft-created'||($action==='expire')!==($key==='system-expire')||($expiresAt!==null&&($action!=='reserve'||$expiresAt<1||$expiresAt>253402300799)))
@@ -27,8 +27,9 @@ final class OrderStockService
             // Same merchant-first locking order as draft service.
             if (!self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
             if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn()) throw new DomainException('INVALID_ACTOR');
-            $o=self::q($db,'SELECT id,store_id,status,request_hash,reservation_expires_at FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
+            $o=self::q($db,'SELECT id,store_id,buyer_id,status,request_hash,reservation_expires_at FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
             if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            if ($authorize!==null && $authorize($db,$merchant,(int)$o['buyer_id'],$actor)!==true) throw new DomainException('FORBIDDEN');
             if (!is_string($o['request_hash'])) throw new DomainException('LEGACY_ORDER');
             $oid=(int)$o['id'];$store=(int)$o['store_id'];
             $event=self::q($db,'SELECT actor_user_id,from_status,to_status FROM order_status_events WHERE merchant_id=? AND order_id=? AND event_key=?',[$merchant,$oid,$key])->fetch(PDO::FETCH_ASSOC);
@@ -53,6 +54,11 @@ final class OrderStockService
                     $row=self::q($db,'SELECT i.quantity,i.reserved_quantity,p.status FROM inventory i JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id WHERE i.merchant_id=? AND i.store_id=? AND i.sku_id=? FOR UPDATE',[$merchant,$store,$sku])->fetch(PDO::FETCH_ASSOC);
                     if (!$row||(int)$row['status']!==1) throw new DomainException('SKU_UNAVAILABLE');
                     if ((int)$row['quantity']-(int)$row['reserved_quantity']<$qty) throw new DomainException('INSUFFICIENT_STOCK');
+                    if ($eligible!==null) {
+                        $offer=$eligible($db,(string)$sku,(string)$store);
+                        if (!is_array($offer)||($offer['merchant_id']??null)!==(string)$merchant) throw new DomainException('SKU_UNAVAILABLE');
+                        if ((int)$offer['available_quantity']<$qty) throw new DomainException('INSUFFICIENT_STOCK');
+                    }
                     self::q($db,'UPDATE inventory SET reserved_quantity=reserved_quantity+? WHERE merchant_id=? AND store_id=? AND sku_id=?',[$qty,$merchant,$store,$sku]);
                     self::q($db,'INSERT INTO order_stock_reservations(merchant_id,order_id,store_id,sku_id,quantity) VALUES (?,?,?,?,?)',[$merchant,$oid,$store,$sku,$qty]);
                 }

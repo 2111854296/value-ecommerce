@@ -1,0 +1,61 @@
+<?php
+declare(strict_types=1);
+use app\ConsumerOrderCheckout as Checkout;
+foreach(['ConsumerCatalogRead','OrderDraftService','OrderStockService','ConsumerOrderCheckout'] as $class)require dirname(__DIR__).'/src/app/'.$class.'.php';
+if(PHP_SAPI!=='cli'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted'||getenv('VALUE_CI_USE_V2')!=='1')exit(1);
+$db=new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT').';dbname='.getenv('VALUE_DB_NAME').';charset=utf8mb4',getenv('VALUE_DB_USER'),getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$n=0;
+function check(bool $ok,string $message):void{global $n;if(!$ok)throw new RuntimeException($message);$n++;}
+function reject(callable $fn,string $code):void{try{$fn();}catch(DomainException $e){check($e->getMessage()===$code,$code);return;}throw new RuntimeException('Expected '.$code);}
+$db->beginTransaction();
+try{
+    $db->exec("INSERT INTO users(id,public_id,status) VALUES(995301,'ci-checkout-a',1),(995302,'ci-checkout-b',1),(995303,'ci-checkout-disabled',0)");
+    $db->exec("INSERT INTO merchants(id,public_id,name,status,review_status,approved_at) VALUES(995301,'ci-checkout-merchant','CI Cart',1,'approved','2020-01-01')");
+    $db->exec("INSERT INTO stores(id,merchant_id,name,status) VALUES(995301,995301,'CI Store',1),(995302,995301,'CI Closed',0)");
+    $db->exec("INSERT INTO product_categories(id,merchant_id,name,visibility) VALUES(995301,995301,'CI Category',1)");
+    $db->exec("INSERT INTO products(id,merchant_id,category_id,name,status,review_status,published_at) VALUES(995301,995301,995301,'CI Cart Product',1,'approved','2020-01-01')");
+    $db->exec("INSERT INTO product_skus(id,merchant_id,product_id,sku_code,price,sale_status) VALUES(995301,995301,995301,'CI-CHECKOUT-SKU',12.34,1)");
+    $db->exec("INSERT INTO inventory(merchant_id,store_id,sku_id,quantity,reserved_quantity) VALUES(995301,995301,995301,8,2),(995301,995302,995301,8,0)");
+    $db->commit();
+}finally{if($db->inTransaction())$db->rollBack();}
+$buyer=995301;$merchant=995301;$store=995301;
+$auth=static fn(PDO $db):string=>'995301';$wrong=static fn(PDO $db):string=>'995302';
+$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['create','reserve','cancel'],true);
+$items=[['sku_id'=>995301,'quantity'=>2]];
+$create=fn(string $key,?callable $a=null,?callable $p=null)=>Checkout::create($db,$merchant,$buyer,$store,$key,$items,$a,$p);
+$snapshot=static fn()=>[(int)$db->query('SELECT COUNT(*) FROM orders WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_items WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_status_events WHERE merchant_id=995301')->fetchColumn(),$db->query('SELECT quantity,reserved_quantity FROM inventory WHERE merchant_id=995301 ORDER BY store_id')->fetchAll()];
+$before=$snapshot();
+reject(fn()=>$create('ci-checkout-disabled'),'CHECKOUT_DISABLED');
+reject(fn()=>$create('ci-checkout-denied',$wrong,$policy),'FORBIDDEN');
+reject(fn()=>$create('ci-checkout-denied',$auth,static fn(array $scope):bool=>false),'FORBIDDEN');
+$db->exec("UPDATE products SET review_status='draft' WHERE id=995301");
+reject(fn()=>$create('ci-checkout-draft',$auth,$policy),'SKU_UNAVAILABLE');
+$db->exec("UPDATE products SET review_status='approved' WHERE id=995301");
+$db->exec('UPDATE product_skus SET sale_status=0 WHERE id=995301');
+reject(fn()=>$create('ci-checkout-sku',$auth,$policy),'SKU_UNAVAILABLE');
+$db->exec('UPDATE product_skus SET sale_status=1 WHERE id=995301');
+$db->exec('UPDATE merchants SET closed_at=UTC_TIMESTAMP() WHERE id=995301');
+reject(fn()=>$create('ci-checkout-merchant',$auth,$policy),'SKU_UNAVAILABLE');
+$db->exec('UPDATE merchants SET closed_at=NULL WHERE id=995301');
+check($snapshot()===$before,'failed drafts leave no order, line, audit or inventory mutation');
+$order=$create('ci-checkout-ok',$auth,$policy);$public=$order['public_id'];
+check($order['total_amount']==='24.68'&&$order['status']==='draft'&&!$order['replayed'],'server price snapshot');
+reject(fn()=>$create('ci-checkout-ok',$wrong,$policy),'FORBIDDEN');
+check($create('ci-checkout-ok',$auth,$policy)['replayed'],'authenticated replay');
+$move=fn(string $action,string $key,?callable $a=null,?callable $p=null)=>Checkout::transition($db,$merchant,$buyer,$public,$action,$key,null,$a,$p);
+reject(fn()=>$move('reserve','ci-reserve',$wrong,$policy),'FORBIDDEN');
+$beforeReserve=$snapshot();
+$db->exec('UPDATE products SET status=0 WHERE id=995301');
+reject(fn()=>$move('reserve','ci-reserve',$auth,$policy),'SKU_UNAVAILABLE');
+check($snapshot()===$beforeReserve,'unavailable reserve no partial writes');
+$db->exec('UPDATE products SET status=1 WHERE id=995301');
+check($move('reserve','ci-reserve',$auth,$policy)['status']==='reserved','eligible reservation');
+check((int)$db->query('SELECT reserved_quantity FROM inventory WHERE merchant_id=995301 AND store_id=995301')->fetchColumn()===4,'reservation exactly once');
+check($move('reserve','ci-reserve',$auth,$policy)['replayed'],'reservation replay');
+reject(fn()=>Checkout::transition($db,$merchant,995302,$public,'cancel','ci-foreign',null,$wrong,static fn(array $scope):bool=>true),'FORBIDDEN');
+$db->exec('UPDATE products SET status=0 WHERE id=995301');
+check($move('cancel','ci-cancel',$auth,$policy)['status']==='cancelled','release allowed after off shelf');
+check((int)$db->query('SELECT reserved_quantity FROM inventory WHERE merchant_id=995301 AND store_id=995301')->fetchColumn()===2,'original reserved quantity restored');
+check($move('cancel','ci-cancel',$auth,$policy)['replayed'],'cancel replay');
+reject(fn()=>$move('cancel','ci-cancel',$wrong,$policy),'FORBIDDEN');
+echo "R1-03A internal V2 checkout real MySQL: $n checks passed\n";

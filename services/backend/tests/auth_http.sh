@@ -411,6 +411,7 @@ fi
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/inventory_adjustment.php
   php ../tests/inventory_adjustment_concurrency.php
+  php ../tests/consumer_order_checkout.php
 fi
 
 # R1-02C review decision evidence, no publication grant.
