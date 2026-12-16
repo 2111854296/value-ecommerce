@@ -12,6 +12,17 @@ use DomainException;
  */
 final class ConsumerOrderCheckout
 {
+    /** C integration candidate: explicit server-side policy, never a client grant.
+     * Legacy unconfirmed create is excluded even if the supplied policy allows it.
+     */
+    public static function integrationPolicy(?callable $policy): callable
+    {
+        if ($policy===null) throw new DomainException('CHECKOUT_DISABLED');
+        return static function(array $scope)use($policy):bool {
+            return in_array($scope['action']??null,['quote','create','snapshot','delivery_snapshot','reserve','cancel'],true)
+                && $policy($scope)===true;
+        };
+    }
     private static function gate(?callable $authenticate,?callable $authorize,string $action,array $resource): callable
     {
         if($authenticate===null||$authorize===null)throw new DomainException('CHECKOUT_DISABLED');

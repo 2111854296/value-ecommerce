@@ -981,3 +981,7 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-16 R1-03D-2B 已验 / R1-03D-2C 残留预占专项（待CI）
 实际受测 fbf6b2046c0e567714f35e39c1b462d2ab5e3729，Foundation [49756916027](https://github.com/2111854296/value-ecommerce/actions/runs/49756916027) 9成功1条件跳过，backend-api-v2 153281905159，订单草稿18、库存30、交易101、独立交易并发18、库存并发14项通过。本批新增独立合成草稿残留预占真实MySQL专项，检查reserve/cancel均拒绝、预占记录/库存/审计/订单状态不变；仅一次性CI库，无DELETE授权扩张，不新增生产逻辑或修复异常数据入口。新CI待验，成功继续R1-03D-3 C线交付契约，失败修复。正式交易授权、真实C集成、隐私及支付仍待，不改B/C及生产。
+
+
+## 2026-12-16 R1-03D-2C 已验 / R1-03D-3A C线调用契约（待CI）
+实际受测 61874a0cbf03b1f6b54b7ca5ca98ac5c85feca0f，[Run 49760860973 / Job 153295136717](https://github.com/2111854296/value-ecommerce/actions/runs/49760860973/job/153295136717)，9成功1条件跳过；订单草稿18、库存30、交易107、独立交易并发18、库存并发14项通过。新增 integrationPolicy 调用契约，显式服务端策略、只允许已列交易动作、禁止旧未确认创建入口；真实MySQL专项验证缺策略拒绝、旧入口拒绝、资源范围及幂等。详见 docs/development/C04_CHECKOUT_HANDOFF.md。新CI待验；不开放HTTP、不授权生产、不修改B/C。正式策略、C独立HTTP集成、隐私和真实支付仍待。

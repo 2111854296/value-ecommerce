@@ -234,4 +234,14 @@ foreach(['reserve','cancel'] as $action){
 }
 $state->execute([$residualId]);check($state->fetchColumn()==='draft','residual rejection preserves draft status');
 // Leave the isolated anomaly in the disposable CI database; no DELETE privilege or repair path.
+// C handoff policy wrapper cannot accidentally grant the legacy entry.
+reject(fn()=>Checkout::integrationPolicy(null),'CHECKOUT_DISABLED');
+$integration=Checkout::integrationPolicy(static fn(array $scope):bool=>true);
+$beforeIntegration=$snapshot();
+reject(fn()=>$create('ci-integration-legacy',$auth,$integration),'FORBIDDEN');
+check($snapshot()===$beforeIntegration,'integration policy cannot authorize legacy create');
+$integrationScoped=Checkout::integrationPolicy($scopeCreate);
+check(Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-confirmed',$items,$new['quote_fingerprint'],$auth,$integrationScoped)['replayed'],'integration preserves confirmed resource grant');
+reject(fn()=>Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-integration-other',$items,$new['quote_fingerprint'],$auth,$integrationScoped),'FORBIDDEN');
+check($snapshot()===$beforeIntegration,'integration replay and denial have no writes');
 echo "R1-03A/B/C/D internal V2 checkout real MySQL: $n checks passed (authorization, sessions, quote, snapshot integrity, reservation, draft cancellation, release and replay)\n";
