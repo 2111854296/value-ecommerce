@@ -49,7 +49,7 @@ final class OrderStockService
             if ($action!=='reserve') {
                 $hasPayments=self::q($db,"SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='order_payment_intents'")->fetchColumn();
                 if ((int)$hasPayments===1) {
-                    $payment=self::q($db,'SELECT id FROM order_payment_intents WHERE merchant_id=? AND order_id=? LIMIT 1 FOR UPDATE',[$merchant,$oid])->fetchColumn();
+                    $payment=self::q($db,"SELECT p.id FROM order_payment_intents p WHERE p.merchant_id=? AND p.order_id=? AND (p.state<>'internal_closed' OR p.provider_reference IS NOT NULL OR p.verified_at IS NOT NULL OR EXISTS(SELECT 1 FROM payment_observation_events e WHERE e.merchant_id=p.merchant_id AND e.order_id=p.order_id AND e.payment_intent_id=p.id)) LIMIT 1 FOR UPDATE",[$merchant,$oid])->fetchColumn();
                     if ($payment!==false) throw new DomainException('PAYMENT_INTENT_EXISTS');
                 }
             }

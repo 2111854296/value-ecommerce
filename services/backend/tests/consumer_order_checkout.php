@@ -281,3 +281,23 @@ reject(fn()=>\app\OrderStockService::transition($db,$merchant,$buyer,$paymentPub
 check($snapshot()===$paymentBeforeCancel,'expiry cannot release unresolved payment stock');
 reject(fn()=>$intent('ci-pay',$auth,$paymentPolicy),'INVALID_STATE');
 echo "R1-04A internal payment intent real MySQL: $n checks passed\n";
+$n=0;
+$closePolicy=static fn(array $scope):bool=>$scope['action']==='payment_intent_close_unsent'&&$scope['merchant_id']==='995301'&&$scope['buyer_id']==='995301'&&$scope['order_public_id']===$paymentPublic&&$scope['intent_id']===$pay['intent_id'];
+$close=fn(?callable $a,?callable $p)=>\app\OrderPaymentIntentService::closeUnsent($db,$merchant,$buyer,$paymentPublic,$pay['intent_id'],$a,$p);
+reject(fn()=>$close(null,$closePolicy),'PAYMENT_DISABLED');
+reject(fn()=>$close($wrong,$closePolicy),'FORBIDDEN');
+reject(fn()=>$close($auth,$paymentPolicy),'FORBIDDEN');
+$reference=$db->prepare('UPDATE order_payment_intents SET provider_reference=? WHERE merchant_id=? AND id=?');
+$reference->execute(['synthetic-provider-ref',$merchant,$pay['intent_id']]);
+reject(fn()=>$close($auth,$closePolicy),'PAYMENT_REQUIRES_RECONCILIATION');
+$reference->execute([null,$merchant,$pay['intent_id']]);
+$closed=$close($auth,$closePolicy);
+check($closed['state']==='internal_closed'&&!$closed['replayed'],'close unsent candidate only');
+check($close($auth,$closePolicy)['replayed'],'close replay');
+check($snapshot()===$paymentBeforeCancel&&$paymentCount()===$beforePayment+1,'close preserves order stock and payment history');
+$expired=\app\OrderStockService::transition($db,$merchant,$buyer,$paymentPublic,'expire','system-expire');
+check($expired['status']==='expired'&&!$expired['replayed'],'safe release after internal close');
+check($close($auth,$closePolicy)['replayed'],'close replay after expiry');
+reject(fn()=>$intent('ci-pay',$auth,$paymentPolicy),'INVALID_STATE');
+echo "R1-04B2 unsent payment close real MySQL: $n checks passed\n";
+
