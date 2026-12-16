@@ -84,6 +84,33 @@ final class OrderPaymentIntentService
             return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'internal_closed','replayed'=>$replayed];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
+
+    /** Persist uncertainty before any external send. Never calls a provider.
+     * A repeated claim is rejected: the caller must reconcile rather than resend.
+     */
+    public static function claimDispatch(PDO $db,int $merchant,int $buyer,string $public,string $intentId,?callable $authenticate=null,?callable $authorize=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authenticate===null||$authorize===null) throw new DomainException('PAYMENT_DISABLED');
+        if (min($merchant,$buyer)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$intentId)) throw new DomainException('INVALID_PAYMENT_INTENT');
+        $db->beginTransaction();
+        try {
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$buyer])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            if ($authenticate($db)!==(string)$buyer) throw new DomainException('FORBIDDEN');
+            $o=self::q($db,'SELECT id,status,request_hash,total_amount,reservation_expires_at FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE',[$merchant,$buyer,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $p=self::q($db,'SELECT id,state,provider_reference,verified_at,requested_amount,currency_code,payment_channel FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND payer_user_id=? AND id=? FOR UPDATE',[$merchant,$o['id'],$buyer,$intentId])->fetch(PDO::FETCH_ASSOC);
+            if (!$p) throw new DomainException('PAYMENT_INTENT_NOT_FOUND');
+            if ($authorize(['action'=>'payment_intent_claim_dispatch','merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$public,'intent_id'=>$intentId,'requested_amount'=>$p['requested_amount'],'currency_code'=>$p['currency_code'],'payment_channel'=>$p['payment_channel']])!==true) throw new DomainException('FORBIDDEN');
+            if ($p['state']==='dispatch_pending'||$p['provider_reference']!==null||$p['verified_at']!==null||self::q($db,'SELECT id FROM payment_observation_events WHERE merchant_id=? AND order_id=? AND payment_intent_id=? LIMIT 1 FOR UPDATE',[$merchant,$o['id'],$intentId])->fetchColumn()!==false) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
+            if ($p['state']!=='draft'||$o['status']!=='reserved'||!is_string($o['request_hash'])||($o['reservation_expires_at']!==null&&strtotime($o['reservation_expires_at'].' UTC')<=time())) throw new DomainException('INVALID_STATE');
+            if ($p['requested_amount']!==$o['total_amount']||!preg_match('/^[A-Z]{3}$/D',(string)$p['currency_code'])||!preg_match('/^[a-z][a-z0-9_-]{0,31}$/D',(string)$p['payment_channel'])||$p['requested_amount']==='0.00') throw new DomainException('INVALID_PAYMENT_INTENT');
+            self::q($db,"UPDATE order_payment_intents SET state='dispatch_pending',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$merchant,$o['id'],$intentId]);
+            $db->commit();
+            return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'dispatch_pending'];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
     private static function amount(int $cents):string
     {
         return intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT);

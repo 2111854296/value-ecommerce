@@ -301,3 +301,27 @@ check($close($auth,$closePolicy)['replayed'],'close replay after expiry');
 reject(fn()=>$intent('ci-pay',$auth,$paymentPolicy),'INVALID_STATE');
 echo "R1-04B2 unsent payment close real MySQL: $n checks passed\n";
 
+
+$n=0;
+$dispatchQuote=$quote($auth,$policy);
+$dispatchOrder=Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-dispatch-order',$items,$dispatchQuote['quote_fingerprint'],$auth,$policy);
+$dispatchPublic=$dispatchOrder['public_id'];
+Checkout::transition($db,$merchant,$buyer,$dispatchPublic,'reserve','ci-dispatch-reserve',null,$auth,$policy);
+$dispatchPay=\app\OrderPaymentIntentService::create($db,$merchant,$buyer,$dispatchPublic,'ci-dispatch-pay','wechat','CNY',$auth,static fn(array $scope):bool=>$scope['action']==='payment_intent_create');
+$dispatchPolicy=static fn(array $scope):bool=>$scope['action']==='payment_intent_claim_dispatch'&&$scope['merchant_id']==='995301'&&$scope['buyer_id']==='995301'&&$scope['order_public_id']===$dispatchPublic&&$scope['intent_id']===$dispatchPay['intent_id']&&$scope['requested_amount']===$dispatchQuote['merchandise_subtotal']&&$scope['currency_code']==='CNY'&&$scope['payment_channel']==='wechat';
+$claim=fn(?callable $a,?callable $p)=>\app\OrderPaymentIntentService::claimDispatch($db,$merchant,$buyer,$dispatchPublic,$dispatchPay['intent_id'],$a,$p);
+$beforeDispatch=$snapshot();
+$dispatchState=$db->prepare('SELECT state FROM order_payment_intents WHERE merchant_id=? AND id=?');
+reject(fn()=>$claim(null,$dispatchPolicy),'PAYMENT_DISABLED');
+reject(fn()=>$claim($wrong,$dispatchPolicy),'FORBIDDEN');
+reject(fn()=>$claim($auth,$paymentPolicy),'FORBIDDEN');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='draft','denial preserves draft');
+check($claim($auth,$dispatchPolicy)['state']==='dispatch_pending','dispatch claim persisted');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='dispatch_pending','stored uncertainty');
+reject(fn()=>$claim($auth,$dispatchPolicy),'PAYMENT_REQUIRES_RECONCILIATION');
+reject(fn()=>\app\OrderPaymentIntentService::closeUnsent($db,$merchant,$buyer,$dispatchPublic,$dispatchPay['intent_id'],$auth,static fn(array $scope):bool=>$scope['action']==='payment_intent_close_unsent'),'INVALID_STATE');
+reject(fn()=>Checkout::transition($db,$merchant,$buyer,$dispatchPublic,'cancel','ci-dispatch-cancel',null,$auth,$policy),'PAYMENT_INTENT_EXISTS');
+$deadlineUpdate->execute([$merchant,$dispatchPublic]);
+reject(fn()=>\app\OrderStockService::transition($db,$merchant,$buyer,$dispatchPublic,'expire','system-expire'),'PAYMENT_INTENT_EXISTS');
+check($snapshot()===$beforeDispatch,'claim and denials preserve order stock and audit');
+echo "R1-04B3 dispatch claim real MySQL: $n checks passed\n";
