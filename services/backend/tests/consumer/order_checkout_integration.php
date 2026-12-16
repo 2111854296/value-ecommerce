@@ -202,3 +202,26 @@ reject(fn()=>Checkout::transition($db,$merchant,$buyer,$deliveryOrder['public_id
 check($deliveryRead($deliveryPolicy)['delivery_address']===$storedDelivery,'cancel preserves delivery snapshot');
 check($snapshot()===$afterCancelDraft,'replay and rejected transitions leave state untouched');
 echo "R1-03A/B/C internal V2 checkout real MySQL: $n checks passed (authorization, sessions, quote, snapshot integrity, reservation, draft cancellation, release and replay)\n";
+
+// C-05: isolated synthetic payment intent lifecycle, no provider dispatch.
+require dirname(__DIR__,2).'/src/app/OrderPaymentIntentService.php';
+$db->exec("UPDATE user_addresses SET archived_at=NULL WHERE id=995301 AND user_id=995301");
+$paymentPolicy=static fn(array $scope):bool=>$scope['merchant_id']==='995301'&&$scope['buyer_id']==='995301'&&in_array($scope['action'],['quote','create','reserve','cancel','payment_intent_create','payment_intent_close_unsent'],true);
+$q=Checkout::quote($db,$merchant,$buyer,$store,$items,$auth,$paymentPolicy,995301);
+$o=Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-payment-draft',$items,$q['quote_fingerprint'],$auth,$paymentPolicy,995301);
+$publicPay=$o['public_id'];
+$intent=fn(?callable $a=null,?callable $p=null,string $key='ci-payment-intent')=>\app\OrderPaymentIntentService::create($db,$merchant,$buyer,$publicPay,$key,'ci_test','CNY',$a,$p);
+reject(fn()=>$intent(),'PAYMENT_DISABLED');
+reject(fn()=>$intent($wrong,$paymentPolicy),'FORBIDDEN');
+reject(fn()=>$intent($auth,$paymentPolicy),'INVALID_STATE');
+Checkout::transition($db,$merchant,$buyer,$publicPay,'reserve','ci-payment-reserve',time()+3600,$auth,$paymentPolicy);
+$pay=$intent($auth,$paymentPolicy);
+check($pay['state']==='draft'&&$pay['requested_amount']===$q['merchandise_subtotal']&&!$pay['replayed'],'synthetic internal intent amount');
+check($intent($auth,$paymentPolicy)['replayed'],'intent replay');
+reject(fn()=>$intent($auth,$paymentPolicy,'ci-payment-other'),'PAYMENT_INTENT_EXISTS');
+$close=fn(?callable $a=null,?callable $p=null)=>\app\OrderPaymentIntentService::closeUnsent($db,$merchant,$buyer,$publicPay,(string)$pay['intent_id'],$a,$p);
+reject(fn()=>$close($wrong,$paymentPolicy),'FORBIDDEN');
+check($close($auth,$paymentPolicy)['state']==='internal_closed','close unsent intent');
+check($close($auth,$paymentPolicy)['replayed'],'close replay');
+reject(fn()=>$intent($auth,$paymentPolicy),'IDEMPOTENCY_CONFLICT');
+echo "C-05 internal payment intent synthetic lifecycle: 10 checks passed; no provider call\n";
