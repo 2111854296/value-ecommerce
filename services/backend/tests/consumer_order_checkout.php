@@ -316,6 +316,18 @@ reject(fn()=>$claim(null,$dispatchPolicy),'PAYMENT_DISABLED');
 reject(fn()=>$claim($wrong,$dispatchPolicy),'FORBIDDEN');
 reject(fn()=>$claim($auth,$paymentPolicy),'FORBIDDEN');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='draft','denial preserves draft');
+
+$dispatchLine=$db->prepare('UPDATE order_items i JOIN orders o ON o.merchant_id=i.merchant_id AND o.id=i.order_id SET i.line_amount=i.line_amount+? WHERE o.merchant_id=? AND o.public_id=?');
+$dispatchLine->execute(['0.01',$merchant,$dispatchPublic]);
+reject(fn()=>$claim($auth,$dispatchPolicy),'ORDER_AMOUNT_MISMATCH');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='draft','invalid amount preserves draft');
+$dispatchLine->execute(['-0.01',$merchant,$dispatchPublic]);
+$dispatchReservation=$db->prepare('UPDATE order_stock_reservations r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id SET r.quantity=r.quantity+? WHERE o.merchant_id=? AND o.public_id=?');
+$dispatchReservation->execute([1,$merchant,$dispatchPublic]);
+reject(fn()=>$claim($auth,$dispatchPolicy),'INVALID_RESERVATION');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='draft','invalid reservation preserves draft');
+$dispatchReservation->execute([-1,$merchant,$dispatchPublic]);
+check($snapshot()===$beforeDispatch,'restored snapshots unchanged after rejected claims');
 check($claim($auth,$dispatchPolicy)['state']==='dispatch_pending','dispatch claim persisted');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='dispatch_pending','stored uncertainty');
 reject(fn()=>$claim($auth,$dispatchPolicy),'PAYMENT_REQUIRES_RECONCILIATION');

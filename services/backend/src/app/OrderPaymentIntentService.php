@@ -27,23 +27,7 @@ final class OrderPaymentIntentService
             if (!$o) throw new DomainException('ORDER_NOT_FOUND');
             if ($o['status']!=='reserved'||!is_string($o['request_hash'])||($o['reservation_expires_at']!==null&&strtotime($o['reservation_expires_at'].' UTC')<=time())) throw new DomainException('INVALID_STATE');
             $oid=$o['id'];
-            $lines=self::q($db,'SELECT sku_id,quantity,unit_price,line_amount FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
-            $reservations=self::q($db,'SELECT sku_id,store_id,quantity,released_at FROM order_stock_reservations WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
-            if (!$lines||count($lines)!==count($reservations)) throw new DomainException('INVALID_RESERVATION');
-            $total=0;$seen=[];
-            foreach ($lines as $i=>$line) {
-                $sku=(string)$line['sku_id'];$qty=(int)$line['quantity'];$r=$reservations[$i];
-                if (isset($seen[$sku])||$qty<1||$qty>1000||(string)$r['sku_id']!==$sku||(int)$r['quantity']!==$qty||(string)$r['store_id']!==(string)$o['store_id']||$r['released_at']!==null) throw new DomainException('INVALID_RESERVATION');
-                $seen[$sku]=true;
-                if (!preg_match('/^([0-9]{1,12})\.([0-9]{2})$/D',(string)$line['unit_price'],$m)) throw new DomainException('INVALID_ORDER_ITEM');
-                $cents=((int)$m[1]*100+(int)$m[2])*$qty;
-                $lineAmount=self::amount($cents);
-                if ($line['line_amount']===null||(string)$line['line_amount']!==$lineAmount) throw new DomainException('ORDER_AMOUNT_MISMATCH');
-                $total+=$cents;
-                if ($total>99999999999999) throw new DomainException('AMOUNT_OVERFLOW');
-            }
-            $amount=self::amount($total);
-            if ($total<1||$amount!==(string)$o['total_amount']) throw new DomainException('ORDER_AMOUNT_MISMATCH');
+            $amount=self::validatedAmount($db,$merchant,$o);
             $existing=self::q($db,'SELECT id,intent_key,payer_user_id,payment_channel,currency_code,requested_amount,state FROM order_payment_intents WHERE merchant_id=? AND order_id=? ORDER BY id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
             if ($existing) {
                 if (count($existing)!==1||$existing[0]['intent_key']!==$key) throw new DomainException('PAYMENT_INTENT_EXISTS');
@@ -98,7 +82,7 @@ final class OrderPaymentIntentService
             if (!self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
             if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$buyer])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
             if ($authenticate($db)!==(string)$buyer) throw new DomainException('FORBIDDEN');
-            $o=self::q($db,'SELECT id,status,request_hash,total_amount,reservation_expires_at FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE',[$merchant,$buyer,$public])->fetch(PDO::FETCH_ASSOC);
+            $o=self::q($db,'SELECT id,store_id,status,request_hash,total_amount,reservation_expires_at FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE',[$merchant,$buyer,$public])->fetch(PDO::FETCH_ASSOC);
             if (!$o) throw new DomainException('ORDER_NOT_FOUND');
             $p=self::q($db,'SELECT id,state,provider_reference,verified_at,requested_amount,currency_code,payment_channel FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND payer_user_id=? AND id=? FOR UPDATE',[$merchant,$o['id'],$buyer,$intentId])->fetch(PDO::FETCH_ASSOC);
             if (!$p) throw new DomainException('PAYMENT_INTENT_NOT_FOUND');
@@ -106,10 +90,36 @@ final class OrderPaymentIntentService
             if ($p['state']==='dispatch_pending'||$p['provider_reference']!==null||$p['verified_at']!==null||self::q($db,'SELECT id FROM payment_observation_events WHERE merchant_id=? AND order_id=? AND payment_intent_id=? LIMIT 1 FOR UPDATE',[$merchant,$o['id'],$intentId])->fetchColumn()!==false) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
             if ($p['state']!=='draft'||$o['status']!=='reserved'||!is_string($o['request_hash'])||($o['reservation_expires_at']!==null&&strtotime($o['reservation_expires_at'].' UTC')<=time())) throw new DomainException('INVALID_STATE');
             if ($p['requested_amount']!==$o['total_amount']||!preg_match('/^[A-Z]{3}$/D',(string)$p['currency_code'])||!preg_match('/^[a-z][a-z0-9_-]{0,31}$/D',(string)$p['payment_channel'])||$p['requested_amount']==='0.00') throw new DomainException('INVALID_PAYMENT_INTENT');
+            self::validatedAmount($db,$merchant,$o);
+            $all=self::q($db,'SELECT id FROM order_payment_intents WHERE merchant_id=? AND order_id=? ORDER BY id FOR UPDATE',[$merchant,$o['id']])->fetchAll(PDO::FETCH_COLUMN);
+            if (count($all)!==1||(string)$all[0]!==$intentId) throw new DomainException('PAYMENT_INTENT_EXISTS');
             self::q($db,"UPDATE order_payment_intents SET state='dispatch_pending',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$merchant,$o['id'],$intentId]);
             $db->commit();
             return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'dispatch_pending'];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+    /** Validate locked persisted lines and reservations before create or dispatch. */
+    private static function validatedAmount(PDO $db,int $merchant,array $o):string
+    {
+            $oid=$o['id'];
+            $lines=self::q($db,'SELECT sku_id,quantity,unit_price,line_amount FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+            $reservations=self::q($db,'SELECT sku_id,store_id,quantity,released_at FROM order_stock_reservations WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+            if (!$lines||count($lines)!==count($reservations)) throw new DomainException('INVALID_RESERVATION');
+            $total=0;$seen=[];
+            foreach ($lines as $i=>$line) {
+                $sku=(string)$line['sku_id'];$qty=(int)$line['quantity'];$r=$reservations[$i];
+                if (isset($seen[$sku])||$qty<1||$qty>1000||(string)$r['sku_id']!==$sku||(int)$r['quantity']!==$qty||(string)$r['store_id']!==(string)$o['store_id']||$r['released_at']!==null) throw new DomainException('INVALID_RESERVATION');
+                $seen[$sku]=true;
+                if (!preg_match('/^([0-9]{1,12})\.([0-9]{2})$/D',(string)$line['unit_price'],$m)) throw new DomainException('INVALID_ORDER_ITEM');
+                $cents=((int)$m[1]*100+(int)$m[2])*$qty;
+                $lineAmount=self::amount($cents);
+                if ($line['line_amount']===null||(string)$line['line_amount']!==$lineAmount) throw new DomainException('ORDER_AMOUNT_MISMATCH');
+                $total+=$cents;
+                if ($total>99999999999999) throw new DomainException('AMOUNT_OVERFLOW');
+            }
+            $amount=self::amount($total);
+            if ($total<1||$amount!==(string)$o['total_amount']) throw new DomainException('ORDER_AMOUNT_MISMATCH');
+            return $amount;
     }
     private static function amount(int $cents):string
     {
