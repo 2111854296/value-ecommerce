@@ -225,3 +225,20 @@ check($close($auth,$paymentPolicy)['state']==='internal_closed','close unsent in
 check($close($auth,$paymentPolicy)['replayed'],'close replay');
 reject(fn()=>$intent($auth,$paymentPolicy),'IDEMPOTENCY_CONFLICT');
 echo "C-05 internal payment intent synthetic lifecycle: 10 checks passed; no provider call\n";
+
+// A dispatch claim is internal only: no provider calls, no success assertion.
+$dispatchPolicy=static fn(array $scope):bool=>$scope['merchant_id']==='995301'&&$scope['buyer_id']==='995301'&&in_array($scope['action'],['quote','create','reserve','payment_intent_create','payment_intent_claim_dispatch','payment_intent_close_unsent'],true);
+$q2=Checkout::quote($db,$merchant,$buyer,$store,[['sku_id'=>995301,'quantity'=>1]],$auth,$dispatchPolicy,995301);
+$o2=Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-dispatch-draft',[['sku_id'=>995301,'quantity'=>1]],$q2['quote_fingerprint'],$auth,$dispatchPolicy,995301);
+Checkout::transition($db,$merchant,$buyer,$o2['public_id'],'reserve','ci-dispatch-reserve',time()+3600,$auth,$dispatchPolicy);
+$p2=\app\OrderPaymentIntentService::create($db,$merchant,$buyer,$o2['public_id'],'ci-dispatch-intent','ci_test','CNY',$auth,$dispatchPolicy);
+$claim=fn(?callable $a=null,?callable $p=null)=>\app\OrderPaymentIntentService::claimDispatch($db,$merchant,$buyer,$o2['public_id'],(string)$p2['intent_id'],$a,$p);
+reject(fn()=>$claim(),'PAYMENT_DISABLED');
+reject(fn()=>$claim($wrong,$dispatchPolicy),'FORBIDDEN');
+reject(fn()=>$claim($auth,static fn(array $scope):bool=>false),'FORBIDDEN');
+check($claim($auth,$dispatchPolicy)['state']==='dispatch_pending','persist uncertainty before dispatch');
+reject(fn()=>$claim($auth,$dispatchPolicy),'PAYMENT_REQUIRES_RECONCILIATION');
+reject(fn()=>\app\OrderPaymentIntentService::closeUnsent($db,$merchant,$buyer,$o2['public_id'],(string)$p2['intent_id'],$auth,$dispatchPolicy),'INVALID_STATE');
+$verify=$db->prepare('SELECT state,provider_reference,verified_at FROM order_payment_intents WHERE id=?');$verify->execute([$p2['intent_id']]);$row=$verify->fetch(PDO::FETCH_ASSOC);
+check($row['state']==='dispatch_pending'&&$row['provider_reference']===null&&$row['verified_at']===null,'claim is not payment success');
+echo "C-05 internal dispatch safety: 7 checks passed; no provider call\n";
