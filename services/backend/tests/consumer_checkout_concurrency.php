@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 use app\ConsumerOrderCheckout as Checkout;
-foreach(['ConsumerCatalogRead','OrderDraftService','OrderStockService','ConsumerOrderCheckout','ConsumerCheckoutSession'] as $class)require dirname(__DIR__).'/src/app/'.$class.'.php';
+foreach(['ConsumerCatalogRead','OrderDraftService','OrderStockService','ConsumerOrderCheckout','ConsumerCheckoutSession','OrderPaymentIntentService'] as $class)require dirname(__DIR__).'/src/app/'.$class.'.php';
 if(PHP_SAPI!=='cli'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted'||getenv('VALUE_CI_USE_V2')!=='1')exit(1);
 function connect(): PDO {
     return new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT').';dbname='.getenv('VALUE_DB_NAME').';charset=utf8mb4',getenv('VALUE_DB_USER'),getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
@@ -88,6 +88,43 @@ try {
     $final=state($observer);
     check($final[0]===2&&$final[1]===2&&in_array($final[2],[5,6],true)&&$final[3]===2&&$final[4]===0,'race ends cancelled with no stock leak');
     check((int)$observer->query("SELECT COUNT(*) FROM orders WHERE merchant_id=995601 AND status='cancelled'")->fetchColumn()===2,'both orders cancelled');
+
+    // Separate confirmed order, real consumer sessions and merchant lock barrier.
+    $buyer=995601;
+    $auth=\app\ConsumerCheckoutSession::authenticator($tokens[$buyer]);
+    $policy=static fn(array $v):bool=>$v['buyer_id']==='995601'&&$v['merchant_id']==='995601'&&in_array($v['action'],['quote','create','reserve','cancel'],true);
+    $items=[['sku_id'=>995601,'quantity'=>2]];
+    $quote=Checkout::quote($db,995601,$buyer,995601,$items,$auth,$policy);
+    $order=Checkout::createConfirmed($db,995601,$buyer,995601,'race-payment-order',$items,$quote['quote_fingerprint'],$auth,$policy);
+    $public=$order['public_id'];
+    Checkout::transition($db,995601,$buyer,$public,'reserve','race-payment-reserve',null,$auth,$policy);
+    $pay=\app\OrderPaymentIntentService::create($db,995601,$buyer,$public,'race-payment-intent','wechat','CNY',$auth,static fn(array $v):bool=>$v['action']==='payment_intent_create'&&$v['buyer_id']==='995601'&&$v['merchant_id']==='995601');
+    $dispatch=request($buyer,'dispatch','race-dispatch',$public);
+    $close=request($buyer,'close','race-close',$public);
+    $dispatch['intent']=$close['intent']=$pay['intent_id'];
+    $before=state($observer);
+    $r=race($db,$observer,$tokens,[$dispatch,$close]);
+    $dispatchWon=($r[0]['state']??null)==='dispatch_pending';
+    $closeWon=($r[1]['state']??null)==='internal_closed';
+    check($dispatchWon!==$closeWon,'exactly one payment transition wins');
+    check(($dispatchWon?($r[1]['error']??null):($r[0]['error']??null))==='INVALID_STATE','loser cannot change payment state');
+    $stmt=$observer->prepare('SELECT state,provider_reference,verified_at FROM order_payment_intents WHERE merchant_id=995601 AND id=?');
+    $stmt->execute([$pay['intent_id']]);$row=$stmt->fetch(PDO::FETCH_ASSOC);
+    check($row['state']===($dispatchWon?'dispatch_pending':'internal_closed')&&$row['provider_reference']===null&&$row['verified_at']===null,'one durable internal state without provider success');
+    check(state($observer)===$before,'payment race does not mutate order or stock');
+    // Repeat the winning dispatch or close through two independent processes.
+    $r=race($db,$observer,$tokens,$dispatchWon?[$dispatch,$dispatch]:[$close,$close]);
+    foreach($r as $v)check($dispatchWon?($v['error']??null)==='PAYMENT_REQUIRES_RECONCILIATION':(($v['state']??null)==='internal_closed'&&($v['replayed']??false)===true),'repeat never sends or closes twice');
+    $cancel=request($buyer,'cancel','race-payment-cancel',$public);
+    $r=race($db,$observer,$tokens,[$cancel,$cancel]);
+    if($dispatchWon){
+        foreach($r as $v)check(($v['error']??null)==='PAYMENT_INTENT_EXISTS','unresolved dispatch blocks cancellation');
+        check(state($observer)===$before,'unresolved stock retained');
+    }else{
+        check(($r[0]['status']??null)==='cancelled'&&($r[1]['status']??null)==='cancelled'&&$r[0]['replayed']!==$r[1]['replayed'],'closed payment releases once');
+        $after=state($observer);
+        check($after[0]===$before[0]&&$after[1]===$before[1]&&$after[2]===$before[2]+1&&$after[3]===$before[3]-2&&$after[4]===$before[4]-1,'exact stock release after close');
+    }
 }finally{
     $s=$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash=?');
     foreach($tokens as $token)$s->execute([hash('sha256',$token)]);
