@@ -38,14 +38,16 @@ final class ConsumerOrderCheckout
             $s=$db->prepare('SELECT id,public_id,store_id,status,total_amount FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE');
             $s->execute([$merchant,$buyer,$public]);$o=$s->fetch(PDO::FETCH_ASSOC);
             if (!$o) throw new DomainException('ORDER_NOT_FOUND');
-            $s=$db->prepare('SELECT sku_id,sku_name_snapshot,quantity,unit_price FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE');
+            $s=$db->prepare('SELECT sku_id,sku_name_snapshot,quantity,unit_price,product_name_snapshot,sku_code_snapshot,spec_label_snapshot,line_amount FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE');
             $s->execute([$merchant,$o['id']]);$items=[];$total=0;
             foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $line) {
                 $price=(string)$line['unit_price'];$qty=(int)$line['quantity'];
                 if ($qty<1||$qty>1000||!preg_match('/^([0-9]{1,12})\.([0-9]{2})$/D',$price,$m)) throw new DomainException('INVALID_ORDER_ITEM');
                 $cents=((int)$m[1]*100+(int)$m[2])*$qty;$total+=$cents;
                 if ($total>99999999999999) throw new DomainException('AMOUNT_OVERFLOW');
-                $items[]=['sku_id'=>(string)$line['sku_id'],'product_name'=>$line['sku_name_snapshot'],'quantity'=>$qty,'unit_price'=>$price,'line_amount'=>intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT)];
+                $lineAmount=intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT);
+                if ($line['line_amount']!==null&&(string)$line['line_amount']!==$lineAmount) throw new DomainException('ORDER_AMOUNT_MISMATCH');
+                $items[]=['sku_id'=>(string)$line['sku_id'],'product_name'=>$line['product_name_snapshot']??$line['sku_name_snapshot'],'sku_code'=>$line['sku_code_snapshot'],'spec_label'=>$line['spec_label_snapshot'],'quantity'=>$qty,'unit_price'=>$price,'line_amount'=>$lineAmount];
             }
             if (!$items) throw new DomainException('EMPTY_ORDER');
             $amount=intdiv($total,100).'.'.str_pad((string)($total%100),2,'0',STR_PAD_LEFT);

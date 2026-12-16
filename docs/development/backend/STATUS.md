@@ -899,3 +899,7 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-16 R1-03B-3b-1 已验 / R1-03B-3b-2 消费者会话适配（待CI）
 实际受测 ac6250823565d845bfa2810923cc7c4ee6a6737e，Foundation [49720804612](https://github.com/2111854296/value-ecommerce/actions/runs/49720804612) 9成功1条件跳过，backend-api-v2 153163622533，草稿18、库存30、交易55项通过。只读核对C线 dce99e48db5b6e369431b079e7d0b03bdd708c7d 的STATUS/NEXT_TASKS/APP_API_COVERAGE，明确CONSUMER_AUTH_ENABLED默认关闭、64位小写十六进制bearer、SHA256哈希、portal=consumer。新增ConsumerCheckoutSession内部解析适配，事务内锁定当前会话及有效用户、拒绝后台/过期/撤销/禁用/非本人会话，独立资源策略仍必需；合成MySQL测试含撤销后重放。未新增公开HTTP、未签发会话、未改C/B或生产，真实C集成及正式交易授权待验。下一批规格/地址快照与并发取消闭环；R1-02正式生产授权仍待。
+
+
+## 2026-12-16 R1-03B-3b-2 已验 / R1-03B-3c-1 商品规格快照（待CI）
+实际受测 a7e4ef85c6a955b332a659b09f7d6fed25bf290b，Foundation [49723071420](https://github.com/2111854296/value-ecommerce/actions/runs/49723071420) 9成功1条件跳过，backend-api-v2 153171022533，草稿18、库存30、交易68项通过。本批复用016已有order_items快照字段，在严格V2订单创建事务内保存商品名、SKU编码、规格组合、行商品金额及创建时间；读取历史快照不依赖当前目录，校验已存行金额；旧内部调用保留原写入兼容，旧行空快照不伪造。新增真实MySQL专项4项待验。未填充未知运费、优惠、币种、图片或权益字段，不修改生产/B/C。下一批收货地址快照、授权和隐私边界，随后并发及取消；R1-02正式生产授权仍待。

@@ -16,6 +16,7 @@ try{
     $db->exec("INSERT INTO products(id,merchant_id,category_id,name,status,review_status,published_at) VALUES(995301,995301,995301,'CI Cart Product',1,'approved','2020-01-01')");
     $db->exec("INSERT INTO product_skus(id,merchant_id,product_id,sku_code,price,sale_status) VALUES(995301,995301,995301,'CI-CHECKOUT-SKU',12.34,1)");
     $db->exec("INSERT INTO inventory(merchant_id,store_id,sku_id,quantity,reserved_quantity) VALUES(995301,995301,995301,8,2),(995301,995302,995301,8,0)");
+    $db->exec("UPDATE product_skus SET spec_label='CI Red / L' WHERE id=995301");
     $db->commit();
 }finally{if($db->inTransaction())$db->rollBack();}
 $buyer=995301;$merchant=995301;$store=995301;
@@ -151,4 +152,13 @@ try {
     foreach ($tokens as $token) $revoke->execute([hash('sha256',$token)]);
     putenv($oldFlag===false?'CONSUMER_AUTH_ENABLED':'CONSUMER_AUTH_ENABLED='.$oldFlag);
 }
-echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, real consumer sessions, resource scopes, eligibility, quote confirmation, price drift, snapshot integrity, reservation, release and replay)\n";
+// V2 persisted SKU metadata and line amount do not follow current catalog edits.
+check($detail['items'][0]['sku_code']==='CI-CHECKOUT-SKU'&&$detail['items'][0]['spec_label']==='CI Red / L','persisted SKU specification');
+$db->exec("UPDATE product_skus SET sku_code='CI-CHANGED-SKU',spec_label='CI Blue / M' WHERE id=995301");
+check($read($auth,$policy)===$detail,'historical SKU metadata stays unchanged');
+$lineUpdate=$db->prepare('UPDATE order_items i JOIN orders o ON o.merchant_id=i.merchant_id AND o.id=i.order_id SET i.line_amount=? WHERE o.merchant_id=995301 AND o.public_id=?');
+$lineUpdate->execute(['26.67',$order2['public_id']]);
+reject(fn()=>$read($auth,$policy),'ORDER_AMOUNT_MISMATCH');
+$lineUpdate->execute(['26.68',$order2['public_id']]);
+check($read($auth,$policy)===$detail,'line snapshot restored');
+echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, real consumer sessions, resource scopes, eligibility, quote confirmation, price drift, SKU snapshot integrity, reservation, release and replay)\n";

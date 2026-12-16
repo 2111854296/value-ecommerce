@@ -110,7 +110,13 @@ final class OrderDraftService
                 $unit=self::cents((string)$row['price']);
                 $total+=$unit*$qty;
                 if ($total>self::MAX_CENTS) throw new DomainException('AMOUNT_OVERFLOW');
-                self::q($db,'INSERT INTO order_items(merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price) VALUES (?,?,?,?,?,?)',[$merchant,$order,$sku,$row['name'],$qty,self::money($unit)]);
+                if ($eligible!==null) {
+                    $skuMeta=self::q($db,'SELECT sku_code,spec_label FROM product_skus WHERE merchant_id=? AND id=? FOR UPDATE',[$merchant,$sku])->fetch(PDO::FETCH_ASSOC);
+                    if (!$skuMeta) throw new DomainException('SKU_UNAVAILABLE');
+                    self::q($db,'INSERT INTO order_items(merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price,product_name_snapshot,sku_code_snapshot,spec_label_snapshot,line_amount,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())',[$merchant,$order,$sku,$row['name'],$qty,self::money($unit),$row['name'],$skuMeta['sku_code'],$skuMeta['spec_label'],self::money($unit*$qty)]);
+                } else {
+                    self::q($db,'INSERT INTO order_items(merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price) VALUES (?,?,?,?,?,?)',[$merchant,$order,$sku,$row['name'],$qty,self::money($unit)]);
+                }
             }
             $amount=self::money($total);
             self::q($db,'UPDATE orders SET total_amount=? WHERE id=? AND merchant_id=?',[$amount,$order,$merchant]);
