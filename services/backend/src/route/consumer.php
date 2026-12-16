@@ -117,3 +117,5 @@ Route::get('api/app/v1/orders/:id/logistics/:shipment_id/items', static fn (\thi
 Route::get('api/app/v1/orders/:id/after-sales/:refund_id/items', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::refundItems($r))->pattern(['id'=>'[a-fA-F0-9-]{36}','refund_id'=>'[0-9]{1,20}']);
 
 Route::get('api/app/v1/merchant-onboarding/me', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::onboarding($r));
+
+Route::get('api/app/v1/invoices', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::invoices($r));

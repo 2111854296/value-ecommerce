@@ -72,6 +72,22 @@ orders = "/api/app/v1/orders"
 expect(orders, 401, "UNAUTHENTICATED")
 owner_token = "1" * 64
 other_token = "2" * 64
+invoices = "/api/app/v1/invoices"
+expect(invoices, 401, "UNAUTHENTICATED")
+expect(invoices+"?buyer_id=1", 422, "INVALID_REQUEST", token=owner_token)
+expect(invoices+"?page_size=101", 422, "INVALID_REQUEST", token=owner_token)
+own_invoice = expect(invoices, 200, token=owner_token)["data"]
+assert own_invoice["total"] == 1 and len(own_invoice["items"]) == 1
+inv = own_invoice["items"][0]
+assert inv["order_id"] == "70000000-0000-4000-8000-000000000001"
+assert inv["state"] == "draft" and inv["requested_amount"] == "25.00"
+assert set(inv) == {"id","order_id","invoice_kind","header_kind","header_name","requested_amount","currency_code","state","created_at","updated_at"}
+other_invoice = expect(invoices, 200, token=other_token)["data"]
+assert other_invoice["total"] == 1 and other_invoice["items"][0]["header_name"] == "CI Other"
+assert other_invoice["items"][0]["requested_amount"] is None
+assert expect(invoices+"?page=2&page_size=1",200,token=owner_token)["data"]["items"] == []
+assert expect(invoices+"?date_to=2000-01-01",200,token=owner_token)["data"]["total"] == 0
+
 owner_orders = expect(orders, 200, token=owner_token)["data"]
 assert len(owner_orders["items"]) == 1 and owner_orders["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000001", owner_orders
 assert owner_orders["items"][0]["item_count"] == "1" and owner_orders["items"][0]["total_amount"] == "25.00", owner_orders

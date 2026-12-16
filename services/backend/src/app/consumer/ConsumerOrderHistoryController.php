@@ -60,7 +60,7 @@ final class ConsumerOrderHistoryController
         try {
             $bindings = [$buyer];
             $order = null;
-            if ($kind !== 'refunds') {
+            if (!in_array($kind, ['refunds','invoices'], true)) {
                 $id = $request->route('id');
                 if (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/Di', $id)) {
                     return self::error('NOT_FOUND', 404);
@@ -115,6 +115,10 @@ final class ConsumerOrderHistoryController
                     $fields = 'CAST(r.id AS CHAR) AS id,CAST(r.order_item_id AS CHAR) AS order_item_id,CAST(r.product_id AS CHAR) AS product_id,CAST(r.sku_id AS CHAR) AS sku_id,CAST(r.product_rating AS CHAR) AS product_rating,CAST(r.service_rating AS CHAR) AS service_rating,r.review_text,CAST(r.anonymous_flag AS CHAR) AS anonymous_flag,r.moderation_status,r.created_at,r.updated_at,r.published_at';
                     $scope = ' FROM product_reviews r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=? AND r.archived_at IS NULL';
                     $bindings = [$buyer, $order['id'], $order['merchant_id']];
+                    break;
+                case 'invoices':
+                    $fields = 'CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.invoice_kind,r.header_kind,r.header_name,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.created_at,r.updated_at';
+                    $scope = ' FROM order_invoice_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED)';
                     break;
                 case 'refunds':
                     $fields = 'CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.request_kind,r.reason_code,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.submitted_at,r.created_at';
@@ -179,6 +183,7 @@ final class ConsumerOrderHistoryController
             && (strlen($value) < 20 || strcmp($value, '18446744073709551615') <= 0);
     }
 
+    public static function invoices(Request $request): Response { return self::read($request, 'invoices'); }
     public static function shipments(Request $request): Response { return self::read($request, 'shipments'); }
     public static function tracking(Request $request): Response { return self::read($request, 'tracking'); }
     public static function refunds(Request $request): Response { return self::read($request, 'refunds'); }

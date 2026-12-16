@@ -93,3 +93,7 @@ $pdo->exec("INSERT INTO merchant_onboarding_requests(merchant_id,applicant_user_
 $pdo->exec("INSERT INTO merchant_onboarding_requests(merchant_id,applicant_user_id,request_key,legal_name,review_status,submitted_at,reviewed_at) SELECT 901,id,'ci-onboard-2','CI Applicant A2','approved','2026-01-02 00:00:00','2026-01-03 00:00:00' FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO merchant_onboarding_requests(merchant_id,applicant_user_id,request_key,legal_name) SELECT 901,id,'ci-onboard-draft','CI Hidden Draft' FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO merchant_onboarding_requests(merchant_id,applicant_user_id,request_key,legal_name,review_status,submitted_at) SELECT 901,id,'ci-onboard-other','CI Applicant B','submitted','2026-01-01 00:00:00' FROM users WHERE public_id='ci-order-other'");
+
+// Synthetic invoice requests only; no issued documents or real customer data.
+$pdo->exec("INSERT INTO order_invoice_requests (merchant_id,order_id,buyer_id,request_key,invoice_kind,header_kind,header_name,requested_amount,currency_code,private_document_key) SELECT merchant_id,id,buyer_id,'ci-invoice-own','electronic','personal','CI Own',25.00,'CNY','private-ci-only' FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO order_invoice_requests (merchant_id,order_id,buyer_id,request_key,invoice_kind,header_kind,header_name) SELECT merchant_id,id,buyer_id,'ci-invoice-other','electronic','personal','CI Other' FROM orders WHERE id=902");
