@@ -270,5 +270,3 @@ reject(fn()=>$intent('ci-pay',$wrong,$paymentPolicy),'FORBIDDEN');
 check($paymentCount()===$beforePayment+1&&$snapshot()===$beforePaymentState,'one intent and no order or stock mutation');
 check(!isset($pay['provider_reference'])&&!isset($pay['verified_at']),'no fabricated channel success');
 echo "R1-04A internal payment intent real MySQL: $n checks passed\n";
-// Original checkout log already emitted.
-if(false)  $n checks passed (authorization, sessions, quote, snapshot integrity, reservation, draft cancellation, release and replay)\n";
