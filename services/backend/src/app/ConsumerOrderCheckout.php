@@ -12,12 +12,12 @@ use DomainException;
  */
 final class ConsumerOrderCheckout
 {
-    private static function gate(?callable $authenticate,?callable $authorize,string $action): callable
+    private static function gate(?callable $authenticate,?callable $authorize,string $action,array $resource): callable
     {
         if($authenticate===null||$authorize===null)throw new DomainException('CHECKOUT_DISABLED');
-        return static function(PDO $db,int $merchant,int $buyer,int $actor)use($authenticate,$authorize,$action):bool{
+        return static function(PDO $db,int $merchant,int $buyer,int $actor)use($authenticate,$authorize,$action,$resource):bool{
             return $actor===$buyer&&$authenticate($db)===(string)$buyer
-                &&$authorize(['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'action'=>$action])===true;
+                &&$authorize(['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'action'=>$action]+$resource)===true;
         };
     }
     /** Immutable saved order projection, independent of current catalog price/name.
@@ -27,7 +27,7 @@ final class ConsumerOrderCheckout
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
         if (min($merchant,$buyer)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)) throw new DomainException('INVALID_ORDER');
-        $gate=self::gate($authenticate,$authorize,'snapshot');
+        $gate=self::gate($authenticate,$authorize,'snapshot',['order_public_id'=>$public]);
         $db->beginTransaction();
         try {
             $s=$db->prepare('SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE');$s->execute([$merchant]);
@@ -58,7 +58,7 @@ final class ConsumerOrderCheckout
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
         if (min($merchant,$buyer,$store)<1) throw new DomainException('INVALID_DRAFT');
-        $gate=self::gate($authenticate,$authorize,'quote');
+        $gate=self::gate($authenticate,$authorize,'quote',['store_id'=>(string)$store,'items'=>$items]);
         $db->beginTransaction();
         try {
             $s=$db->prepare('SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE');$s->execute([$merchant]);
@@ -74,15 +74,15 @@ final class ConsumerOrderCheckout
     }
     public static function createConfirmed(PDO $db,int $merchant,int $buyer,int $store,string $key,array $items,string $quoteFingerprint,?callable $authenticate=null,?callable $authorize=null): array
     {
-        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create'),$quoteFingerprint);
+        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key,'quote_fingerprint'=>$quoteFingerprint]),$quoteFingerprint);
     }
     public static function create(PDO $db,int $merchant,int $buyer,int $store,string $key,array $items,?callable $authenticate=null,?callable $authorize=null):array
     {
-        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create'));
+        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key]));
     }
     public static function transition(PDO $db,int $merchant,int $buyer,string $public,string $action,string $key,?int $expiresAt=null,?callable $authenticate=null,?callable $authorize=null):array
     {
         if(!in_array($action,['reserve','cancel'],true))throw new DomainException('INVALID_TRANSITION');
-        return OrderStockService::transition($db,$merchant,$buyer,$public,$action,$key,$expiresAt,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,$action));
+        return OrderStockService::transition($db,$merchant,$buyer,$public,$action,$key,$expiresAt,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,$action,['order_public_id'=>$public,'idempotency_key'=>$key,'expires_at'=>$expiresAt]));
     }
 }
