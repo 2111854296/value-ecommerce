@@ -895,3 +895,7 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-16 R1-03B-3a 已验 / R1-03B-3b-1 资源级消费者授权契约（待CI）
 实际受测 8d16c3a2deae96655d98507100f171409129eca6，Foundation [49719663545](https://github.com/2111854296/value-ecommerce/actions/runs/49719663545) 9成功1条件跳过，backend-api-v2 153159867454，草稿18、库存30、交易47项通过。本批内部策略授权上下文绑定具体订单、门店、商品数量、确认报价、请求幂等键和预占期限，授权发生在事务内及重放前，新增资源隔离和授权重放真实MySQL专项。现有A线管理认证文档仅平台/商家/服务商会话，不能假设消费者portal或复用后台会话；C线实际会话解析适配及完整规格/地址快照仍待契约核实，不改C或开放HTTP/生产，不执行支付。R1-02正式生产授权待验。
+
+
+## 2026-12-16 R1-03B-3b-1 已验 / R1-03B-3b-2 消费者会话适配（待CI）
+实际受测 ac6250823565d845bfa2810923cc7c4ee6a6737e，Foundation [49720804612](https://github.com/2111854296/value-ecommerce/actions/runs/49720804612) 9成功1条件跳过，backend-api-v2 153163622533，草稿18、库存30、交易55项通过。只读核对C线 dce99e48db5b6e369431b079e7d0b03bdd708c7d 的STATUS/NEXT_TASKS/APP_API_COVERAGE，明确CONSUMER_AUTH_ENABLED默认关闭、64位小写十六进制bearer、SHA256哈希、portal=consumer。新增ConsumerCheckoutSession内部解析适配，事务内锁定当前会话及有效用户、拒绝后台/过期/撤销/禁用/非本人会话，独立资源策略仍必需；合成MySQL测试含撤销后重放。未新增公开HTTP、未签发会话、未改C/B或生产，真实C集成及正式交易授权待验。下一批规格/地址快照与并发取消闭环；R1-02正式生产授权仍待。

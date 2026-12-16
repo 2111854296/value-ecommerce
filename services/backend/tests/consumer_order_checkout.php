@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 use app\ConsumerOrderCheckout as Checkout;
-foreach(['ConsumerCatalogRead','OrderDraftService','OrderStockService','ConsumerOrderCheckout'] as $class)require dirname(__DIR__).'/src/app/'.$class.'.php';
+foreach(['ConsumerCatalogRead','OrderDraftService','OrderStockService','ConsumerOrderCheckout','ConsumerCheckoutSession'] as $class)require dirname(__DIR__).'/src/app/'.$class.'.php';
 if(PHP_SAPI!=='cli'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted'||getenv('VALUE_CI_USE_V2')!=='1')exit(1);
 $db=new PDO('mysql:host='.getenv('VALUE_DB_HOST').';port='.getenv('VALUE_DB_PORT').';dbname='.getenv('VALUE_DB_NAME').';charset=utf8mb4',getenv('VALUE_DB_USER'),getenv('VALUE_DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 $n=0;
@@ -122,4 +122,33 @@ reject(fn()=>Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-other-key
 $scopeCancel=static fn(array $scope):bool=>$scope['action']==='cancel'&&$scope['order_public_id']===$public&&$scope['idempotency_key']==='ci-cancel'&&$scope['expires_at']===null;
 check($move('cancel','ci-cancel',$auth,$scopeCancel)['replayed'],'order and operation specific cancel replay');
 reject(fn()=>$move('cancel','ci-other-key',$auth,$scopeCancel),'FORBIDDEN');
-echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, resource scopes, eligibility, quote confirmation, price drift, snapshot integrity, reservation, release and replay)\n";
+// Real hashed consumer sessions; all tokens are randomly generated synthetic fixtures.
+$oldFlag=getenv('CONSUMER_AUTH_ENABLED');
+$tokens=[];$insert=$db->prepare("INSERT INTO auth_sessions(token_hash,user_id,portal,merchant_id,expires_at) VALUES (?,?,?,?,UTC_TIMESTAMP()+INTERVAL 1 HOUR)");
+foreach (['valid'=>[995301,'consumer',null],'other'=>[995302,'consumer',null],'admin'=>[995301,'admin',null],'expired'=>[995301,'consumer',null],'revoked'=>[995301,'consumer',null],'disabled'=>[995303,'consumer',null]] as $kind=>$fields) {
+    $tokens[$kind]=bin2hex(random_bytes(32));$insert->execute([hash('sha256',$tokens[$kind]),...$fields]);
+}
+$change=$db->prepare('UPDATE auth_sessions SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE token_hash=?');$change->execute([hash('sha256',$tokens['expired'])]);
+$revoke=$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash=?');$revoke->execute([hash('sha256',$tokens['revoked'])]);
+try {
+    putenv('CONSUMER_AUTH_ENABLED=0');
+    reject(fn()=>\app\ConsumerCheckoutSession::authenticator($tokens['valid']),'CHECKOUT_DISABLED');
+    putenv('CONSUMER_AUTH_ENABLED=1');
+    reject(fn()=>\app\ConsumerCheckoutSession::authenticator('bad-token'),'FORBIDDEN');
+    $real=\app\ConsumerCheckoutSession::authenticator($tokens['valid']);
+    check($read($real,$policy)===$detail,'real consumer session resolves owner');
+    foreach (['other','admin','expired','revoked','disabled'] as $kind) {
+        reject(fn()=>$read(\app\ConsumerCheckoutSession::authenticator($tokens[$kind]),$policy),'FORBIDDEN');
+    }
+    reject(fn()=>$read(\app\ConsumerCheckoutSession::authenticator(bin2hex(random_bytes(32))),$policy),'FORBIDDEN');
+    reject(fn()=>$read($real,static fn(array $scope):bool=>false),'FORBIDDEN');
+    check($confirmed($new['quote_fingerprint'],$real)['replayed'],'real session confirmed replay');
+    $revoke->execute([hash('sha256',$tokens['valid'])]);
+    reject(fn()=>$confirmed($new['quote_fingerprint'],$real),'FORBIDDEN');
+    putenv('CONSUMER_AUTH_ENABLED=0');
+    reject(fn()=>$read($real,$policy),'FORBIDDEN');
+} finally {
+    foreach ($tokens as $token) $revoke->execute([hash('sha256',$token)]);
+    putenv($oldFlag===false?'CONSUMER_AUTH_ENABLED':'CONSUMER_AUTH_ENABLED='.$oldFlag);
+}
+echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, real consumer sessions, resource scopes, eligibility, quote confirmation, price drift, snapshot integrity, reservation, release and replay)\n";
