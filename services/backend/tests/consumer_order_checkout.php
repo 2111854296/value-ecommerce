@@ -431,3 +431,32 @@ foreach([['algorithm'=>'invalid'],['ciphertext'=>'!!!'],['nonce'=>'short'],['ass
 $bad='not-json';
 reject(fn()=>$decode($bad,$resign($bad),$aesKey),'INVALID_CALLBACK_RESOURCE');
 echo "R1-04C4A offline authenticated callback decoding: $n checks passed\n";
+
+
+require dirname(__DIR__).'/src/app/WechatPaymentCallbackMatcher.php';
+$n=0;
+$binding=['appid'=>'wx-ci-test','mchid'=>'1234567890','out_trade_no'=>'ci-order-123','requested_amount'=>'12.34','currency_code'=>'CNY','payment_channel'=>'wechat','state'=>'dispatch_pending'];
+$payload=['appid'=>$binding['appid'],'mchid'=>$binding['mchid'],'out_trade_no'=>$binding['out_trade_no'],'transaction_id'=>'12345678901234567890','trade_state'=>'SUCCESS','amount'=>['total'=>1234,'currency'=>'CNY']];
+$makeCallback=static function(array $payload,array $patch=[])use($aesKey,$aad):string{
+    $nonce=bin2hex(random_bytes(6));
+    $cipher=openssl_encrypt(json_encode($payload,JSON_THROW_ON_ERROR),'aes-256-gcm',$aesKey,OPENSSL_RAW_DATA,$nonce,$tag,$aad,16);
+    if($cipher===false)throw new RuntimeException('Cannot encrypt fixture');
+    return json_encode(array_replace(['id'=>'ci-match','event_type'=>'TRANSACTION.SUCCESS','resource_type'=>'encrypt-resource','resource'=>['algorithm'=>'AEAD_AES_256_GCM','original_type'=>'transaction','nonce'=>$nonce,'associated_data'=>$aad,'ciphertext'=>base64_encode($cipher.$tag)]],$patch),JSON_THROW_ON_ERROR);
+};
+$match=static fn(string $raw,array $binding)=>\app\WechatPaymentCallbackMatcher::match($callbackSerial,$callbackTime,$callbackNonce,$raw,$resign($raw),$trusted,1700000000,300,$aesKey,$binding);
+$matched=$match($makeCallback($payload),$binding);
+check($matched['event_id']==='ci-match'&&$matched['provider_reference']===$payload['transaction_id']&&$matched['amount_minor']===1234&&$matched['currency_code']==='CNY','matched evidence candidate');
+foreach(['appid','mchid','out_trade_no'] as $field){
+    reject(fn()=>$match($makeCallback(array_replace($payload,[$field=>'wrong'])),$binding),'CALLBACK_IDENTITY_MISMATCH');
+}
+foreach([['total'=>1235,'currency'=>'CNY'],['total'=>'1234','currency'=>'CNY'],['total'=>1234,'currency'=>'USD']] as $amount){
+    reject(fn()=>$match($makeCallback(array_replace($payload,['amount'=>$amount])),$binding),'CALLBACK_AMOUNT_MISMATCH');
+}
+foreach([['trade_state'=>'NOTPAY'],['transaction_id'=>''],['sub_mchid'=>'123']] as $patch){
+    reject(fn()=>$match($makeCallback(array_replace($payload,$patch)),$binding),'UNSUPPORTED_CALLBACK_EVENT');
+}
+reject(fn()=>$match($makeCallback($payload,['event_type'=>'REFUND.SUCCESS']),$binding),'UNSUPPORTED_CALLBACK_EVENT');
+foreach([['state'=>'draft'],['requested_amount'=>'0.00'],['requested_amount'=>'12.340'],['currency_code'=>'USD'],['payment_channel'=>'other']] as $patch){
+    reject(fn()=>$match($makeCallback($payload),array_replace($binding,$patch)),'INVALID_CALLBACK_BINDING');
+}
+echo "R1-04C4B offline direct merchant callback matching: $n checks passed\n";
