@@ -1,12 +1,18 @@
 import json, urllib.request, urllib.error, sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 base="http://127.0.0.1:18766/api/app/v1/orders/"
 count=0
-def post(path,body,status,token=None,code=None):
+counter_lock=Lock()
+def post(path,body,status,token=None,code=None,peer=False):
     global count
-    count+=1
+    with counter_lock:
+        count+=1
     headers={"Content-Type":"application/json"}
     if token: headers["Authorization"]="Bearer "+token
-    try: r=urllib.request.urlopen(urllib.request.Request((base.rsplit('orders/',1)[0]+path[3:] if path.startswith('../') else base+path),data=json.dumps(body).encode(),headers=headers,method="POST"),timeout=10)
+    url=(base.rsplit('orders/',1)[0]+path[3:] if path.startswith('../') else base+path)
+    if peer: url=url.replace(':18766/',':18767/')
+    try: r=urllib.request.urlopen(urllib.request.Request(url,data=json.dumps(body).encode(),headers=headers,method="POST"),timeout=10)
     except urllib.error.HTTPError as e: r=e
     raw=r.read()
     assert r.status==status,(path,r.status,r.headers.get('Content-Type'))
@@ -52,4 +58,19 @@ else:
     assert cancelled["status"]=="cancelled" and cancelled["replayed"] is False
     assert post(path,cancel,200,owner)["replayed"] is True
     post(path,{"idempotency_key":"ci-http-cancel-new"},409,owner,"INVALID_STATE")
+    # Two independent PHP processes share MySQL. Concurrent replay must create one order.
+    race={**draft,"idempotency_key":"ci-http-race-draft"}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a=pool.submit(post,"drafts",race,200,owner)
+        b=pool.submit(post,"drafts",race,200,owner,None,True)
+        pair=[a.result(),b.result()]
+    assert pair[0]["public_id"]==pair[1]["public_id"]
+    assert sorted(x["replayed"] for x in pair)==[False,True]
+    path=pair[0]["public_id"]+"/cancel"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a=pool.submit(post,path,{"idempotency_key":"ci-http-race-cancel"},200,owner)
+        b=pool.submit(post,path,{"idempotency_key":"ci-http-race-cancel"},200,owner,None,True)
+        pair=[a.result(),b.result()]
+    assert all(x["status"]=="cancelled" for x in pair)
+    assert sorted(x["replayed"] for x in pair)==[False,True]
 print("C-04 transaction HTTP",sys.argv[1],count,"requests passed")

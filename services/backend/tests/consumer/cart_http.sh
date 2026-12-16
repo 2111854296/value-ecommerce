@@ -45,3 +45,4 @@ python3 ../tests/consumer/checkout_preview_http.py enabled
 
 php ../tests/consumer/catalog_seed.php restore-cart
 python3 ../tests/consumer/transaction_http.py enabled
+php ../tests/consumer/transaction_invariants.php
