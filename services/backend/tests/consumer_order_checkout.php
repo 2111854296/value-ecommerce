@@ -20,7 +20,7 @@ try{
 }finally{if($db->inTransaction())$db->rollBack();}
 $buyer=995301;$merchant=995301;$store=995301;
 $auth=static fn(PDO $db):string=>'995301';$wrong=static fn(PDO $db):string=>'995302';
-$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['create','reserve','cancel'],true);
+$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['quote','create','reserve','cancel'],true);
 $items=[['sku_id'=>995301,'quantity'=>2]];
 $create=fn(string $key,?callable $a=null,?callable $p=null)=>Checkout::create($db,$merchant,$buyer,$store,$key,$items,$a,$p);
 $snapshot=static fn()=>[(int)$db->query('SELECT COUNT(*) FROM orders WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_items WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_status_events WHERE merchant_id=995301')->fetchColumn(),$db->query('SELECT quantity,reserved_quantity FROM inventory WHERE merchant_id=995301 ORDER BY store_id')->fetchAll()];
@@ -71,4 +71,27 @@ check($move('cancel','ci-cancel',$auth,$policy)['status']==='cancelled','release
 check((int)$db->query('SELECT reserved_quantity FROM inventory WHERE merchant_id=995301 AND store_id=995301')->fetchColumn()===2,'original reserved quantity restored');
 check($move('cancel','ci-cancel',$auth,$policy)['replayed'],'cancel replay');
 reject(fn()=>$move('cancel','ci-cancel',$wrong,$policy),'FORBIDDEN');
-echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, eligibility, price drift, snapshot integrity, reservation, release and replay)\n";
+// Read-only quote and confirmation; no new order on stale quote.
+$db->exec('UPDATE products SET status=1 WHERE id=995301');
+$db->exec('UPDATE product_skus SET price=12.34 WHERE id=995301');
+$quote=fn(?callable $a=null,?callable $p=null)=>Checkout::quote($db,$merchant,$buyer,$store,$items,$a,$p);
+$beforeQuote=$snapshot();
+reject(fn()=>$quote(),'CHECKOUT_DISABLED');
+reject(fn()=>$quote($wrong,$policy),'FORBIDDEN');
+$q=$quote($auth,$policy);
+check($q['merchandise_subtotal']==='24.68'&&$q['items'][0]['unit_price']==='12.34'&&$q['items'][0]['line_amount']==='24.68','exact merchandise quote');
+check($snapshot()===$beforeQuote&&$quote($auth,$policy)===$q,'quote read only and stable');
+$confirmed=fn(string $fingerprint,?callable $a=null)=>Checkout::createConfirmed($db,$merchant,$buyer,$store,'ci-confirmed',$items,$fingerprint,$a,$policy);
+$db->exec('UPDATE product_skus SET price=13.34 WHERE id=995301');
+reject(fn()=>$confirmed($q['quote_fingerprint'],$auth),'QUOTE_CHANGED');
+check($snapshot()===$beforeQuote,'stale quote leaves no writes');
+$new=$quote($auth,$policy);
+check($new['merchandise_subtotal']==='26.68'&&$new['quote_fingerprint']!==$q['quote_fingerprint'],'changed quote fingerprint');
+reject(fn()=>$confirmed($new['quote_fingerprint'],$wrong),'FORBIDDEN');
+$order2=$confirmed($new['quote_fingerprint'],$auth);
+check($order2['total_amount']==='26.68'&&!$order2['replayed'],'confirmed draft exact subtotal');
+reject(fn()=>$confirmed($q['quote_fingerprint'],$auth),'IDEMPOTENCY_CONFLICT');
+$db->exec('UPDATE product_skus SET price=15.00 WHERE id=995301');
+check($confirmed($new['quote_fingerprint'],$auth)['replayed'],'confirmed replay preserves amount');
+check($confirmed($new['quote_fingerprint'],$auth)['total_amount']==='26.68','confirmed replay exact snapshot');
+echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, eligibility, quote confirmation, price drift, snapshot integrity, reservation, release and replay)\n";
