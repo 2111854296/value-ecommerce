@@ -31,13 +31,15 @@ final class ConsumerTransactionController
             $body=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
             $fields=match($action){
                 'quote'=>['merchant_id','store_id','address_id','items'],
-                'create'=>['merchant_id','store_id','address_id','items','quote_fingerprint','idempotency_key'],
+                'create'=>['merchant_id','store_id','address_id','items','quote_fingerprint','confirmation_token','idempotency_key'],
                 'cancel'=>['idempotency_key'],
                 default=>throw new \InvalidArgumentException()
             };
             if(!is_array($body)||array_is_list($body)||array_diff(array_keys($body),$fields)||array_diff($fields,array_keys($body)))throw new \InvalidArgumentException();
             $auth=ConsumerAuthService::checkoutAuthenticator($r,(string)$buyer);
             $public=null;$resource=[];
+            $bearer=(string)$r->header('authorization','');
+            $confirmation=static fn(string $fingerprint):string=>hash_hmac('sha256','consumer-checkout-confirmation-v1:'.$fingerprint,$bearer);
             if($action==='cancel'){
                 $public=$r->route('id');
                 if(!is_string($public)||!preg_match('/^[a-f0-9]{32}$/D',$public))throw new \InvalidArgumentException();
@@ -57,6 +59,8 @@ final class ConsumerTransactionController
                 $resource=['store_id'=>(string)$store,'items'=>$items,'address_id'=>(string)$address];
                 if($action==='create'){
                     if(!is_string($body['quote_fingerprint'])||!preg_match('/^[a-f0-9]{64}$/D',$body['quote_fingerprint']))throw new \InvalidArgumentException();
+                    if(!is_string($body['confirmation_token'])||!preg_match('/^[a-f0-9]{64}$/D',$body['confirmation_token']))throw new \InvalidArgumentException();
+                    if(!hash_equals($confirmation($body['quote_fingerprint']),$body['confirmation_token']))return self::error('CHECKOUT_CHANGED',409);
                     $resource+=['quote_fingerprint'=>$body['quote_fingerprint'],'idempotency_key'=>$body['idempotency_key']];
                 }
             }
@@ -69,6 +73,7 @@ final class ConsumerTransactionController
             };
             if($action==='quote'){
                 $data=ConsumerOrderCheckout::quote($db,$merchant,$buyer,$store,$items,$auth,$policy,$address);
+                $data['confirmation_token']=$confirmation($data['quote_fingerprint']);
                 unset($data['buyer_id'],$data['delivery_address']);
             }elseif($action==='create'){
                 $data=ConsumerOrderCheckout::createConfirmed($db,$merchant,$buyer,$store,$body['idempotency_key'],$items,$body['quote_fingerprint'],$auth,$policy,$address);

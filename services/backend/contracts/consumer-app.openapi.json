@@ -7863,7 +7863,9 @@
                       "type": "object",
                       "required": [
                         "can_pay",
-                        "payable_amount"
+                        "payable_amount",
+                        "quote_fingerprint",
+                        "confirmation_token"
                       ],
                       "properties": {
                         "can_pay": {
@@ -7878,6 +7880,15 @@
                           "enum": [
                             null
                           ]
+                        },
+                        "quote_fingerprint": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "confirmation_token": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$",
+                          "description": "Session-bound quote confirmation; obtain a fresh quote after changing sessions."
                         }
                       }
                     }
@@ -7927,7 +7938,8 @@
                   "address_id",
                   "items",
                   "quote_fingerprint",
-                  "idempotency_key"
+                  "idempotency_key",
+                  "confirmation_token"
                 ],
                 "properties": {
                   "merchant_id": {
@@ -7973,6 +7985,11 @@
                   "idempotency_key": {
                     "type": "string",
                     "pattern": "^[a-z0-9_-]{1,80}$"
+                  },
+                  "confirmation_token": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$",
+                    "description": "Session-bound quote confirmation; obtain a fresh quote after changing sessions."
                   }
                 }
               }

@@ -1,4 +1,5 @@
 import json, urllib.request, urllib.error, sys
+import hmac, hashlib
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 base="http://127.0.0.1:18766/api/app/v1/orders/"
@@ -30,7 +31,7 @@ else:
     post("quote",body,401,None,"UNAUTHENTICATED")
     post("quote",body,401,"a"*64,"UNAUTHENTICATED")
     post("quote",{**body,"buyer_id":"1"},422,owner,"INVALID_REQUEST")
-    post("drafts",{**body,"quote_fingerprint":"bad","idempotency_key":"ci"},422,owner,"INVALID_REQUEST")
+    post("drafts",{**body,"quote_fingerprint":"bad","confirmation_token":"0"*64,"idempotency_key":"ci"},422,owner,"INVALID_REQUEST")
     post("0123456789abcdef0123456789abcdef/cancel",{"idempotency_key":"ci"},404,owner,"NOT_FOUND")
     post("quote",{**body,"merchant_id":"9223372036854775807"},404,owner,"NOT_FOUND")
     # A synthetic address for each buyer and real catalog offer.
@@ -43,8 +44,12 @@ else:
     quote=post("quote",selected,200,owner)
     assert quote["merchandise_subtotal"] is not None and quote["payable_amount"] is None and quote["can_pay"] is False
     assert "buyer_id" not in quote and "delivery_address" not in quote
-    draft={**selected,"quote_fingerprint":quote["quote_fingerprint"],"idempotency_key":"ci-http-confirmed-draft"}
-    post("drafts",{**draft,"quote_fingerprint":"0"*64},409,owner,"QUOTE_CHANGED")
+    draft={**selected,"quote_fingerprint":quote["quote_fingerprint"],"confirmation_token":quote["confirmation_token"],"idempotency_key":"ci-http-confirmed-draft"}
+    post("drafts",{**draft,"confirmation_token":"0"*64},409,owner,"CHECKOUT_CHANGED")
+    post("drafts",draft,409,other,"CHECKOUT_CHANGED")
+    stale="0"*64
+    stale_token=hmac.new(("Bearer "+owner).encode(),("consumer-checkout-confirmation-v1:"+stale).encode(),hashlib.sha256).hexdigest()
+    post("drafts",{**draft,"quote_fingerprint":stale,"confirmation_token":stale_token},409,owner,"QUOTE_CHANGED")
     created=post("drafts",draft,200,owner)
     assert created["status"]=="draft" and created["replayed"] is False and created["merchandise_subtotal"]==quote["merchandise_subtotal"]
     assert created["payable_amount"] is None and created["can_pay"] is False
