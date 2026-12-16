@@ -80,6 +80,16 @@ final class OrderStockService
             } else {
                 $lines=self::q($db,'SELECT store_id,sku_id,quantity,released_at FROM order_stock_reservations WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
                 if (!$lines) throw new DomainException('MISSING_RESERVATION');
+                if ($eligible!==null && $authorize!==null) {
+                    // Verify the complete reservation set against immutable order lines
+                    // before releasing any stock. Never infer missing reservations.
+                    $expected=self::q($db,'SELECT sku_id,quantity FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+                    if (count($expected)!==count($lines)) throw new DomainException('INVALID_RESERVATION');
+                    foreach ($expected as $i=>$item) {
+                        if ((int)$item['sku_id']!==(int)$lines[$i]['sku_id']||(int)$item['quantity']!==(int)$lines[$i]['quantity'])
+                            throw new DomainException('INVALID_RESERVATION');
+                    }
+                }
                 foreach ($lines as $line) {
                     $qty=(int)$line['quantity'];$sku=(int)$line['sku_id'];
                     if ($qty<1||(int)$line['store_id']!==$store||$line['released_at']!==null) throw new DomainException('INVALID_RESERVATION');

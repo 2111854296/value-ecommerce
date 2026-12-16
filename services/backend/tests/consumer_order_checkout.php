@@ -71,6 +71,15 @@ $db->exec('UPDATE product_skus SET price=14.00 WHERE id=995301');
 check($move('reserve','ci-reserve',$auth,$policy)['replayed'],'committed reservation replay not repriced');
 reject(fn()=>Checkout::transition($db,$merchant,995302,$public,'cancel','ci-foreign',null,$wrong,static fn(array $scope):bool=>true),'FORBIDDEN');
 $db->exec('UPDATE products SET status=0 WHERE id=995301');
+// A corrupted reservation must not release another order's stock.
+$reservationQuantity=$db->prepare('UPDATE order_stock_reservations r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id SET r.quantity=? WHERE o.merchant_id=995301 AND o.public_id=?');
+$reservationQuantity->execute([1,$public]);
+$beforeBadRelease=$snapshot();
+reject(fn()=>$move('cancel','ci-cancel',$auth,$policy),'INVALID_RESERVATION');
+check($snapshot()===$beforeBadRelease,'mismatched reservation cannot change inventory, order lines or audit');
+$state=$db->prepare('SELECT status FROM orders WHERE merchant_id=995301 AND public_id=?');
+$state->execute([$public]);check($state->fetchColumn()==='reserved','mismatched reservation leaves order reserved');
+$reservationQuantity->execute([2,$public]);
 check($move('cancel','ci-cancel',$auth,$policy)['status']==='cancelled','release allowed after off shelf');
 check((int)$db->query('SELECT reserved_quantity FROM inventory WHERE merchant_id=995301 AND store_id=995301')->fetchColumn()===2,'original reserved quantity restored');
 check($move('cancel','ci-cancel',$auth,$policy)['replayed'],'cancel replay');
