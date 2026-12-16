@@ -218,4 +218,20 @@ reject(fn()=>$cancelDraft('ci-draft-cancel-other',$auth,$policy),'INVALID_STATE'
 reject(fn()=>Checkout::transition($db,$merchant,$buyer,$deliveryOrder['public_id'],'reserve','ci-reserve-cancelled',null,$auth,$policy),'INVALID_STATE');
 check($deliveryRead($deliveryPolicy)['delivery_address']===$storedDelivery,'cancel preserves delivery snapshot');
 check($snapshot()===$afterCancelDraft,'replay and rejected transitions leave state untouched');
+// Residual reservation on a draft: isolated synthetic anomaly, never repair implicitly.
+$residual=$create('ci-residual-reservation',$auth,$policy);
+$residualId=$residual['public_id'];
+$insertResidual=$db->prepare('INSERT INTO order_stock_reservations(merchant_id,order_id,store_id,sku_id,quantity) SELECT merchant_id,id,store_id,995301,1 FROM orders WHERE merchant_id=995301 AND public_id=?');
+$insertResidual->execute([$residualId]);
+$readResidual=$db->prepare('SELECT r.store_id,r.sku_id,r.quantity,r.released_at FROM order_stock_reservations r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id WHERE o.merchant_id=995301 AND o.public_id=?');
+$readResidual->execute([$residualId]);$residualRows=$readResidual->fetchAll();
+check(count($residualRows)===1 && (int)$residualRows[0]['quantity']===1 && $residualRows[0]['released_at']===null,'synthetic residual reservation exists');
+$residualBefore=$snapshot();
+foreach(['reserve','cancel'] as $action){
+    reject(fn()=>Checkout::transition($db,$merchant,$buyer,$residualId,$action,'ci-residual-'.$action,null,$auth,$policy),'INVALID_RESERVATION');
+    $readResidual->execute([$residualId]);
+    check($readResidual->fetchAll()===$residualRows && $snapshot()===$residualBefore,'residual rejection preserves records, inventory and audit');
+}
+$state->execute([$residualId]);check($state->fetchColumn()==='draft','residual rejection preserves draft status');
+// Leave the isolated anomaly in the disposable CI database; no DELETE privilege or repair path.
 echo "R1-03A/B/C/D internal V2 checkout real MySQL: $n checks passed (authorization, sessions, quote, snapshot integrity, reservation, draft cancellation, release and replay)\n";
