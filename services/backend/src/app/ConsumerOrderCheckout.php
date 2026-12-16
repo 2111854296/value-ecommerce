@@ -20,6 +20,40 @@ final class ConsumerOrderCheckout
                 &&$authorize(['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'action'=>$action])===true;
         };
     }
+    /** Immutable saved order projection, independent of current catalog price/name.
+     * Authorization is evaluated before returning any order data.
+     */
+    public static function snapshot(PDO $db,int $merchant,int $buyer,string $public,?callable $authenticate=null,?callable $authorize=null): array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if (min($merchant,$buyer)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)) throw new DomainException('INVALID_ORDER');
+        $gate=self::gate($authenticate,$authorize,'snapshot');
+        $db->beginTransaction();
+        try {
+            $s=$db->prepare('SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE');$s->execute([$merchant]);
+            if (!$s->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            $s=$db->prepare('SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE');$s->execute([$buyer]);
+            if (!$s->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            if (!$gate($db,$merchant,$buyer,$buyer)) throw new DomainException('FORBIDDEN');
+            $s=$db->prepare('SELECT id,public_id,store_id,status,total_amount FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE');
+            $s->execute([$merchant,$buyer,$public]);$o=$s->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $s=$db->prepare('SELECT sku_id,sku_name_snapshot,quantity,unit_price FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE');
+            $s->execute([$merchant,$o['id']]);$items=[];$total=0;
+            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $line) {
+                $price=(string)$line['unit_price'];$qty=(int)$line['quantity'];
+                if ($qty<1||$qty>1000||!preg_match('/^([0-9]{1,12})\.([0-9]{2})$/D',$price,$m)) throw new DomainException('INVALID_ORDER_ITEM');
+                $cents=((int)$m[1]*100+(int)$m[2])*$qty;$total+=$cents;
+                if ($total>99999999999999) throw new DomainException('AMOUNT_OVERFLOW');
+                $items[]=['sku_id'=>(string)$line['sku_id'],'product_name'=>$line['sku_name_snapshot'],'quantity'=>$qty,'unit_price'=>$price,'line_amount'=>intdiv($cents,100).'.'.str_pad((string)($cents%100),2,'0',STR_PAD_LEFT)];
+            }
+            if (!$items) throw new DomainException('EMPTY_ORDER');
+            $amount=intdiv($total,100).'.'.str_pad((string)($total%100),2,'0',STR_PAD_LEFT);
+            if ($amount!==(string)$o['total_amount']) throw new DomainException('ORDER_AMOUNT_MISMATCH');
+            $result=['public_id'=>$o['public_id'],'merchant_id'=>(string)$merchant,'store_id'=>(string)$o['store_id'],'status'=>$o['status'],'merchandise_subtotal'=>$amount,'items'=>$items];
+            $db->commit();return $result;
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
     public static function quote(PDO $db,int $merchant,int $buyer,int $store,array $items,?callable $authenticate=null,?callable $authorize=null): array
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');

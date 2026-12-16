@@ -20,7 +20,7 @@ try{
 }finally{if($db->inTransaction())$db->rollBack();}
 $buyer=995301;$merchant=995301;$store=995301;
 $auth=static fn(PDO $db):string=>'995301';$wrong=static fn(PDO $db):string=>'995302';
-$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['quote','create','reserve','cancel'],true);
+$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['quote','create','reserve','cancel','snapshot'],true);
 $items=[['sku_id'=>995301,'quantity'=>2]];
 $create=fn(string $key,?callable $a=null,?callable $p=null)=>Checkout::create($db,$merchant,$buyer,$store,$key,$items,$a,$p);
 $snapshot=static fn()=>[(int)$db->query('SELECT COUNT(*) FROM orders WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_items WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_status_events WHERE merchant_id=995301')->fetchColumn(),$db->query('SELECT quantity,reserved_quantity FROM inventory WHERE merchant_id=995301 ORDER BY store_id')->fetchAll()];
@@ -94,4 +94,18 @@ reject(fn()=>$confirmed($q['quote_fingerprint'],$auth),'IDEMPOTENCY_CONFLICT');
 $db->exec('UPDATE product_skus SET price=15.00 WHERE id=995301');
 check($confirmed($new['quote_fingerprint'],$auth)['replayed'],'confirmed replay preserves amount');
 check($confirmed($new['quote_fingerprint'],$auth)['total_amount']==='26.68','confirmed replay exact snapshot');
+$read=fn(?callable $a=null,?callable $p=null)=>Checkout::snapshot($db,$merchant,$buyer,$order2['public_id'],$a,$p);
+$beforeRead=$snapshot();
+reject(fn()=>$read(),'CHECKOUT_DISABLED');
+reject(fn()=>$read($wrong,$policy),'FORBIDDEN');
+reject(fn()=>Checkout::snapshot($db,$merchant,995302,$order2['public_id'],$wrong,static fn(array $scope):bool=>true),'ORDER_NOT_FOUND');
+$detail=$read($auth,$policy);
+check($detail['merchandise_subtotal']==='26.68'&&$detail['items'][0]['unit_price']==='13.34'&&$detail['items'][0]['line_amount']==='26.68','saved order prices independent of catalog');
+$db->exec("UPDATE products SET name='Changed catalog name',status=0 WHERE id=995301");
+check($read($auth,$policy)===$detail,'saved name and price unchanged after catalog edit');
+check($snapshot()===$beforeRead,'snapshot read only');
+$amountUpdate->execute(['26.67',$order2['public_id']]);
+reject(fn()=>$read($auth,$policy),'ORDER_AMOUNT_MISMATCH');
+$amountUpdate->execute(['26.68',$order2['public_id']]);
+check($read($auth,$policy)===$detail,'snapshot restored');
 echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, eligibility, quote confirmation, price drift, snapshot integrity, reservation, release and replay)\n";
