@@ -269,4 +269,15 @@ reject(fn()=>$intent('ci-pay-other',$auth,$paymentPolicy),'PAYMENT_INTENT_EXISTS
 reject(fn()=>$intent('ci-pay',$wrong,$paymentPolicy),'FORBIDDEN');
 check($paymentCount()===$beforePayment+1&&$snapshot()===$beforePaymentState,'one intent and no order or stock mutation');
 check(!isset($pay['provider_reference'])&&!isset($pay['verified_at']),'no fabricated channel success');
+// No release or cancellation while an unresolved payment candidate exists.
+$paymentBeforeCancel=$snapshot();
+reject(fn()=>Checkout::transition($db,$merchant,$buyer,$paymentPublic,'cancel','ci-pay-cancel',null,$auth,$policy),'PAYMENT_INTENT_EXISTS');
+reject(fn()=>\app\OrderStockService::transition($db,$merchant,$buyer,$paymentPublic,'cancel','ci-pay-legacy-cancel'),'PAYMENT_INTENT_EXISTS');
+check($snapshot()===$paymentBeforeCancel&&$paymentCount()===$beforePayment+1,'payment blocks both cancellation paths without mutation');
+$state->execute([$paymentPublic]);check($state->fetchColumn()==='reserved','payment order remains reserved');
+$deadlineUpdate=$db->prepare('UPDATE orders SET reservation_expires_at=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE merchant_id=? AND public_id=?');
+$deadlineUpdate->execute([$merchant,$paymentPublic]);
+reject(fn()=>\app\OrderStockService::transition($db,$merchant,$buyer,$paymentPublic,'expire','system-expire'),'PAYMENT_INTENT_EXISTS');
+check($snapshot()===$paymentBeforeCancel,'expiry cannot release unresolved payment stock');
+reject(fn()=>$intent('ci-pay',$auth,$paymentPolicy),'INVALID_STATE');
 echo "R1-04A internal payment intent real MySQL: $n checks passed\n";

@@ -44,6 +44,15 @@ final class OrderStockService
             if ($action==='cancel'&&$eligible!==null&&$authorize!==null&&$o['status']==='draft') $source='draft';
             if ($o['status']!==$source) throw new DomainException('INVALID_STATE');
             if ($action==='expire'&&($o['reservation_expires_at']===null||strtotime($o['reservation_expires_at'].' UTC')>time())) throw new DomainException('NOT_EXPIRED');
+            // V2 payment candidates must be resolved before any inventory release.
+            // Detect the optional V2 table, keeping the original V1 schema usable.
+            if ($action!=='reserve') {
+                $hasPayments=self::q($db,"SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='order_payment_intents'")->fetchColumn();
+                if ((int)$hasPayments===1) {
+                    $payment=self::q($db,'SELECT id FROM order_payment_intents WHERE merchant_id=? AND order_id=? LIMIT 1 FOR UPDATE',[$merchant,$oid])->fetchColumn();
+                    if ($payment!==false) throw new DomainException('PAYMENT_INTENT_EXISTS');
+                }
+            }
             if ($action==='reserve') {
                 if ($expiresAt!==null&&$expiresAt<=time()) throw new DomainException('INVALID_DEADLINE');
                 if (!self::q($db,'SELECT id FROM stores WHERE merchant_id=? AND id=? AND status=1 FOR UPDATE',[$merchant,$store])->fetchColumn()) throw new DomainException('INVALID_STORE');
