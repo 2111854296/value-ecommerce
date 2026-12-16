@@ -6,7 +6,7 @@ def post(path,body,status,token=None,code=None):
     count+=1
     headers={"Content-Type":"application/json"}
     if token: headers["Authorization"]="Bearer "+token
-    try: r=urllib.request.urlopen(urllib.request.Request(base+path,data=json.dumps(body).encode(),headers=headers,method="POST"),timeout=10)
+    try: r=urllib.request.urlopen(urllib.request.Request((base.rsplit('orders/',1)[0]+path[3:] if path.startswith('../') else base+path),data=json.dumps(body).encode(),headers=headers,method="POST"),timeout=10)
     except urllib.error.HTTPError as e: r=e
     raw=r.read()
     assert r.status==status,(path,r.status,r.headers.get('Content-Type'))
@@ -27,4 +27,29 @@ else:
     post("drafts",{**body,"quote_fingerprint":"bad","idempotency_key":"ci"},422,owner,"INVALID_REQUEST")
     post("0123456789abcdef0123456789abcdef/cancel",{"idempotency_key":"ci"},404,owner,"NOT_FOUND")
     post("quote",{**body,"merchant_id":"9223372036854775807"},404,owner,"NOT_FOUND")
+    # A synthetic address for each buyer and real catalog offer.
+    address={"recipient_name":"CI Transaction","recipient_phone":"12345678901","country_code":"CN","province_name":"CI Province","city_name":"CI City","district_name":"CI District","street_address":"CI Street"}
+    other="2"*64
+    own=post("../addresses",address,201,owner)["record"]["id"]
+    foreign=post("../addresses",address,201,other)["record"]["id"]
+    selected={"merchant_id":"994001","store_id":"994001","address_id":own,"items":[{"sku_id":"994001","quantity":1}]}
+    post("quote",{**selected,"address_id":foreign},404,owner,"NOT_FOUND")
+    quote=post("quote",selected,200,owner)
+    assert quote["merchandise_subtotal"] is not None and quote["payable_amount"] is None and quote["can_pay"] is False
+    assert "buyer_id" not in quote and "delivery_address" not in quote
+    draft={**selected,"quote_fingerprint":quote["quote_fingerprint"],"idempotency_key":"ci-http-confirmed-draft"}
+    post("drafts",{**draft,"quote_fingerprint":"0"*64},409,owner,"QUOTE_CHANGED")
+    created=post("drafts",draft,200,owner)
+    assert created["status"]=="draft" and created["replayed"] is False and created["merchandise_subtotal"]==quote["merchandise_subtotal"]
+    assert created["payable_amount"] is None and created["can_pay"] is False
+    replay=post("drafts",draft,200,owner)
+    assert replay["public_id"]==created["public_id"] and replay["replayed"] is True
+    post("drafts",{**draft,"items":[{"sku_id":"994001","quantity":2}]},409,owner,"IDEMPOTENCY_CONFLICT")
+    path=created["public_id"]+"/cancel"
+    cancel={"idempotency_key":"ci-http-cancel"}
+    post(path,cancel,404,other,"NOT_FOUND")
+    cancelled=post(path,cancel,200,owner)
+    assert cancelled["status"]=="cancelled" and cancelled["replayed"] is False
+    assert post(path,cancel,200,owner)["replayed"] is True
+    post(path,{"idempotency_key":"ci-http-cancel-new"},409,owner,"INVALID_STATE")
 print("C-04 transaction HTTP",sys.argv[1],count,"requests passed")
