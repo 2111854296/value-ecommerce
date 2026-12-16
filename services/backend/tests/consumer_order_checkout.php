@@ -341,3 +341,28 @@ $deadlineUpdate->execute([$merchant,$dispatchPublic]);
 reject(fn()=>\app\OrderStockService::transition($db,$merchant,$buyer,$dispatchPublic,'expire','system-expire'),'PAYMENT_INTENT_EXISTS');
 check($snapshot()===$beforeDispatch,'claim and denials preserve order stock and audit');
 echo "R1-04B3 dispatch claim real MySQL: $n checks passed\n";
+
+
+require dirname(__DIR__).'/src/app/WechatPaymentRequestSigner.php';
+$n=0;
+$key=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA,'private_key_bits'=>2048]);
+if (!$key) throw new RuntimeException('Cannot create ephemeral test key');
+$pub=openssl_pkey_get_details($key)['key'];
+$target='/v3/pay/transactions/jsapi';
+$body='{"amount":{"total":1234}}';
+$sign=static fn(string $method,string $path,string $payload,string $nonce='TestNonce123',string $merchant='1234567890')=>\app\WechatPaymentRequestSigner::sign($method,$path,$payload,1700000000,$nonce,$merchant,'AB12',$key);
+$header=$sign('POST',$target,$body);
+check(str_starts_with($header,'WECHATPAY2-SHA256-RSA2048 mchid="1234567890",nonce_str="TestNonce123",timestamp="1700000000",serial_no="AB12",signature="'),'authorization fields');
+check(preg_match('/signature="([^"]+)"$/D',$header,$m)===1,'signature field');
+$sig=base64_decode($m[1],true);
+check($sig!==false&&openssl_verify("POST\n".$target."\n1700000000\nTestNonce123\n".$body."\n",$sig,$pub,OPENSSL_ALGO_SHA256)===1,'independent RSA verification');
+check(openssl_verify("POST\n".$target."\n1700000000\nTestNonce123\n".$body." \n",$sig,$pub,OPENSSL_ALGO_SHA256)===0,'body tampering rejected');
+$query='/v3/pay/transactions/out-trade-no/test?mchid=1234567890';
+$h=$sign('GET',$query,'');
+check(preg_match('/signature="([^"]+)"$/D',$h,$g)===1&&openssl_verify("GET\n".$query."\n1700000000\nTestNonce123\n\n",base64_decode($g[1],true),$pub,OPENSSL_ALGO_SHA256)===1,'query and empty body signed exactly');
+reject(fn()=>$sign('GET',$query,'{}'),'INVALID_SIGNING_INPUT');
+reject(fn()=>$sign('POST',"https://example.com/v3/test",$body),'INVALID_SIGNING_INPUT');
+reject(fn()=>$sign('POST',"/v3/test\n",$body),'INVALID_SIGNING_INPUT');
+reject(fn()=>$sign('POST',$target,$body,'bad"nonce'),'INVALID_SIGNING_INPUT');
+reject(fn()=>$sign('POST',$target,$body,'TestNonce123','bad"merchant'),'INVALID_SIGNING_INPUT');
+echo "R1-04C2 offline request signing: $n checks passed\n";
