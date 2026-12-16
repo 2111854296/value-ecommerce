@@ -114,6 +114,10 @@ jobs:
       - name: PHP syntax and OpenAPI JSON
         run: |
           find services/backend/src/public services/backend/src/route services/backend/src/app/consumer -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l services/backend/src/app/ConsumerOrderCheckout.php
+          php -l services/backend/src/app/OrderDraftService.php
+          php -l services/backend/src/app/OrderStockService.php
+          php -l services/backend/tests/consumer/order_checkout_integration.php
           python3 -m json.tool services/backend/contracts/consumer-app.openapi.json > /dev/null
       - name: Validate OpenAPI 3 contract
         run: |
