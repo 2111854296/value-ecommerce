@@ -125,6 +125,31 @@ try {
         $after=state($observer);
         check($after[0]===$before[0]&&$after[1]===$before[1]&&$after[2]===$before[2]+1&&$after[3]===$before[3]-2&&$after[4]===$before[4]-1,'exact stock release after close');
     }
+
+    // Both workers compete for a fresh, not previously claimed intent.
+    $quote=Checkout::quote($db,995601,$buyer,995601,$items,$auth,$policy);
+    $order=Checkout::createConfirmed($db,995601,$buyer,995601,'race-double-dispatch-order',$items,$quote['quote_fingerprint'],$auth,$policy);
+    $public=$order['public_id'];
+    Checkout::transition($db,995601,$buyer,$public,'reserve','race-double-dispatch-reserve',null,$auth,$policy);
+    $pay=\app\OrderPaymentIntentService::create($db,995601,$buyer,$public,'race-double-dispatch-intent','wechat','CNY',$auth,static fn(array $v):bool=>$v['action']==='payment_intent_create'&&$v['buyer_id']==='995601'&&$v['merchant_id']==='995601');
+    $dispatch=request($buyer,'dispatch','race-double-dispatch',$public);
+    $dispatch['intent']=$pay['intent_id'];
+    $before=state($observer);
+    $stmt->execute([$pay['intent_id']]);
+    check($stmt->fetch(PDO::FETCH_ASSOC)['state']==='draft','fresh intent before double claim');
+    $r=race($db,$observer,$tokens,[$dispatch,$dispatch]);
+    $wins=array_filter($r,static fn($v)=>($v['state']??null)==='dispatch_pending');
+    $losses=array_filter($r,static fn($v)=>($v['error']??null)==='PAYMENT_REQUIRES_RECONCILIATION');
+    check(count($wins)===1&&count($losses)===1,'exactly one initial dispatch claim');
+    $stmt->execute([$pay['intent_id']]);$row=$stmt->fetch(PDO::FETCH_ASSOC);
+    check($row['state']==='dispatch_pending'&&$row['provider_reference']===null&&$row['verified_at']===null,'double claim never fabricates provider evidence');
+    check(state($observer)===$before,'double claim preserves stock and order audit');
+    $count=$observer->prepare('SELECT COUNT(*) FROM order_payment_intents WHERE merchant_id=995601 AND order_id=(SELECT id FROM orders WHERE merchant_id=995601 AND public_id=?)');
+    $count->execute([$public]);check((int)$count->fetchColumn()===1,'single durable intent after double claim');
+    $cancel=request($buyer,'cancel','race-double-dispatch-cancel',$public);
+    $r=race($db,$observer,$tokens,[$dispatch,$cancel]);
+    check(($r[0]['error']??null)==='PAYMENT_REQUIRES_RECONCILIATION'&&($r[1]['error']??null)==='PAYMENT_INTENT_EXISTS','retry and cancellation both blocked');
+    check(state($observer)===$before,'retry and cancel leave reserved stock unchanged');
 }finally{
     $s=$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash=?');
     foreach($tokens as $token)$s->execute([hash('sha256',$token)]);
