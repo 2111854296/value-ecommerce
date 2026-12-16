@@ -60,7 +60,7 @@ final class ConsumerOrderHistoryController
         try {
             $bindings = [$buyer];
             $order = null;
-            if (!in_array($kind, ['refunds','invoices'], true)) {
+            if (!in_array($kind, ['refunds','invoices','payment_observations'], true)) {
                 $id = $request->route('id');
                 if (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/Di', $id)) {
                     return self::error('NOT_FOUND', 404);
@@ -115,6 +115,10 @@ final class ConsumerOrderHistoryController
                     $fields = 'CAST(r.id AS CHAR) AS id,CAST(r.order_item_id AS CHAR) AS order_item_id,CAST(r.product_id AS CHAR) AS product_id,CAST(r.sku_id AS CHAR) AS sku_id,CAST(r.product_rating AS CHAR) AS product_rating,CAST(r.service_rating AS CHAR) AS service_rating,r.review_text,CAST(r.anonymous_flag AS CHAR) AS anonymous_flag,r.moderation_status,r.created_at,r.updated_at,r.published_at';
                     $scope = ' FROM product_reviews r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=? AND r.archived_at IS NULL';
                     $bindings = [$buyer, $order['id'], $order['merchant_id']];
+                    break;
+                case 'payment_observations':
+                    $fields = 'CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.reported_state,CAST(r.reported_amount AS CHAR) AS reported_amount,r.currency_code,r.observed_at,r.verified_at,r.created_at';
+                    $scope = ' FROM payment_observation_events r JOIN order_payment_intents p ON p.merchant_id=r.merchant_id AND p.order_id=r.order_id AND p.id=r.payment_intent_id JOIN orders o ON o.merchant_id=p.merchant_id AND o.id=p.order_id AND o.buyer_id=p.payer_user_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND r.verified_at IS NOT NULL AND p.verified_at IS NOT NULL';
                     break;
                 case 'invoices':
                     $fields = 'CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.invoice_kind,r.header_kind,r.header_name,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.created_at,r.updated_at';
@@ -183,6 +187,7 @@ final class ConsumerOrderHistoryController
             && (strlen($value) < 20 || strcmp($value, '18446744073709551615') <= 0);
     }
 
+    public static function paymentObservations(Request $request): Response { return self::read($request, 'payment_observations'); }
     public static function invoices(Request $request): Response { return self::read($request, 'invoices'); }
     public static function shipments(Request $request): Response { return self::read($request, 'shipments'); }
     public static function tracking(Request $request): Response { return self::read($request, 'tracking'); }

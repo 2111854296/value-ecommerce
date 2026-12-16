@@ -119,3 +119,5 @@ Route::get('api/app/v1/orders/:id/after-sales/:refund_id/items', static fn (\thi
 Route::get('api/app/v1/merchant-onboarding/me', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::onboarding($r));
 
 Route::get('api/app/v1/invoices', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::invoices($r));
+
+Route::get('api/app/v1/payment-observations', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::paymentObservations($r));

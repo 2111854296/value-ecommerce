@@ -7400,6 +7400,156 @@
           }
         }
       }
+    },
+    "/api/app/v1/payment-observations": {
+      "get": {
+        "operationId": "consumerVerifiedPaymentObservations",
+        "summary": "List own payment observations bearing verification markers",
+        "description": "Read-only buyer and payer scope; both intent and observation must bear verified_at. Reported state and amount are not settlement proof or payment success. No provider references or internal evidence keys. Existing payment execution and result routes remain disabled.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ]
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own recorded payment observations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "page",
+                        "page_size",
+                        "total"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "order_id",
+                              "reported_state",
+                              "reported_amount",
+                              "currency_code",
+                              "observed_at",
+                              "verified_at",
+                              "created_at"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "order_id": {
+                                "type": "string"
+                              },
+                              "reported_state": {
+                                "type": "string"
+                              },
+                              "reported_amount": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "currency_code": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "observed_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "verified_at": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {

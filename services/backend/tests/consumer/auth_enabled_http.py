@@ -72,6 +72,21 @@ orders = "/api/app/v1/orders"
 expect(orders, 401, "UNAUTHENTICATED")
 owner_token = "1" * 64
 other_token = "2" * 64
+observations = "/api/app/v1/payment-observations"
+expect(observations, 401, "UNAUTHENTICATED")
+expect(observations+"?payer_user_id=1", 422, "INVALID_REQUEST", token=owner_token)
+expect(observations+"?page_size=101", 422, "INVALID_REQUEST", token=owner_token)
+own_obs = expect(observations, 200, token=owner_token)["data"]
+assert own_obs["total"] == 1 and len(own_obs["items"]) == 1
+obs = own_obs["items"][0]
+assert obs["order_id"] == "70000000-0000-4000-8000-000000000001"
+assert obs["reported_state"] == "pending" and obs["reported_amount"] == "25.00" and obs["verified_at"]
+assert set(obs) == {"id","order_id","reported_state","reported_amount","currency_code","observed_at","verified_at","created_at"}
+other_obs = expect(observations, 200, token=other_token)["data"]
+assert other_obs["total"] == 1 and other_obs["items"][0]["reported_amount"] == "12.50"
+assert expect(observations+"?page=2&page_size=1",200,token=owner_token)["data"]["items"] == []
+assert expect(observations+"?date_to=2000-01-01",200,token=owner_token)["data"]["total"] == 0
+
 invoices = "/api/app/v1/invoices"
 expect(invoices, 401, "UNAUTHENTICATED")
 expect(invoices+"?buyer_id=1", 422, "INVALID_REQUEST", token=owner_token)
