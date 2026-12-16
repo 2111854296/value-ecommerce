@@ -47,7 +47,9 @@ final class OrderStockService
             if ($action==='reserve') {
                 if ($expiresAt!==null&&$expiresAt<=time()) throw new DomainException('INVALID_DEADLINE');
                 if (!self::q($db,'SELECT id FROM stores WHERE merchant_id=? AND id=? AND status=1 FOR UPDATE',[$merchant,$store])->fetchColumn()) throw new DomainException('INVALID_STORE');
-                $lines=self::q($db,'SELECT sku_id,quantity,unit_price FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+                if ($eligible!==null && $authorize!==null && self::q($db,'SELECT sku_id FROM order_stock_reservations WHERE merchant_id=? AND order_id=? LIMIT 1 FOR UPDATE',[$merchant,$oid])->fetchColumn()!==false)
+                    throw new DomainException('INVALID_RESERVATION');
+                $lines=self::q($db,'SELECT sku_id,quantity,unit_price'.($eligible!==null?',line_amount':'').' FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
                 if (!$lines) throw new DomainException('EMPTY_ORDER');
                 $seen=[];$snapshotTotal=0;
                 foreach ($lines as $line) {
@@ -65,7 +67,10 @@ final class OrderStockService
                         if ($offer['price']!==$price) throw new DomainException('PRICE_CHANGED');
                         if (!preg_match('/^([0-9]{1,12})\.([0-9]{2})$/D',$price,$parts)||$qty>1000) throw new DomainException('INVALID_ORDER_ITEM');
                         $unit=(int)$parts[1]*100+(int)$parts[2];
-                        $snapshotTotal+=$unit*$qty;
+                        $lineCents=$unit*$qty;
+                        $lineAmount=intdiv($lineCents,100).'.'.str_pad((string)($lineCents%100),2,'0',STR_PAD_LEFT);
+                        if ($line['line_amount']!==null && (string)$line['line_amount']!==$lineAmount) throw new DomainException('ORDER_AMOUNT_MISMATCH');
+                        $snapshotTotal+=$lineCents;
                         if ($snapshotTotal>99999999999999) throw new DomainException('AMOUNT_OVERFLOW');
                     }
                     self::q($db,'UPDATE inventory SET reserved_quantity=reserved_quantity+? WHERE merchant_id=? AND store_id=? AND sku_id=?',[$qty,$merchant,$store,$sku]);
