@@ -72,7 +72,7 @@ final class OrderPaymentIntentService
     /** Persist uncertainty before any external send. Never calls a provider.
      * A repeated claim is rejected: the caller must reconcile rather than resend.
      */
-    public static function claimDispatch(PDO $db,int $merchant,int $buyer,string $public,string $intentId,?callable $authenticate=null,?callable $authorize=null):array
+    public static function claimDispatch(PDO $db,int $merchant,int $buyer,string $public,string $intentId,?callable $authenticate=null,?callable $authorize=null,?array $wechatBinding=null):array
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
         if ($authenticate===null||$authorize===null) throw new DomainException('PAYMENT_DISABLED');
@@ -93,6 +93,19 @@ final class OrderPaymentIntentService
             self::validatedAmount($db,$merchant,$o);
             $all=self::q($db,'SELECT id FROM order_payment_intents WHERE merchant_id=? AND order_id=? ORDER BY id FOR UPDATE',[$merchant,$o['id']])->fetchAll(PDO::FETCH_COLUMN);
             if (count($all)!==1||(string)$all[0]!==$intentId) throw new DomainException('PAYMENT_INTENT_EXISTS');
+            // The server supplies the identity only after explicit channel and amount authorization.
+            // Persist the binding in the same transaction as the uncertainty marker.
+            if ($p['payment_channel']==='wechat') {
+                if ($wechatBinding===null||count($wechatBinding)!==3||!is_string($wechatBinding['appid']??null)||!is_string($wechatBinding['mchid']??null)||!is_string($wechatBinding['out_trade_no']??null)
+                    ||!preg_match('/^[A-Za-z0-9_-]{1,64}$/D',$wechatBinding['appid'])
+                    ||!preg_match('/^[0-9]{1,32}$/D',$wechatBinding['mchid'])
+                    ||!preg_match('/^[A-Za-z0-9_*-]{6,32}$/D',$wechatBinding['out_trade_no'])
+                    ||$p['currency_code']!=='CNY') throw new DomainException('INVALID_DISPATCH_BINDING');
+                if ($authorize(['action'=>'payment_intent_bind_wechat','merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$public,'intent_id'=>$intentId,'requested_amount'=>$p['requested_amount'],'currency_code'=>$p['currency_code'],'appid'=>$wechatBinding['appid'],'mchid'=>$wechatBinding['mchid'],'out_trade_no'=>$wechatBinding['out_trade_no']])!==true) throw new DomainException('FORBIDDEN');
+                self::q($db,'INSERT INTO payment_dispatch_bindings(merchant_id,order_id,payment_intent_id,appid,mchid,out_trade_no,requested_amount,currency_code) VALUES(?,?,?,?,?,?,?,?)',[$merchant,$o['id'],$intentId,$wechatBinding['appid'],$wechatBinding['mchid'],$wechatBinding['out_trade_no'],$p['requested_amount'],$p['currency_code']]);
+            } elseif ($wechatBinding!==null) {
+                throw new DomainException('INVALID_DISPATCH_BINDING');
+            }
             self::q($db,"UPDATE order_payment_intents SET state='dispatch_pending',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$merchant,$o['id'],$intentId]);
             $db->commit();
             return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'dispatch_pending'];

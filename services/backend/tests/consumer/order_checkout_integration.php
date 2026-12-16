@@ -242,3 +242,30 @@ reject(fn()=>\app\OrderPaymentIntentService::closeUnsent($db,$merchant,$buyer,$o
 $verify=$db->prepare('SELECT state,provider_reference,verified_at FROM order_payment_intents WHERE id=?');$verify->execute([$p2['intent_id']]);$row=$verify->fetch(PDO::FETCH_ASSOC);
 check($row['state']==='dispatch_pending'&&$row['provider_reference']===null&&$row['verified_at']===null,'claim is not payment success');
 echo "C-05 internal dispatch safety: 7 checks passed; no provider call\n";
+
+
+// C-05 synthetic WeChat binding. No transport, real account, or paid transition.
+$beforeBindingChecks=$n;
+$bindingPolicy=static fn(array $scope):bool=>$scope['merchant_id']==='995301'&&$scope['buyer_id']==='995301'&&in_array($scope['action'],['quote','create','reserve','payment_intent_create','payment_intent_claim_dispatch','payment_intent_bind_wechat'],true);
+$makeWechat=static function(string $key)use($db,$merchant,$buyer,$store,$auth,$bindingPolicy):array{
+    $items=[['sku_id'=>995301,'quantity'=>1]];
+    $q=Checkout::quote($db,$merchant,$buyer,$store,$items,$auth,$bindingPolicy,995301);
+    $o=Checkout::createConfirmed($db,$merchant,$buyer,$store,$key.'-draft',$items,$q['quote_fingerprint'],$auth,$bindingPolicy,995301);
+    Checkout::transition($db,$merchant,$buyer,$o['public_id'],'reserve',$key.'-reserve',time()+3600,$auth,$bindingPolicy);
+    return \app\OrderPaymentIntentService::create($db,$merchant,$buyer,$o['public_id'],$key.'-intent','wechat','CNY',$auth,$bindingPolicy);
+};
+$wx=$makeWechat('ci-wx-bind');
+$binding=['appid'=>'ci_app','mchid'=>'123456','out_trade_no'=>'CI_bind_001'];
+$claimWx=fn(?array $b=null,?callable $policy=null)=>\app\OrderPaymentIntentService::claimDispatch($db,$merchant,$buyer,$wx['order_public_id'],$wx['intent_id'],$auth,$policy??$bindingPolicy,$b);
+reject(fn()=>$claimWx(),'INVALID_DISPATCH_BINDING');
+reject(fn()=>$claimWx(array_replace($binding,['mchid'=>'bad'])),'INVALID_DISPATCH_BINDING');
+reject(fn()=>$claimWx($binding,static fn(array $scope):bool=>$scope['action']==='payment_intent_claim_dispatch'),'FORBIDDEN');
+$lookup=$db->prepare('SELECT appid,mchid,out_trade_no,requested_amount,currency_code FROM payment_dispatch_bindings WHERE payment_intent_id=?');
+$lookup->execute([$wx['intent_id']]);check($lookup->fetch()===false,'denied binding leaves no rows');
+check($claimWx($binding)['state']==='dispatch_pending','wechat binding and claim committed');
+$lookup->execute([$wx['intent_id']]);$bound=$lookup->fetch();
+check($bound['appid']==='ci_app'&&$bound['mchid']==='123456'&&$bound['out_trade_no']==='CI_bind_001'&&$bound['requested_amount']===$wx['requested_amount']&&$bound['currency_code']==='CNY','exact persisted identity and amount');
+reject(fn()=>$claimWx($binding),'PAYMENT_REQUIRES_RECONCILIATION');
+$verify->execute([$wx['intent_id']]);$row=$verify->fetch();
+check($row['state']==='dispatch_pending'&&$row['provider_reference']===null&&$row['verified_at']===null,'binding is not payment success');
+echo 'C-05 atomic WeChat dispatch binding: '.($n-$beforeBindingChecks)." checks passed; no provider call\n";
