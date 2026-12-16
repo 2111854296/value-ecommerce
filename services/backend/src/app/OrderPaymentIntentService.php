@@ -95,7 +95,7 @@ final class OrderPaymentIntentService
             if (count($all)!==1||(string)$all[0]!==$intentId) throw new DomainException('PAYMENT_INTENT_EXISTS');
             self::q($db,"UPDATE order_payment_intents SET state='dispatch_pending',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$merchant,$o['id'],$intentId]);
             $db->commit();
-            return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'dispatch_pending'];
+            return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'dispatch_pending','merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'requested_amount'=>$p['requested_amount'],'currency_code'=>$p['currency_code'],'payment_channel'=>$p['payment_channel']];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
     /** Validate locked persisted lines and reservations before create or dispatch. */
