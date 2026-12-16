@@ -34,11 +34,14 @@ final class OrderStockService
             $oid=(int)$o['id'];$store=(int)$o['store_id'];
             $event=self::q($db,'SELECT actor_user_id,from_status,to_status FROM order_status_events WHERE merchant_id=? AND order_id=? AND event_key=?',[$merchant,$oid,$key])->fetch(PDO::FETCH_ASSOC);
             if ($event) {
-                if ((int)$event['actor_user_id']!==$actor||$event['from_status']!==$source||$event['to_status']!==$target||($action==='reserve'&&$o['reservation_expires_at']!==$deadline))
+                $eventSourceMatches=$event['from_status']===$source||($eligible!==null&&$authorize!==null&&$action==='cancel'&&$event['from_status']==='draft');
+                if ((int)$event['actor_user_id']!==$actor||!$eventSourceMatches||$event['to_status']!==$target||($action==='reserve'&&$o['reservation_expires_at']!==$deadline))
                     throw new DomainException('IDEMPOTENCY_CONFLICT');
                 $db->commit();
                 return ['public_id'=>$public,'status'=>$o['status'],'event_status'=>$target,'replayed'=>true];
             }
+            // A strict authenticated buyer may abandon an unreserved draft. No inventory release.
+            if ($action==='cancel'&&$eligible!==null&&$authorize!==null&&$o['status']==='draft') $source='draft';
             if ($o['status']!==$source) throw new DomainException('INVALID_STATE');
             if ($action==='expire'&&($o['reservation_expires_at']===null||strtotime($o['reservation_expires_at'].' UTC')>time())) throw new DomainException('NOT_EXPIRED');
             if ($action==='reserve') {
@@ -72,6 +75,8 @@ final class OrderStockService
                     $amount=intdiv($snapshotTotal,100).'.'.str_pad((string)($snapshotTotal%100),2,'0',STR_PAD_LEFT);
                     if ($amount!==(string)$o['total_amount']) throw new DomainException('ORDER_AMOUNT_MISMATCH');
                 }
+            } elseif ($source==='draft') {
+                if (self::q($db,'SELECT sku_id FROM order_stock_reservations WHERE merchant_id=? AND order_id=? LIMIT 1 FOR UPDATE',[$merchant,$oid])->fetchColumn()!==false) throw new DomainException('INVALID_RESERVATION');
             } else {
                 $lines=self::q($db,'SELECT store_id,sku_id,quantity,released_at FROM order_stock_reservations WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
                 if (!$lines) throw new DomainException('MISSING_RESERVATION');

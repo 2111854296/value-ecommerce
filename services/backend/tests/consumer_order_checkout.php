@@ -185,4 +185,20 @@ check($deliveryCreate($delivery['quote_fingerprint'])['replayed'],'successful ad
 reject(fn()=>$deliveryCreate($delivery['quote_fingerprint'],995302),'IDEMPOTENCY_CONFLICT');
 reject(fn()=>$deliveryQuote(995301),'ADDRESS_NOT_FOUND');
 reject(fn()=>Checkout::snapshot($db,$merchant,995302,$deliveryOrder['public_id'],$wrong,static fn(array $scope):bool=>true),'ORDER_NOT_FOUND');
-echo "R1-03A/B internal V2 checkout real MySQL: $n checks passed (authorization, real consumer sessions, resource scopes, eligibility, quote confirmation, price drift, SKU and delivery snapshot integrity, reservation, release and replay)\n";
+// Cancel an unreserved draft without touching inventory or the immutable snapshot.
+$cancelDraft=fn(string $key,?callable $a=null,?callable $p=null)=>Checkout::transition($db,$merchant,$buyer,$deliveryOrder['public_id'],'cancel',$key,null,$a,$p);
+$beforeCancelDraft=$snapshot();
+reject(fn()=>$cancelDraft('ci-draft-cancel',$wrong,$policy),'FORBIDDEN');
+reject(fn()=>$cancelDraft('ci-draft-cancel',$auth,static fn(array $scope):bool=>false),'FORBIDDEN');
+check($snapshot()===$beforeCancelDraft,'unauthorized draft cancellation has no writes');
+$cancelled=$cancelDraft('ci-draft-cancel',$auth,$policy);
+check($cancelled['status']==='cancelled'&&!$cancelled['replayed'],'unreserved draft cancelled');
+$afterCancelDraft=$snapshot();
+check($afterCancelDraft[0]===$beforeCancelDraft[0]&&$afterCancelDraft[1]===$beforeCancelDraft[1]&&$afterCancelDraft[2]===$beforeCancelDraft[2]+1&&$afterCancelDraft[3]===$beforeCancelDraft[3],'only one audit event and no inventory mutation');
+check($cancelDraft('ci-draft-cancel',$auth,$policy)['replayed'],'draft cancellation replay');
+reject(fn()=>$cancelDraft('ci-draft-cancel',$wrong,$policy),'FORBIDDEN');
+reject(fn()=>$cancelDraft('ci-draft-cancel-other',$auth,$policy),'INVALID_STATE');
+reject(fn()=>Checkout::transition($db,$merchant,$buyer,$deliveryOrder['public_id'],'reserve','ci-reserve-cancelled',null,$auth,$policy),'INVALID_STATE');
+check($deliveryRead($deliveryPolicy)['delivery_address']===$storedDelivery,'cancel preserves delivery snapshot');
+check($snapshot()===$afterCancelDraft,'replay and rejected transitions leave state untouched');
+echo "R1-03A/B/C internal V2 checkout real MySQL: $n checks passed (authorization, sessions, quote, snapshot integrity, reservation, draft cancellation, release and replay)\n";
