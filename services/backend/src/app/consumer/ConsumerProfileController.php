@@ -181,6 +181,34 @@ final class ConsumerProfileController
         }
     }
 
+    /** Recorded ordinary membership only; no eligibility or benefit computation. */
+    public static function membership(Request $request): Response
+    {
+        $p=$request->get(false);
+        if (array_diff(array_keys($p),['page','page_size','sort'])!==[] || trim((string)$request->getContent())!=='') return self::error('INVALID_REQUEST',422);
+        $page=self::number($p['page']??'1',1000000);
+        $size=self::number($p['page_size']??'20',100);
+        $sort=$p['sort']??'newest';
+        if ($page===null || $size===null || !in_array($sort,['newest','oldest'],true)) return self::error('INVALID_REQUEST',422);
+        $ctx=ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) return $ctx;
+        $db=$ctx['db'];
+        try {
+            $db->beginTransaction();
+            $scope=" FROM membership_records r JOIN membership_tiers t ON t.id=r.tier_id WHERE r.user_id=CAST(? AS UNSIGNED) AND r.reviewed_at IS NOT NULL AND r.status<>'draft' AND t.status<>'draft'";
+            $args=[$ctx['session']['user_id']];
+            $q=$db->prepare('SELECT COUNT(*)'.$scope);$q->execute($args);$total=(int)$q->fetchColumn();
+            $dir=$sort==='oldest'?'ASC':'DESC';
+            $q=$db->prepare('SELECT CAST(r.id AS CHAR) AS id,t.tier_code,t.tier_name,r.status AS record_status,t.status AS tier_status,r.starts_at,r.ends_at,r.reviewed_at,r.created_at'.$scope.' ORDER BY r.created_at '.$dir.',r.id '.$dir.' LIMIT '.$size.' OFFSET '.(($page-1)*$size));
+            $q->execute($args);$items=$q->fetchAll(\PDO::FETCH_ASSOC);
+            $db->commit();
+            return self::reply(['data'=>['items'=>$items,'total'=>$total,'page'=>$page,'page_size'=>$size]]);
+        } catch (\Throwable) {
+            if ($db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     private static function id(mixed $v): bool
     {
         return is_string($v) && preg_match('/^[1-9][0-9]{0,19}$/D', $v)

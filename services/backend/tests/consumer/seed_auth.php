@@ -103,3 +103,11 @@ $pdo->exec("INSERT INTO order_payment_intents (id,merchant_id,order_id,payer_use
 $pdo->exec("INSERT INTO order_payment_intents (id,merchant_id,order_id,payer_user_id,intent_key,requested_amount,currency_code,actor_user_id,verified_at) SELECT 902,merchant_id,id,buyer_id,'ci-observed-other',12.50,'CNY',buyer_id,UTC_TIMESTAMP() FROM orders WHERE id=902");
 $pdo->exec("INSERT INTO order_payment_intents (id,merchant_id,order_id,payer_user_id,intent_key,requested_amount,currency_code,actor_user_id) SELECT 903,merchant_id,id,buyer_id,'ci-unverified-intent',25.00,'CNY',buyer_id FROM orders WHERE id=901");
 $pdo->exec("INSERT INTO payment_observation_events (merchant_id,order_id,payment_intent_id,event_key,source_kind,reported_state,reported_amount,currency_code,verified_at) VALUES (901,901,901,'ci-verified','ci','pending',25.00,'CNY',UTC_TIMESTAMP()),(901,901,901,'ci-unverified','ci','reported',25.00,'CNY',NULL),(901,902,902,'ci-foreign','ci','pending',12.50,'CNY',UTC_TIMESTAMP()),(901,901,903,'ci-unverified-parent','ci','pending',25.00,'CNY',UTC_TIMESTAMP())");
+
+ // Synthetic recorded membership states; no real benefit or qualification grants.
+$pdo->exec("INSERT INTO membership_tiers (id,tier_code,tier_name,status,actor_user_id) SELECT 901,'ci-tier','CI Tier','reviewed',buyer_id FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO membership_tiers (id,tier_code,tier_name,actor_user_id) SELECT 902,'ci-draft-tier','CI Draft Tier',buyer_id FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_kind,status,reviewed_at,actor_user_id) SELECT buyer_id,901,'ci-reviewed','ci','reviewed',UTC_TIMESTAMP(),buyer_id FROM orders WHERE id IN (901,902)");
+$pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_kind,status,actor_user_id) SELECT buyer_id,901,'ci-unreviewed','ci','reviewed',buyer_id FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_kind,status,reviewed_at,actor_user_id) SELECT buyer_id,902,'ci-draft-tier','ci','reviewed',UTC_TIMESTAMP(),buyer_id FROM orders WHERE id=901");
+$pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_kind,reviewed_at,actor_user_id) SELECT buyer_id,901,'ci-draft-record','ci',UTC_TIMESTAMP(),buyer_id FROM orders WHERE id=901");

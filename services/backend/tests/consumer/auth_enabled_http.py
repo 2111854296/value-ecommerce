@@ -72,6 +72,20 @@ orders = "/api/app/v1/orders"
 expect(orders, 401, "UNAUTHENTICATED")
 owner_token = "1" * 64
 other_token = "2" * 64
+membership = "/api/app/v1/membership"
+expect(membership, 401, "UNAUTHENTICATED")
+expect(membership+"?user_id=1",422,"INVALID_REQUEST",token=owner_token)
+expect(membership+"?page_size=101",422,"INVALID_REQUEST",token=owner_token)
+own_membership=expect(membership,200,token=owner_token)["data"]
+assert own_membership["total"] == 1 and len(own_membership["items"]) == 1
+m=own_membership["items"][0]
+assert m["tier_code"] == "ci-tier" and m["record_status"] == "reviewed" and m["reviewed_at"]
+assert set(m) == {"id","tier_code","tier_name","record_status","tier_status","starts_at","ends_at","reviewed_at","created_at"}
+other_membership=expect(membership,200,token=other_token)["data"]
+assert other_membership["total"] == 1 and other_membership["items"][0]["id"] != m["id"]
+assert expect(membership+"?page=2&page_size=1",200,token=owner_token)["data"]["items"] == []
+assert expect(membership,200,token=token_a)["data"]["total"] == 0
+
 observations = "/api/app/v1/payment-observations"
 expect(observations, 401, "UNAUTHENTICATED")
 expect(observations+"?payer_user_id=1", 422, "INVALID_REQUEST", token=owner_token)

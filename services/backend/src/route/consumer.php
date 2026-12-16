@@ -121,3 +121,5 @@ Route::get('api/app/v1/merchant-onboarding/me', static fn (\think\Request $r) =>
 Route::get('api/app/v1/invoices', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::invoices($r));
 
 Route::get('api/app/v1/payment-observations', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::paymentObservations($r));
+
+Route::get('api/app/v1/membership', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::membership($r));

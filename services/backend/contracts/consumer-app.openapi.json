@@ -7550,6 +7550,143 @@
           }
         }
       }
+    },
+    "/api/app/v1/membership": {
+      "get": {
+        "operationId": "consumerMembershipRecords",
+        "summary": "List own reviewed ordinary membership records",
+        "description": "Only records bearing reviewed_at with non-draft record and tier states. Raw recorded states and dates do not establish active eligibility, benefits, value rank or rewards. No automatic grant.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own recorded ordinary membership history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "page",
+                        "page_size",
+                        "total"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "tier_code",
+                              "tier_name",
+                              "record_status",
+                              "tier_status",
+                              "starts_at",
+                              "ends_at",
+                              "reviewed_at",
+                              "created_at"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "tier_code": {
+                                "type": "string"
+                              },
+                              "tier_name": {
+                                "type": "string"
+                              },
+                              "record_status": {
+                                "type": "string"
+                              },
+                              "tier_status": {
+                                "type": "string"
+                              },
+                              "starts_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "ends_at": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "reviewed_at": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "page_size": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
