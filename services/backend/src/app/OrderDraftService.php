@@ -45,8 +45,21 @@ final class OrderDraftService
         return $lines;
     }
 
+    /** Address must belong to the authenticated buyer. No client-supplied PII. */
+    public static function addressLocked(PDO $db,int $buyer,int $address): array
+    {
+        if (!$db->inTransaction()) throw new \LogicException('Transaction required');
+        if ($address<1) throw new DomainException('INVALID_ADDRESS');
+        $row=self::q($db,'SELECT recipient_name,recipient_phone,country_code,province_name,city_name,district_name,street_address,postal_code FROM user_addresses WHERE user_id=? AND id=? AND archived_at IS NULL FOR UPDATE',[$buyer,$address])->fetch(PDO::FETCH_ASSOC);
+        if (!$row) throw new DomainException('ADDRESS_NOT_FOUND');
+        foreach (['recipient_name','recipient_phone','street_address'] as $field) {
+            if (trim((string)$row[$field])==='') throw new DomainException('INVALID_ADDRESS');
+        }
+        return $row;
+    }
+
     /** Merchandise subtotal only; no freight, promotion or payment claim. */
-    public static function quoteLocked(PDO $db,int $merchant,int $buyer,int $store,array $items,callable $eligible): array
+    public static function quoteLocked(PDO $db,int $merchant,int $buyer,int $store,array $items,callable $eligible,?int $address=null): array
     {
         if (!$db->inTransaction()) throw new \LogicException('Transaction required');
         $lines=self::lines($items);$total=0;$quoted=[];
@@ -60,16 +73,27 @@ final class OrderDraftService
         }
         $amount=self::money($total);
         $fingerprint=hash('sha256',json_encode(['merchandise-quote-v1',(string)$merchant,(string)$buyer,(string)$store,$quoted,$amount],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
-        return ['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'store_id'=>(string)$store,'items'=>$quoted,'merchandise_subtotal'=>$amount,'quote_fingerprint'=>$fingerprint];
+        $result=['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'store_id'=>(string)$store,'items'=>$quoted,'merchandise_subtotal'=>$amount,'quote_fingerprint'=>$fingerprint];
+        if ($address!==null) {
+            $delivery=self::addressLocked($db,$buyer,$address);
+            $result['address_id']=(string)$address;
+            $result['delivery_address']=$delivery;
+            $result['quote_fingerprint']=hash('sha256',json_encode(['delivery-quote-v1',$fingerprint,(string)$address,$delivery],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
+        }
+        return $result;
     }
 
-    public static function create(PDO $db,int $merchant,int $buyer,int $actor,int $store,string $key,array $items,?callable $eligible=null,?callable $authorize=null,?string $confirmedQuote=null): array
+    public static function create(PDO $db,int $merchant,int $buyer,int $actor,int $store,string $key,array $items,?callable $eligible=null,?callable $authorize=null,?string $confirmedQuote=null,?int $address=null): array
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
         if (min($merchant,$buyer,$actor,$store)<1 || !preg_match('/^[a-z0-9_-]{1,80}$/D',$key)) throw new DomainException('INVALID_DRAFT');
         $lines=self::lines($items);
         if ($confirmedQuote!==null && ($eligible===null||!preg_match('/\A[0-9a-f]{64}\z/D',$confirmedQuote))) throw new DomainException('INVALID_DRAFT');
         $hash=hash('sha256',json_encode($confirmedQuote===null?[$store,$actor,$lines]:[$store,$actor,$lines,$confirmedQuote],JSON_THROW_ON_ERROR));
+        if ($address!==null) {
+            if ($address<1||$confirmedQuote===null||$authorize===null) throw new DomainException('INVALID_ADDRESS');
+            $hash=hash('sha256',json_encode(['delivery-draft-v1',$hash,(string)$address],JSON_THROW_ON_ERROR));
+        }
         $db->beginTransaction();
         try {
             // Serialize draft creation per merchant; future high-throughput reservation needs separate review.
@@ -90,12 +114,16 @@ final class OrderDraftService
             if (!self::q($db,'SELECT id FROM stores WHERE merchant_id=? AND id=? AND status=1 FOR UPDATE',[$merchant,$store])->fetchColumn())
                 throw new DomainException('INVALID_STORE');
             if ($confirmedQuote!==null) {
-                $quote=self::quoteLocked($db,$merchant,$buyer,$store,$items,$eligible);
+                $quote=self::quoteLocked($db,$merchant,$buyer,$store,$items,$eligible,$address);
                 if (!hash_equals($quote['quote_fingerprint'],$confirmedQuote)) throw new DomainException('QUOTE_CHANGED');
             }
             $public=bin2hex(random_bytes(16));
             self::q($db,"INSERT INTO orders(merchant_id,store_id,buyer_id,public_id,idempotency_key,request_hash,status,total_amount) VALUES (?,?,?,?,?,?,'draft',0)",[$merchant,$store,$buyer,$public,$key,$hash]);
             $order=(int)$db->lastInsertId();
+            if ($address!==null) {
+                $delivery=$quote['delivery_address'];
+                self::q($db,'INSERT INTO order_delivery_snapshots(merchant_id,order_id,recipient_name,recipient_phone,country_code,province_name,city_name,district_name,street_address,postal_code) VALUES (?,?,?,?,?,?,?,?,?,?)',[$merchant,$order,...array_values($delivery)]);
+            }
             $total=0;
             foreach ($lines as $sku=>$qty) {
                 $row=self::q($db,'SELECT s.price,p.name,p.status,i.quantity,i.reserved_quantity FROM product_skus s JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id JOIN inventory i ON i.merchant_id=s.merchant_id AND i.sku_id=s.id WHERE s.merchant_id=? AND s.id=? AND i.store_id=? FOR UPDATE',[$merchant,$sku,$store])->fetch(PDO::FETCH_ASSOC);

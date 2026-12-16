@@ -53,14 +53,21 @@ final class ConsumerOrderCheckout
             $amount=intdiv($total,100).'.'.str_pad((string)($total%100),2,'0',STR_PAD_LEFT);
             if ($amount!==(string)$o['total_amount']) throw new DomainException('ORDER_AMOUNT_MISMATCH');
             $result=['public_id'=>$o['public_id'],'merchant_id'=>(string)$merchant,'store_id'=>(string)$o['store_id'],'status'=>$o['status'],'merchandise_subtotal'=>$amount,'items'=>$items];
+            // Delivery PII requires a separate affirmative resource-level grant.
+            $deliveryGate=self::gate($authenticate,$authorize,'delivery_snapshot',['order_public_id'=>$public]);
+            if ($deliveryGate($db,$merchant,$buyer,$buyer)) {
+                $s=$db->prepare('SELECT recipient_name,recipient_phone,country_code,province_name,city_name,district_name,street_address,postal_code FROM order_delivery_snapshots WHERE merchant_id=? AND order_id=? FOR UPDATE');
+                $s->execute([$merchant,$o['id']]);$delivery=$s->fetch(PDO::FETCH_ASSOC);
+                $result['delivery_address']=$delivery===false?null:$delivery;
+            }
             $db->commit();return $result;
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
-    public static function quote(PDO $db,int $merchant,int $buyer,int $store,array $items,?callable $authenticate=null,?callable $authorize=null): array
+    public static function quote(PDO $db,int $merchant,int $buyer,int $store,array $items,?callable $authenticate=null,?callable $authorize=null,?int $address=null): array
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
         if (min($merchant,$buyer,$store)<1) throw new DomainException('INVALID_DRAFT');
-        $gate=self::gate($authenticate,$authorize,'quote',['store_id'=>(string)$store,'items'=>$items]);
+        $gate=self::gate($authenticate,$authorize,'quote',['store_id'=>(string)$store,'items'=>$items]+($address===null?[]:['address_id'=>(string)$address]));
         $db->beginTransaction();
         try {
             $s=$db->prepare('SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE');$s->execute([$merchant]);
@@ -70,13 +77,13 @@ final class ConsumerOrderCheckout
             if (!$gate($db,$merchant,$buyer,$buyer)) throw new DomainException('FORBIDDEN');
             $s=$db->prepare('SELECT id FROM stores WHERE merchant_id=? AND id=? AND status=1 FOR UPDATE');$s->execute([$merchant,$store]);
             if (!$s->fetchColumn()) throw new DomainException('INVALID_STORE');
-            $result=OrderDraftService::quoteLocked($db,$merchant,$buyer,$store,$items,[ConsumerCatalogRead::class,'offer']);
+            $result=OrderDraftService::quoteLocked($db,$merchant,$buyer,$store,$items,[ConsumerCatalogRead::class,'offer'],$address);
             $db->commit();return $result;
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
-    public static function createConfirmed(PDO $db,int $merchant,int $buyer,int $store,string $key,array $items,string $quoteFingerprint,?callable $authenticate=null,?callable $authorize=null): array
+    public static function createConfirmed(PDO $db,int $merchant,int $buyer,int $store,string $key,array $items,string $quoteFingerprint,?callable $authenticate=null,?callable $authorize=null,?int $address=null): array
     {
-        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key,'quote_fingerprint'=>$quoteFingerprint]),$quoteFingerprint);
+        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key,'quote_fingerprint'=>$quoteFingerprint]+($address===null?[]:['address_id'=>(string)$address])),$quoteFingerprint,$address);
     }
     public static function create(PDO $db,int $merchant,int $buyer,int $store,string $key,array $items,?callable $authenticate=null,?callable $authorize=null):array
     {
