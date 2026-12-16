@@ -31,6 +31,7 @@ python3 ../tests/consumer/checkout_preview_http.py disabled
 kill "$pid"; wait "$pid" 2>/dev/null || true; pid=''
 export CONSUMER_CHECKOUT_PREVIEW_ENABLED=1
 export CONSUMER_ORDER_TRANSACTION_ENABLED=1
+export CONSUMER_PAYMENT_STATUS_ENABLED=1
 export CONSUMER_FAVORITES_WRITE_ENABLED=1
 start
 php -S 127.0.0.1:18767 -t public ../tests/router.php >"$work/peer.log" 2>&1 &

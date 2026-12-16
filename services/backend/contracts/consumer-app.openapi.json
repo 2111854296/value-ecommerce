@@ -727,15 +727,109 @@
     },
     "/api/app/v1/payments/result": {
       "get": {
-        "operationId": "disabledPaymentResult",
-        "summary": "Payment capability disabled",
-        "description": "Always rejects with CAPABILITY_DISABLED; no payment, state change or synthetic success.",
-        "security": [],
+        "operationId": "consumerPaymentResult",
+        "summary": "Read own local payment intent status",
+        "description": "Default off CONSUMER_PAYMENT_STATUS_ENABLED. Local intent state only; never confirms payment receipt, exposes provider evidence or calculates payable amount.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
         "responses": {
+          "200": {
+            "description": "Local status, not payment confirmation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "order_public_id",
+                        "payment_state",
+                        "intent_state",
+                        "intent_id",
+                        "currency_code",
+                        "can_pay",
+                        "payable_amount"
+                      ],
+                      "properties": {
+                        "order_public_id": {
+                          "type": "string"
+                        },
+                        "payment_state": {
+                          "type": "string",
+                          "enum": [
+                            "not_confirmed"
+                          ]
+                        },
+                        "intent_state": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "draft",
+                            "internal_closed",
+                            "dispatch_pending",
+                            "requires_reconciliation",
+                            null
+                          ]
+                        },
+                        "intent_id": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "currency_code": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "can_pay": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ]
+                        },
+                        "payable_amount": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "order_public_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$"
+            }
+          }
+        ]
       }
     },
     "/api/app/v1/payments/select-method": {
