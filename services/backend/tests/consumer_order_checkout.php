@@ -21,11 +21,14 @@ try{
 }finally{if($db->inTransaction())$db->rollBack();}
 $buyer=995301;$merchant=995301;$store=995301;
 $auth=static fn(PDO $db):string=>'995301';$wrong=static fn(PDO $db):string=>'995302';
-$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['quote','create','reserve','cancel','snapshot'],true);
+$policy=static fn(array $scope):bool=>$scope['buyer_id']==='995301'&&$scope['merchant_id']==='995301'&&in_array($scope['action'],['quote','create','create_unconfirmed_internal','reserve','cancel','snapshot'],true);
 $items=[['sku_id'=>995301,'quantity'=>2]];
 $create=fn(string $key,?callable $a=null,?callable $p=null)=>Checkout::create($db,$merchant,$buyer,$store,$key,$items,$a,$p);
 $snapshot=static fn()=>[(int)$db->query('SELECT COUNT(*) FROM orders WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_items WHERE merchant_id=995301')->fetchColumn(),(int)$db->query('SELECT COUNT(*) FROM order_status_events WHERE merchant_id=995301')->fetchColumn(),$db->query('SELECT quantity,reserved_quantity FROM inventory WHERE merchant_id=995301 ORDER BY store_id')->fetchAll()];
 $before=$snapshot();
+$confirmedOnly=static fn(array $scope):bool=>$scope['action']==='create';
+reject(fn()=>$create('ci-confirmed-only-denied',$auth,$confirmedOnly),'FORBIDDEN');
+check($snapshot()===$before,'confirmed grant cannot create unconfirmed order');
 reject(fn()=>$create('ci-checkout-disabled'),'CHECKOUT_DISABLED');
 reject(fn()=>$create('ci-checkout-denied',$wrong,$policy),'FORBIDDEN');
 reject(fn()=>$create('ci-checkout-denied',$auth,static fn(array $scope):bool=>false),'FORBIDDEN');
@@ -201,4 +204,4 @@ reject(fn()=>$cancelDraft('ci-draft-cancel-other',$auth,$policy),'INVALID_STATE'
 reject(fn()=>Checkout::transition($db,$merchant,$buyer,$deliveryOrder['public_id'],'reserve','ci-reserve-cancelled',null,$auth,$policy),'INVALID_STATE');
 check($deliveryRead($deliveryPolicy)['delivery_address']===$storedDelivery,'cancel preserves delivery snapshot');
 check($snapshot()===$afterCancelDraft,'replay and rejected transitions leave state untouched');
-echo "R1-03A/B/C internal V2 checkout real MySQL: $n checks passed (authorization, sessions, quote, snapshot integrity, reservation, draft cancellation, release and replay)\n";
+echo "R1-03A/B/C/D internal V2 checkout real MySQL: $n checks passed (authorization, sessions, quote, snapshot integrity, reservation, draft cancellation, release and replay)\n";

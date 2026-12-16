@@ -11,7 +11,7 @@ $db=connect();$db->exec('SET SESSION innodb_lock_wait_timeout=15');
 $request=json_decode($argv[1],true,16,JSON_THROW_ON_ERROR);
 $bearer=trim(file_get_contents($argv[2]));$auth=\app\ConsumerCheckoutSession::authenticator($bearer);
 $buyer=(int)$request['buyer'];
-$policy=static fn(array $s):bool=>$s['buyer_id']===(string)$buyer&&$s['merchant_id']==='995601'&&in_array($s['action'],['create','reserve','cancel'],true);
+$policy=static fn(array $s):bool=>$s['buyer_id']===(string)$buyer&&$s['merchant_id']==='995601'&&in_array($s['action'],['create_unconfirmed_internal','reserve','cancel'],true);
 if(file_put_contents($argv[3],'ready')===false)exit(3);
 try {
     $result=$request['action']==='create'

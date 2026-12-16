@@ -69,7 +69,7 @@ try {
     $a=$r[0]['public_id'];
     check(state($observer)===[1,1,1,2,0],'single draft and audit, no reservation');
     $auth=\app\ConsumerCheckoutSession::authenticator($tokens[995602]);
-    $policy=static fn(array $s):bool=>$s['buyer_id']==='995602'&&$s['merchant_id']==='995601'&&$s['action']==='create';
+    $policy=static fn(array $s):bool=>$s['buyer_id']==='995602'&&$s['merchant_id']==='995601'&&$s['action']==='create_unconfirmed_internal';
     $b=Checkout::create($db,995601,995602,995601,'race-create-b',[['sku_id'=>995601,'quantity'=>4]],$auth,$policy)['public_id'];
     $r=race($db,$observer,$tokens,[request(995601,'reserve','race-reserve-a',$a),request(995602,'reserve','race-reserve-b',$b)]);
     $wins=array_keys(array_filter($r,static fn($v)=>($v['status']??null)==='reserved'));

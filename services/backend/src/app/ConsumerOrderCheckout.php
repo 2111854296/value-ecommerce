@@ -85,9 +85,10 @@ final class ConsumerOrderCheckout
     {
         return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key,'quote_fingerprint'=>$quoteFingerprint]+($address===null?[]:['address_id'=>(string)$address])),$quoteFingerprint,$address);
     }
+    /** Legacy internal candidate only; a confirmed-create grant cannot authorize this path. */
     public static function create(PDO $db,int $merchant,int $buyer,int $store,string $key,array $items,?callable $authenticate=null,?callable $authorize=null):array
     {
-        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key]));
+        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create_unconfirmed_internal',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key]));
     }
     public static function transition(PDO $db,int $merchant,int $buyer,string $public,string $action,string $key,?int $expiresAt=null,?callable $authenticate=null,?callable $authorize=null):array
     {
