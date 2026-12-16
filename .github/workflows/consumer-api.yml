@@ -114,6 +114,7 @@ jobs:
       - name: PHP syntax and OpenAPI JSON
         run: |
           find services/backend/src/public services/backend/src/route services/backend/src/app/consumer -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l services/backend/src/app/ConsumerCheckoutSession.php
           php -l services/backend/src/app/ConsumerOrderCheckout.php
           php -l services/backend/src/app/OrderDraftService.php
           php -l services/backend/src/app/OrderStockService.php
