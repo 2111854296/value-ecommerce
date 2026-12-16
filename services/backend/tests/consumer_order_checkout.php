@@ -393,3 +393,41 @@ check(!$verify($callbackSerial,$callbackTime,$callbackNonce,$callbackBody,$callb
 check(!$verify($callbackSerial,$callbackTime,$callbackNonce,$callbackBody,$callbackSig,$trusted,1700000000,301),'excessive freshness window denied');
 check($verify($callbackSerial,$callbackTime,$callbackNonce,$callbackBody,$callbackSig,$trusted,1700000300),'freshness boundary');
 echo "R1-04C3 offline callback verification: $n checks passed\n";
+
+
+require dirname(__DIR__).'/src/app/WechatPaymentCallbackDecoder.php';
+$n=0;
+$aesKey=random_bytes(32);
+$aad='transaction';
+$plain='{"out_trade_no":"ci-order","amount":{"total":1234},"trade_state":"SUCCESS"}';
+// JSON transport requires UTF-8; use a fixed synthetic ASCII nonce, unique per fixture encryption.
+$aesNonce=bin2hex(random_bytes(6));
+$cipher=openssl_encrypt($plain,'aes-256-gcm',$aesKey,OPENSSL_RAW_DATA,$aesNonce,$tag,$aad,16);
+if ($cipher===false) throw new RuntimeException('Cannot encrypt fixture');
+$resource=['algorithm'=>'AEAD_AES_256_GCM','nonce'=>$aesNonce,'associated_data'=>$aad,'ciphertext'=>base64_encode($cipher.$tag)];
+$envelope=['id'=>'ci-decode','resource'=>$resource];
+$raw=json_encode($envelope,JSON_THROW_ON_ERROR);
+$resign=static function(string $raw)use($callbackTime,$callbackNonce,$key):string{
+    if(!openssl_sign($callbackTime."\n".$callbackNonce."\n".$raw."\n",$sig,$key,OPENSSL_ALGO_SHA256))throw new RuntimeException('Cannot sign fixture');
+    return base64_encode($sig);
+};
+$decode=static fn(string $raw,string $sig,string $aes)=>\app\WechatPaymentCallbackDecoder::decode($callbackSerial,$callbackTime,$callbackNonce,$raw,$sig,$trusted,1700000000,300,$aes);
+$decoded=$decode($raw,$resign($raw),$aesKey);
+check($decoded['resource']->out_trade_no==='ci-order'&&$decoded['resource']->amount->total===1234,'authenticated payload');
+check($decoded['envelope']->id==='ci-decode'&&$decoded['evidence_sha256']===hash('sha256',$raw),'raw evidence binding');
+reject(fn()=>$decode($raw.' ',$resign($raw),$aesKey),'INVALID_CALLBACK_SIGNATURE');
+reject(fn()=>$decode($raw,$resign($raw),substr($aesKey,0,31)),'INVALID_CALLBACK_KEY');
+$wrongKey=$aesKey;$wrongKey[0]=chr(ord($wrongKey[0])^1);
+reject(fn()=>$decode($raw,$resign($raw),$wrongKey),'CALLBACK_DECRYPTION_FAILED');
+$mutate=static fn(array $patch)=>json_encode(['id'=>'ci-decode','resource'=>array_replace($resource,$patch)],JSON_THROW_ON_ERROR);
+foreach([['associated_data'=>'wrong'],['nonce'=>'000000000000'],['ciphertext'=>base64_encode($cipher.substr($tag,0,15).chr(ord($tag[15])^1))]] as $patch){
+    $bad=$mutate($patch);
+    reject(fn()=>$decode($bad,$resign($bad),$aesKey),'CALLBACK_DECRYPTION_FAILED');
+}
+foreach([['algorithm'=>'invalid'],['ciphertext'=>'!!!'],['nonce'=>'short'],['associated_data'=>123]] as $patch){
+    $bad=$mutate($patch);
+    reject(fn()=>$decode($bad,$resign($bad),$aesKey),'INVALID_CALLBACK_RESOURCE');
+}
+$bad='not-json';
+reject(fn()=>$decode($bad,$resign($bad),$aesKey),'INVALID_CALLBACK_RESOURCE');
+echo "R1-04C4A offline authenticated callback decoding: $n checks passed\n";
