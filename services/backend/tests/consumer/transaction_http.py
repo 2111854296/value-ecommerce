@@ -78,12 +78,12 @@ else:
         pair=[a.result(),b.result()]
     assert all(x["status"]=="cancelled" for x in pair)
     assert sorted(x["replayed"] for x in pair)==[False,True]
-    def payment_result(public,status,token=None):
+    def payment_result(public,status,token=None,endpoint='result'):
         global count
         count+=1
         headers={"Accept":"application/json"}
         if token: headers["Authorization"]="Bearer "+token
-        url=base.rsplit("orders/",1)[0]+"payments/result?order_public_id="+public
+        url=base.rsplit("orders/",1)[0]+"payments/"+endpoint+"?order_public_id="+public
         try: r=urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=10)
         except urllib.error.HTTPError as e: r=e
         assert r.status==status,(r.status,status)
@@ -94,4 +94,10 @@ else:
     payment_result("bad",422,owner)
     result=payment_result(created["public_id"],200,owner)["data"]
     assert result["payment_state"]=="not_confirmed" and result["intent_state"] is None and result["payable_amount"] is None and result["can_pay"] is False
+    payment_result(created["public_id"],401,None,"preview")
+    payment_result(created["public_id"],404,other,"preview")
+    payment_result("bad",422,owner,"preview")
+    preview=payment_result(created["public_id"],200,owner,"preview")["data"]
+    assert preview["order_status"]=="cancelled" and preview["merchandise_subtotal"]==quote["merchandise_subtotal"]
+    assert preview["available_methods"]==[] and preview["payable_amount"] is None and preview["can_pay"] is False
 print("C-04 transaction HTTP",sys.argv[1],count,"requests passed")

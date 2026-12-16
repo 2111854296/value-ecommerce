@@ -17,7 +17,28 @@ final class ConsumerPaymentController
 
     public static function preview(Request $request): Response
     {
-        return self::unavailable();
+        if(getenv('CONSUMER_PAYMENT_STATUS_ENABLED')!=='1')return self::unavailable();
+        $error=static fn(string $code,int $status):Response=>json(['code'=>$code,'message'=>$code],$status)->header(['Cache-Control'=>'no-store']);
+        $ctx=ConsumerAuthService::consumerContext($request);
+        if($ctx instanceof Response)return $ctx;
+        $query=$request->get(false);
+        if(!is_array($query)||count($query)!==1||!is_string($query['order_public_id']??null)||!preg_match('/^[a-f0-9]{32}$/D',$query['order_public_id']))return $error('INVALID_REQUEST',422);
+        $db=$ctx['db'];$buyer=(string)$ctx['session']['user_id'];
+        try{
+            $q=$db->prepare('SELECT CAST(merchant_id AS CHAR) FROM orders WHERE public_id=? AND buyer_id=? AND request_hash IS NOT NULL');
+            $q->execute([$query['order_public_id'],$buyer]);$merchant=$q->fetchColumn();
+            if($merchant===false)return $error('NOT_FOUND',404);
+            $policy=static fn(array $scope):bool=>getenv('CONSUMER_PAYMENT_STATUS_ENABLED')==='1'&&$scope['action']==='snapshot'&&$scope['merchant_id']===(string)$merchant&&$scope['buyer_id']===$buyer&&$scope['order_public_id']===$query['order_public_id'];
+            $snapshot=\app\ConsumerOrderCheckout::snapshot($db,(int)$merchant,(int)$buyer,$query['order_public_id'],ConsumerAuthService::checkoutAuthenticator($request,$buyer),$policy);
+            return json(['data'=>['order_public_id'=>$snapshot['public_id'],'order_status'=>$snapshot['status'],'merchandise_subtotal'=>$snapshot['merchandise_subtotal'],'shipping_amount'=>null,'discount_amount'=>null,'voucher_amount'=>null,'payable_amount'=>null,'available_methods'=>[],'can_pay'=>false]])->header(['Cache-Control'=>'no-store']);
+        }catch(\DomainException $e){
+            return match($e->getMessage()){
+                'FORBIDDEN','INVALID_ACCOUNT'=>$error('UNAUTHENTICATED',401),
+                'ORDER_NOT_FOUND','INVALID_MERCHANT'=>$error('NOT_FOUND',404),
+                'ORDER_AMOUNT_MISMATCH','INVALID_ORDER_ITEM','EMPTY_ORDER','AMOUNT_OVERFLOW'=>$error('PAYMENT_REQUIRES_RECONCILIATION',409),
+                default=>$error('SERVICE_UNAVAILABLE',503)
+            };
+        }catch(\Throwable){return $error('SERVICE_UNAVAILABLE',503);}
     }
 
     public static function selectMethod(Request $request): Response
