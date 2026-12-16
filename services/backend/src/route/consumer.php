@@ -67,6 +67,11 @@ Route::get('api/app/v1/payments/preview', static fn (\think\Request $request) =>
 Route::get('api/app/v1/payments/result', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::result($request));
 Route::post('api/app/v1/payments/select-method', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::selectMethod($request));
 Route::post('api/app/v1/payments/attempt', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::attempt($request));
+require_once dirname(__DIR__) . '/app/ConsumerCheckoutSession.php';
+require_once dirname(__DIR__) . '/app/OrderDraftService.php';
+require_once dirname(__DIR__) . '/app/OrderStockService.php';
+require_once dirname(__DIR__) . '/app/ConsumerOrderCheckout.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerTransactionController.php';
 Route::post('api/app/v1/orders/quote', static fn (\think\Request $r) => \app\consumer\ConsumerTransactionController::handle($r,'quote'));
 Route::post('api/app/v1/orders/drafts', static fn (\think\Request $r) => \app\consumer\ConsumerTransactionController::handle($r,'create'));
 Route::post('api/app/v1/orders/:id/cancel', static fn (\think\Request $r) => \app\consumer\ConsumerTransactionController::handle($r,'cancel'))->pattern(['id'=>'[a-f0-9]{32}']);
