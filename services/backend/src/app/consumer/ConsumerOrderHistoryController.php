@@ -62,7 +62,7 @@ final class ConsumerOrderHistoryController
             $order = null;
             if (!in_array($kind, ['refunds','invoices','payment_observations'], true)) {
                 $id = $request->route('id');
-                if (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/Di', $id)) {
+                if (!is_string($id) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $id)) {
                     return self::error('NOT_FOUND', 404);
                 }
                 $q = $db->prepare('SELECT id,merchant_id FROM orders WHERE buyer_id=CAST(? AS UNSIGNED) AND public_id=?');
@@ -170,7 +170,7 @@ final class ConsumerOrderHistoryController
         if ($ctx instanceof Response) { return $ctx; }
         $id = $request->route('id');
         $refund = $request->route('refund_id');
-        if (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/Di', $id) || !self::validId($refund)) {
+        if (!is_string($id) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $id) || !self::validId($refund)) {
             return self::error('NOT_FOUND', 404);
         }
         try {
@@ -194,7 +194,7 @@ final class ConsumerOrderHistoryController
         $ctx=ConsumerAuthService::consumerContext($request);
         if ($ctx instanceof Response) return $ctx;
         $id=$request->route('id');
-        if (!is_string($id) || !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/Di',$id)) return self::error('NOT_FOUND',404);
+        if (!is_string($id) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di',$id)) return self::error('NOT_FOUND',404);
         try {
             $q=$ctx['db']->prepare('SELECT o.public_id AS order_id,d.country_code,d.province_name,d.city_name,d.district_name,d.created_at FROM order_delivery_snapshots d JOIN orders o ON o.merchant_id=d.merchant_id AND o.id=d.order_id WHERE o.public_id=? AND o.buyer_id=CAST(? AS UNSIGNED)');
             $q->execute([strtolower($id),$ctx['session']['user_id']]);

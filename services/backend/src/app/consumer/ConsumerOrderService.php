@@ -28,7 +28,7 @@ final class ConsumerOrderService
 
     private static function publicId(mixed $value): ?string
     {
-        return is_string($value) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/Di', $value)
+        return is_string($value) && preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $value)
             ? strtolower($value)
             : null;
     }

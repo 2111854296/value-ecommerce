@@ -114,3 +114,6 @@ $pdo->exec("INSERT INTO membership_records (user_id,tier_id,record_key,source_ki
 
  // Synthetic historical delivery snapshot, deliberately distinct from current address.
 $pdo->exec("INSERT INTO order_delivery_snapshots (merchant_id,order_id,recipient_name,recipient_phone,country_code,province_name,city_name,district_name,street_address,postal_code) SELECT merchant_id,id,'CI Historical Recipient','00000000000','CN','CI Province','CI City','CI District','CI Private Street','000000' FROM orders WHERE id=901");
+
+// A service creates 32-hex IDs; retain UUID owner fixture and exercise hex other fixture.
+$pdo->exec("UPDATE orders SET public_id='0123456789abcdef0123456789abcdef' WHERE id=902");

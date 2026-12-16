@@ -69,13 +69,13 @@ Route::post('api/app/v1/payments/select-method', static fn (\think\Request $requ
 Route::post('api/app/v1/payments/attempt', static fn (\think\Request $request) => \app\consumer\ConsumerPaymentController::attempt($request));
 Route::get('api/app/v1/orders', static fn (\think\Request $request) => \app\consumer\ConsumerOrderController::listing($request));
 Route::get('api/app/v1/orders/:id', static fn (\think\Request $request) => \app\consumer\ConsumerOrderController::detail($request))
-    ->pattern(['id' => '[a-fA-F0-9-]{36}']);
+    ->pattern(['id' => '(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
 
 require_once dirname(__DIR__) . '/app/consumer/ConsumerOrderHistoryController.php';
-Route::get('api/app/v1/orders/:id/logistics', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::shipments($request))->pattern(['id' => '[a-fA-F0-9-]{36}']);
-Route::get('api/app/v1/orders/:id/logistics/:shipment_id/events', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::tracking($request))->pattern(['id' => '[a-fA-F0-9-]{36}', 'shipment_id' => '[0-9]{1,20}']);
+Route::get('api/app/v1/orders/:id/logistics', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::shipments($request))->pattern(['id' => '(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
+Route::get('api/app/v1/orders/:id/logistics/:shipment_id/events', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::tracking($request))->pattern(['id' => '(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})', 'shipment_id' => '[0-9]{1,20}']);
 Route::get('api/app/v1/after-sales-records', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refunds($request));
-Route::get('api/app/v1/orders/:id/after-sales/:refund_id/events', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refundEvents($request))->pattern(['id' => '[a-fA-F0-9-]{36}', 'refund_id' => '[0-9]{1,20}']);
+Route::get('api/app/v1/orders/:id/after-sales/:refund_id/events', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refundEvents($request))->pattern(['id' => '(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})', 'refund_id' => '[0-9]{1,20}']);
 
 require_once dirname(__DIR__) . '/app/consumer/ConsumerProfileController.php';
 Route::get('api/app/v1/profile', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::show($r));
@@ -84,8 +84,8 @@ Route::get('api/app/v1/favorites', static fn (\think\Request $r) => \app\consume
 Route::post('api/app/v1/favorites/:product_id', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::addFavorite($r))->pattern(['product_id'=>'[0-9]{1,20}']);
 Route::delete('api/app/v1/favorites/:merchant_id/:product_id', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::removeFavorite($r))->pattern(['merchant_id'=>'[0-9]{1,20}','product_id'=>'[0-9]{1,20}']);
 
-Route::get('api/app/v1/orders/:id/reviews', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::reviewRecords($request))->pattern(['id'=>'[a-fA-F0-9-]{36}']);
-Route::get('api/app/v1/orders/:id/after-sales/:refund_id', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refundDetail($request))->pattern(['id'=>'[a-fA-F0-9-]{36}','refund_id'=>'[0-9]{1,20}']);
+Route::get('api/app/v1/orders/:id/reviews', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::reviewRecords($request))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
+Route::get('api/app/v1/orders/:id/after-sales/:refund_id', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refundDetail($request))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})','refund_id'=>'[0-9]{1,20}']);
 
 Route::get('api/app/v1/account/sessions', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::sessions($r));
 
@@ -110,11 +110,11 @@ Route::get('api/app/v1/contribution/rules', static fn (\think\Request $r) => \ap
 
 Route::get('api/app/v1/account/security-events', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::securityEvents($r));
 
-Route::get('api/app/v1/orders/:id/status-events', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::orderEvents($r))->pattern(['id'=>'[a-fA-F0-9-]{36}']);
+Route::get('api/app/v1/orders/:id/status-events', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::orderEvents($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
 
-Route::get('api/app/v1/orders/:id/logistics/:shipment_id/items', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::shipmentItems($r))->pattern(['id'=>'[a-fA-F0-9-]{36}','shipment_id'=>'[0-9]{1,20}']);
+Route::get('api/app/v1/orders/:id/logistics/:shipment_id/items', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::shipmentItems($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})','shipment_id'=>'[0-9]{1,20}']);
 
-Route::get('api/app/v1/orders/:id/after-sales/:refund_id/items', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::refundItems($r))->pattern(['id'=>'[a-fA-F0-9-]{36}','refund_id'=>'[0-9]{1,20}']);
+Route::get('api/app/v1/orders/:id/after-sales/:refund_id/items', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::refundItems($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})','refund_id'=>'[0-9]{1,20}']);
 
 Route::get('api/app/v1/merchant-onboarding/me', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::onboarding($r));
 
@@ -124,4 +124,4 @@ Route::get('api/app/v1/payment-observations', static fn (\think\Request $r) => \
 
 Route::get('api/app/v1/membership', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::membership($r));
 
-Route::get('api/app/v1/orders/:id/delivery-snapshot', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::deliverySnapshot($r))->pattern(['id'=>'[a-fA-F0-9-]{36}']);
+Route::get('api/app/v1/orders/:id/delivery-snapshot', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::deliverySnapshot($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);

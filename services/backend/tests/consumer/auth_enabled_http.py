@@ -72,6 +72,14 @@ orders = "/api/app/v1/orders"
 expect(orders, 401, "UNAUTHENTICATED")
 owner_token = "1" * 64
 other_token = "2" * 64
+hex_order="/api/app/v1/orders/0123456789abcdef0123456789abcdef"
+assert expect(hex_order,200,token=other_token)["data"]["record"]["public_id"] == "0123456789abcdef0123456789abcdef"
+expect(hex_order,404,"NOT_FOUND",token=owner_token)
+expect(hex_order+"/logistics",200,token=other_token)
+expect(hex_order+"/status-events",200,token=other_token)
+expect(hex_order+"/status-events",404,"NOT_FOUND",token=owner_token)
+expect(hex_order+"/delivery-snapshot",404,"NOT_FOUND",token=other_token)
+
 delivery = "/api/app/v1/orders/70000000-0000-4000-8000-000000000001/delivery-snapshot"
 expect(delivery,401,"UNAUTHENTICATED")
 expect(delivery+"?buyer_id=1",422,"INVALID_REQUEST",token=owner_token)
@@ -81,7 +89,7 @@ d=expect(delivery,200,token=owner_token)["data"]["record"]
 assert d["order_id"] == "70000000-0000-4000-8000-000000000001"
 assert d["country_code"] == "CN" and d["city_name"] == "CI City"
 assert set(d) == {"order_id","country_code","province_name","city_name","district_name","created_at"}
-expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000002/delivery-snapshot",404,"NOT_FOUND",token=other_token)
+expect("/api/app/v1/orders/0123456789abcdef0123456789abcdef/delivery-snapshot",404,"NOT_FOUND",token=other_token)
 
 membership = "/api/app/v1/membership"
 expect(membership, 401, "UNAUTHENTICATED")
@@ -152,7 +160,7 @@ for invalid in ("sort=random", "status=reserved%27", "status%5B%5D=draft", "date
     expect(orders + "?" + invalid, 422, "INVALID_REQUEST", token=owner_token)
 
 
-assert expect(orders, 200, token=other_token)["data"]["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000002"
+assert expect(orders, 200, token=other_token)["data"]["items"][0]["public_id"] == "0123456789abcdef0123456789abcdef"
 owned_detail = expect(orders + "/70000000-0000-4000-8000-000000000001", 200, token=owner_token)["data"]["record"]
 assert owned_detail["items"] == [{"sku_name_snapshot": "CI Snapshot Item", "quantity": "2", "unit_price": "12.50"}], owned_detail
 assert owned_detail["items_total"] == 1 and owned_detail["items_page"] == 1 and owned_detail["items_page_size"] == 100 and owned_detail["items_truncated"] is False
@@ -226,7 +234,7 @@ assert own_reviews["total"] == 1 and own_reviews["items"][0]["review_text"] == "
 assert own_reviews["items"][0]["moderation_status"] == "pending"
 assert "buyer_id" not in own_reviews["items"][0] and "object_key" not in own_reviews["items"][0]
 assert expect(reviews+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
-assert expect(orders+"/70000000-0000-4000-8000-000000000002/reviews", 200, token=other_token)["data"]["total"] == 0
+assert expect(orders+"/0123456789abcdef0123456789abcdef/reviews", 200, token=other_token)["data"]["total"] == 0
 for bad in ("page=0","page_size=101","buyer_id=1","date_from=2026-02-30","state=pending"):
     expect(reviews+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
 refund_detail = events.removesuffix("/events")
@@ -338,7 +346,7 @@ assert expect(events_path+"?page=2&page_size=1", 200, token=owner_token)["data"]
 assert expect(events_path+"?page=3&page_size=1", 200, token=owner_token)["data"]["items"] == []
 assert expect(events_path+"?sort=oldest", 200, token=owner_token)["data"]["items"][0]["to_status"] == "draft"
 assert expect(events_path+"?date_from=2026-01-02&date_to=2026-01-02", 200, token=owner_token)["data"]["total"] == 1
-assert expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000002/status-events", 200, token=other_token)["data"]["total"] == 0
+assert expect("/api/app/v1/orders/0123456789abcdef0123456789abcdef/status-events", 200, token=other_token)["data"]["total"] == 0
 for bad in ("page=0","page_size=101","sort=bad","date_from=2026-02-30","buyer_id=1"):
     expect(events_path+"?"+bad, 422, "INVALID_REQUEST", token=owner_token)
 line_base = "/api/app/v1/orders/70000000-0000-4000-8000-000000000001"
