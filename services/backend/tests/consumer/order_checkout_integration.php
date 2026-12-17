@@ -296,6 +296,9 @@ reject(fn()=>$record($callback,$grant,'654321'),'CALLBACK_IDENTITY_MISMATCH');
 reject(fn()=>$record($makeCallback('ci_wrong_amount','123456789',$minor+1),$grant),'CALLBACK_AMOUNT_MISMATCH');
 $evidenceCount=$db->prepare('SELECT COUNT(*) FROM wechat_callback_evidence WHERE payment_intent_id=?');
 $evidenceCount->execute([$wx['intent_id']]);check((int)$evidenceCount->fetchColumn()===0,'denied callback has no evidence write');
+reject(fn()=>\app\OrderPaymentIntentService::inspectWechatConfirmation(
+    $db,$merchant,$buyer,$wx['order_public_id'],$wx['intent_id'],static fn()=>true),'CALLBACK_REQUIRES_RECONCILIATION');
+$startEvidence++;
 $first=$record($callback,$grant);check($first['evidence_recorded']&&!$first['replayed']&&$first['payment_state']==='not_confirmed','authenticated evidence stored only');
 check($record($callback,$grant)['replayed'],'exact callback replay');
 reject(fn()=>$record($makeCallback('ci_event_002','123456789',$minor),$grant),'CALLBACK_REQUIRES_RECONCILIATION');
@@ -343,3 +346,36 @@ try{
     foreach($workers as $w){if(is_resource($w['proc'])){proc_terminate($w['proc']);foreach($w['pipes'] as $pipe)if(is_resource($pipe))fclose($pipe);proc_close($w['proc']);}}
 }
 echo 'C-05 concurrent authenticated callbacks: '.($n-$raceStart)." checks passed; independent connections\n";
+
+// C-05: consistency under locks does not authorize settlement.
+$inspectionStart=$n;
+$inspect=static fn(?callable $policy=null)=>\app\OrderPaymentIntentService::inspectWechatConfirmation(
+    $db,$merchant,$buyer,$wx['order_public_id'],$wx['intent_id'],$policy);
+$inspectionPolicy=static fn(array $s):bool=>$s['merchant_id']==='995301' && $s['buyer_id']==='995301'
+    && $s['intent_id']===$wx['intent_id'] && $s['order_public_id']===$wx['order_public_id']
+    && ($s['action']==='payment_confirmation_inspect' ||
+        ($s['action']==='payment_confirmation_check_binding' && $s['mchid']==='123456'
+        && $s['appid']==='ci_app' && $s['requested_amount']===$wx['requested_amount'] && $s['currency_code']==='CNY'));
+$beforeInspection=$snapshot();
+reject(fn()=>$inspect(),'PAYMENT_DISABLED');
+reject(fn()=>$inspect(static fn(array $s)=>false),'FORBIDDEN');
+reject(fn()=>$inspect(static fn(array $s)=>$s['action']==='payment_confirmation_inspect'),'FORBIDDEN');
+check(!$db->inTransaction(),'binding rejection releases locks');
+reject(fn()=>\app\OrderPaymentIntentService::inspectWechatConfirmation(
+    $db,$merchant,$buyer+1,$wx['order_public_id'],$wx['intent_id'],static fn()=>true),'INVALID_STATE');
+reject(fn()=>\app\OrderPaymentIntentService::inspectWechatConfirmation(
+    $db,$merchant,$buyer,$wx['order_public_id'],$race['intent_id'],static fn()=>true),'INVALID_STATE');
+$lineUpdate->execute(['0.01',$wx['order_public_id']]);
+try {
+    reject(fn()=>$inspect($inspectionPolicy),'ORDER_AMOUNT_MISMATCH');
+} finally {
+    $lineUpdate->execute([$wx['requested_amount'],$wx['order_public_id']]);
+}
+$result=$inspect($inspectionPolicy);
+check($result['evidence_consistent'] && $result['payment_state']==='not_confirmed','consistent evidence only');
+check($inspect($inspectionPolicy)===$result,'repeatable inspection');
+check($beforeInspection===$snapshot(),'no stock or order event changes');
+$verify->execute([$wx['intent_id']]);
+$row=$verify->fetch();
+check($row['state']==='dispatch_pending' && $row['provider_reference']===null && $row['verified_at']===null,'no settlement');
+echo 'C-05 confirmation inspection: '.($n-$inspectionStart)." checks passed\n";

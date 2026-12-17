@@ -112,6 +112,60 @@ final class OrderPaymentIntentService
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
     /** Validate locked persisted lines and reservations before create or dispatch. */
+    /** Internal consistency check only. Never use this snapshot as authorization to settle. */
+    public static function inspectWechatConfirmation(PDO $db,int $merchant,int $buyer,string $public,string $intentId,?callable $authorize=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if (!$authorize) throw new DomainException('PAYMENT_DISABLED');
+        if ($merchant<1 || $buyer<1 || !preg_match('/^[1-9][0-9]{0,19}$/D',$intentId)) {
+            throw new DomainException('INVALID_SCOPE');
+        }
+        $scope=['action'=>'payment_confirmation_inspect','merchant_id'=>(string)$merchant,
+            'buyer_id'=>(string)$buyer,'order_public_id'=>$public,'intent_id'=>$intentId];
+        if ($authorize($scope)!==true) throw new DomainException('FORBIDDEN');
+
+        $db->beginTransaction();
+        try {
+            $order=self::q($db,'SELECT id,public_id,store_id,status,request_hash,total_amount,reservation_expires_at
+                FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE',
+                [$merchant,$buyer,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$order || $order['public_id']!==$public || $order['status']!=='reserved' || !is_string($order['request_hash'])) {
+                throw new DomainException('INVALID_STATE');
+            }
+            $ids=[$merchant,$order['id'],$intentId];
+            $intent=self::q($db,'SELECT id,payer_user_id,state,payment_channel,requested_amount,currency_code,provider_reference,verified_at
+                FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND id=? FOR UPDATE',$ids)->fetch(PDO::FETCH_ASSOC);
+            if (!$intent || (string)$intent['id']!==$intentId || (string)$intent['payer_user_id']!==(string)$buyer
+                || $intent['state']!=='dispatch_pending' || $intent['payment_channel']!=='wechat'
+                || $intent['currency_code']!=='CNY' || $intent['provider_reference']!==null || $intent['verified_at']!==null) {
+                throw new DomainException('INVALID_STATE');
+            }
+            $amount=self::validatedAmount($db,$merchant,$order);
+            $binding=self::q($db,'SELECT mchid,appid,requested_amount,currency_code FROM payment_dispatch_bindings
+                WHERE merchant_id=? AND order_id=? AND payment_intent_id=? FOR UPDATE',$ids)->fetch(PDO::FETCH_ASSOC);
+            $proof=self::q($db,'SELECT mchid,amount_minor,currency_code,provider_reference,evidence_sha256 FROM wechat_callback_evidence
+                WHERE merchant_id=? AND order_id=? AND payment_intent_id=? FOR UPDATE',$ids)->fetch(PDO::FETCH_ASSOC);
+            if (!$binding || !$proof || $proof['mchid']!==$binding['mchid'] || !$proof['provider_reference']
+                || !$proof['evidence_sha256'] || $binding['currency_code']!=='CNY' || $proof['currency_code']!=='CNY'
+                || $intent['requested_amount']!==$amount || $binding['requested_amount']!==$amount
+                || (string)$proof['amount_minor']!==ltrim(str_replace('.','',$amount),'0')) {
+                throw new DomainException('CALLBACK_REQUIRES_RECONCILIATION');
+            }
+            if ($authorize(array_merge($scope,['action'=>'payment_confirmation_check_binding',
+                'appid'=>$binding['appid'],'mchid'=>$binding['mchid'],'requested_amount'=>$amount,'currency_code'=>'CNY']))!==true) {
+                throw new DomainException('FORBIDDEN');
+            }
+            if ($order['reservation_expires_at']!==null && strtotime($order['reservation_expires_at'].' UTC')<=time()) {
+                throw new DomainException('INVALID_STATE');
+            }
+            $db->commit();
+            return ['intent_id'=>$intentId,'evidence_consistent'=>true,'payment_state'=>'not_confirmed'];
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            throw $e;
+        }
+    }
+
     private static function validatedAmount(PDO $db,int $merchant,array $o):string
     {
             $oid=$o['id'];

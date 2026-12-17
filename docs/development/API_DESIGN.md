@@ -1,5 +1,11 @@
 # API 设计 V0.1（草案）
 
+## 2026-12-17 C-05 微信支付确认前置核对
+
+基线 eabb351 的 Run 49957278274 后端 Job 153983511790 成功，前端布局失败。新增内部方法 OrderPaymentIntentService::inspectWechatConfirmation，分别授权订单范围与渠道绑定，在同一事务锁定订单、意向、明细、预留、派发绑定和回调证据，核对买家、金额、币种及有效期。缺少证据或金额不一致时拒绝，成功仅返回 intent_id、evidence_consistent=true、payment_state=not_confirmed。结果不能用作后续扣库存或入账凭证。无新增 HTTP 路径。MySQL 回归随本提交运行，结果待核验。
+
+下一步在正式应付口径及渠道授权确认后，在写事务内重新校验并处理库存与订单状态。真实支付、生产发布保持关闭。
+
 ThinkPHP 8.1 API；前后端分离。统一 /api/v1；JSON；HTTPS；鉴权及权限在服务端实施，前端不直连数据库。初始只读仪表盘契约见 services/backend/contracts/dashboard.openapi.json。
 
 - 角色从服务端会话/令牌解析，不接受客户端自报权限。
