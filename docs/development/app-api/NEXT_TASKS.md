@@ -5,6 +5,7 @@
 - 同步至 `f95a1c8`；最新 consumer-api [Job 154112351562](https://github.com/2111854296/value-ecommerce/actions/runs/49996503297/job/154112351562) 成功（整体 Run 因 consumer-app 布局失败）。
 - 前端已接：`GET /invoices`、`GET /membership`、`GET /payment-observations`、`GET /orders/{id}/delivery-snapshot`、`POST /favorites/{product_id}`、`POST /orders/{id}/cancel`；并预留 `orders.quote`/`orders.createDraft`、`cart.putItem`、`catalog.*`（默认开关关闭，不伪造成交/到账）。
 - 我的页新增会员/发票/支付观测入口；订单详情展示区域快照（无姓名电话街道）；商品详情可点收藏；演示站 API 不可用时回落预览数据。首页区块间距与资产数字样式小优化。生产 API/支付未确认。
+- 二次检查完成：客户可读中文状态/时间映射、导航返回样式、我的页贡献值展示修复；视觉抽检发票/消息/物流/入驻/安全/售后/我的。下一步仍等后端新接口与 consumer-app CI 布局修复；生产未发布。
 
 ## 2026-12-17 C-05 取消订单与支付派发互斥
 

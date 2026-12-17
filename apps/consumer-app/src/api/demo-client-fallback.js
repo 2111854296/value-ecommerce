@@ -329,12 +329,15 @@ export function resolveDemoFallback(path, method = 'GET', body = undefined) {
 
   if (pathname === '/contribution/overview' && verb === 'GET') return buildContributionOverview()
   if (pathname === '/contribution/account' && verb === 'GET') {
+    const overview = buildContributionOverview()
+    const account = overview?.account || {}
+    const balance = account.balance ?? account.balance_units ?? overview?.balance ?? 12560
     return {
-      balance_units: String(buildContributionOverview().account?.balance ?? '12560'),
+      balance_units: String(balance),
       revision: '3',
       created_at: '2026-12-01T00:00:00Z',
-      ...buildContributionOverview().account,
       preview: true,
+      note: account.note || overview?.note || '',
     }
   }
   if (pathname === '/contribution/entries' && verb === 'GET') {

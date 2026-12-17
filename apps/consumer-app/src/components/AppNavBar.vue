@@ -77,6 +77,27 @@ function onBack() {
   box-sizing: border-box;
 }
 
+.app-nav__back {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.app-nav__back::after {
+  display: none;
+  border: none;
+}
+
+.app-nav__back:active {
+  background: rgba(255, 255, 255, 0.16);
+}
+
 .app-nav__back,
 .app-nav__spacer {
   min-width: var(--app-touch-min, 48px);

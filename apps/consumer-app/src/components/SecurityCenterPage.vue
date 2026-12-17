@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <AppPageLayout class="sec-page" :show-tab-bar="false">
     <template #nav>
       <AppNavBar
@@ -78,10 +78,10 @@
                     {{ stateLabel(session.state) }}
                   </text>
                 </view>
-                <text class="sec-session-meta">创建时间 {{ session.created_at || '—' }}</text>
-                <text class="sec-session-meta">到期时间 {{ session.expires_at || '—' }}</text>
+                <text class="sec-session-meta">创建时间 {{ formatDisplayTime(session.created_at) }}</text>
+                <text class="sec-session-meta">到期时间 {{ formatDisplayTime(session.expires_at) }}</text>
                 <text v-if="session.revoked_at" class="sec-session-meta">
-                  撤销时间 {{ session.revoked_at }}
+                  撤销时间 {{ formatDisplayTime(session.revoked_at) }}
                 </text>
               </view>
             </view>
@@ -139,7 +139,7 @@
                     {{ outcomeLabel(event.outcome) }}
                   </text>
                 </view>
-                <text class="sec-event-meta">时间 {{ event.created_at || '—' }}</text>
+                <text class="sec-event-meta">时间 {{ formatDisplayTime(event.created_at) }}</text>
                 <text class="sec-event-meta">渠道 {{ channelLabel(event.channel) }}</text>
               </view>
             </view>
@@ -172,6 +172,7 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
+import { formatDisplayTime } from '../utils/display-labels.js'
 
 const SESSIONS_PAGE_SIZE = 20
 const EVENTS_PAGE_SIZE = 20
@@ -182,8 +183,19 @@ const STATE_LABELS = {
 }
 /** 仅映射已知 event_kind；未知值原样展示，不编造业务含义 */
 const EVENT_KIND_LABELS = {
+  login: '登录',
+  logout: '退出登录',
+  register: '注册',
   password_change: '修改密码',
+  password_reset: '重置密码',
   session_revoke: '会话撤销',
+}
+const CHANNEL_LABELS = {
+  password: '密码登录',
+  app: 'APP',
+  h5: 'H5',
+  sms: '短信验证码',
+  wechat: '微信',
 }
 const OUTCOME_LABELS = {
   success: '成功',
@@ -300,7 +312,8 @@ function outcomeLabel(outcome) {
 
 function channelLabel(channel) {
   if (channel == null || channel === '') return '未记录'
-  return String(channel)
+  const key = String(channel).trim().toLowerCase()
+  return CHANNEL_LABELS[key] || String(channel)
 }
 
 function sessionKey(session, index) {

@@ -88,7 +88,7 @@
               <view class="mc-card-copy">
                 <view class="mc-card-meta">
                   <text class="mc-card-type">通知</text>
-                  <text class="mc-card-time">{{ item.published_at || item.received_at || '' }}</text>
+                  <text class="mc-card-time">{{ formatDisplayTime(item.published_at || item.received_at, '') }}</text>
                 </view>
                 <text class="mc-card-title">{{ item.title || '消息' }}</text>
                 <view class="mc-card-body">
@@ -96,7 +96,7 @@
                     <view class="mc-unread-dot" />
                     <text class="mc-unread-text">未读</text>
                   </view>
-                  <text class="mc-card-summary">{{ item.received_at || '' }}</text>
+                  <text v-if="item.summary" class="mc-card-summary">{{ item.summary }}</text>
                 </view>
               </view>
 
@@ -133,6 +133,7 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
+import { formatDisplayTime } from '../utils/display-labels.js'
 
 /**
  * B11-01 / C07-1：本人通知收件箱。
@@ -229,9 +230,12 @@ function mapApiError(err) {
 function normalizeItem(row) {
   const id = row?.public_id == null ? '' : String(row.public_id)
   if (!id) return null
+  const summaryRaw = row?.summary ?? row?.body_text ?? row?.content ?? ''
+  const summary = summaryRaw == null ? '' : String(summaryRaw).trim()
   return {
     public_id: id,
     title: row?.title == null ? '' : String(row.title),
+    summary: summary.length > 48 ? `${summary.slice(0, 48)}…` : summary,
     published_at: row?.published_at == null ? '' : String(row.published_at),
     received_at: row?.received_at == null ? '' : String(row.received_at),
     read_at: row?.read_at == null || row.read_at === '' ? null : String(row.read_at),

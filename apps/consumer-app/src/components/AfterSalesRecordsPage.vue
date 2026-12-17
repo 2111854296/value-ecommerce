@@ -18,7 +18,7 @@
           :class="{ 'is-active': activeState === item.id }"
           @click="changeState(item.id)"
         >
-          {{ item.label }}
+          {{ item.id === 'all' ? item.label : afterSalesStateLabel(item.id) }}
         </HomeButton>
       </view>
     </template>
@@ -57,8 +57,8 @@
             class="asr-card asr-record"
           >
             <view class="asr-record-head">
-              <text class="asr-ticket">售后单号：{{ item.id }}</text>
-              <text class="asr-status">{{ item.state || '状态待确认' }}</text>
+              <text class="asr-ticket">售后单号：{{ friendlyRef(item.id) }}</text>
+              <text class="asr-status">{{ afterSalesStateLabel(item.state) }}</text>
             </view>
 
             <view class="asr-product">
@@ -66,9 +66,9 @@
                 <image class="asr-thumb-icon" :src="icon('package')" mode="aspectFit" />
               </view>
               <view class="asr-product-copy">
-                <text class="asr-product-name">订单 {{ item.order_id || '—' }}</text>
-                <text v-if="item.request_kind" class="asr-muted">类型：{{ item.request_kind }}</text>
-                <text v-if="item.reason_code" class="asr-muted">原因：{{ item.reason_code }}</text>
+                <text class="asr-product-name">订单 {{ friendlyRef(item.order_id) }}</text>
+                <text v-if="item.request_kind" class="asr-muted">类型：{{ afterSalesKindLabel(item.request_kind) }}</text>
+                <text v-if="item.reason_code" class="asr-muted">原因：{{ afterSalesReasonLabel(item.reason_code) }}</text>
               </view>
             </view>
 
@@ -81,7 +81,7 @@
             </view>
 
             <view class="asr-actions">
-              <text class="asr-date">{{ item.submitted_at || item.created_at || '' }}</text>
+              <text class="asr-date">{{ formatDisplayTime(item.submitted_at || item.created_at, '') }}</text>
               <HomeButton class="asr-progress" @click="openProgress(item)">
                 查看进度
               </HomeButton>
@@ -118,6 +118,13 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
+import {
+  afterSalesKindLabel,
+  afterSalesReasonLabel,
+  afterSalesStateLabel,
+  formatDisplayTime,
+  friendlyRef,
+} from '../utils/display-labels.js'
 
 /**
  * B9-08 售后记录：对接真实 GET /after-sales-records

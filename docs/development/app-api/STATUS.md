@@ -9,6 +9,7 @@ f95a1c8 的 Run 49996503297 后端 Job 154112351562 成功，前端布局失败�
 - 同步至 `f95a1c8`；最新 consumer-api [Job 154112351562](https://github.com/2111854296/value-ecommerce/actions/runs/49996503297/job/154112351562) 成功（整体 Run 因 consumer-app 布局失败）。
 - 前端已接：`GET /invoices`、`GET /membership`、`GET /payment-observations`、`GET /orders/{id}/delivery-snapshot`、`POST /favorites/{product_id}`、`POST /orders/{id}/cancel`；并预留 `orders.quote`/`orders.createDraft`、`cart.putItem`、`catalog.*`（默认开关关闭，不伪造成交/到账）。
 - 我的页新增会员/发票/支付观测入口；订单详情展示区域快照（无姓名电话街道）；商品详情可点收藏；演示站 API 不可用时回落预览数据。首页区块间距与资产数字样式小优化。生产 API/支付未确认。
+- 二次检查：发票/会员/支付/售后/入驻/安全/物流/消息等页统一中文状态与本地时间展示（`display-labels.js`）；去掉返回按钮白底方块；贡献值兼容 `balance`/`balance_units`；不伪造到账/开票/开店授权。本地 `consumer-api` 单测 21 通过，`build:h5` 通过。
 
 ## 2026-12-17 C-05 取消订单与支付派发互斥
 

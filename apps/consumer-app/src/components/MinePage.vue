@@ -208,7 +208,11 @@ async function refreshAssets() {
   voucherLabel.value = '加载中'
   try {
     const account = await consumerApi.contribution.account()
-    const balance = account?.balance_units == null ? '' : String(account.balance_units)
+    const raw =
+      account?.balance_units ??
+      account?.display_balance ??
+      account?.balance
+    const balance = raw == null || raw === '' ? '' : String(raw)
     contributionLabel.value = balance || '暂无'
   } catch (err) {
     contributionLabel.value = err?.status === 404 ? '暂无账户' : '查看明细'

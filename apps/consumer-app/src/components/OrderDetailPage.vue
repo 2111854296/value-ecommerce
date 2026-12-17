@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <AppPageLayout class="od-page" :show-tab-bar="false">
     <template #nav>
       <AppNavBar
@@ -62,7 +62,7 @@
                   <text class="od-timeline-desc">
                     {{ formatStatusTransition(event.from_status, event.to_status) }}
                   </text>
-                  <text class="od-timeline-time">{{ event.created_at || '—' }}</text>
+                  <text class="od-timeline-time">{{ formatDisplayTime(event.created_at) }}</text>
                 </view>
               </view>
             </view>
@@ -182,7 +182,7 @@
               </view>
               <view class="od-meta-row">
                 <text class="od-meta-label">下单时间</text>
-                <text class="od-meta-value">{{ record.created_at || '—' }}</text>
+                <text class="od-meta-value">{{ formatDisplayTime(record.created_at) }}</text>
               </view>
               <view class="od-meta-row">
                 <text class="od-meta-label">支付方式</text>
@@ -227,9 +227,9 @@
               </view>
               <text v-if="review.review_text" class="od-review-text">{{ review.review_text }}</text>
               <text class="od-reviews-hint">
-                商品 {{ review.product_id }} · SKU {{ review.sku_id }} · {{ review.created_at || '' }}
+                商品 {{ friendlyRef(review.product_id) }} · 规格 {{ friendlyRef(review.sku_id) }} · {{ formatDisplayTime(review.created_at, '') }}
               </text>
-              <text class="od-reviews-hint">pending 等状态不等于审核通过；本列表非公开评价。</text>
+              <text class="od-reviews-hint">待审核等状态不等于审核通过；本列表非公开评价。</text>
             </view>
           </view>
 
@@ -263,6 +263,7 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
+import { formatDisplayTime, friendlyRef } from '../utils/display-labels.js'
 
 /**
  * 订单详情：C04 商品明细分页；C03-2 状态历史分页。
@@ -329,7 +330,7 @@ const deliveryRegionLine = computed(() => {
   const snap = deliverySnapshot.value
   if (snap) {
     return [
-      snap.country_code,
+      countryLabel(snap.country_code),
       snap.province_name,
       snap.city_name,
       snap.district_name,
@@ -341,7 +342,9 @@ const deliveryRegionLine = computed(() => {
 
 const deliveryRegionNote = computed(() => {
   if (deliverySnapshot.value) {
-    const created = deliverySnapshot.value.created_at ? `记录于 ${deliverySnapshot.value.created_at}` : ''
+    const created = deliverySnapshot.value.created_at
+      ? `记录于 ${formatDisplayTime(deliverySnapshot.value.created_at)}`
+      : ''
     return `${created}${created ? ' · ' : ''}不含姓名电话街道，不等于已发货或送达`
   }
   return '正式接口仅返回历史省市区；完整收件信息不在本页展示'
@@ -450,15 +453,38 @@ function syncDebug() {
 }
 
 /** 仅展示服务端状态码原文，不编造支付/签收/退款结论 */
+const STATUS_CODE_LABELS = {
+  pending_payment: '待付款',
+  pending_shipment: '待发货',
+  pending_receipt: '待收货',
+  pending_review: '待评价',
+  completed: '已完成',
+  cancelled: '已取消',
+  closed: '已关闭',
+  refunding: '退款处理中',
+  refunded: '已退款',
+  draft: '草稿',
+  reserved: '已预留',
+  submitted: '已提交',
+}
+
 function statusCodeLabel(code) {
-  const raw = code == null || code === '' ? '' : String(code)
-  return raw || '—'
+  const raw = code == null || code === '' ? '' : String(code).trim()
+  if (!raw) return '—'
+  return STATUS_CODE_LABELS[raw.toLowerCase()] || raw
+}
+
+function countryLabel(code) {
+  const raw = code == null ? '' : String(code).trim().toUpperCase()
+  if (!raw) return ''
+  if (raw === 'CN') return '中国'
+  return raw
 }
 
 function formatStatusTransition(fromStatus, toStatus) {
   const to = statusCodeLabel(toStatus)
-  if (fromStatus == null || fromStatus === '') return `变更为 ${to}`
-  return `${statusCodeLabel(fromStatus)} → ${to}`
+  if (fromStatus == null || fromStatus === '') return `变更为「${to}」`
+  return `从「${statusCodeLabel(fromStatus)}」变为「${to}」`
 }
 
 function statusEventKey(event, index) {

@@ -3,13 +3,10 @@
  * 不推断审核结论、不授予开店授权、不展示证照原文。
  */
 
+import { formatDisplayTime, onboardingStateLabel } from './display-labels.js'
+
 function formatTime(value) {
-  if (value == null || value === '') return ''
-  const raw = String(value)
-  const d = new Date(raw)
-  if (Number.isNaN(d.getTime())) return raw
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  return formatDisplayTime(value, '')
 }
 
 function statusTone(reviewStatus) {
@@ -32,7 +29,7 @@ export function mapOnboardingApplication(raw) {
       id: 'submitted',
       title: '已提交申请',
       time: submittedLabel,
-      description: '申请已进入平台记录（非 draft）。',
+      description: '申请已进入平台记录。',
       done: true,
     },
   ]
@@ -41,7 +38,7 @@ export function mapOnboardingApplication(raw) {
       id: 'reviewed',
       title: '已有审核时间记录',
       time: reviewedLabel,
-      description: `服务端状态：${reviewStatus || '—'}（仅原始状态，不推断结论）`,
+      description: `当前状态：${reviewStatus ? onboardingStateLabel(reviewStatus) : '—'}（仅展示记录，不代表开店授权）`,
       done: true,
     })
   } else {
@@ -59,7 +56,7 @@ export function mapOnboardingApplication(raw) {
     application_no: id,
     shop_name_masked: raw.legal_name == null ? '—' : String(raw.legal_name),
     status: reviewStatus || 'recorded',
-    status_label: reviewStatus || '已记录',
+    status_label: onboardingStateLabel(reviewStatus),
     status_tone: statusTone(reviewStatus),
     submitted_at: raw.submitted_at || '',
     submitted_at_label: submittedLabel || '—',
@@ -67,7 +64,7 @@ export function mapOnboardingApplication(raw) {
     identity_redacted: true,
     materials_summary: [
       { label: '主体类型', value: raw.merchant_kind == null || raw.merchant_kind === '' ? '—' : String(raw.merchant_kind) },
-      { label: '审核状态', value: reviewStatus || '—' },
+      { label: '审核状态', value: reviewStatus ? onboardingStateLabel(reviewStatus) : '—' },
       { label: '证照材料', value: '不在此展示原文' },
     ],
     timeline,

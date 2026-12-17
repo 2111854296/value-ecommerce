@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <AppPageLayout
     class="lg-page"
     :show-tab-bar="false"
@@ -59,7 +59,7 @@
           </view>
           <view v-if="activeShipment?.delivery_method" class="lg-waybill-row">
             <text class="lg-waybill-key">配送方式</text>
-            <text class="lg-waybill-value">{{ activeShipment.delivery_method }}</text>
+            <text class="lg-waybill-value">{{ deliveryMethodLabel(activeShipment.delivery_method) }}</text>
           </view>
         </view>
 
@@ -86,7 +86,7 @@
             >
               <text class="lg-line-name">{{ item.sku_name_snapshot || '—' }}</text>
               <text class="lg-line-meta">数量 {{ item.quantity || '—' }}</text>
-              <text class="lg-line-meta">明细 {{ item.order_item_id || '—' }} · {{ item.created_at || '' }}</text>
+              <text class="lg-line-meta">明细 {{ lineItemRef(item.order_item_id) }}<text v-if="item.created_at"> · {{ formatTime(item.created_at) }}</text></text>
             </view>
           </view>
           <AppPagination
@@ -153,8 +153,8 @@
               :class="{ 'is-current': index === 0 }"
             >
               <view class="lg-event-dot" />
-              <text class="lg-event-title">{{ event.event_kind || '轨迹事件' }}</text>
-              <text v-if="event.message" class="lg-event-desc">{{ event.message }}</text>
+              <text class="lg-event-title">{{ trackEventTitle(event) }}</text>
+              <text v-if="event.message && event.message !== trackEventTitle(event)" class="lg-event-desc">{{ event.message }}</text>
               <text v-if="event.location_summary" class="lg-event-desc">{{ event.location_summary }}</text>
               <text class="lg-event-time">{{ formatTime(event.occurred_at || event.created_at) }}</text>
             </view>
@@ -205,6 +205,7 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
+import { formatDisplayTime } from '../utils/display-labels.js'
 
 /**
  * B9-05 / C04-2 物流详情：
@@ -252,7 +253,9 @@ const trackingNo = computed(() => {
 })
 const statusTitle = computed(() => {
   const state = activeShipment.value?.state
-  return typeof state === 'string' && state.trim() ? state.trim() : (shipments.value.length ? '发货记录' : '暂无发货记录')
+  return typeof state === 'string' && state.trim()
+    ? (shipmentStateLabel(state) || state.trim())
+    : (shipments.value.length ? '发货记录' : '暂无发货记录')
 })
 const statusDesc = computed(() => {
   const shipped = formatTime(activeShipment.value?.shipped_at)
@@ -280,8 +283,66 @@ function icon(name) {
 }
 
 function formatTime(value) {
-  if (value == null || value === '') return ''
-  return String(value)
+  return formatDisplayTime(value, '')
+}
+
+const SHIPMENT_STATE_LABELS = {
+  pending: '待发货',
+  shipped: '已发货',
+  in_transit: '运输中',
+  out_for_delivery: '派送中',
+  delivered: '已送达',
+  returned: '已退回',
+  exception: '运输异常',
+}
+
+const TRACK_EVENT_LABELS = {
+  picked_up: '已揽收',
+  in_transit: '运输中',
+  arrived: '到达中转站',
+  out_for_delivery: '派送中',
+  delivered: '已签收',
+  exception: '运输异常',
+}
+
+const DELIVERY_METHOD_LABELS = {
+  express: '快递配送',
+  self_pickup: '到店自提',
+  same_day: '当日达',
+  local: '同城配送',
+}
+
+function shipmentStateLabel(state) {
+  const raw = typeof state === 'string' ? state.trim() : ''
+  if (!raw) return ''
+  return SHIPMENT_STATE_LABELS[raw.toLowerCase()] || raw
+}
+
+function deliveryMethodLabel(value) {
+  const raw = typeof value === 'string' ? value.trim() : ''
+  if (!raw) return '—'
+  return DELIVERY_METHOD_LABELS[raw.toLowerCase()] || raw
+}
+
+function trackEventLabel(kind) {
+  const raw = typeof kind === 'string' ? kind.trim() : ''
+  if (!raw) return ''
+  return TRACK_EVENT_LABELS[raw.toLowerCase()] || raw
+}
+
+function trackEventTitle(event) {
+  const labeled = trackEventLabel(event?.event_kind)
+  if (labeled) return labeled
+  const text = event?.description || event?.message || event?.title || ''
+  const raw = String(text).trim()
+  return raw || '轨迹更新'
+}
+
+function lineItemRef(value) {
+  const raw = value == null ? '' : String(value).trim()
+  if (!raw) return '—'
+  if (raw.startsWith('oi_demo_')) return raw.replace('oi_demo_', '')
+  return raw.length > 14 ? `${raw.slice(0, 6)}…${raw.slice(-4)}` : raw
 }
 
 function mapApiError(err, fallback) {

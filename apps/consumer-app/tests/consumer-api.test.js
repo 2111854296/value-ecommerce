@@ -593,3 +593,34 @@ test('C05-1 favorites client lists references and deletes by merchant/product id
   assert.equal(lastRequest.method, 'DELETE')
   assert.equal(removed.removed, true)
 })
+
+test('C-05 new read/write clients use contract paths without extra bodies', async () => {
+  storedToken = TOKEN
+
+  setResponse(200, { data: { merchant_id: '9', product_id: '42', created_at: '2026-12-17 10:00:00' } })
+  const added = await consumerApi.favorites.add('42')
+  assert.equal(lastRequest.url, '/api/app/v1/favorites/42')
+  assert.equal(lastRequest.method, 'POST')
+  assert.equal(added.product_id, '42')
+
+  setResponse(200, { data: { items: [], page: 1, page_size: 20, total: 0 } })
+  await consumerApi.invoices.list({ page: 1, page_size: 20, sort: 'newest' })
+  assert.equal(lastRequest.url, '/api/app/v1/invoices?page=1&page_size=20&sort=newest')
+
+  await consumerApi.paymentObservations.list({ page: 1, page_size: 20 })
+  assert.equal(lastRequest.url, '/api/app/v1/payment-observations?page=1&page_size=20')
+
+  await consumerApi.membership.list({ page: 1, page_size: 20, sort: 'newest' })
+  assert.equal(lastRequest.url, '/api/app/v1/membership?page=1&page_size=20&sort=newest')
+
+  setResponse(200, { data: { record: { order_id: '1', province_name: '广东省' } } })
+  const snap = await consumerApi.orders.deliverySnapshot('abc')
+  assert.equal(lastRequest.url, '/api/app/v1/orders/abc/delivery-snapshot')
+  assert.equal(snap.record.province_name, '广东省')
+
+  setResponse(200, { data: { can_pay: false, payable_amount: null } })
+  const cancelled = await consumerApi.orders.cancel('abc', { idempotency_key: 'cancel_abc_1' })
+  assert.equal(lastRequest.url, '/api/app/v1/orders/abc/cancel')
+  assert.equal(lastRequest.method, 'POST')
+  assert.equal(cancelled.can_pay, false)
+})

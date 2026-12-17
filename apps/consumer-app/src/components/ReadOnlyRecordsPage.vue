@@ -104,6 +104,7 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
+import { formatDisplayTime } from '../utils/display-labels.js'
 
 const props = defineProps({
   kind: {
@@ -255,11 +256,7 @@ function friendlyId(value, prefix) {
 }
 
 function formatTime(value) {
-  if (value == null || value === '') return '—'
-  const raw = String(value)
-  const matched = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/)
-  if (matched) return `${matched[1]}-${matched[2]}-${matched[3]} ${matched[4]}:${matched[5]}`
-  return raw
+  return formatDisplayTime(value)
 }
 
 function mapInvoice(row) {

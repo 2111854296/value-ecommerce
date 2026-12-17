@@ -27,6 +27,7 @@ export function buildDemoMessagesList({ page = 1, pageSize = 20, unreadOnly = fa
     {
       public_id: 'ntf_demo_001',
       title: '平台服务通知',
+      summary: '平台服务有更新，可在消息详情中查看说明。',
       published_at: '2026-12-10T02:30:00Z',
       received_at: '2026-12-10T02:30:05Z',
       read_at: null,
@@ -34,6 +35,7 @@ export function buildDemoMessagesList({ page = 1, pageSize = 20, unreadOnly = fa
     {
       public_id: 'ntf_demo_002',
       title: '订单状态更新',
+      summary: '您有订单状态发生变化，请及时查看。',
       published_at: '2026-12-09T08:12:00Z',
       received_at: '2026-12-09T08:12:03Z',
       read_at: null,
@@ -41,6 +43,7 @@ export function buildDemoMessagesList({ page = 1, pageSize = 20, unreadOnly = fa
     {
       public_id: 'ntf_demo_003',
       title: '账户安全提醒',
+      summary: '检测到账户安全相关操作，请确认是否本人操作。',
       published_at: '2026-12-08T04:00:00Z',
       received_at: '2026-12-08T04:00:02Z',
       read_at: '2026-12-08T05:10:00Z',
@@ -333,7 +336,7 @@ export function buildDemoAfterSalesItems() {
 
 export function buildDemoAuthMe() {
   return {
-    public_id: 'user_demo_001',
+    public_id: '10086001',
     login: 'demo_user',
     preview: true,
     note: PREVIEW_NOTE,
@@ -344,14 +347,14 @@ export function buildDemoOrderStatusEvents() {
   return {
     items: [
       {
-        from_status: 'pending_payment',
-        to_status: 'pending_shipment',
-        created_at: '2026-12-05T02:30:00Z',
-      },
-      {
         from_status: 'pending_shipment',
         to_status: 'pending_receipt',
         created_at: '2026-12-05T06:10:00Z',
+      },
+      {
+        from_status: 'pending_payment',
+        to_status: 'pending_shipment',
+        created_at: '2026-12-05T02:30:00Z',
       },
     ],
     page: 1,
@@ -448,7 +451,7 @@ export function buildDemoLogisticsItems() {
 
 export function buildDemoProfile() {
   return {
-    public_id: 'user_demo_001',
+    public_id: '10086001',
     nickname: '演示用户',
     preview: true,
     note: PREVIEW_NOTE,
