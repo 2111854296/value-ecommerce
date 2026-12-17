@@ -379,3 +379,27 @@ $verify->execute([$wx['intent_id']]);
 $row=$verify->fetch();
 check($row['state']==='dispatch_pending' && $row['provider_reference']===null && $row['verified_at']===null,'no settlement');
 echo 'C-05 confirmation inspection: '.($n-$inspectionStart)." checks passed\n";
+
+$coverageStart=$n;
+$stockKey='merchant_id=995301 AND store_id=995301 AND sku_id=995301';
+$originalReserved=(int)$db->query("SELECT reserved_quantity FROM inventory WHERE $stockKey")->fetchColumn();
+$activeUnits=(int)$db->query("SELECT SUM(quantity) FROM order_stock_reservations WHERE $stockKey AND released_at IS NULL")->fetchColumn();
+check($activeUnits>=2 && $originalReserved>=$activeUnits,'multiple active orders share one inventory row');
+$setReserved=$db->prepare("UPDATE inventory SET reserved_quantity=? WHERE $stockKey");
+try {
+    foreach ([0,1] as $shortfall) {
+        $setReserved->execute([$shortfall]);
+        $shortSnapshot=$snapshot();
+        reject(fn()=>$inspect($inspectionPolicy),'INVENTORY_REQUIRES_RECONCILIATION');
+        check(!$db->inTransaction() && $snapshot()===$shortSnapshot,'shortage releases locks without stock correction');
+    }
+    $setReserved->execute([$activeUnits]);
+    check($inspect($inspectionPolicy)===$result,'exact coverage excludes released reservations');
+} finally {
+    $setReserved->execute([$originalReserved]);
+}
+check($snapshot()===$beforeInspection && $inspect($inspectionPolicy)===$result,'other stock holds remain intact');
+$verify->execute([$wx['intent_id']]);
+$row=$verify->fetch();
+check($row['state']==='dispatch_pending' && $row['verified_at']===null,'stock check never settles payment');
+echo 'C-05 inventory coverage: '.($n-$coverageStart)." checks passed\n";

@@ -140,7 +140,7 @@ final class OrderPaymentIntentService
                 || $intent['currency_code']!=='CNY' || $intent['provider_reference']!==null || $intent['verified_at']!==null) {
                 throw new DomainException('INVALID_STATE');
             }
-            $amount=self::validatedAmount($db,$merchant,$order);
+            $amount=self::validatedAmount($db,$merchant,$order,true);
             $binding=self::q($db,'SELECT mchid,appid,requested_amount,currency_code FROM payment_dispatch_bindings
                 WHERE merchant_id=? AND order_id=? AND payment_intent_id=? FOR UPDATE',$ids)->fetch(PDO::FETCH_ASSOC);
             $proof=self::q($db,'SELECT mchid,amount_minor,currency_code,provider_reference,evidence_sha256 FROM wechat_callback_evidence
@@ -166,7 +166,35 @@ final class OrderPaymentIntentService
         }
     }
 
-    private static function validatedAmount(PDO $db,int $merchant,array $o):string
+    /** Lock all stock rows before the first consistent read of active reservations.
+     * Reserve and release both update these same rows in SKU order.
+     */
+    private static function inspectStockCoverage(PDO $db,int $merchant,array $order,array $lines):void
+    {
+        $stock=[];
+        foreach ($lines as $line) {
+            $key=[$merchant,$order['store_id'],$line['sku_id']];
+            $row=self::q($db,'SELECT quantity,reserved_quantity FROM inventory
+                WHERE merchant_id=? AND store_id=? AND sku_id=? FOR UPDATE',$key)->fetch(PDO::FETCH_ASSOC);
+            if (!$row || (int)$row['reserved_quantity']<(int)$line['quantity']
+                || (int)$row['quantity']<(int)$row['reserved_quantity']) {
+                throw new DomainException('INVENTORY_REQUIRES_RECONCILIATION');
+            }
+            $stock[$line['sku_id']]=(int)$row['reserved_quantity'];
+        }
+        // Other sources can reserve stock too. Only enforce a lower bound here.
+        $marks=implode(',',array_fill(0,count($stock),'?'));
+        $active=self::q($db,"SELECT sku_id,SUM(quantity) AS units FROM order_stock_reservations
+            WHERE merchant_id=? AND store_id=? AND released_at IS NULL AND sku_id IN ($marks)
+            GROUP BY sku_id",array_merge([$merchant,$order['store_id']],array_keys($stock)))->fetchAll(PDO::FETCH_KEY_PAIR);
+        foreach ($stock as $sku=>$reserved) {
+            if (!isset($active[$sku]) || (int)$active[$sku]>$reserved) {
+                throw new DomainException('INVENTORY_REQUIRES_RECONCILIATION');
+            }
+        }
+    }
+
+    private static function validatedAmount(PDO $db,int $merchant,array $o,bool $inspectStock=false):string
     {
             $oid=$o['id'];
             $lines=self::q($db,'SELECT sku_id,quantity,unit_price,line_amount FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
@@ -186,6 +214,7 @@ final class OrderPaymentIntentService
             }
             $amount=self::amount($total);
             if ($total<1||$amount!==(string)$o['total_amount']) throw new DomainException('ORDER_AMOUNT_MISMATCH');
+            if ($inspectStock) self::inspectStockCoverage($db,$merchant,$o,$lines);
             return $amount;
     }
     private static function amount(int $cents):string
