@@ -52,4 +52,60 @@ final class OrderFulfillmentService
             $db->commit();return ['shipment_id'=>(string)$sid,'order_status'=>'shipped','replayed'=>false];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
+
+    /** Buyer acknowledgement is not a carrier-verified delivery or settlement trigger. */
+    public static function receive(PDO $db,int $merchant,int $buyer,string $public,?callable $authenticate=null,?callable $authorize=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        $db->beginTransaction();
+        try {
+            $o=self::buyerOrder($db,$merchant,$buyer,$public,'receive',$authenticate,$authorize);
+            $oid=$o['id'];
+            $shipments=self::q($db,'SELECT id,state,shipped_at FROM order_shipments WHERE merchant_id=? AND order_id=? FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+            if (count($shipments)!==1||$shipments[0]['state']!=='shipped'||$shipments[0]['shipped_at']===null) throw new DomainException('INVALID_SHIPMENT_STATE');
+            $sid=$shipments[0]['id'];
+            $lines=self::q($db,'SELECT i.id,i.quantity,s.quantity AS shipped_quantity FROM order_items i LEFT JOIN order_shipment_items s ON s.merchant_id=i.merchant_id AND s.order_id=i.order_id AND s.order_item_id=i.id AND s.shipment_id=? WHERE i.merchant_id=? AND i.order_id=? ORDER BY i.id FOR UPDATE',[$sid,$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+            if (!$lines) throw new DomainException('EMPTY_ORDER');
+            foreach ($lines as $line) if ((int)$line['quantity']<1||(int)$line['quantity']!==(int)$line['shipped_quantity']) throw new DomainException('SHIPMENT_INCOMPLETE');
+            $event=self::q($db,"SELECT actor_user_id,from_status,to_status FROM order_status_events WHERE merchant_id=? AND order_id=? AND event_key='fulfillment-received' FOR UPDATE",[$merchant,$oid])->fetch(PDO::FETCH_ASSOC);
+            if ($o['status']==='received') {
+                if (!$event||(string)$event['actor_user_id']!==(string)$buyer||$event['from_status']!=='shipped'||$event['to_status']!=='received') throw new DomainException('RECEIPT_INCONSISTENT');
+                $db->commit();return ['order_status'=>'received','replayed'=>true];
+            }
+            if ($o['status']!=='shipped'||$event) throw new DomainException('INVALID_STATE');
+            self::q($db,"INSERT INTO order_status_events(merchant_id,order_id,actor_user_id,event_key,from_status,to_status) VALUES(?,?,?,'fulfillment-received','shipped','received')",[$merchant,$oid,$buyer]);
+            self::q($db,"INSERT INTO shipment_tracking_events(merchant_id,order_id,shipment_id,event_key,event_kind,event_source,occurred_at) VALUES(?,?,?,'buyer-receipt','buyer_received','buyer',UTC_TIMESTAMP())",[$merchant,$oid,$sid]);
+            self::q($db,"UPDATE orders SET status='received' WHERE merchant_id=? AND id=?",[$merchant,$oid]);
+            $db->commit();return ['order_status'=>'received','replayed'=>false];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
+    /** Minimal buyer-scoped logistics projection; no addresses or internal actors. */
+    public static function tracking(PDO $db,int $merchant,int $buyer,string $public,?callable $authenticate=null,?callable $authorize=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        $db->beginTransaction();
+        try {
+            $o=self::buyerOrder($db,$merchant,$buyer,$public,'tracking',$authenticate,$authorize);
+            $shipments=self::q($db,'SELECT id,delivery_method,carrier_code,carrier_name,tracking_number,state,shipped_at,delivered_at FROM order_shipments WHERE merchant_id=? AND order_id=? ORDER BY id',[$merchant,$o['id']])->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($shipments as &$s) {
+                $s['events']=self::q($db,'SELECT event_kind,event_source,occurred_at,verified_at FROM shipment_tracking_events WHERE merchant_id=? AND order_id=? AND shipment_id=? ORDER BY id',[$merchant,$o['id'],$s['id']])->fetchAll(PDO::FETCH_ASSOC);
+                unset($s['id']);
+            }
+            unset($s);
+            $db->commit();return ['order_status'=>$o['status'],'shipments'=>$shipments];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
+    private static function buyerOrder(PDO $db,int $merchant,int $buyer,string $public,string $action,?callable $authenticate,?callable $authorize):array
+    {
+        if ($authenticate===null||$authorize===null) throw new DomainException('FULFILLMENT_DISABLED');
+        if (min($merchant,$buyer)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)) throw new DomainException('INVALID_ORDER');
+        if (!self::q($db,'SELECT id FROM merchants WHERE id=? FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+        if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$buyer])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+        if ($authenticate($db)!==(string)$buyer||$authorize(['action'=>$action,'merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$public])!==true) throw new DomainException('FORBIDDEN');
+        $o=self::q($db,'SELECT id,status FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE',[$merchant,$buyer,$public])->fetch(PDO::FETCH_ASSOC);
+        if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+        return $o;
+    }
 }

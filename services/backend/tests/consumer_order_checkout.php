@@ -577,3 +577,26 @@ $trackingCheck=$db->prepare("SELECT COUNT(*) FROM shipment_tracking_events WHERE
 $trackingCheck->execute([$merchant,$shipped['shipment_id']]);check((int)$trackingCheck->fetchColumn()===1,'one unverified merchant tracking event');
 $readStock->execute([$merchant,$dispatchPublic]);check($readStock->fetchAll(PDO::FETCH_ASSOC)===$stockAfter,'shipment does not deduct stock again');
 echo "R1-06A internal merchant fulfillment real MySQL: $n checks passed\n";
+
+
+$n=0;
+$receiptPolicy=static fn(array $s):bool=>$s['merchant_id']==='995301'&&$s['buyer_id']==='995301'&&in_array($s['action'],['receive','tracking'],true);
+$receive=static fn(?callable $a,?callable $p)=>\app\OrderFulfillmentService::receive($db,$merchant,$buyer,$dispatchPublic,$a,$p);
+$tracking=static fn(?callable $a,?callable $p)=>\app\OrderFulfillmentService::tracking($db,$merchant,$buyer,$dispatchPublic,$a,$p);
+reject(fn()=>$receive(null,$receiptPolicy),'FULFILLMENT_DISABLED');
+reject(fn()=>$receive($wrong,$receiptPolicy),'FORBIDDEN');
+reject(fn()=>$receive($auth,static fn(array $s):bool=>false),'FORBIDDEN');
+reject(fn()=>\app\OrderFulfillmentService::receive($db,$merchant,995302,$dispatchPublic,$wrong,static fn(array $s):bool=>true),'ORDER_NOT_FOUND');
+reject(fn()=>\app\OrderFulfillmentService::tracking($db,$merchant,995302,$dispatchPublic,$wrong,static fn(array $s):bool=>true),'ORDER_NOT_FOUND');
+reject(fn()=>\app\OrderFulfillmentService::receive($db,$merchant,$buyer,$public,$auth,$receiptPolicy),'INVALID_SHIPMENT_STATE');
+$beforeReceipt=$tracking($auth,$receiptPolicy);
+check($beforeReceipt['order_status']==='shipped'&&count($beforeReceipt['shipments'])===1&&$beforeReceipt['shipments'][0]['tracking_number']==='CI123','buyer tracking projection');
+$receipt=$receive($auth,$receiptPolicy);
+check($receipt['order_status']==='received'&&!$receipt['replayed'],'buyer confirmed receipt');
+check($receive($auth,$receiptPolicy)['replayed'],'receipt replay');
+$afterReceipt=$tracking($auth,$receiptPolicy);
+check($afterReceipt['order_status']==='received'&&count($afterReceipt['shipments'][0]['events'])===2,'one receipt tracking event');
+check($afterReceipt['shipments'][0]['delivered_at']===null&&$afterReceipt['shipments'][0]['events'][1]['verified_at']===null&&$afterReceipt['shipments'][0]['events'][1]['event_source']==='buyer','no invented carrier verification');
+check(!isset($afterReceipt['shipments'][0]['id'])&&!isset($afterReceipt['shipments'][0]['actor_user_id']),'internal identities excluded');
+$readStock->execute([$merchant,$dispatchPublic]);check($readStock->fetchAll(PDO::FETCH_ASSOC)===$stockAfter,'receipt leaves inventory unchanged');
+echo "R1-06B internal buyer receipt and tracking real MySQL: $n checks passed\n";
