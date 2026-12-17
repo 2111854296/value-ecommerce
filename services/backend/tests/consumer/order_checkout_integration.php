@@ -276,6 +276,21 @@ try {
 } finally {
     $db->exec("UPDATE inventory SET reserved_quantity=$held WHERE $stockFilter");
 }
+// Inject an expired deadline between intake and the guarded write. The whole transaction must roll back.
+$deadlineStart=$n;
+$expireDuringBind=static function(array $scope)use($db,$wx,$bindingPolicy):bool {
+    if ($scope['action']==='payment_intent_bind_wechat') {
+        $stmt=$db->prepare('UPDATE orders SET reservation_expires_at=UTC_TIMESTAMP() WHERE merchant_id=995301 AND public_id=?');
+        $stmt->execute([$wx['order_public_id']]);
+    }
+    return $bindingPolicy($scope);
+};
+reject(fn()=>$claimWx($binding,$expireDuringBind),'INVALID_STATE');
+$lookup->execute([$wx['intent_id']]);
+check(!$db->inTransaction() && $lookup->fetch()===false,'expired claim rolls back tentative binding');
+$verify->execute([$wx['intent_id']]);
+check($verify->fetch()['state']==='draft','expired claim leaves intent unclaimed');
+echo 'C-05 dispatch deadline: '.($n-$deadlineStart)." checks passed\n";
 check($claimWx($binding)['state']==='dispatch_pending','wechat binding and claim committed');
 $lookup->execute([$wx['intent_id']]);$bound=$lookup->fetch();
 check($bound['appid']==='ci_app'&&$bound['mchid']==='123456'&&$bound['out_trade_no']==='CI_bind_001'&&$bound['requested_amount']===$wx['requested_amount']&&$bound['currency_code']==='CNY','exact persisted identity and amount');
@@ -431,3 +446,45 @@ $afterClosed=$snapshot();
 check($afterClosed[2]===$beforeBlocked[2]+1 && $afterClosed[3]!==$beforeBlocked[3],'one release and one audit event');
 check($cancelPay($publicPay,'ci-cancel-closed')['replayed'] && $snapshot()===$afterClosed,'closed intent release exactly once');
 echo 'C-05 payment cancellation interlock: '.($n-$cancelStart)." checks passed; plus 4 pre-dispatch checks\n";
+
+$cancelRaceStart=$n;
+$competing=$makeWechat('ci-cancel-race');
+$raceBefore=$snapshot();
+$trade=array_replace($binding,['out_trade_no'=>'CI_cancel_race']);
+$proc=proc_open([PHP_BINARY,__DIR__.'/cancel_dispatch_worker.php'],[['pipe','r'],['pipe','w'],['pipe','w']],$pipes);
+if (!is_resource($proc)) throw new RuntimeException('cancel worker startup failed');
+try {
+    stream_set_timeout($pipes[1],15);
+    fwrite($pipes[0],json_encode(['public'=>$competing['order_public_id']],JSON_THROW_ON_ERROR)."\n");
+    fflush($pipes[0]);
+    check(trim((string)fgets($pipes[1]))==='READY','cancel worker connected');
+    // Release the second connection while the dispatch transaction holds the order lock.
+    $racePolicy=static function(array $scope)use($pipes,$bindingPolicy):bool {
+        if ($scope['action']==='payment_intent_bind_wechat') {
+            fwrite($pipes[0],"GO\n");
+            fflush($pipes[0]);
+        }
+        return $bindingPolicy($scope);
+    };
+    $dispatch=\app\OrderPaymentIntentService::claimDispatch($db,$merchant,$buyer,$competing['order_public_id'],
+        $competing['intent_id'],$auth,$racePolicy,$trade);
+    check($dispatch['state']==='dispatch_pending','dispatch claimed once');
+    check(trim((string)fgets($pipes[1]))==='BLOCKED','competing cancellation rejected');
+    foreach ($pipes as $pipe) fclose($pipe);
+    $exit=proc_close($proc);
+    check($exit===0,'cancel worker completed');
+} finally {
+    if (is_resource($proc)) {
+        proc_terminate($proc);
+        foreach ($pipes as $pipe) if (is_resource($pipe)) fclose($pipe);
+        proc_close($proc);
+    }
+}
+$lookup->execute([$competing['intent_id']]);
+check($lookup->fetch()['out_trade_no']==='CI_cancel_race' && $lookup->fetch()===false,'one durable binding');
+$verify->execute([$competing['intent_id']]);
+check($verify->fetch()['state']==='dispatch_pending' && $snapshot()===$raceBefore,'competing cancel preserves stock and events');
+$state=$db->prepare('SELECT status FROM orders WHERE merchant_id=995301 AND public_id=?');
+$state->execute([$competing['order_public_id']]);
+check($state->fetchColumn()==='reserved','order remains reserved');
+echo 'C-05 concurrent dispatch and cancellation: '.($n-$cancelRaceStart)." checks passed\n";

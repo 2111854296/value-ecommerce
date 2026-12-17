@@ -106,7 +106,15 @@ final class OrderPaymentIntentService
             } elseif ($wechatBinding!==null) {
                 throw new DomainException('INVALID_DISPATCH_BINDING');
             }
-            self::q($db,"UPDATE order_payment_intents SET state='dispatch_pending',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$merchant,$o['id'],$intentId]);
+            // Binding and lock waits may outlive the reservation. Guard the write itself.
+            $claimed=self::q($db,"UPDATE order_payment_intents p
+                JOIN orders o ON o.merchant_id=p.merchant_id AND o.id=p.order_id
+                SET p.state='dispatch_pending',p.updated_at=UTC_TIMESTAMP()
+                WHERE p.merchant_id=? AND p.order_id=? AND p.id=? AND p.state='draft'
+                  AND o.status='reserved'
+                  AND (o.reservation_expires_at IS NULL OR o.reservation_expires_at>UTC_TIMESTAMP())",
+                [$merchant,$o['id'],$intentId]);
+            if ($claimed->rowCount()!==1) throw new DomainException('INVALID_STATE');
             $db->commit();
             return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'dispatch_pending'];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
