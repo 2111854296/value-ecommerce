@@ -206,6 +206,59 @@ final class OrderPaymentIntentService
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
 
+    /** Internal, explicitly authorized application of authenticated payment evidence.
+     * Global provider transaction ownership is a mandatory external atomic gate.
+     * Gate must use this PDO transaction and reject another intent's claim.
+     * No provider call, rewards, settlement, or external HTTP acknowledgment.
+     */
+    public static function applyObservedWechat(PDO $db,int $merchant,int $buyer,string $public,string $intentId,string $reference,?callable $authorize=null,?callable $claimProviderTransaction=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authorize===null||$claimProviderTransaction===null) throw new DomainException('PAYMENT_DISABLED');
+        if (min($merchant,$buyer)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$intentId)||!preg_match('/^[0-9]{1,64}$/D',$reference)) throw new DomainException('INVALID_PAYMENT_INTENT');
+        $db->beginTransaction();
+        try {
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? FOR UPDATE',[$buyer])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            $o=self::q($db,'SELECT id,store_id,status,total_amount,request_hash FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE',[$merchant,$buyer,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $p=self::q($db,'SELECT state,provider_reference,verified_at,requested_amount,currency_code,payment_channel FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND payer_user_id=? AND id=? FOR UPDATE',[$merchant,$o['id'],$buyer,$intentId])->fetch(PDO::FETCH_ASSOC);
+            if (!$p) throw new DomainException('PAYMENT_INTENT_NOT_FOUND');
+            $scope=['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$public,'intent_id'=>$intentId,'requested_amount'=>$p['requested_amount'],'currency_code'=>$p['currency_code'],'payment_channel'=>$p['payment_channel'],'provider_reference'=>$reference];
+            if ($authorize(['action'=>'payment_intent_apply_observed']+$scope)!==true) throw new DomainException('FORBIDDEN');
+            if (!is_string($o['request_hash'])||$p['payment_channel']!=='wechat'||$p['currency_code']!=='CNY'||$p['requested_amount']!==$o['total_amount']) throw new DomainException('INVALID_STATE');
+            $rows=self::q($db,'SELECT event_key,source_kind,reported_state,reported_amount,currency_code,evidence_sha256,verified_at FROM payment_observation_events WHERE merchant_id=? AND order_id=? AND payment_intent_id=? FOR UPDATE',[$merchant,$o['id'],$intentId])->fetchAll(PDO::FETCH_ASSOC);
+            $binding=null;$event=null;$tx=null;
+            foreach ($rows as $r) {
+                if ($r['reported_amount']!==$p['requested_amount']||$r['currency_code']!==$p['currency_code']||!is_string($r['evidence_sha256'])||!preg_match('/^[a-f0-9]{64}$/D',$r['evidence_sha256'])) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
+                if ($r['event_key']==='dispatch_binding_v1'&&$r['source_kind']==='internal_binding'&&$r['reported_state']==='dispatch_pending'&&$r['verified_at']===null) $binding=$r;
+                elseif ($r['source_kind']==='wechat_callback'&&$r['reported_state']==='success_observed'&&$r['verified_at']!==null) {
+                    if (preg_match('/^wx_event_[a-f0-9]{64}$/D',$r['event_key'])) $event=$r;
+                    elseif ($r['event_key']==='wx_tx_'.hash('sha256',$reference)) $tx=$r;
+                }
+            }
+            if (count($rows)!==3||!$binding||!$event||!$tx||!hash_equals($event['evidence_sha256'],$tx['evidence_sha256'])) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
+            $replayed=$p['state']==='verified_paid'&&$p['provider_reference']===$reference&&$p['verified_at']!==null&&$o['status']==='paid';
+            if (!$replayed&&($p['state']!=='dispatch_pending'||$p['provider_reference']!==null||$p['verified_at']!==null||$o['status']!=='reserved')) throw new DomainException('INVALID_STATE');
+            if ($claimProviderTransaction($db,$scope)!==true||!$db->inTransaction()) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
+            if (!$replayed) {
+                self::validatedAmount($db,$merchant,$o);
+                $reservations=self::q($db,'SELECT store_id,sku_id,quantity FROM order_stock_reservations WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$o['id']])->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($reservations as $r) {
+                    $qty=(int)$r['quantity'];
+                    $st=self::q($db,'UPDATE inventory SET quantity=quantity-?,reserved_quantity=reserved_quantity-? WHERE merchant_id=? AND store_id=? AND sku_id=? AND quantity>=reserved_quantity AND reserved_quantity>=?',[$qty,$qty,$merchant,$r['store_id'],$r['sku_id'],$qty]);
+                    if ($st->rowCount()!==1) throw new DomainException('RESERVATION_INCONSISTENT');
+                    self::q($db,'UPDATE order_stock_reservations SET released_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND sku_id=?',[$merchant,$o['id'],$r['sku_id']]);
+                }
+                self::q($db,"UPDATE order_payment_intents SET state='verified_paid',provider_reference=?,verified_at=UTC_TIMESTAMP(),updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$reference,$merchant,$o['id'],$intentId]);
+                self::q($db,"UPDATE orders SET status='paid' WHERE merchant_id=? AND id=?",[$merchant,$o['id']]);
+                self::q($db,"INSERT INTO order_status_events(merchant_id,order_id,actor_user_id,event_key,from_status,to_status) VALUES(?,?,?,'payment-verified','reserved','paid')",[$merchant,$o['id'],$buyer]);
+            }
+            $db->commit();
+            return ['intent_id'=>$intentId,'state'=>'verified_paid','order_status'=>'paid','replayed'=>$replayed];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
     /** Versioned, deterministic commitment; caller must retain trusted identity separately.
      * The digest is not a credential, signature or proof of provider success.
      */

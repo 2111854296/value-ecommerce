@@ -509,3 +509,29 @@ $alterObservation->execute([hash('sha256',$boundRaw),$merchant,$dispatchPay['int
 check($recover($recoveryPolicy)['recovery_status']==='verified_observation_pending_application','restored evidence recovery');
 check($snapshot()===$beforeDispatch,'recovery preserves stock order audit');
 echo "R1-04C4D payment recovery classification real MySQL: $n checks passed\n";
+
+
+$n=0;
+$applyPolicy=static fn(array $s):bool=>$s['action']==='payment_intent_apply_observed';
+// Synthetic gate deliberately restricted to this fixture. Production requires durable global uniqueness.
+$gate=static fn(PDO $d,array $s):bool=>$d->inTransaction()&&$s['intent_id']===$dispatchPay['intent_id']&&$s['provider_reference']===$payload['transaction_id'];
+$apply=static fn(?callable $policy,?callable $claim,string $ref)=>\app\OrderPaymentIntentService::applyObservedWechat($db,$merchant,$buyer,$dispatchPublic,$dispatchPay['intent_id'],$ref,$policy,$claim);
+$reference=$payload['transaction_id'];
+reject(fn()=>$apply(null,$gate,$reference),'PAYMENT_DISABLED');
+reject(fn()=>$apply($applyPolicy,null,$reference),'PAYMENT_DISABLED');
+reject(fn()=>$apply($applyPolicy,static fn(PDO $d,array $s):bool=>false,$reference),'PAYMENT_REQUIRES_RECONCILIATION');
+reject(fn()=>$apply($applyPolicy,$gate,'123456'),'PAYMENT_REQUIRES_RECONCILIATION');
+check($snapshot()===$beforeDispatch,'failed application preserves all stock and order data');
+$readStock=$db->prepare('SELECT i.sku_id,i.quantity,i.reserved_quantity,r.quantity AS ordered_quantity FROM inventory i JOIN order_stock_reservations r ON r.merchant_id=i.merchant_id AND r.store_id=i.store_id AND r.sku_id=i.sku_id JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id WHERE o.merchant_id=? AND o.public_id=? ORDER BY i.sku_id');
+$readStock->execute([$merchant,$dispatchPublic]);$stockBefore=$readStock->fetchAll(PDO::FETCH_ASSOC);
+$paid=$apply($applyPolicy,$gate,$reference);
+check($paid['state']==='verified_paid'&&$paid['order_status']==='paid'&&!$paid['replayed'],'authenticated evidence applied');
+$readStock->execute([$merchant,$dispatchPublic]);$stockAfter=$readStock->fetchAll(PDO::FETCH_ASSOC);
+check(count($stockBefore)>0&&count($stockBefore)===count($stockAfter),'stock rows retained');
+foreach($stockBefore as $i=>$row) {
+    check((int)$stockAfter[$i]['quantity']===(int)$row['quantity']-(int)$row['ordered_quantity']&&(int)$stockAfter[$i]['reserved_quantity']===(int)$row['reserved_quantity']-(int)$row['ordered_quantity'],'consume reserved inventory exactly once');
+}
+check($apply($applyPolicy,$gate,$reference)['replayed']===true,'payment application replay');
+$readStock->execute([$merchant,$dispatchPublic]);check($readStock->fetchAll(PDO::FETCH_ASSOC)===$stockAfter,'replay does not consume stock twice');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','durable payment state');
+echo "R1-04E internal payment application real MySQL: $n checks passed\n";
