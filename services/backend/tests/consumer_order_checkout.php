@@ -548,3 +548,32 @@ $db->rollBack();
 $duplicate=$db->prepare("INSERT INTO order_payment_intents(merchant_id,order_id,payer_user_id,intent_key,payment_channel,requested_amount,currency_code,state,provider_reference,actor_user_id) SELECT merchant_id,order_id,payer_user_id,'ci-duplicate-global',payment_channel,requested_amount,currency_code,'verified_paid',provider_reference,actor_user_id FROM order_payment_intents WHERE id=?");
 try {$duplicate->execute([$dispatchPay['intent_id']]);check(false,'duplicate global reference must fail');} catch(PDOException $e){check((string)$e->getCode()==='23000'&&(int)$e->errorInfo[1]===1062,'database unique key rejects duplicate reference');}
 echo "R1-04F global provider reference real MySQL: $n checks passed\n";
+
+
+// R1-06A: use the actually verified paid fixture, no fabricated payment state.
+require dirname(__DIR__).'/src/app/OrderFulfillmentService.php';
+$n=0;
+$db->exec("INSERT INTO merchant_members(merchant_id,user_id,role_id) SELECT 995301,995302,id FROM roles WHERE code='merchant-owner' AND scope='merchant'");
+$merchantAuth=static fn(PDO $d):string=>'995302';
+$shipPolicy=static fn(array $s):bool=>$s['action']==='ship'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302';
+$ship=static fn(string $key,?callable $a,?callable $p,string $tracking='CI123')=>\app\OrderFulfillmentService::ship($db,$merchant,995302,$dispatchPublic,$key,'CI-CARRIER',$tracking,$a,$p);
+reject(fn()=>$ship('ci-ship',null,$shipPolicy),'FULFILLMENT_DISABLED');
+reject(fn()=>$ship('ci-ship',$auth,$shipPolicy),'FORBIDDEN');
+reject(fn()=>$ship('ci-ship',$merchantAuth,static fn(array $s):bool=>false),'FORBIDDEN');
+reject(fn()=>$ship('ci-ship',$merchantAuth,$shipPolicy),'DELIVERY_REQUIRED');
+reject(fn()=>\app\OrderFulfillmentService::ship($db,$merchant,995302,$public,'ci-unpaid','CI-CARRIER','CI123',$merchantAuth,$shipPolicy),'PAYMENT_NOT_VERIFIED');
+reject(fn()=>\app\OrderFulfillmentService::ship($db,101,995302,$dispatchPublic,'ci-cross','CI-CARRIER','CI123',$merchantAuth,$shipPolicy),'FORBIDDEN');
+$db->prepare("INSERT INTO order_delivery_snapshots(merchant_id,order_id,recipient_name,recipient_phone,street_address) SELECT merchant_id,id,'CI Recipient','00000000001','CI Street' FROM orders WHERE merchant_id=? AND public_id=?")->execute([$merchant,$dispatchPublic]);
+$shipped=$ship('ci-ship',$merchantAuth,$shipPolicy);
+check($shipped['order_status']==='shipped'&&!$shipped['replayed'],'paid order shipped');
+check($ship('ci-ship',$merchantAuth,$shipPolicy)['replayed'],'idempotent shipment');
+reject(fn()=>$ship('ci-ship',$merchantAuth,$shipPolicy,'CHANGED'),'SHIPMENT_CONFLICT');
+reject(fn()=>$ship('ci-other',$merchantAuth,$shipPolicy),'SHIPMENT_CONFLICT');
+$shipmentCheck=$db->prepare('SELECT COUNT(*) FROM order_shipments WHERE merchant_id=? AND id=? AND state=? AND shipped_at IS NOT NULL');
+$shipmentCheck->execute([$merchant,$shipped['shipment_id'],'shipped']);check((int)$shipmentCheck->fetchColumn()===1,'durable shipment');
+$shipmentLines=$db->prepare('SELECT COUNT(*) FROM order_shipment_items s JOIN order_items i ON i.merchant_id=s.merchant_id AND i.order_id=s.order_id AND i.id=s.order_item_id AND i.quantity=s.quantity WHERE s.merchant_id=? AND s.shipment_id=?');
+$shipmentLines->execute([$merchant,$shipped['shipment_id']]);check((int)$shipmentLines->fetchColumn()>0,'shipment item quantity matches order');
+$trackingCheck=$db->prepare("SELECT COUNT(*) FROM shipment_tracking_events WHERE merchant_id=? AND shipment_id=? AND event_source='merchant' AND verified_at IS NULL");
+$trackingCheck->execute([$merchant,$shipped['shipment_id']]);check((int)$trackingCheck->fetchColumn()===1,'one unverified merchant tracking event');
+$readStock->execute([$merchant,$dispatchPublic]);check($readStock->fetchAll(PDO::FETCH_ASSOC)===$stockAfter,'shipment does not deduct stock again');
+echo "R1-06A internal merchant fulfillment real MySQL: $n checks passed\n";
