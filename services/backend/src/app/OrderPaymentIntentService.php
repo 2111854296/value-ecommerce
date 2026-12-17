@@ -90,7 +90,7 @@ final class OrderPaymentIntentService
             if ($p['state']==='dispatch_pending'||$p['provider_reference']!==null||$p['verified_at']!==null||self::q($db,'SELECT id FROM payment_observation_events WHERE merchant_id=? AND order_id=? AND payment_intent_id=? LIMIT 1 FOR UPDATE',[$merchant,$o['id'],$intentId])->fetchColumn()!==false) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
             if ($p['state']!=='draft'||$o['status']!=='reserved'||!is_string($o['request_hash'])||($o['reservation_expires_at']!==null&&strtotime($o['reservation_expires_at'].' UTC')<=time())) throw new DomainException('INVALID_STATE');
             if ($p['requested_amount']!==$o['total_amount']||!preg_match('/^[A-Z]{3}$/D',(string)$p['currency_code'])||!preg_match('/^[a-z][a-z0-9_-]{0,31}$/D',(string)$p['payment_channel'])||$p['requested_amount']==='0.00') throw new DomainException('INVALID_PAYMENT_INTENT');
-            self::validatedAmount($db,$merchant,$o);
+            self::validatedAmount($db,$merchant,$o,true);
             $all=self::q($db,'SELECT id FROM order_payment_intents WHERE merchant_id=? AND order_id=? ORDER BY id FOR UPDATE',[$merchant,$o['id']])->fetchAll(PDO::FETCH_COLUMN);
             if (count($all)!==1||(string)$all[0]!==$intentId) throw new DomainException('PAYMENT_INTENT_EXISTS');
             // The server supplies the identity only after explicit channel and amount authorization.

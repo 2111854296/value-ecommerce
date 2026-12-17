@@ -220,6 +220,10 @@ check($pay['state']==='draft'&&$pay['requested_amount']===$q['merchandise_subtot
 check($intent($auth,$paymentPolicy)['replayed'],'intent replay');
 reject(fn()=>$intent($auth,$paymentPolicy,'ci-payment-other'),'PAYMENT_INTENT_EXISTS');
 $close=fn(?callable $a=null,?callable $p=null)=>\app\OrderPaymentIntentService::closeUnsent($db,$merchant,$buyer,$publicPay,(string)$pay['intent_id'],$a,$p);
+$cancelPay=static fn(string $id,string $key)=>Checkout::transition($db,$merchant,$buyer,$id,'cancel',$key,null,$auth,$paymentPolicy);
+$beforeCancelPay=$snapshot();
+reject(fn()=>$cancelPay($publicPay,'ci-cancel-open-intent'),'PAYMENT_REQUIRES_RECONCILIATION');
+check(!$db->inTransaction() && $snapshot()===$beforeCancelPay,'open intent blocks stock release');
 reject(fn()=>$close($wrong,$paymentPolicy),'FORBIDDEN');
 check($close($auth,$paymentPolicy)['state']==='internal_closed','close unsent intent');
 check($close($auth,$paymentPolicy)['replayed'],'close replay');
@@ -262,6 +266,16 @@ reject(fn()=>$claimWx(array_replace($binding,['mchid'=>'bad'])),'INVALID_DISPATC
 reject(fn()=>$claimWx($binding,static fn(array $scope):bool=>$scope['action']==='payment_intent_claim_dispatch'),'FORBIDDEN');
 $lookup=$db->prepare('SELECT appid,mchid,out_trade_no,requested_amount,currency_code FROM payment_dispatch_bindings WHERE payment_intent_id=?');
 $lookup->execute([$wx['intent_id']]);check($lookup->fetch()===false,'denied binding leaves no rows');
+$stockFilter='merchant_id=995301 AND store_id=995301 AND sku_id=995301';
+$held=(int)$db->query("SELECT reserved_quantity FROM inventory WHERE $stockFilter")->fetchColumn();
+$db->exec("UPDATE inventory SET reserved_quantity=0 WHERE $stockFilter");
+try {
+    reject(fn()=>$claimWx($binding),'INVENTORY_REQUIRES_RECONCILIATION');
+    $lookup->execute([$wx['intent_id']]);
+    check(!$db->inTransaction() && $lookup->fetch()===false,'shortage cannot claim or bind');
+} finally {
+    $db->exec("UPDATE inventory SET reserved_quantity=$held WHERE $stockFilter");
+}
 check($claimWx($binding)['state']==='dispatch_pending','wechat binding and claim committed');
 $lookup->execute([$wx['intent_id']]);$bound=$lookup->fetch();
 check($bound['appid']==='ci_app'&&$bound['mchid']==='123456'&&$bound['out_trade_no']==='CI_bind_001'&&$bound['requested_amount']===$wx['requested_amount']&&$bound['currency_code']==='CNY','exact persisted identity and amount');
@@ -403,3 +417,17 @@ $verify->execute([$wx['intent_id']]);
 $row=$verify->fetch();
 check($row['state']==='dispatch_pending' && $row['verified_at']===null,'stock check never settles payment');
 echo 'C-05 inventory coverage: '.($n-$coverageStart)." checks passed\n";
+
+$cancelStart=$n;
+$beforeBlocked=$snapshot();
+reject(fn()=>$cancelPay($o2['public_id'],'ci-cancel-pending'),'PAYMENT_REQUIRES_RECONCILIATION');
+reject(fn()=>$cancelPay($wx['order_public_id'],'ci-cancel-evidence'),'PAYMENT_REQUIRES_RECONCILIATION');
+reject(fn()=>Checkout::transition($db,$merchant,$buyer,$wx['order_public_id'],'cancel','ci-cancel-wrong',null,$wrong,$paymentPolicy),'FORBIDDEN');
+check(!$db->inTransaction() && $snapshot()===$beforeBlocked,'payment holds survive cancellation attempts');
+check($inspect($inspectionPolicy)===$result,'evidence and reservation still consistent');
+$cancelClosed=$cancelPay($publicPay,'ci-cancel-closed');
+check($cancelClosed['status']==='cancelled' && !$cancelClosed['replayed'],'unsent closed intent permits cancellation');
+$afterClosed=$snapshot();
+check($afterClosed[2]===$beforeBlocked[2]+1 && $afterClosed[3]!==$beforeBlocked[3],'one release and one audit event');
+check($cancelPay($publicPay,'ci-cancel-closed')['replayed'] && $snapshot()===$afterClosed,'closed intent release exactly once');
+echo 'C-05 payment cancellation interlock: '.($n-$cancelStart)." checks passed; plus 4 pre-dispatch checks\n";
