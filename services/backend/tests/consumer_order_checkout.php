@@ -511,8 +511,7 @@ check($snapshot()===$beforeDispatch,'recovery preserves stock order audit');
 echo "R1-04C4D payment recovery classification real MySQL: $n checks passed\n";
 
 
-// Isolated CI installs the explicit additive gate before exercising payment application.
-$db->exec(file_get_contents(dirname(__DIR__).'/database/payment-gates/001_global_provider_reference.sql'));
+// The isolated CI migration harness installs the explicit additive gate before this test.
 $n=0;
 $applyPolicy=static fn(array $s):bool=>$s['action']==='payment_intent_apply_observed';
 // Synthetic gate deliberately restricted to this fixture. Production requires durable global uniqueness.

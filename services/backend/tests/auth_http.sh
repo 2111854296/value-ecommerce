@@ -411,6 +411,10 @@ fi
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/inventory_adjustment.php
   php ../tests/inventory_adjustment_concurrency.php
+  # Install the opt-in payment constraint using the isolated migration account, not ci_app.
+  test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+  test "$(docker inspect -f '{{.Config.Image}}' "$DB_CONTAINER")" = mysql:5.7.44
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/payment-gates/001_global_provider_reference.sql
   php ../tests/consumer_order_checkout.php
   php ../tests/consumer_checkout_concurrency.php
 fi
