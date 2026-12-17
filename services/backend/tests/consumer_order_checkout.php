@@ -341,7 +341,7 @@ check($claimed['merchant_id']===(string)$merchant&&$claimed['buyer_id']===(strin
 check($claimed['requested_amount']===$dispatchQuote['merchandise_subtotal']&&$claimed['currency_code']==='CNY'&&$claimed['payment_channel']==='wechat','dispatch contract uses persisted amount currency and channel');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='dispatch_pending','stored uncertainty');
 reject(fn()=>$claim($auth,$dispatchPolicy),'PAYMENT_REQUIRES_RECONCILIATION');
-reject(fn()=>\app\OrderPaymentIntentService::closeUnsent($db,$merchant,$buyer,$dispatchPublic,$dispatchPay['intent_id'],$auth,static fn(array $scope):bool=>$scope['action']==='payment_intent_close_unsent'),'INVALID_STATE');
+reject(fn()=>\app\OrderPaymentIntentService::closeUnsent($db,$merchant,$buyer,$dispatchPublic,$dispatchPay['intent_id'],$auth,static fn(array $scope):bool=>$scope['action']==='payment_intent_close_unsent'),'PAYMENT_REQUIRES_RECONCILIATION');
 reject(fn()=>Checkout::transition($db,$merchant,$buyer,$dispatchPublic,'cancel','ci-dispatch-cancel',null,$auth,$policy),'PAYMENT_INTENT_EXISTS');
 $deadlineUpdate->execute([$merchant,$dispatchPublic]);
 reject(fn()=>\app\OrderStockService::transition($db,$merchant,$buyer,$dispatchPublic,'expire','system-expire'),'PAYMENT_INTENT_EXISTS');
