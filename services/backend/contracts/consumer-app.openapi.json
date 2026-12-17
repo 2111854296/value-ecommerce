@@ -9305,6 +9305,45 @@
         "description": "Search by required keyword using the same catalog eligibility and stable pagination. No personalized ranking.",
         "summary": "Search eligible products"
       }
+    },
+    "/api/app/v1/invoices/{id}": {
+      "get": {
+        "operationId": "consumerInvoiceDetail",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "description": "本人发票申请记录。草稿不代表开票完成，不返回税号、邮箱及私有文件键。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own invoice record"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {

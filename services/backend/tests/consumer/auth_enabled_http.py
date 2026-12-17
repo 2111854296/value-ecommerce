@@ -386,6 +386,16 @@ assert status == 403, (status, result)
 token_b = expect(login, 200, method="POST", body={"login": "ci-consumer-b", "password": password})["data"]["access_token"]
 
 subprocess.run(["php", os.path.join(os.path.dirname(__file__), "seed_order_history_http.php")], check=True)
+invoice_a = expect("/api/app/v1/invoices", 200, token=token_a)["data"]["items"][0]
+invoice_b = expect("/api/app/v1/invoices", 200, token=token_b)["data"]["items"][0]
+invoice_path_a = "/api/app/v1/invoices/" + invoice_a["id"]
+invoice_path_b = "/api/app/v1/invoices/" + invoice_b["id"]
+assert expect(invoice_path_a, 200, token=token_a)["data"]["record"] == invoice_a
+assert expect(invoice_path_b, 200, token=token_b)["data"]["record"] == invoice_b
+expect(invoice_path_a, 404, "NOT_FOUND", token=token_b)
+expect(invoice_path_b, 404, "NOT_FOUND", token=token_a)
+expect(invoice_path_a, 401, "UNAUTHENTICATED")
+expect(invoice_path_a + "?buyer_id=1", 422, "INVALID_REQUEST", token=token_a)
 order_a = "/api/app/v1/orders/" + "a" * 32
 order_b = "/api/app/v1/orders/" + "b" * 32
 for suffix in ("/after-sales", "/shipments"):

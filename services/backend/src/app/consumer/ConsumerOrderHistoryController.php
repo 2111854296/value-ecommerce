@@ -166,6 +166,27 @@ final class ConsumerOrderHistoryController
 
     public static function reviewRecords(Request $request): Response { return self::read($request, 'reviews'); }
 
+    public static function invoiceDetail(Request $request): Response
+    {
+        if ($request->get(false)!==[] || trim((string)$request->getContent())!=='') return self::error('INVALID_REQUEST',422);
+        $ctx=ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) return $ctx;
+        $id=$request->route('id');
+        if (!self::validId($id)) return self::error('NOT_FOUND',404);
+        try {
+            // Match the list projection. Tax identifiers, delivery email and document keys stay private.
+            $q=$ctx['db']->prepare('SELECT CAST(r.id AS CHAR) AS id,o.public_id AS order_id,
+                r.invoice_kind,r.header_kind,r.header_name,CAST(r.requested_amount AS CHAR) AS requested_amount,
+                r.currency_code,r.state,r.created_at,r.updated_at
+                FROM order_invoice_requests r JOIN orders o ON o.merchant_id=r.merchant_id
+                AND o.id=r.order_id AND o.buyer_id=r.buyer_id
+                WHERE o.buyer_id=CAST(? AS UNSIGNED) AND r.id=CAST(? AS UNSIGNED)');
+            $q->execute([$ctx['session']['user_id'],$id]);
+            $row=$q->fetch();
+            return $row?json(['data'=>['record'=>$row]])->header(['Cache-Control'=>'no-store']):self::error('NOT_FOUND',404);
+        } catch (\Throwable) {return self::error('SERVICE_UNAVAILABLE',503);}
+    }
+
     public static function refundDetail(Request $request): Response
     {
         if ($request->get(false) !== [] || trim((string) $request->getContent()) !== '') {

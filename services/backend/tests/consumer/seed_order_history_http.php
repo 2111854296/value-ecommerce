@@ -27,6 +27,10 @@ try {
     $ship->execute([$oa,'ci-shipped','shipped','2020-01-01 00:00:00',$a]);
     $ship->execute([$oa,'ci-not-shipped','draft',null,$a]);
     $ship->execute([$ob,'ci-other','shipped','2020-01-01 00:00:00',$b]);
+    $invoice=$db->prepare("INSERT INTO order_invoice_requests(merchant_id,order_id,buyer_id,request_key,invoice_kind,header_kind,header_name,requested_amount,currency_code,state)
+        VALUES(993001,?,?,?,'electronic','person','CI Buyer',12.34,'CNY','draft')");
+    $invoice->execute([$oa,$a,'ci-invoice-a']);
+    $invoice->execute([$ob,$b,'ci-invoice-b']);
     $db->commit();
 } catch (Throwable $e) {
     if ($db->inTransaction()) $db->rollBack();
