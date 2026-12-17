@@ -1291,3 +1291,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-17 R1-06D 已验 / R1-06E 退款执行前置门禁（待CI）
 实际受测 3039d6790debe93159fd8cc36e643df03a4a565a，[Run 49999141312 / Job 154120903551](https://github.com/2111854296/value-ecommerce/actions/runs/49999141312/job/154120903551)，9成功1条件跳过，发货14、收货13、售后受理13、审核13项通过。本批新增独立资金授权门禁、已核验微信支付归属/金额/币种、审核事件与退款明细校验、事务内单一退款领取及dispatch_pending持久事件；重复领取拒绝并要求对账，不允许重发。不调用渠道、不执行退款、不改变支付/库存/订单；可信策略必须显式授权资金操作，商家审核权限不能代替资金权限。渠道退款标识绑定、请求签名、回调/查询核验及正式授权仍待；真实MySQL专项待CI，不改B/C/生产。
+
+R1-06F: refund channel binding + offline WeChat refund request signing (no provider I/O).
