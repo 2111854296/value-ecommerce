@@ -44,6 +44,11 @@ if sys.argv[1] == "enabled":
     req("products/" + product + "/reviews", 422, page_size=101)
     req("products/" + product + "/reviews", 422, buyer_id=1)
     req("products/994002/reviews", 404)
+    assert req("search", keyword="%_!")["items"][0]["id"] == product
+    assert req("search", keyword="CI", page=2, page_size=1)["page"] == 2
+    req("search", 422)
+    req("search", 422, keyword=" ")
+    req("search", 422, keyword="CI", merchant_id=994001)
     listing = req("products", merchant_public_id=merchant)
     assert listing["total"] == "2"
     assert [row["id"] for row in listing["items"]] == ["994010", product]

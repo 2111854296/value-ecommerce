@@ -20,6 +20,9 @@ final class ConsumerCatalogController
         try {
             $query=$request->get(false);
             if(!is_array($query)||trim((string)$request->getContent())!=='') return self::error('INVALID_REQUEST',422);
+            if($action==='search' && (!isset($query['keyword']) || !is_string($query['keyword']) || trim($query['keyword'])==='')) {
+                return self::error('INVALID_REQUEST',422);
+            }
             $key=match($action){'detail','cover','store-detail'=>'id','merchant-detail'=>'merchant_public_id',default=>null};
             if($action==='reviews'){
                 if(array_key_exists('id',$query)) return self::error('INVALID_REQUEST',422);
@@ -40,7 +43,7 @@ final class ConsumerCatalogController
             $data=match($action){
                 'cover'=>ConsumerCatalogRead::cover($db,$query),
                 'reviews'=>ConsumerCatalogRead::reviews($db,$query),
-                'list','detail'=>ConsumerCatalogRead::read($db,$query,$action==='detail'),
+                'list','detail','search'=>ConsumerCatalogRead::read($db,$query,$action==='detail'),
                 default=>ConsumerCatalogRead::directory($db,$query,$action),
             };
             $db->commit();
@@ -50,7 +53,7 @@ final class ConsumerCatalogController
                 'Content-Disposition'=>'inline','Cross-Origin-Resource-Policy'=>'same-origin',
             ]);
             if($action==='detail') self::coverPath($data);
-            if($action==='list') foreach($data['items'] as &$item) self::coverPath($item);
+            if(in_array($action,['list','search'],true)) foreach($data['items'] as &$item) self::coverPath($item);
             return json(['data'=>$data])->header(['Cache-Control'=>'no-store']);
         } catch(\InvalidArgumentException) {
             if(isset($db)&&$db->inTransaction()) $db->rollBack();

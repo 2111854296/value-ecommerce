@@ -36,6 +36,7 @@ Route::post('api/app/v1/addresses/:id/default', static fn (\think\Request $reque
 require_once dirname(__DIR__) . '/app/ConsumerCatalogRead.php';
 require_once dirname(__DIR__) . '/app/CatalogImageUpload.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerCatalogController.php';
+Route::get('api/app/v1/search', static fn (\think\Request $r) => \app\consumer\ConsumerCatalogController::handle($r,'search'));
 Route::get('api/app/v1/products', static fn (\think\Request $r) => \app\consumer\ConsumerCatalogController::handle($r,'list'));
 Route::get('api/app/v1/products/:id/reviews', static fn (\think\Request $r) => \app\consumer\ConsumerCatalogController::handle($r,'reviews'))->pattern(['id'=>'[0-9]{1,20}']);
 Route::get('api/app/v1/products/:id/cover', static fn (\think\Request $r) => \app\consumer\ConsumerCatalogController::handle($r,'cover'))->pattern(['id'=>'[A-Za-z0-9_-]{1,128}']);
