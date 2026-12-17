@@ -488,3 +488,35 @@ $state=$db->prepare('SELECT status FROM orders WHERE merchant_id=995301 AND publ
 $state->execute([$competing['order_public_id']]);
 check($state->fetchColumn()==='reserved','order remains reserved');
 echo 'C-05 concurrent dispatch and cancellation: '.($n-$cancelRaceStart)." checks passed\n";
+
+
+// Public review visibility uses the same catalog eligibility and merchant scope.
+$db->beginTransaction();
+try {
+    $source=$db->prepare('SELECT o.id AS order_id,o.buyer_id,i.id AS item_id,i.sku_id,s.product_id
+        FROM orders o JOIN order_items i ON i.merchant_id=o.merchant_id AND i.order_id=o.id
+        JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id
+        WHERE o.merchant_id=? AND o.public_id=? ORDER BY i.id LIMIT 1');
+    $source->execute([$merchant,$wx['order_public_id']]);
+    $item=$source->fetch(PDO::FETCH_ASSOC);
+    check((bool)$item,'review fixture order item exists');
+    $insert=$db->prepare("INSERT INTO product_reviews(merchant_id,order_id,order_item_id,buyer_id,product_id,sku_id,product_rating,service_rating,review_text,anonymous_flag,moderation_status,published_at)
+        VALUES(?,?,?,?,?,?,5,4,'CI review',1,'pending',NULL)");
+    $insert->execute([$merchant,$item['order_id'],$item['item_id'],$item['buyer_id'],$item['product_id'],$item['sku_id']]);
+    $reviewId=$db->lastInsertId();
+    $query=['id'=>(string)$item['product_id'],'page'=>'1','page_size'=>'100'];
+    $pending=\app\ConsumerCatalogRead::reviews($db,$query);
+    $update=$db->prepare("UPDATE product_reviews SET moderation_status='approved',published_at=UTC_TIMESTAMP() WHERE merchant_id=? AND id=?");
+    $update->execute([$merchant,$reviewId]);
+    $published=\app\ConsumerCatalogRead::reviews($db,$query);
+    check($published['total']===$pending['total']+1,'approved published review appears');
+    $row=array_values(array_filter($published['items'],static fn(array $r):bool=>(string)$r['id']===(string)$reviewId))[0]??null;
+    check($row!==null && !isset($row['buyer_id']) && !isset($row['merchant_id']) && !isset($row['anonymous_flag']),'public review omits identity');
+    $db->prepare('UPDATE product_reviews SET published_at=UTC_TIMESTAMP()+INTERVAL 1 DAY WHERE merchant_id=? AND id=?')->execute([$merchant,$reviewId]);
+    check(\app\ConsumerCatalogRead::reviews($db,$query)['total']===$pending['total'],'future review hidden');
+    $db->prepare('UPDATE product_reviews SET published_at=UTC_TIMESTAMP(),archived_at=UTC_TIMESTAMP() WHERE merchant_id=? AND id=?')->execute([$merchant,$reviewId]);
+    check(\app\ConsumerCatalogRead::reviews($db,$query)['total']===$pending['total'],'archived review hidden');
+    echo "C-02 public review visibility: 5 checks passed\n";
+} finally {
+    if ($db->inTransaction()) $db->rollBack();
+}

@@ -1,5 +1,9 @@
 # C 线路开发任务清单（Codex 执行）
 
+## 2026-12-17 C-02 商品公开评价查询候选
+
+新增 GET /api/app/v1/products/{id}/reviews，复用目录可售条件及默认关闭开关，分页只返回已审核且发布时间已到、未归档的评价。公开字段仅含评价 ID、评分、正文和发布时间，隐藏买家身份。新增 HTTP、MySQL 可见性回归和 OpenAPI，待 CI 核验。评价提交及审核政策仍需确认。
+
 ## 2026-12-17 Cursor 前端联调（发票/会员/支付观测/配送快照/收藏写入/取消）
 
 - 同步至 `f95a1c8`；最新 consumer-api [Job 154112351562](https://github.com/2111854296/value-ecommerce/actions/runs/49996503297/job/154112351562) 成功（整体 Run 因 consumer-app 布局失败）。

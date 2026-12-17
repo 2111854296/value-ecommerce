@@ -38,6 +38,12 @@ def req(path, expected=200, **query):
 merchant = "catalog-ci-merchant"
 product = "994001"
 if sys.argv[1] == "enabled":
+    reviews = req("products/" + product + "/reviews")
+    assert reviews["items"] == [] and reviews["total"] == 0
+    assert req("products/" + product + "/reviews", page=2, page_size=1)["items"] == []
+    req("products/" + product + "/reviews", 422, page_size=101)
+    req("products/" + product + "/reviews", 422, buyer_id=1)
+    req("products/994002/reviews", 404)
     listing = req("products", merchant_public_id=merchant)
     assert listing["total"] == "2"
     assert [row["id"] for row in listing["items"]] == ["994010", product]

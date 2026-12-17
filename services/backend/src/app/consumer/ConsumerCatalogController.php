@@ -21,7 +21,10 @@ final class ConsumerCatalogController
             $query=$request->get(false);
             if(!is_array($query)||trim((string)$request->getContent())!=='') return self::error('INVALID_REQUEST',422);
             $key=match($action){'detail','cover','store-detail'=>'id','merchant-detail'=>'merchant_public_id',default=>null};
-            if($key!==null){
+            if($action==='reviews'){
+                if(array_key_exists('id',$query)) return self::error('INVALID_REQUEST',422);
+                $query['id']=$request->route('id');
+            } elseif($key!==null){
                 if($query!==[]) return self::error('INVALID_REQUEST',422);
                 $query=[$key=>$request->route($key)];
             }
@@ -36,6 +39,7 @@ final class ConsumerCatalogController
             $db->beginTransaction();
             $data=match($action){
                 'cover'=>ConsumerCatalogRead::cover($db,$query),
+                'reviews'=>ConsumerCatalogRead::reviews($db,$query),
                 'list','detail'=>ConsumerCatalogRead::read($db,$query,$action==='detail'),
                 default=>ConsumerCatalogRead::directory($db,$query,$action),
             };
