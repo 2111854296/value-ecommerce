@@ -444,6 +444,12 @@ assert len(listed) == 1 and listed[0]["is_default"] is first_was_default
 expect(f"{addresses}/{address_id}", 200, method="DELETE", token=token_a)
 assert expect(addresses, 200, token=token_a)["data"]["items"] == []
 
+order_path = "/api/app/v1/orders/" + "0" * 32
+for suffix in ("/after-sales", "/shipments"):
+    expect(order_path + suffix, 401, "UNAUTHENTICATED")
+    expect(order_path + suffix, 404, "NOT_FOUND", token=token_a)
+    expect(order_path + suffix + "?buyer_id=1", 422, "INVALID_REQUEST", token=token_b)
+
 expect(me, 401, "UNAUTHENTICATED", token="d" * 64)
 expect(me, 401, "UNAUTHENTICATED", token="e" * 64)
 expect(logout, 422, "INVALID_REQUEST", method="POST", body={"role": "admin"}, token=token_a)

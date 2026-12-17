@@ -84,6 +84,8 @@ Route::get('api/app/v1/orders/:id', static fn (\think\Request $request) => \app\
 require_once dirname(__DIR__) . '/app/consumer/ConsumerOrderHistoryController.php';
 Route::get('api/app/v1/orders/:id/logistics', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::shipments($request))->pattern(['id' => '(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
 Route::get('api/app/v1/orders/:id/logistics/:shipment_id/events', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::tracking($request))->pattern(['id' => '(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})', 'shipment_id' => '[0-9]{1,20}']);
+Route::get('api/app/v1/orders/:id/after-sales', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::orderRefunds($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
+Route::get('api/app/v1/orders/:id/shipments', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::shipments($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
 Route::get('api/app/v1/after-sales-records', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refunds($request));
 Route::get('api/app/v1/orders/:id/after-sales/:refund_id/events', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refundEvents($request))->pattern(['id' => '(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})', 'refund_id' => '[0-9]{1,20}']);
 

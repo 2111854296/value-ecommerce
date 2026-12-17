@@ -33,7 +33,7 @@ final class ConsumerOrderHistoryController
     {
         $params = $request->get(false);
         $allowed = ['page', 'page_size', 'sort', 'date_from', 'date_to'];
-        if ($kind === 'refunds' || $kind === 'shipments') {
+        if (in_array($kind, ['refunds','order_refunds','shipments'], true)) {
             $allowed[] = 'state';
         }
         if (array_diff(array_keys($params), $allowed) !== [] || trim((string) $request->getContent()) !== '') {
@@ -124,6 +124,11 @@ final class ConsumerOrderHistoryController
                     $fields = 'CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.invoice_kind,r.header_kind,r.header_name,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.created_at,r.updated_at';
                     $scope = ' FROM order_invoice_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED)';
                     break;
+                case 'order_refunds':
+                    $fields = 'CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.request_kind,r.reason_code,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.submitted_at,r.created_at';
+                    $scope = ' FROM order_refund_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.id=? AND o.merchant_id=? AND r.submitted_at IS NOT NULL';
+                    $bindings = [$buyer,$order['id'],$order['merchant_id']];
+                    break;
                 case 'refunds':
                     $fields = 'CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.request_kind,r.reason_code,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.submitted_at,r.created_at';
                     $scope = ' FROM order_refund_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND r.submitted_at IS NOT NULL';
@@ -207,6 +212,7 @@ final class ConsumerOrderHistoryController
     public static function invoices(Request $request): Response { return self::read($request, 'invoices'); }
     public static function shipments(Request $request): Response { return self::read($request, 'shipments'); }
     public static function tracking(Request $request): Response { return self::read($request, 'tracking'); }
+    public static function orderRefunds(Request $request): Response { return self::read($request, 'order_refunds'); }
     public static function refunds(Request $request): Response { return self::read($request, 'refunds'); }
     public static function refundEvents(Request $request): Response { return self::read($request, 'refund_events'); }
 }
