@@ -46,8 +46,8 @@ Route::get('api/app/v1/merchants/:merchant_public_id', static fn (\think\Request
 Route::get('api/app/v1/stores', static fn (\think\Request $r) => \app\consumer\ConsumerCatalogController::handle($r,'stores'));
 Route::get('api/app/v1/stores/:id', static fn (\think\Request $r) => \app\consumer\ConsumerCatalogController::handle($r,'store-detail'))->pattern(['id'=>'[A-Za-z0-9_-]{1,128}']);
 Route::get('api/app/v1/videos', static fn (\think\Request $r) => \app\consumer\ConsumerPublishedVideoController::handle($r,'list'));
-Route::get('api/app/v1/videos/:id/products', static fn (\think\Request $r) => \app\consumer\ConsumerPublishedVideoController::handle($r,'products'))->pattern(['id'=>'[0-9]{1,20}']);
-Route::get('api/app/v1/videos/:id', static fn (\think\Request $r) => \app\consumer\ConsumerPublishedVideoController::handle($r,'detail'))->pattern(['id'=>'[0-9]{1,20}']);
+Route::get('api/app/v1/videos/:id/products', static fn (\think\Request $r) => \app\consumer\ConsumerPublishedVideoController::handle($r,'products'))->pattern(['id'=>'[A-Za-z0-9_-]{1,128}']);
+Route::get('api/app/v1/videos/:id', static fn (\think\Request $r) => \app\consumer\ConsumerPublishedVideoController::handle($r,'detail'))->pattern(['id'=>'[A-Za-z0-9_-]{1,128}']);
 Route::get('api/app/v1/food/categories', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 Route::get('api/app/v1/food/stores', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 Route::get('api/app/v1/food/menu/:id', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']))->pattern(['id' => '[A-Za-z0-9_-]{1,128}']);
