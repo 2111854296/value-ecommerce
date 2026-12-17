@@ -600,3 +600,27 @@ check($afterReceipt['shipments'][0]['delivered_at']===null&&$afterReceipt['shipm
 check(!isset($afterReceipt['shipments'][0]['id'])&&!isset($afterReceipt['shipments'][0]['actor_user_id']),'internal identities excluded');
 $readStock->execute([$merchant,$dispatchPublic]);check($readStock->fetchAll(PDO::FETCH_ASSOC)===$stockAfter,'receipt leaves inventory unchanged');
 echo "R1-06B internal buyer receipt and tracking real MySQL: $n checks passed\n";
+
+
+require dirname(__DIR__).'/src/app/OrderRefundIntake.php';
+$n=0;
+$refundPolicy=static fn(array $s):bool=>$s['action']==='refund_request_submit'&&$s['merchant_id']==='995301'&&$s['buyer_id']==='995301'&&$s['order_public_id']===$dispatchPublic&&$s['requested_amount']===$dispatchQuote['merchandise_subtotal']&&$s['request_kind']==='full_order';
+$refund=static fn(string $key,?callable $a,?callable $p,string $reason='ci_reason')=>\app\OrderRefundIntake::submit($db,$merchant,$buyer,$dispatchPublic,$key,$reason,$a,$p);
+reject(fn()=>$refund('ci-refund',null,$refundPolicy),'REFUND_DISABLED');
+reject(fn()=>$refund('ci-refund',$wrong,$refundPolicy),'FORBIDDEN');
+reject(fn()=>$refund('ci-refund',$auth,static fn(array $s):bool=>false),'FORBIDDEN');
+reject(fn()=>\app\OrderRefundIntake::submit($db,$merchant,995302,$dispatchPublic,'ci-other','ci_reason',$wrong,static fn(array $s):bool=>true),'ORDER_NOT_FOUND');
+reject(fn()=>\app\OrderRefundIntake::submit($db,$merchant,$buyer,$public,'ci-unpaid','ci_reason',$auth,static fn(array $s):bool=>true),'INVALID_STATE');
+$beforeRefund=$snapshot();
+$r=$refund('ci-refund',$auth,$refundPolicy);
+check($r['state']==='submitted'&&!$r['replayed']&&$r['requested_amount']===$dispatchQuote['merchandise_subtotal'],'server derived request amount');
+check($refund('ci-refund',$auth,$refundPolicy)['replayed'],'idempotent refund intake');
+reject(fn()=>$refund('ci-refund',$auth,$refundPolicy,'changed'),'REFUND_REQUEST_CONFLICT');
+reject(fn()=>$refund('ci-refund-other',$auth,$refundPolicy),'REFUND_REQUEST_CONFLICT');
+$refundCheck=$db->prepare("SELECT COUNT(*) FROM refund_request_events WHERE merchant_id=? AND refund_request_id=? AND event_kind='submit'");
+$refundCheck->execute([$merchant,$r['refund_id']]);check((int)$refundCheck->fetchColumn()===1,'one durable request event');
+$refundItems=$db->prepare('SELECT SUM(requested_amount) FROM order_refund_items WHERE merchant_id=? AND refund_request_id=?');
+$refundItems->execute([$merchant,$r['refund_id']]);check($refundItems->fetchColumn()===$r['requested_amount'],'request item totals');
+check($snapshot()===$beforeRefund,'intake leaves order inventory and order events unchanged');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','no refund execution');
+echo "R1-06C internal refund intake real MySQL: $n checks passed\n";
