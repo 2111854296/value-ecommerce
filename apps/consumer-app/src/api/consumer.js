@@ -51,17 +51,33 @@ export const consumerApi = {
   },
   cart: {
     get: (params = {}) => consumerRequest(`/cart${queryString(params)}`, { auth: false }),
+    /** 绝对数量写入；CONSUMER_CART_ENABLED 默认关闭；不预占库存、不承诺成交价 */
+    putItem: (data) => consumerRequest('/cart/items', { method: 'POST', data }),
     updateItem: (id, data) => consumerRequest(`/cart/items/${encodeURIComponent(id)}`, { method: 'PATCH', data, auth: false }),
     removeItem: (id) => consumerRequest(`/cart/items/${encodeURIComponent(id)}`, { method: 'DELETE', auth: false }),
     selectStore: (storeId, selected) => consumerRequest(`/cart/stores/${encodeURIComponent(storeId)}/select`, { method: 'POST', data: { selected }, auth: false }),
     selectAll: (selected) => consumerRequest('/cart/select-all', { method: 'POST', data: { selected }, auth: false }),
     removeSelected: () => consumerRequest('/cart/selected', { method: 'DELETE', auth: false }),
     checkoutPreview: (itemIds) => consumerRequest('/cart/checkout-preview', { method: 'POST', data: { item_ids: itemIds }, auth: false }),
+    checkoutConfirmation: (payload = {}) => consumerRequest('/cart/checkout-confirmation', {
+      method: 'POST',
+      data: payload,
+    }),
     checkoutVouchers: (payload = {}) => consumerRequest('/cart/checkout-vouchers', {
       method: 'POST',
       data: payload,
       auth: false,
     }),
+  },
+  /** 公开目录候选；CONSUMER_CATALOG_ENABLED 默认关闭 */
+  catalog: {
+    merchants: (params = {}) => consumerRequest(`/merchants${queryString(params)}`, { auth: false }),
+    merchant: (merchantPublicId) => consumerRequest(
+      `/merchants/${encodeURIComponent(String(merchantPublicId))}`,
+      { auth: false },
+    ),
+    stores: (params = {}) => consumerRequest(`/stores${queryString(params)}`, { auth: false }),
+    store: (id) => consumerRequest(`/stores/${encodeURIComponent(String(id))}`, { auth: false }),
   },
 
   videos: {
@@ -143,6 +159,19 @@ export const consumerApi = {
     detail: (id, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(id)}${queryString(params)}`,
     ),
+    /** C-04：报价（不可支付草稿生命周期；can_pay 恒 false） */
+    quote: (data) => consumerRequest('/orders/quote', { method: 'POST', data }),
+    /** C-04：确认草稿（需 quote_fingerprint + confirmation_token；不可支付） */
+    createDraft: (data) => consumerRequest('/orders/drafts', { method: 'POST', data }),
+    /** C-05：取消草稿/订单；未关闭支付意向时可能 409 */
+    cancel: (id, data) => consumerRequest(
+      `/orders/${encodeURIComponent(String(id))}/cancel`,
+      { method: 'POST', data },
+    ),
+    /** 本人历史配送区域快照（无姓名/电话/街道；≠已发货/送达） */
+    deliverySnapshot: (id) => consumerRequest(
+      `/orders/${encodeURIComponent(String(id))}/delivery-snapshot`,
+    ),
     /** C03-2：本人订单状态变更记录（仅 from/to/created_at；不推断支付/签收/退款） */
     statusEvents: (id, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(String(id))}/status-events${queryString(params)}`,
@@ -215,6 +244,11 @@ export const consumerApi = {
   /** C05-1 / B10-01：本人商品收藏引用（无商品详情投影） */
   favorites: {
     list: (params = {}) => consumerRequest(`/favorites${queryString(params)}`),
+    /** 幂等新增；CONSUMER_FAVORITES_WRITE_ENABLED 默认关闭；无请求体 */
+    add: (productId) => consumerRequest(
+      `/favorites/${encodeURIComponent(String(productId))}`,
+      { method: 'POST' },
+    ),
     remove: (merchantId, productId) => consumerRequest(
       `/favorites/${encodeURIComponent(String(merchantId))}/${encodeURIComponent(String(productId))}`,
       { method: 'DELETE' },
@@ -224,6 +258,18 @@ export const consumerApi = {
     list: (params = {}) => consumerRequest(`/store-favorites${queryString(params)}`),
     remove: (data) => consumerRequest('/store-favorites/remove', { method: 'POST', data }),
     toggle: (data = {}) => consumerRequest('/store-favorites/toggle', { method: 'POST', data }),
+  },
+  /** 本人发票申请记录（state≠已开票；无税号/票号） */
+  invoices: {
+    list: (params = {}) => consumerRequest(`/invoices${queryString(params)}`),
+  },
+  /** 本人已核验支付观测（reported≠到账/结算） */
+  paymentObservations: {
+    list: (params = {}) => consumerRequest(`/payment-observations${queryString(params)}`),
+  },
+  /** 本人已审核普通会员记录（≠当前资格/权益） */
+  membership: {
+    list: (params = {}) => consumerRequest(`/membership${queryString(params)}`),
   },
   stores: {
     home: (storeId, params = {}) => consumerRequest(

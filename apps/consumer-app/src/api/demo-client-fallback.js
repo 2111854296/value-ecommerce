@@ -17,19 +17,25 @@ import {
   buildDemoAuthMe,
   buildDemoChatMessages,
   buildDemoChatSessions,
+  buildDemoDeliverySnapshot,
+  buildDemoFavoriteAdd,
   buildDemoFavorites,
+  buildDemoInvoices,
   buildDemoLogisticsEvents,
   buildDemoLogisticsItems,
   buildDemoLogisticsShipments,
+  buildDemoMembership,
   buildDemoMessageDetail,
   buildDemoMessagesList,
   buildDemoOnboardingMe,
   buildDemoOrderReviews,
   buildDemoOrderStatusEvents,
+  buildDemoPaymentObservations,
   buildDemoProfile,
   buildDemoReadAck,
   buildDemoSecurityEvents,
   buildDemoSessions,
+  buildDemoTransactionResult,
   buildDemoUnreadCount,
 } from './demo-api-preview-fixtures.js'
 import {
@@ -170,8 +176,22 @@ export function resolveDemoFallback(path, method = 'GET', body = undefined) {
   if (pathname === '/favorites' && verb === 'GET') {
     return buildDemoFavorites({ page: num(params, 'page', 1), pageSize: num(params, 'page_size', 20) })
   }
+  {
+    const m = pathname.match(/^\/favorites\/([^/]+)$/)
+    if (m && verb === 'POST') return buildDemoFavoriteAdd(decodeURIComponent(m[1]))
+  }
   if (verb === 'DELETE' && /^\/favorites\/[^/]+\/[^/]+$/.test(pathname)) {
     return { removed: true, preview: true }
+  }
+
+  if (pathname === '/invoices' && verb === 'GET') {
+    return buildDemoInvoices({ page: num(params, 'page', 1), pageSize: num(params, 'page_size', 20) })
+  }
+  if (pathname === '/payment-observations' && verb === 'GET') {
+    return buildDemoPaymentObservations({ page: num(params, 'page', 1), pageSize: num(params, 'page_size', 20) })
+  }
+  if (pathname === '/membership' && verb === 'GET') {
+    return buildDemoMembership({ page: num(params, 'page', 1), pageSize: num(params, 'page_size', 20) })
   }
 
   // 商品目录（A 线未开放时线上演示）
@@ -273,6 +293,17 @@ export function resolveDemoFallback(path, method = 'GET', body = undefined) {
   }
   if (/\/orders\/[^/]+\/status-events$/.test(pathname) && verb === 'GET') return buildDemoOrderStatusEvents()
   if (/\/orders\/[^/]+\/reviews$/.test(pathname) && verb === 'GET') return buildDemoOrderReviews()
+  {
+    const m = pathname.match(/^\/orders\/([^/]+)\/delivery-snapshot$/)
+    if (m && verb === 'GET') return buildDemoDeliverySnapshot(decodeURIComponent(m[1]))
+  }
+  if (pathname === '/orders/quote' && verb === 'POST') return buildDemoTransactionResult()
+  if (pathname === '/orders/drafts' && verb === 'POST') {
+    return { can_pay: false, payable_amount: null, preview: true, note: '演示草稿，不可支付。' }
+  }
+  if (/^\/orders\/[^/]+\/cancel$/.test(pathname) && verb === 'POST') {
+    return { can_pay: false, payable_amount: null, preview: true, note: '演示取消结果，不可支付。' }
+  }
   {
     const m = pathname.match(/^\/orders\/([^/]+)\/logistics$/)
     if (m && verb === 'GET') return buildDemoLogisticsShipments(decodeURIComponent(m[1]))

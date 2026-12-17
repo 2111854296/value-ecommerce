@@ -400,7 +400,7 @@
 }
 
 .detail-foot-icon {
-  width: calc(var(--dr) * 110);
+  width: calc(var(--dr) * 88);
   min-height: calc(var(--dr) * 92);
   display: inline-flex;
   flex-direction: column;

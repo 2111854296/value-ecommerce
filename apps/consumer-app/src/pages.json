@@ -411,6 +411,30 @@
       }
     },
     {
+      "path": "pages/invoices/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "发票申请",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/payment-observations/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "支付观测",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/membership/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "会员记录",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
       "path": "pages/after-sales-progress/index",
       "style": {
         "navigationStyle": "custom",

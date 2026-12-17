@@ -118,14 +118,10 @@
                 mode="aspectFit"
               />
               <view class="od-address-copy">
-                <text class="od-address-head">{{ addressHead }}</text>
-                <text class="od-address-line">{{ addressLine }}</text>
+                <text class="od-address-head">{{ deliveryRegionHead }}</text>
+                <text class="od-address-line">{{ deliveryRegionLine }}</text>
+                <text class="od-address-note">{{ deliveryRegionNote }}</text>
               </view>
-              <image
-                class="od-chevron od-address-chevron"
-                :src="assetUrl('static/order-detail/chevron.svg')"
-                mode="aspectFit"
-              />
             </view>
           </view>
 
@@ -293,6 +289,8 @@ const statusEventsLoading = ref(false)
 const statusEventsError = ref('')
 const statusEventsPage = ref(1)
 const statusEventsTotal = ref(0)
+const deliverySnapshot = ref(null)
+const deliverySnapshotError = ref('')
 let requestSeq = 0
 let statusEventsSeq = 0
 
@@ -322,26 +320,31 @@ const logisticsSummary = computed(() => {
   return logistics.available ? '查看物流' : '暂无物流'
 })
 
-const addressHead = computed(() => {
-  const address = record.value?.address
-  if (!address) return '收货地址待确认'
-  const name = address.recipient_name || '收货人'
-  const phone = address.recipient_phone_masked
-    || maskPhone(address.recipient_phone)
-    || ''
-  return phone ? `收货人：${name}  ${phone}` : `收货人：${name}`
+const deliveryRegionHead = computed(() => {
+  if (deliverySnapshot.value) return '配送区域（下单快照）'
+  return '配送区域'
 })
 
-const addressLine = computed(() => {
-  const address = record.value?.address
-  if (!address) return '暂无收货地址'
-  if (address.full_address) return address.full_address
-  return [
-    address.province_name,
-    address.city_name,
-    address.district_name,
-    address.street_address,
-  ].filter(Boolean).join('') || '暂无收货地址'
+const deliveryRegionLine = computed(() => {
+  const snap = deliverySnapshot.value
+  if (snap) {
+    return [
+      snap.country_code,
+      snap.province_name,
+      snap.city_name,
+      snap.district_name,
+    ].filter(Boolean).join(' ') || '区域信息不完整'
+  }
+  if (deliverySnapshotError.value) return deliverySnapshotError.value
+  return '正在读取配送区域…'
+})
+
+const deliveryRegionNote = computed(() => {
+  if (deliverySnapshot.value) {
+    const created = deliverySnapshot.value.created_at ? `记录于 ${deliverySnapshot.value.created_at}` : ''
+    return `${created}${created ? ' · ' : ''}不含姓名电话街道，不等于已发货或送达`
+  }
+  return '正式接口仅返回历史省市区；完整收件信息不在本页展示'
 })
 
 onLoad((query) => {
@@ -581,6 +584,36 @@ function loadMoreStatusEvents() {
   fetchStatusEvents(statusEventsPage.value + 1, { append: true })
 }
 
+async function fetchDeliverySnapshot() {
+  const id = orderId.value
+  deliverySnapshot.value = null
+  deliverySnapshotError.value = ''
+  if (!id) return
+  try {
+    const data = await consumerApi.orders.deliverySnapshot(id)
+    const recordRow = data?.record && typeof data.record === 'object' ? data.record : data
+    if (!recordRow || typeof recordRow !== 'object') throw new Error('配送区域响应格式无法识别。')
+    deliverySnapshot.value = {
+      order_id: recordRow.order_id == null ? '' : String(recordRow.order_id),
+      country_code: recordRow.country_code == null ? '' : String(recordRow.country_code),
+      province_name: recordRow.province_name == null ? '' : String(recordRow.province_name),
+      city_name: recordRow.city_name == null ? '' : String(recordRow.city_name),
+      district_name: recordRow.district_name == null ? '' : String(recordRow.district_name),
+      created_at: recordRow.created_at == null ? '' : String(recordRow.created_at),
+    }
+  } catch (err) {
+    if (err?.status === 404) {
+      deliverySnapshotError.value = '暂无配送区域快照'
+    } else if (err?.status === 401) {
+      deliverySnapshotError.value = err?.message || '登录状态已失效'
+    } else if (err?.status === 503) {
+      deliverySnapshotError.value = err?.message || '配送区域服务暂不可用'
+    } else {
+      deliverySnapshotError.value = err?.message || '暂时无法读取配送区域'
+    }
+  }
+}
+
 async function fetchDetailPage(nextPage, { append = false } = {}) {
   if (!orderId.value) {
     record.value = null
@@ -590,6 +623,8 @@ async function fetchDetailPage(nextPage, { append = false } = {}) {
     statusEvents.value = []
     statusEventsTotal.value = 0
     statusEventsError.value = ''
+    deliverySnapshot.value = null
+    deliverySnapshotError.value = ''
     return
   }
 
@@ -634,6 +669,7 @@ async function fetchDetailPage(nextPage, { append = false } = {}) {
       await Promise.all([
         loadOwnReviews(data.record.public_id || orderId.value),
         fetchStatusEvents(1, { append: false }),
+        fetchDeliverySnapshot(),
       ])
     }
     syncDebug()
@@ -648,6 +684,8 @@ async function fetchDetailPage(nextPage, { append = false } = {}) {
       statusEvents.value = []
       statusEventsTotal.value = 0
       statusEventsError.value = ''
+      deliverySnapshot.value = null
+      deliverySnapshotError.value = ''
       error.value = mapApiError(err)
     } else {
       toast(mapApiError(err).description || '加载更多失败')
@@ -702,6 +740,34 @@ async function runAction(action) {
     if (!confirmed) return
   }
 
+  if (action.id === 'cancel' || action.id === 'cancel_order') {
+    const confirmed = await confirmDialog(
+      '取消订单',
+      '确认取消该订单？若存在未关闭支付意向可能无法取消。此操作不代表退款到账。',
+      '确认取消',
+    )
+    if (!confirmed) return
+    busy.value = true
+    try {
+      const result = await consumerApi.orders.cancel(record.value.public_id, {
+        idempotency_key: `cancel_${String(record.value.public_id).slice(0, 24)}_${Date.now()}`,
+      })
+      if (result?.can_pay === true) {
+        toast('服务端返回异常：取消结果不可支付')
+        return
+      }
+      toast(result?.preview ? '演示取消已记录（非正式）' : '订单已取消')
+      await reload()
+    } catch (err) {
+      if (err?.status === 409) toast(err?.message || '订单状态冲突，暂不可取消')
+      else if (err?.status === 503) toast(err?.message || '取消能力暂未开放')
+      else toast(err?.message || '取消失败')
+    } finally {
+      busy.value = false
+    }
+    return
+  }
+
   busy.value = true
   try {
     const result = await consumerApi.orders.action(record.value.public_id, action.id)
@@ -725,13 +791,13 @@ async function runAction(action) {
   }
 }
 
-function confirmDialog(title, content) {
+function confirmDialog(title, content, confirmText = '确认收货') {
   return new Promise((resolve) => {
     uni.showModal({
       title,
       content,
-      confirmText: '确认收货',
-      cancelText: '取消',
+      confirmText,
+      cancelText: '再想想',
       success: (res) => resolve(Boolean(res?.confirm)),
       fail: () => resolve(false),
     })

@@ -238,6 +238,12 @@
   color: #666;
 }
 
+.od-address-note {
+  font-size: calc(var(--or) * 22);
+  line-height: 1.45;
+  color: #999;
+}
+
 .od-address-chevron {
   margin-top: calc(var(--or) * 10);
   opacity: 0.7;

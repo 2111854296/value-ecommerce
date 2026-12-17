@@ -286,10 +286,11 @@
 
 .mine-asset-value {
   display: block;
-  color: var(--mine-muted);
-  font-size: calc(16 * var(--mr));
-  font-weight: 600;
+  color: var(--mine-login);
+  font-size: calc(18 * var(--mr));
+  font-weight: 700;
   line-height: 1.2;
+  letter-spacing: 0.01em;
 }
 
 .mine-asset-chevron {

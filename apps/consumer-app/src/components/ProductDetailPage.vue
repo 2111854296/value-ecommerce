@@ -119,6 +119,15 @@
         <view class="detail-foot-glyph"><HomeIcon name="headset-ink" inherit-size /></view>
         <text class="detail-foot-label">客服</text>
       </HomeButton>
+      <HomeButton
+        class="detail-foot-icon"
+        :aria-label="favorited ? '已收藏' : '收藏'"
+        :disabled="favoriteBusy"
+        @click="toggleFavorite"
+      >
+        <view class="detail-foot-glyph"><HomeIcon name="heart" inherit-size /></view>
+        <text class="detail-foot-label">{{ favorited ? '已收藏' : '收藏' }}</text>
+      </HomeButton>
       <HomeButton class="detail-foot-icon" aria-label="购物车" @click="goCart">
         <CartBadge :count="cartCount" icon="cart-ink" />
         <text class="detail-foot-label">购物车</text>
@@ -163,6 +172,8 @@ const skuIntent = ref('select')
 const selectedSku = ref('')
 const selectedVariantId = ref('')
 const cartCount = ref(0)
+const favorited = ref(false)
+const favoriteBusy = ref(false)
 
 const gallery = computed(() => {
   const images = product.value?.gallery_images
@@ -327,6 +338,35 @@ function openSupport() {
 
 function goCart() {
   uni.navigateTo({ url: '/pages/cart/index' })
+}
+
+async function toggleFavorite() {
+  if (!product.value?.id || favoriteBusy.value) return
+  if (!getConsumerToken()) {
+    toast('请先登录后再收藏')
+    return
+  }
+  if (favorited.value) {
+    uni.navigateTo({ url: '/pages/favorites/index' })
+    return
+  }
+  favoriteBusy.value = true
+  try {
+    const data = await consumerApi.favorites.add(product.value.id)
+    if (data?.product_id || data?.created_at) {
+      favorited.value = true
+      toast(data?.preview ? '演示收藏已记录（非正式）' : '已收藏')
+    } else {
+      toast('收藏结果待确认')
+    }
+  } catch (err) {
+    if (err?.status === 503) toast(err?.message || '收藏写入暂未开放')
+    else if (err?.status === 404) toast(err?.message || '商品不可收藏或不存在')
+    else if (err?.status === 401) toast(err?.message || '登录状态已失效')
+    else toast(err?.message || '收藏失败')
+  } finally {
+    favoriteBusy.value = false
+  }
 }
 
 function openSku(intent = 'select') {

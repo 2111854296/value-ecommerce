@@ -123,7 +123,7 @@
             title="没有更多收藏引用了"
           />
 
-          <text class="fav-note">收藏列表可点进演示详情看样式；正式目录与新增收藏待契约。</text>
+          <text class="fav-note">收藏列表可点进演示详情看样式；新增收藏走正式接口，默认关闭时不伪造成功。</text>
         </template>
       </template>
     </view>
@@ -187,7 +187,7 @@ const emptyState = computed(() => {
   if (fatalError.value || items.value.length || bootLoading.value) return null
   return {
     title: '暂无收藏商品',
-    description: '喜欢的商品可以收藏起来（新增收藏待正式契约）',
+            description: '喜欢的商品可在详情页收藏；写入开关默认关闭时会提示暂未开放',
     action_label: '去商城',
     action_path: '/pages/mall/index',
   }

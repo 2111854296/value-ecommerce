@@ -1,5 +1,11 @@
 # C 线路实际状态
 
+## 2026-12-17 Cursor 前端联调（发票/会员/支付观测/配送快照/收藏写入/取消）
+
+- 同步至 `f95a1c8`；最新 consumer-api [Job 154112351562](https://github.com/2111854296/value-ecommerce/actions/runs/49996503297/job/154112351562) 成功（整体 Run 因 consumer-app 布局失败）。
+- 前端已接：`GET /invoices`、`GET /membership`、`GET /payment-observations`、`GET /orders/{id}/delivery-snapshot`、`POST /favorites/{product_id}`、`POST /orders/{id}/cancel`；并预留 `orders.quote`/`orders.createDraft`、`cart.putItem`、`catalog.*`（默认开关关闭，不伪造成交/到账）。
+- 我的页新增会员/发票/支付观测入口；订单详情展示区域快照（无姓名电话街道）；商品详情可点收藏；演示站 API 不可用时回落预览数据。首页区块间距与资产数字样式小优化。生产 API/支付未确认。
+
 ## 2026-12-17 C-05 取消订单与支付派发互斥
 
 56d070e 的 Run 49974268537 后端 Job 154039740703 成功，库存覆盖 8 项通过，前端布局失败。消费者取消在订单锁内先鉴权，再检查支付意向。未关闭意向、渠道凭据或观测记录阻止释放库存，返回 PAYMENT_REQUIRES_RECONCILIATION。已内部关闭且无渠道记录的意向允许按原规则取消。派发前复核共享库存，失败不创建绑定。无新增 HTTP 接口。MySQL 回归待本批 CI。

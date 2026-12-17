@@ -51,7 +51,7 @@
           <view class="mine-asset-icon"><HomeIcon name="coin" inherit-size /></view>
           <view class="mine-asset-copy">
             <text class="mine-asset-label">我的贡献值</text>
-            <text class="mine-asset-value">—</text>
+            <text class="mine-asset-value">{{ contributionLabel }}</text>
           </view>
           <view class="mine-asset-chevron"><HomeIcon name="next" inherit-size /></view>
         </HomeButton>
@@ -59,7 +59,7 @@
           <view class="mine-asset-icon"><HomeIcon name="ticket" inherit-size /></view>
           <view class="mine-asset-copy">
             <text class="mine-asset-label">可用代金券</text>
-            <text class="mine-asset-value">—</text>
+            <text class="mine-asset-value">{{ voucherLabel }}</text>
           </view>
           <view class="mine-asset-chevron"><HomeIcon name="next" inherit-size /></view>
         </HomeButton>
@@ -113,6 +113,8 @@ const authLoggedIn = ref(false)
 const authMessage = ref('登录后享受更多服务 ›')
 const profileNickname = ref('')
 const profilePublicId = ref('')
+const contributionLabel = ref('查看')
+const voucherLabel = ref('查看')
 
 const orderEntries = [
   { label: '待付款', icon: 'order-pay', status: 'pending_payment' },
@@ -126,6 +128,9 @@ const menu = [
   { label: '我的收藏', icon: 'heart', path: '/pages/favorites/index' },
   { label: '浏览记录', icon: 'history', path: '/pages/browsing-history/index' },
   { label: '收货地址', icon: 'location', path: '/pages/addresses/index' },
+  { label: '会员记录', icon: 'user', path: '/pages/membership/index' },
+  { label: '发票申请', icon: 'clip', path: '/pages/invoices/index' },
+  { label: '支付观测', icon: 'order-pay', path: '/pages/payment-observations/index' },
   { label: '交易记录', icon: 'order-pay', path: '/pages/transaction-records/index' },
   { label: '商家入驻', icon: 'store', path: '/pages/merchant-join/index' },
   { label: '客服中心', icon: 'headset', path: '/pages/support/index' },
@@ -193,6 +198,30 @@ function openMenu(item) {
   toast(item.label + '服务尚未接入')
 }
 
+async function refreshAssets() {
+  if (!authLoggedIn.value) {
+    contributionLabel.value = '登录后查看'
+    voucherLabel.value = '登录后查看'
+    return
+  }
+  contributionLabel.value = '加载中'
+  voucherLabel.value = '加载中'
+  try {
+    const account = await consumerApi.contribution.account()
+    const balance = account?.balance_units == null ? '' : String(account.balance_units)
+    contributionLabel.value = balance || '暂无'
+  } catch (err) {
+    contributionLabel.value = err?.status === 404 ? '暂无账户' : '查看明细'
+  }
+  try {
+    const vouchers = await consumerApi.vouchers.list({ status: 'available', page: 1, page_size: 1 })
+    const total = Number(vouchers?.total)
+    voucherLabel.value = Number.isFinite(total) ? `${total} 张` : '查看'
+  } catch {
+    voucherLabel.value = '查看'
+  }
+}
+
 async function refreshAuth() {
   profileNickname.value = ''
   profilePublicId.value = ''
@@ -201,6 +230,7 @@ async function refreshAuth() {
     authMessage.value = isConsumerApiConfigured()
       ? '登录后享受更多服务 ›'
       : '消费者 API 地址尚未配置'
+    await refreshAssets()
     return
   }
   try {
@@ -213,6 +243,7 @@ async function refreshAuth() {
       authMessage.value = profileNickname.value
         ? '点击头像可编辑昵称'
         : '身份已由消费者服务确认'
+      await refreshAssets()
       return
     } catch (profileError) {
       if (profileError?.status === 401) throw profileError
@@ -220,9 +251,11 @@ async function refreshAuth() {
     await consumerApi.auth.me()
     authLoggedIn.value = true
     authMessage.value = '身份已由消费者服务确认'
+    await refreshAssets()
   } catch (error) {
     authLoggedIn.value = false
     authMessage.value = error?.message || '登录状态无法确认，请重新登录'
+    await refreshAssets()
   }
 }
 
@@ -235,6 +268,8 @@ async function logout() {
     clearConsumerToken()
     authLoggedIn.value = false
     authMessage.value = '已退出登录'
+    contributionLabel.value = '登录后查看'
+    voucherLabel.value = '登录后查看'
   }
 }
 

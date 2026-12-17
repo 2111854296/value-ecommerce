@@ -482,3 +482,117 @@ export function buildDemoReadAck() {
     note: '演示已读回执，非正式写入。',
   }
 }
+
+export function buildDemoInvoices({ page = 1, pageSize = 20 } = {}) {
+  const all = [
+    {
+      id: 'inv_demo_001',
+      order_id: 'fixture-order-detail-001',
+      invoice_kind: 'electronic',
+      header_kind: 'personal',
+      header_name: '演示用户',
+      state: 'submitted',
+      created_at: '2026-12-10T04:00:00Z',
+      requested_amount: '128.00',
+      currency_code: 'CNY',
+      updated_at: '2026-12-10T04:00:00Z',
+    },
+    {
+      id: 'inv_demo_002',
+      order_id: 'fixture-order-detail-002',
+      invoice_kind: 'electronic',
+      header_kind: 'enterprise',
+      header_name: '演示商贸有限公司',
+      state: 'processing',
+      created_at: '2026-12-08T09:30:00Z',
+      requested_amount: '56.50',
+      currency_code: 'CNY',
+      updated_at: '2026-12-09T01:10:00Z',
+    },
+  ]
+  const slice = pageSlice(all, page, pageSize)
+  return {
+    ...slice,
+    preview: true,
+    note: '演示发票申请记录，不等于已开票。',
+  }
+}
+
+export function buildDemoPaymentObservations({ page = 1, pageSize = 20 } = {}) {
+  const all = [
+    {
+      id: 'payobs_demo_001',
+      order_id: 'fixture-order-detail-001',
+      reported_state: 'observed',
+      reported_amount: '128.00',
+      currency_code: 'CNY',
+      observed_at: '2026-12-09T12:00:00Z',
+      verified_at: '2026-12-09T12:05:00Z',
+      created_at: '2026-12-09T12:00:00Z',
+    },
+  ]
+  const slice = pageSlice(all, page, pageSize)
+  return {
+    ...slice,
+    preview: true,
+    note: '演示支付观测，不等于到账或结算。',
+  }
+}
+
+export function buildDemoMembership({ page = 1, pageSize = 20 } = {}) {
+  const all = [
+    {
+      id: 'mem_demo_001',
+      tier_code: 'ordinary',
+      tier_name: '普通会员',
+      record_status: 'active',
+      tier_status: 'published',
+      starts_at: '2026-01-01T00:00:00Z',
+      ends_at: null,
+      reviewed_at: '2026-01-01T00:10:00Z',
+      created_at: '2026-01-01T00:00:00Z',
+    },
+  ]
+  const slice = pageSlice(all, page, pageSize)
+  return {
+    ...slice,
+    preview: true,
+    note: '演示会员记录，不代表当前资格或权益。',
+  }
+}
+
+export function buildDemoDeliverySnapshot(orderId) {
+  return {
+    record: {
+      order_id: String(orderId || 'fixture-order-detail-001'),
+      country_code: 'CN',
+      province_name: '广东省',
+      city_name: '深圳市',
+      district_name: '南山区',
+      created_at: '2026-12-08T08:00:00Z',
+    },
+    preview: true,
+    note: '演示配送区域快照，不含姓名电话街道，不等于已发货。',
+  }
+}
+
+export function buildDemoFavoriteAdd(productId) {
+  return {
+    merchant_id: '10001',
+    product_id: String(productId || '1'),
+    created_at: '2026-12-17T00:00:00Z',
+    preview: true,
+    note: '演示收藏引用写入，非正式可售目录。',
+  }
+}
+
+export function buildDemoTransactionResult() {
+  return {
+    can_pay: false,
+    payable_amount: null,
+    quote_fingerprint: 'a'.repeat(64),
+    confirmation_token: 'b'.repeat(64),
+    preview: true,
+    note: '演示交易草稿结果，不可支付。',
+  }
+}
