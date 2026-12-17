@@ -35,8 +35,8 @@ try {
       return {
         width: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
-        features: all('.feature').map(e => ({ text: e.textContent.trim(), font: size(e), ...rect(e) })),
-        categories: all('.category').map(e => ({ text: e.textContent.trim(), font: size(e), weight: getComputedStyle(e).fontWeight })),
+        features: all('.feature').map(e => ({ text: e.textContent.trim(), font: size(e.querySelector('.feature-label') || e), ...rect(e) })),
+        categories: all('.category').map(e => ({ text: e.textContent.trim(), font: size(e.querySelector('.category-label') || e), weight: getComputedStyle(e).fontWeight })),
         selected: !!selected,
         scrollWidth: category?.scrollWidth || 0,
         clientWidth: category?.clientWidth || 0,

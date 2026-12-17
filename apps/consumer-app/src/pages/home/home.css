@@ -427,6 +427,8 @@
   border: 0;
   background: transparent;
   color: #666;
+  font-size: var(--label);
+  line-height: calc(var(--hr) * 36);
   font-weight: 400;
   white-space: nowrap;
 }
