@@ -114,6 +114,54 @@ final class OrderPaymentIntentService
             return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'dispatch_pending','merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'requested_amount'=>$p['requested_amount'],'currency_code'=>$p['currency_code'],'payment_channel'=>$p['payment_channel']];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
+    /** Verify raw callback against locked dispatch commitment, persist observation exactly once.
+     * Internal evidence only: does not acknowledge HTTP, mark paid, or mutate stock.
+     * Resolver and authorization must be supplied by trusted server code, never request fields.
+     */
+    public static function observeWechat(PDO $db,int $merchant,int $buyer,string $public,string $intentId,string $serial,string $timestamp,string $nonce,string $body,string $signature,array $trustedKeys,int $now,int $maxSkew,string $apiV3Key,?callable $authorize=null,?callable $resolveBinding=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authorize===null||$resolveBinding===null) throw new DomainException('PAYMENT_DISABLED');
+        if (min($merchant,$buyer)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$intentId)) throw new DomainException('INVALID_PAYMENT_INTENT');
+        $db->beginTransaction();
+        try {
+            // Same lock ordering as dispatch, including inactive accounts for reconciliation.
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? FOR UPDATE',[$buyer])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            $o=self::q($db,'SELECT id,store_id,status,request_hash,total_amount FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE',[$merchant,$buyer,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $p=self::q($db,'SELECT state,provider_reference,verified_at,requested_amount,currency_code,payment_channel FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND payer_user_id=? AND id=? FOR UPDATE',[$merchant,$o['id'],$buyer,$intentId])->fetch(PDO::FETCH_ASSOC);
+            if (!$p) throw new DomainException('PAYMENT_INTENT_NOT_FOUND');
+            $scope=['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$public,'intent_id'=>$intentId,'requested_amount'=>$p['requested_amount'],'currency_code'=>$p['currency_code'],'payment_channel'=>$p['payment_channel']];
+            if ($authorize(['action'=>'payment_intent_observe_wechat']+$scope)!==true) throw new DomainException('FORBIDDEN');
+            if ($p['state']!=='dispatch_pending'||$o['status']!=='reserved'||!is_string($o['request_hash'])||$p['provider_reference']!==null||$p['verified_at']!==null) throw new DomainException('INVALID_STATE');
+            if (self::validatedAmount($db,$merchant,$o)!==$p['requested_amount']) throw new DomainException('ORDER_AMOUNT_MISMATCH');
+            $binding=$resolveBinding($scope);
+            if (!is_array($binding)) throw new DomainException('INVALID_CALLBACK_BINDING');
+            foreach (['appid','mchid','out_trade_no'] as $field) if (!is_string($binding[$field]??null)) throw new DomainException('INVALID_CALLBACK_BINDING');
+            $binding=['appid'=>$binding['appid'],'mchid'=>$binding['mchid'],'out_trade_no'=>$binding['out_trade_no']];
+            $commitment=self::q($db,"SELECT evidence_sha256,reported_amount,currency_code FROM payment_observation_events WHERE merchant_id=? AND order_id=? AND payment_intent_id=? AND event_key='dispatch_binding_v1' AND source_kind='internal_binding' AND reported_state='dispatch_pending' AND verified_at IS NULL FOR UPDATE",[$merchant,$o['id'],$intentId])->fetch(PDO::FETCH_ASSOC);
+            if (!$commitment||$commitment['reported_amount']!==$p['requested_amount']||$commitment['currency_code']!==$p['currency_code']||!hash_equals($commitment['evidence_sha256'],self::bindingDigest($scope,$binding))) throw new DomainException('CALLBACK_BINDING_MISMATCH');
+            $matched=WechatPaymentCallbackMatcher::match($serial,$timestamp,$nonce,$body,$signature,$trustedKeys,$now,$maxSkew,$apiV3Key,$binding+$scope+['state'=>$p['state']]);
+            $eventKey='wx_event_'.hash('sha256',$matched['event_id']);
+            // Persist both notification and transaction commitments; a different notification for
+            // the same transaction is conservatively held for reconciliation, not applied again.
+            $transactionKey='wx_tx_'.hash('sha256',$matched['provider_reference']);
+            $rows=self::q($db,"SELECT event_key,evidence_sha256,reported_amount,currency_code FROM payment_observation_events WHERE merchant_id=? AND order_id=? AND payment_intent_id=? AND source_kind='wechat_callback' FOR UPDATE",[$merchant,$o['id'],$intentId])->fetchAll(PDO::FETCH_ASSOC);
+            $replayed=false;
+            if ($rows) {
+                $byKey=array_column($rows,null,'event_key');
+                if (count($rows)!==2||!isset($byKey[$eventKey],$byKey[$transactionKey])) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
+                foreach ($byKey as $row) if (!hash_equals($row['evidence_sha256'],$matched['evidence_sha256'])||$row['reported_amount']!==$p['requested_amount']||$row['currency_code']!==$p['currency_code']) throw new DomainException('CALLBACK_EVENT_CONFLICT');
+                $replayed=true;
+            } else {
+                foreach ([$eventKey,$transactionKey] as $key) self::q($db,"INSERT INTO payment_observation_events(merchant_id,order_id,payment_intent_id,event_key,source_kind,reported_state,reported_amount,currency_code,evidence_sha256,observed_at,verified_at) VALUES(?,?,?,?,'wechat_callback','success_observed',?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())",[$merchant,$o['id'],$intentId,$key,$p['requested_amount'],$p['currency_code'],$matched['evidence_sha256']]);
+            }
+            $db->commit();
+            return ['intent_id'=>$intentId,'state'=>'dispatch_pending','observation'=>'success_observed','replayed'=>$replayed];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
     /** Versioned, deterministic commitment; caller must retain trusted identity separately.
      * The digest is not a credential, signature or proof of provider success.
      */

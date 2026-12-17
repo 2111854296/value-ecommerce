@@ -471,3 +471,25 @@ foreach([['state'=>'draft'],['requested_amount'=>'0.00'],['requested_amount'=>'1
     reject(fn()=>$match($makeCallback($payload),array_replace($binding,$patch)),'INVALID_CALLBACK_BINDING');
 }
 echo "R1-04C4B offline direct merchant callback matching: $n checks passed\n";
+
+
+$n=0;
+$observePolicy=static fn(array $scope):bool=>$scope['action']==='payment_intent_observe_wechat';
+$amountMinor=(int)str_replace('.','',$dispatchQuote['merchandise_subtotal']);
+$boundPayload=array_replace($payload,$resolveBinding($expectedScope),['amount'=>['total'=>$amountMinor,'currency'=>'CNY']]);
+$boundRaw=$makeCallback($boundPayload);
+$observe=static fn(string $raw,?callable $policy=null,?callable $resolver=null)=>\app\OrderPaymentIntentService::observeWechat($db,$merchant,$buyer,$dispatchPublic,$dispatchPay['intent_id'],$callbackSerial,$callbackTime,$callbackNonce,$raw,$resign($raw),$trusted,1700000000,300,$aesKey,func_num_args()>=2?$policy:$observePolicy,$resolver??$resolveBinding);
+reject(fn()=>$observe($boundRaw,null),'PAYMENT_DISABLED');
+reject(fn()=>$observe($boundRaw,static fn(array $s):bool=>false),'FORBIDDEN');
+reject(fn()=>$observe($boundRaw,$observePolicy,static fn(array $s):array=>['appid'=>'wrong','mchid'=>'1234567890','out_trade_no'=>$s['order_public_id']]),'CALLBACK_BINDING_MISMATCH');
+reject(fn()=>$observe($makeCallback(array_replace($boundPayload,['amount'=>['total'=>$amountMinor+1,'currency'=>'CNY']]))),'CALLBACK_AMOUNT_MISMATCH');
+$bindingRows->execute([$merchant,$dispatchPay['intent_id']]);check(count($bindingRows->fetchAll())===1,'denials leave only binding commitment');
+$observed=$observe($boundRaw);
+check($observed['observation']==='success_observed'&&$observed['state']==='dispatch_pending'&&!$observed['replayed'],'verified observation persisted without payment transition');
+check($observe($boundRaw)['replayed']===true,'identical callback replay');
+reject(fn()=>$observe($makeCallback($boundPayload)),'CALLBACK_EVENT_CONFLICT');
+reject(fn()=>$observe($makeCallback($boundPayload,['id'=>'ci-other-event'])),'PAYMENT_REQUIRES_RECONCILIATION');
+$bindingRows->execute([$merchant,$dispatchPay['intent_id']]);check(count($bindingRows->fetchAll())===3,'one binding and two observation commitments');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='dispatch_pending','observation does not mark paid');
+check($snapshot()===$beforeDispatch,'observation preserves stock order and audit');
+echo "R1-04C4C2 authenticated callback observation real MySQL: $n checks passed\n";
