@@ -1,5 +1,9 @@
 # C 线路开发任务清单（Codex 执行）
 
+## C-09 API 契约自动审计
+
+新增路由与 OpenAPI 双向覆盖、operationId 唯一性、路径参数及认证方案检查，接入后端 CI。修正任务接口的 consumerBearer 声明。该检查不代替真实 HTTP、数据库及发布验收，结果待 CI。
+
 ## C-03 消费者其他会话撤销
 
 新增 POST /account/sessions/revoke-others。重新核验当前会话后，仅撤销本人其他有效消费者会话，保留当前会话及其他门户。重复调用返回零；拒绝账户参数。真实 HTTP 验证待 CI。

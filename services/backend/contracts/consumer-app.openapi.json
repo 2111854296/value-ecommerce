@@ -8558,7 +8558,7 @@
         "operationId": "consumerTasks",
         "security": [
           {
-            "bearerAuth": []
+            "consumerBearer": []
           }
         ],
         "description": "仅列出 published 状态任务。CONSUMER_TASKS_ENABLED 默认关闭。",
@@ -8606,7 +8606,7 @@
         "operationId": "consumerTaskDetail",
         "security": [
           {
-            "bearerAuth": []
+            "consumerBearer": []
           }
         ],
         "description": "读取已发布任务。CONSUMER_TASKS_ENABLED 默认关闭。",
@@ -8645,7 +8645,7 @@
         "operationId": "consumerTaskSubmissions",
         "security": [
           {
-            "bearerAuth": []
+            "consumerBearer": []
           }
         ],
         "description": "仅查询本人已发布任务的提交记录，状态不代表完成或奖励。CONSUMER_TASKS_ENABLED 默认关闭。",

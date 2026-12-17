@@ -130,6 +130,8 @@ jobs:
           php -l services/backend/tests/consumer/order_checkout_integration.php
           php -l services/backend/tests/consumer/wechat_callback_worker.php
           python3 -m json.tool services/backend/contracts/consumer-app.openapi.json > /dev/null
+      - name: Audit consumer routes and contract
+        run: python3 services/backend/tests/consumer/contract_audit.py
       - name: Validate OpenAPI 3 contract
         run: |
           python3 -m venv "$RUNNER_TEMP/openapi-validator"
