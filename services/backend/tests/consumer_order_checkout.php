@@ -493,3 +493,19 @@ $bindingRows->execute([$merchant,$dispatchPay['intent_id']]);check(count($bindin
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='dispatch_pending','observation does not mark paid');
 check($snapshot()===$beforeDispatch,'observation preserves stock order and audit');
 echo "R1-04C4C2 authenticated callback observation real MySQL: $n checks passed\n";
+
+
+$n=0;
+$recoveryPolicy=static fn(array $s):bool=>$s['action']==='payment_intent_recovery_status';
+$recover=static fn(?callable $policy)=>\app\OrderPaymentIntentService::recoveryStatus($db,$merchant,$buyer,$dispatchPublic,$dispatchPay['intent_id'],$policy);
+reject(fn()=>$recover(null),'PAYMENT_DISABLED');
+reject(fn()=>$recover(static fn(array $s):bool=>false),'FORBIDDEN');
+$r=$recover($recoveryPolicy);
+check($r['recovery_status']==='verified_observation_pending_application'&&$r['payment_state']==='dispatch_pending'&&$r['order_status']==='reserved'&&!$r['may_resend'],'verified evidence recovery without resend');
+$alterObservation=$db->prepare("UPDATE payment_observation_events SET evidence_sha256=? WHERE merchant_id=? AND payment_intent_id=? AND event_key LIKE 'wx_tx_%'");
+$alterObservation->execute([str_repeat('0',64),$merchant,$dispatchPay['intent_id']]);
+check($recover($recoveryPolicy)['recovery_status']==='manual_reconciliation','inconsistent evidence blocks automatic recovery');
+$alterObservation->execute([hash('sha256',$boundRaw),$merchant,$dispatchPay['intent_id']]);
+check($recover($recoveryPolicy)['recovery_status']==='verified_observation_pending_application','restored evidence recovery');
+check($snapshot()===$beforeDispatch,'recovery preserves stock order audit');
+echo "R1-04C4D payment recovery classification real MySQL: $n checks passed\n";

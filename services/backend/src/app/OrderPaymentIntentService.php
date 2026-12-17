@@ -162,6 +162,50 @@ final class OrderPaymentIntentService
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
 
+    /** Read-only recovery of persisted, authenticated payment evidence.
+     * No timeout implies failure or permits resend. No stock or financial state is changed.
+     */
+    public static function recoveryStatus(PDO $db,int $merchant,int $buyer,string $public,string $intentId,?callable $authorize=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authorize===null) throw new DomainException('PAYMENT_DISABLED');
+        if (min($merchant,$buyer)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$intentId)) throw new DomainException('INVALID_PAYMENT_INTENT');
+        $db->beginTransaction();
+        try {
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? FOR UPDATE',[$buyer])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            $o=self::q($db,'SELECT id,status,total_amount,request_hash FROM orders WHERE merchant_id=? AND buyer_id=? AND public_id=? FOR UPDATE',[$merchant,$buyer,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $p=self::q($db,'SELECT state,provider_reference,verified_at,requested_amount,currency_code,payment_channel FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND payer_user_id=? AND id=? FOR UPDATE',[$merchant,$o['id'],$buyer,$intentId])->fetch(PDO::FETCH_ASSOC);
+            if (!$p) throw new DomainException('PAYMENT_INTENT_NOT_FOUND');
+            if ($authorize(['action'=>'payment_intent_recovery_status','merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$public,'intent_id'=>$intentId])!==true) throw new DomainException('FORBIDDEN');
+            $rows=self::q($db,'SELECT event_key,source_kind,reported_state,reported_amount,currency_code,evidence_sha256,verified_at FROM payment_observation_events WHERE merchant_id=? AND order_id=? AND payment_intent_id=? ORDER BY event_key FOR UPDATE',[$merchant,$o['id'],$intentId])->fetchAll(PDO::FETCH_ASSOC);
+            $result='manual_reconciliation';
+            if ($o['status']==='reserved'&&is_string($o['request_hash'])&&$o['total_amount']===$p['requested_amount']&&$p['provider_reference']===null&&$p['verified_at']===null) {
+                if ($p['state']==='draft'&&!$rows) $result='unsent_draft';
+                if ($p['state']==='internal_closed'&&!$rows) $result='closed_unsent';
+                if ($p['state']==='dispatch_pending') {
+                    $binding=null;$event=null;$tx=null;$valid=true;
+                    foreach ($rows as $r) {
+                        if ($r['reported_amount']!==$p['requested_amount']||$r['currency_code']!==$p['currency_code']||!is_string($r['evidence_sha256'])||!preg_match('/^[a-f0-9]{64}$/D',$r['evidence_sha256'])) {$valid=false;break;}
+                        if ($r['event_key']==='dispatch_binding_v1'&&$r['source_kind']==='internal_binding'&&$r['reported_state']==='dispatch_pending'&&$r['verified_at']===null) $binding=$r;
+                        elseif ($r['source_kind']==='wechat_callback'&&$r['reported_state']==='success_observed'&&$r['verified_at']!==null) {
+                            if (preg_match('/^wx_event_[a-f0-9]{64}$/D',$r['event_key'])) $event=$r;
+                            elseif (preg_match('/^wx_tx_[a-f0-9]{64}$/D',$r['event_key'])) $tx=$r;
+                            else $valid=false;
+                        } else $valid=false;
+                    }
+                    if ($valid&&$binding&&$p['payment_channel']==='wechat'&&$p['currency_code']==='CNY') {
+                        if (count($rows)===1) $result='provider_query_required';
+                        elseif (count($rows)===3&&$event&&$tx&&hash_equals($event['evidence_sha256'],$tx['evidence_sha256'])) $result='verified_observation_pending_application';
+                    }
+                }
+            }
+            $db->commit();
+            return ['intent_id'=>$intentId,'order_status'=>$o['status'],'payment_state'=>$p['state'],'recovery_status'=>$result,'may_resend'=>false];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
     /** Versioned, deterministic commitment; caller must retain trusted identity separately.
      * The digest is not a credential, signature or proof of provider success.
      */
