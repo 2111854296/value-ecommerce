@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
@@ -383,6 +384,20 @@ status, _, result = request("/api/v1/auth/me", token=token_a)
 assert status == 403, (status, result)
 
 token_b = expect(login, 200, method="POST", body={"login": "ci-consumer-b", "password": password})["data"]["access_token"]
+
+subprocess.run(["php", os.path.join(os.path.dirname(__file__), "seed_order_history_http.php")], check=True)
+order_a = "/api/app/v1/orders/" + "a" * 32
+order_b = "/api/app/v1/orders/" + "b" * 32
+for suffix in ("/after-sales", "/shipments"):
+    own = expect(order_a + suffix, 200, token=token_a)["data"]
+    assert own["total"] == 1 and len(own["items"]) == 1, (suffix, own)
+    other = expect(order_b + suffix, 200, token=token_b)["data"]
+    assert other["total"] == 1 and len(other["items"]) == 1, (suffix, other)
+    expect(order_a + suffix, 404, "NOT_FOUND", token=token_b)
+    expect(order_b + suffix, 404, "NOT_FOUND", token=token_a)
+    assert expect(order_a + suffix + "?page=2&page_size=1", 200, token=token_a)["data"]["items"] == []
+    assert expect(order_a + suffix + "?state=nonexistent", 200, token=token_a)["data"]["items"] == []
+
 identity_b = expect(me, 200, token=token_b)["data"]
 assert identity_a["public_id"] != identity_b["public_id"], (identity_a, identity_b)
 
