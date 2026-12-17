@@ -8508,6 +8508,141 @@
           }
         }
       }
+    },
+    "/api/app/v1/tasks": {
+      "get": {
+        "operationId": "consumerTasks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "仅列出 published 状态任务。CONSUMER_TASKS_ENABLED 默认关闭。",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task data"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Task not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Capability disabled or unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/tasks/{id}": {
+      "get": {
+        "operationId": "consumerTaskDetail",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "读取已发布任务。CONSUMER_TASKS_ENABLED 默认关闭。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task data"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Task not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Capability disabled or unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/tasks/submissions": {
+      "get": {
+        "operationId": "consumerTaskSubmissions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "仅查询本人已发布任务的提交记录，状态不代表完成或奖励。CONSUMER_TASKS_ENABLED 默认关闭。",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task data"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Task not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "503": {
+            "description": "Capability disabled or unavailable"
+          }
+        }
+      }
     }
   },
   "components": {

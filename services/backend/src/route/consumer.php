@@ -99,6 +99,12 @@ Route::get('api/app/v1/orders/:id/after-sales/:refund_id', static fn (\think\Req
 Route::get('api/app/v1/account/sessions', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::sessions($r));
 
 require_once dirname(__DIR__) . '/app/AppMessagingService.php';
+require_once dirname(__DIR__) . '/app/ConsumerTaskRead.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerTaskController.php';
+Route::get('api/app/v1/tasks', static fn (\think\Request $r) => \app\consumer\ConsumerTaskController::handle($r,'list'));
+Route::get('api/app/v1/tasks/submissions', static fn (\think\Request $r) => \app\consumer\ConsumerTaskController::handle($r,'submissions'));
+Route::get('api/app/v1/tasks/:id', static fn (\think\Request $r) => \app\consumer\ConsumerTaskController::handle($r,'detail'))->pattern(['id'=>'[0-9]{1,20}']);
+
 require_once dirname(__DIR__) . '/app/consumer/ConsumerMessagingController.php';
 Route::get('api/app/v1/messages', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'inbox'));
 Route::get('api/app/v1/messages/unread-count', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'unread'));

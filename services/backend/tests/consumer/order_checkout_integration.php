@@ -520,3 +520,27 @@ try {
 } finally {
     if ($db->inTransaction()) $db->rollBack();
 }
+
+
+require_once dirname(__DIR__,2).'/src/app/ConsumerTaskRead.php';
+require_once dirname(__DIR__,2).'/src/app/EngagementDraftService.php';
+$taskA=\app\EngagementDraftService::task($db,995301,'ci-task-read-a','checkin','CI published task');
+$taskB=\app\EngagementDraftService::task($db,995301,'ci-task-read-b','browse','CI draft task');
+$subA=\app\EngagementDraftService::submission($db,995301,995301,(int)$taskA['id'],'ci-sub-a',str_repeat('a',64));
+$subB=\app\EngagementDraftService::submission($db,995301,995302,(int)$taskA['id'],'ci-sub-b',str_repeat('b',64));
+\app\EngagementDraftService::submission($db,995301,995301,(int)$taskB['id'],'ci-sub-draft',str_repeat('c',64));
+$db->beginTransaction();
+try {
+    $db->prepare("UPDATE task_definitions SET state='published' WHERE id=?")->execute([$taskA['id']]);
+    $list=\app\ConsumerTaskRead::read($db,'995301','list',[]);
+    check(in_array($taskA['id'],array_column($list['items'],'id'),true),'published task visible');
+    reject(fn()=>\app\ConsumerTaskRead::read($db,'995301','detail',['id'=>$taskB['id']]),'NOT_FOUND');
+    $mine=\app\ConsumerTaskRead::read($db,'995301','submissions',[]);
+    $other=\app\ConsumerTaskRead::read($db,'995302','submissions',[]);
+    check(in_array($subA['id'],array_column($mine['items'],'id'),true) && !in_array($subB['id'],array_column($mine['items'],'id'),true),'own submissions only');
+    check(in_array($subB['id'],array_column($other['items'],'id'),true) && !in_array($subA['id'],array_column($other['items'],'id'),true),'second user isolated');
+    check(!isset($mine['items'][0]['evidence_hash']) && !isset($mine['items'][0]['actor_user_id']),'evidence and actor omitted');
+    check($mine['items'][0]['state']==='unverified','submission is not completion');
+    reject(fn()=>\app\ConsumerTaskRead::read($db,'995303','list',[]),'FORBIDDEN');
+    echo "C-07 task read isolation: 7 checks passed\n";
+} finally {if($db->inTransaction())$db->rollBack();}
