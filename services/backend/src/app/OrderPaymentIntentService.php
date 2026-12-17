@@ -240,7 +240,7 @@ final class OrderPaymentIntentService
             if (count($rows)!==3||!$binding||!$event||!$tx||!hash_equals($event['evidence_sha256'],$tx['evidence_sha256'])) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
             $replayed=$p['state']==='verified_paid'&&$p['provider_reference']===$reference&&$p['verified_at']!==null&&$o['status']==='paid';
             if (!$replayed&&($p['state']!=='dispatch_pending'||$p['provider_reference']!==null||$p['verified_at']!==null||$o['status']!=='reserved')) throw new DomainException('INVALID_STATE');
-            if ($claimProviderTransaction($db,$scope)!==true||!$db->inTransaction()) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
+            if (!self::claimGlobalWechatReference($db,$scope)||$claimProviderTransaction($db,$scope)!==true||!$db->inTransaction()) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
             if (!$replayed) {
                 self::validatedAmount($db,$merchant,$o);
                 $reservations=self::q($db,'SELECT store_id,sku_id,quantity FROM order_stock_reservations WHERE merchant_id=? AND order_id=? ORDER BY sku_id FOR UPDATE',[$merchant,$o['id']])->fetchAll(PDO::FETCH_ASSOC);
@@ -257,6 +257,21 @@ final class OrderPaymentIntentService
             $db->commit();
             return ['intent_id'=>$intentId,'state'=>'verified_paid','order_status'=>'paid','replayed'=>$replayed];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
+    /** Require a database-enforced global provider reference constraint.
+     * Installation is an explicit additive migration, never performed at runtime.
+     * The unique index serializes conflicting cross-tenant transactions even when
+     * merchant locks differ. Legacy conflicts block migration rather than being erased.
+     */
+    public static function claimGlobalWechatReference(PDO $db,array $scope):bool
+    {
+        if (!$db->inTransaction()||($scope['payment_channel']??null)!=='wechat'||!is_string($scope['provider_reference']??null)||!preg_match('/^[0-9]{1,64}$/D',$scope['provider_reference'])||!is_string($scope['intent_id']??null)) return false;
+        $index=self::q($db,"SELECT COLUMN_NAME,NON_UNIQUE,SUB_PART FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='order_payment_intents' AND INDEX_NAME='uq_payment_provider_global' ORDER BY SEQ_IN_INDEX")->fetchAll(PDO::FETCH_ASSOC);
+        if (array_column($index,'COLUMN_NAME')!==['payment_channel','provider_reference']) return false;
+        foreach ($index as $column) if ((int)$column['NON_UNIQUE']!==0||$column['SUB_PART']!==null) return false;
+        $owner=self::q($db,"SELECT id FROM order_payment_intents WHERE payment_channel='wechat' AND provider_reference=? FOR UPDATE",[$scope['provider_reference']])->fetchColumn();
+        return $owner===false||(string)$owner===$scope['intent_id'];
     }
 
     /** Versioned, deterministic commitment; caller must retain trusted identity separately.

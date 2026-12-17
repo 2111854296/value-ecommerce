@@ -511,6 +511,8 @@ check($snapshot()===$beforeDispatch,'recovery preserves stock order audit');
 echo "R1-04C4D payment recovery classification real MySQL: $n checks passed\n";
 
 
+// Isolated CI installs the explicit additive gate before exercising payment application.
+$db->exec(file_get_contents(dirname(__DIR__).'/database/payment-gates/001_global_provider_reference.sql'));
 $n=0;
 $applyPolicy=static fn(array $s):bool=>$s['action']==='payment_intent_apply_observed';
 // Synthetic gate deliberately restricted to this fixture. Production requires durable global uniqueness.
@@ -535,3 +537,15 @@ check($apply($applyPolicy,$gate,$reference)['replayed']===true,'payment applicat
 $readStock->execute([$merchant,$dispatchPublic]);check($readStock->fetchAll(PDO::FETCH_ASSOC)===$stockAfter,'replay does not consume stock twice');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','durable payment state');
 echo "R1-04E internal payment application real MySQL: $n checks passed\n";
+
+
+$n=0;
+$globalScope=['payment_channel'=>'wechat','provider_reference'=>$reference,'intent_id'=>$dispatchPay['intent_id']];
+check(!\app\OrderPaymentIntentService::claimGlobalWechatReference($db,$globalScope),'global ownership requires transaction');
+$db->beginTransaction();
+check(\app\OrderPaymentIntentService::claimGlobalWechatReference($db,$globalScope),'same intent owns global reference');
+check(!\app\OrderPaymentIntentService::claimGlobalWechatReference($db,array_replace($globalScope,['intent_id'=>'1'])),'different intent denied globally');
+$db->rollBack();
+$duplicate=$db->prepare("INSERT INTO order_payment_intents(merchant_id,order_id,payer_user_id,intent_key,payment_channel,requested_amount,currency_code,state,provider_reference,actor_user_id) SELECT merchant_id,order_id,payer_user_id,'ci-duplicate-global',payment_channel,requested_amount,currency_code,'verified_paid',provider_reference,actor_user_id FROM order_payment_intents WHERE id=?");
+try {$duplicate->execute([$dispatchPay['intent_id']]);check(false,'duplicate global reference must fail');} catch(PDOException $e){check((string)$e->getCode()==='23000'&&(int)$e->errorInfo[1]===1062,'database unique key rejects duplicate reference');}
+echo "R1-04F global provider reference real MySQL: $n checks passed\n";
