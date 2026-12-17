@@ -36,10 +36,13 @@ results.consumerMe = await probe('/api/app/v1/auth/me', {
   },
 })
 results.products = await probe('/api/app/v1/products', {
-  expectStatus: 404,
+  expectStatus: 503,
+  expectJson(json) {
+    assert.equal(json?.code, 'CAPABILITY_DISABLED')
+  },
 })
 
 if (evidence) {
   await writeFile(join(evidence, 'public-consumer-api.json'), JSON.stringify(results, null, 2))
 }
-console.log('Public consumer API verification passed; admin API preserved; auth remains disabled; products still absent.')
+console.log('Public consumer API verification passed; admin API preserved; auth and catalog remain capability-gated.')
