@@ -303,3 +303,43 @@ reject(fn()=>$record($makeCallback('ci_event_001','987654321',$minor),$grant),'C
 $evidenceCount->execute([$wx['intent_id']]);check((int)$evidenceCount->fetchColumn()===1,'one evidence row');
 $verify->execute([$wx['intent_id']]);$row=$verify->fetch();check($row['state']==='dispatch_pending'&&$row['provider_reference']===null&&$row['verified_at']===null,'evidence never confirms payment');
 echo 'C-05 authenticated callback evidence and replay: '.($n-$startEvidence)." checks passed; no payment transition\n";
+
+
+// Independent connections race for the same authenticated callback on a fresh binding.
+$raceStart=$n;
+$race=$makeWechat('ci-wx-race');
+$raceBinding=array_replace($binding,['out_trade_no'=>'CI_bind_race']);
+\app\OrderPaymentIntentService::claimDispatch($db,$merchant,$buyer,$race['order_public_id'],$race['intent_id'],$auth,$bindingPolicy,$raceBinding);
+$racePayload=['appid'=>'ci_app','mchid'=>'123456','out_trade_no'=>'CI_bind_race','trade_state'=>'SUCCESS','transaction_id'=>'123456790','amount'=>['total'=>$minor,'currency'=>'CNY']];
+$iv=bin2hex(random_bytes(6));$aad='transaction';
+$encrypted=openssl_encrypt(json_encode($racePayload,JSON_THROW_ON_ERROR),'aes-256-gcm',$secret,OPENSSL_RAW_DATA,$iv,$tag,$aad);
+$raceBody=json_encode(['id'=>'ci_event_race','event_type'=>'TRANSACTION.SUCCESS','resource_type'=>'encrypt-resource','resource'=>['original_type'=>'transaction','algorithm'=>'AEAD_AES_256_GCM','nonce'=>$iv,'associated_data'=>$aad,'ciphertext'=>base64_encode($encrypted.$tag)]],JSON_THROW_ON_ERROR);
+openssl_sign($now."\n".$nonce."\n".$raceBody."\n",$raceSig,$privateKey,OPENSSL_ALGO_SHA256);
+$fixture=json_encode(['body'=>$raceBody,'signature'=>base64_encode($raceSig),'secret'=>base64_encode($secret),'public_key'=>openssl_pkey_get_details($privateKey)['key'],'now'=>$now,'nonce'=>$nonce],JSON_THROW_ON_ERROR);
+$workers=[];
+try{
+    for($i=0;$i<2;$i++){
+        $proc=proc_open([PHP_BINARY,__DIR__.'/wechat_callback_worker.php'],[['pipe','r'],['pipe','w'],['pipe','w']],$pipes);
+        if(!is_resource($proc))throw new RuntimeException('worker startup failed');
+        $workers[]=['proc'=>$proc,'pipes'=>$pipes];
+        fwrite($pipes[0],$fixture."\n");fflush($pipes[0]);
+    }
+    // Both workers connect before either is released.
+    foreach($workers as $w){stream_set_timeout($w['pipes'][1],15);check(trim((string)fgets($w['pipes'][1]))==='READY','callback worker ready');}
+    foreach($workers as $w){fwrite($w['pipes'][0],"GO\n");fclose($w['pipes'][0]);}
+    $results=[];
+    foreach($workers as &$w){
+        $line=fgets($w['pipes'][1]);$results[]=json_decode((string)$line,true,512,JSON_THROW_ON_ERROR);
+        fclose($w['pipes'][1]);fclose($w['pipes'][2]);
+        $exit=proc_close($w['proc']);$w['proc']=null;check($exit===0,'worker completed');
+    }
+    unset($w);
+    $replays=array_column($results,'replayed');sort($replays);
+    check($replays===[false,true],'exactly one writer and one replay');
+    $evidenceCount->execute([$race['intent_id']]);check((int)$evidenceCount->fetchColumn()===1,'one concurrent evidence row');
+    $verify->execute([$race['intent_id']]);$row=$verify->fetch();
+    check($row['state']==='dispatch_pending'&&$row['provider_reference']===null&&$row['verified_at']===null,'concurrent callback leaves payment unconfirmed');
+}finally{
+    foreach($workers as $w){if(is_resource($w['proc'])){proc_terminate($w['proc']);foreach($w['pipes'] as $pipe)if(is_resource($pipe))fclose($pipe);proc_close($w['proc']);}}
+}
+echo 'C-05 concurrent authenticated callbacks: '.($n-$raceStart)." checks passed; independent connections\n";

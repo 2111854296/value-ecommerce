@@ -128,6 +128,7 @@ jobs:
           php -l services/backend/src/app/WechatPaymentEvidenceService.php
           php -l services/backend/tests/consumer/wechat_offline.php
           php -l services/backend/tests/consumer/order_checkout_integration.php
+          php -l services/backend/tests/consumer/wechat_callback_worker.php
           python3 -m json.tool services/backend/contracts/consumer-app.openapi.json > /dev/null
       - name: Validate OpenAPI 3 contract
         run: |
