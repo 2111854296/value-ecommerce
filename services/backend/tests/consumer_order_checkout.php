@@ -328,7 +328,13 @@ reject(fn()=>$claim($auth,$dispatchPolicy),'INVALID_RESERVATION');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='draft','invalid reservation preserves draft');
 $dispatchReservation->execute([-1,$merchant,$dispatchPublic]);
 check($snapshot()===$beforeDispatch,'restored snapshots unchanged after rejected claims');
-$claimed=$claim($auth,$dispatchPolicy);
+$resolveBinding=static fn(array $scope):array=>['appid'=>'wx-ci-test','mchid'=>'1234567890','out_trade_no'=>$scope['order_public_id']];
+$claimBound=fn(callable $resolver)=>\app\OrderPaymentIntentService::claimDispatch($db,$merchant,$buyer,$dispatchPublic,$dispatchPay['intent_id'],$auth,$dispatchPolicy,$resolver);
+reject(fn()=>$claimBound(static fn(array $scope):array=>['appid'=>'bad value']),'INVALID_CALLBACK_BINDING');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='draft','invalid binding preserves draft');
+$bindingRows=$db->prepare("SELECT event_key,source_kind,reported_state,reported_amount,currency_code,evidence_sha256,verified_at FROM payment_observation_events WHERE merchant_id=? AND payment_intent_id=?");
+$bindingRows->execute([$merchant,$dispatchPay['intent_id']]);check($bindingRows->fetchAll()===[],'invalid binding has no durable evidence');
+$claimed=$claimBound($resolveBinding);
 check($claimed['state']==='dispatch_pending','dispatch claim persisted');
 check($claimed['intent_id']===$dispatchPay['intent_id']&&$claimed['order_public_id']===$dispatchPublic,'dispatch contract binds intent and order');
 check($claimed['merchant_id']===(string)$merchant&&$claimed['buyer_id']===(string)$buyer,'dispatch contract binds tenant and payer');
@@ -340,6 +346,11 @@ reject(fn()=>Checkout::transition($db,$merchant,$buyer,$dispatchPublic,'cancel',
 $deadlineUpdate->execute([$merchant,$dispatchPublic]);
 reject(fn()=>\app\OrderStockService::transition($db,$merchant,$buyer,$dispatchPublic,'expire','system-expire'),'PAYMENT_INTENT_EXISTS');
 check($snapshot()===$beforeDispatch,'claim and denials preserve order stock and audit');
+$bindingRows->execute([$merchant,$dispatchPay['intent_id']]);$bound=$bindingRows->fetchAll();
+check(count($bound)===1&&$bound[0]['event_key']==='dispatch_binding_v1'&&$bound[0]['source_kind']==='internal_binding'&&$bound[0]['reported_state']==='dispatch_pending','one internal binding commitment');
+$expectedScope=['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$dispatchPublic,'intent_id'=>$dispatchPay['intent_id'],'requested_amount'=>$dispatchQuote['merchandise_subtotal'],'currency_code'=>'CNY','payment_channel'=>'wechat'];
+$expectedDigest=hash('sha256',json_encode(['v'=>1,'scope'=>$expectedScope,'binding'=>$resolveBinding($expectedScope)],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
+check($bound[0]['evidence_sha256']===$expectedDigest&&$bound[0]['reported_amount']===$dispatchQuote['merchandise_subtotal']&&$bound[0]['currency_code']==='CNY'&&$bound[0]['verified_at']===null,'commitment binds exact scope without provider verification');
 echo "R1-04B3 dispatch claim real MySQL: $n checks passed\n";
 
 

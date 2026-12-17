@@ -72,7 +72,7 @@ final class OrderPaymentIntentService
     /** Persist uncertainty before any external send. Never calls a provider.
      * A repeated claim is rejected: the caller must reconcile rather than resend.
      */
-    public static function claimDispatch(PDO $db,int $merchant,int $buyer,string $public,string $intentId,?callable $authenticate=null,?callable $authorize=null):array
+    public static function claimDispatch(PDO $db,int $merchant,int $buyer,string $public,string $intentId,?callable $authenticate=null,?callable $authorize=null,?callable $resolveBinding=null):array
     {
         if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
         if ($authenticate===null||$authorize===null) throw new DomainException('PAYMENT_DISABLED');
@@ -93,11 +93,35 @@ final class OrderPaymentIntentService
             self::validatedAmount($db,$merchant,$o);
             $all=self::q($db,'SELECT id FROM order_payment_intents WHERE merchant_id=? AND order_id=? ORDER BY id FOR UPDATE',[$merchant,$o['id']])->fetchAll(PDO::FETCH_COLUMN);
             if (count($all)!==1||(string)$all[0]!==$intentId) throw new DomainException('PAYMENT_INTENT_EXISTS');
+            // Optional offline binding: persist immutable, non-secret channel identity in the same transaction.
+            // Only a trusted server resolver may supply this; no provider request is made.
+            $binding=null;
+            if ($resolveBinding!==null) {
+                $scope=['merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$public,'intent_id'=>$intentId,'requested_amount'=>$p['requested_amount'],'currency_code'=>$p['currency_code'],'payment_channel'=>$p['payment_channel']];
+                $binding=$resolveBinding($scope);
+                if (!is_array($binding)||$p['payment_channel']!=='wechat'||$p['currency_code']!=='CNY'
+                    ||!is_string($binding['appid']??null)||!preg_match('/^[A-Za-z0-9_-]{1,64}$/D',$binding['appid'])
+                    ||!is_string($binding['mchid']??null)||!preg_match('/^[0-9]{1,32}$/D',$binding['mchid'])
+                    ||!is_string($binding['out_trade_no']??null)||!preg_match('/^[A-Za-z0-9_*-]{6,32}$/D',$binding['out_trade_no']))
+                    throw new DomainException('INVALID_CALLBACK_BINDING');
+                $binding=['appid'=>$binding['appid'],'mchid'=>$binding['mchid'],'out_trade_no'=>$binding['out_trade_no']];
+                // Existing observation schema stores only a commitment, never credentials or raw payload.
+                $digest=self::bindingDigest($scope,$binding);
+                self::q($db,"INSERT INTO payment_observation_events(merchant_id,order_id,payment_intent_id,event_key,source_kind,reported_state,reported_amount,currency_code,evidence_sha256,observed_at) VALUES(?,?,?,'dispatch_binding_v1','internal_binding','dispatch_pending',?,?,?,UTC_TIMESTAMP())",[$merchant,$o['id'],$intentId,$p['requested_amount'],$p['currency_code'],$digest]);
+            }
             self::q($db,"UPDATE order_payment_intents SET state='dispatch_pending',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$merchant,$o['id'],$intentId]);
             $db->commit();
             return ['intent_id'=>$intentId,'order_public_id'=>$public,'state'=>'dispatch_pending','merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'requested_amount'=>$p['requested_amount'],'currency_code'=>$p['currency_code'],'payment_channel'=>$p['payment_channel']];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
+    /** Versioned, deterministic commitment; caller must retain trusted identity separately.
+     * The digest is not a credential, signature or proof of provider success.
+     */
+    private static function bindingDigest(array $scope,array $binding):string
+    {
+        return hash('sha256',json_encode(['v'=>1,'scope'=>$scope,'binding'=>$binding],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES));
+    }
+
     /** Validate locked persisted lines and reservations before create or dispatch. */
     private static function validatedAmount(PDO $db,int $merchant,array $o):string
     {
