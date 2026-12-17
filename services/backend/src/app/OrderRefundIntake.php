@@ -61,4 +61,47 @@ final class OrderRefundIntake
             $db->commit();return ['refund_id'=>(string)$rid,'state'=>'submitted','requested_amount'=>$amount,'replayed'=>false];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
+
+    /** Review records a decision only; it cannot authorize or execute movement of funds. */
+    public static function review(PDO $db,int $merchant,int $actor,string $public,string $refundId,string $decision,string $reason,?callable $authenticate=null,?callable $authorize=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authenticate===null||$authorize===null) throw new DomainException('REFUND_DISABLED');
+        if (min($merchant,$actor)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$refundId)||!in_array($decision,['approved','rejected'],true)||!preg_match('/^[a-z0-9_-]{1,64}$/D',$reason)) throw new DomainException('INVALID_REVIEW');
+        $db->beginTransaction();
+        try {
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            $member=self::q($db,"SELECT m.role_id FROM merchant_members m JOIN roles r ON r.id=m.role_id WHERE m.merchant_id=? AND m.user_id=? AND r.scope='merchant' AND r.code='merchant-owner' FOR UPDATE",[$merchant,$actor])->fetchColumn();
+            if (!$member||$authenticate($db)!==(string)$actor) throw new DomainException('FORBIDDEN');
+            $o=self::q($db,'SELECT id,buyer_id,status,total_amount FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $rid=$refundId;$oid=$o['id'];
+            $r=self::q($db,'SELECT buyer_id,payment_intent_id,request_kind,requested_amount,currency_code,state,reviewer_user_id,reviewed_at FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND id=? FOR UPDATE',[$merchant,$oid,$rid])->fetch(PDO::FETCH_ASSOC);
+            if (!$r) throw new DomainException('REFUND_NOT_FOUND');
+            if ((string)$r['buyer_id']!==(string)$o['buyer_id']||$r['request_kind']!=='full_order'||$r['requested_amount']!==$o['total_amount']||!in_array($o['status'],['paid','shipped','received'],true)) throw new DomainException('INVALID_STATE');
+            $p=self::q($db,"SELECT requested_amount,currency_code FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND id=? AND payer_user_id=? AND state='verified_paid' AND verified_at IS NOT NULL AND provider_reference IS NOT NULL FOR UPDATE",[$merchant,$oid,$r['payment_intent_id'],$o['buyer_id']])->fetch(PDO::FETCH_ASSOC);
+            if (!$p||$p['requested_amount']!==$r['requested_amount']||$p['currency_code']!==$r['currency_code']) throw new DomainException('PAYMENT_NOT_VERIFIED');
+            $scope=['action'=>'refund_request_review','merchant_id'=>(string)$merchant,'actor_user_id'=>(string)$actor,'order_public_id'=>$public,'refund_id'=>$rid,'decision'=>$decision,'reason_code'=>$reason,'requested_amount'=>$r['requested_amount'],'currency_code'=>$r['currency_code']];
+            if ($authorize($scope)!==true) throw new DomainException('FORBIDDEN');
+            $event=self::q($db,"SELECT actor_user_id,from_state,to_state,reason_code FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? AND event_key='review' FOR UPDATE",[$merchant,$oid,$rid])->fetch(PDO::FETCH_ASSOC);
+            if ($r['state']!=='submitted') {
+                if ($r['state']!==$decision||$r['reviewed_at']===null||(string)$r['reviewer_user_id']!==(string)$actor||!$event||(string)$event['actor_user_id']!==(string)$actor||$event['from_state']!=='submitted'||$event['to_state']!==$decision||$event['reason_code']!==$reason) throw new DomainException('REVIEW_CONFLICT');
+                $db->commit();return ['refund_id'=>$rid,'state'=>$decision,'replayed'=>true];
+            }
+            if ($event||$r['reviewer_user_id']!==null||$r['reviewed_at']!==null) throw new DomainException('REVIEW_CONFLICT');
+            $lines=self::q($db,'SELECT i.quantity,i.line_amount,r.requested_quantity,r.requested_amount FROM order_items i LEFT JOIN order_refund_items r ON r.merchant_id=i.merchant_id AND r.order_id=i.order_id AND r.order_item_id=i.id AND r.refund_request_id=? WHERE i.merchant_id=? AND i.order_id=? ORDER BY i.id FOR UPDATE',[$rid,$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+            if (!$lines) throw new DomainException('EMPTY_ORDER');
+            $sum=0;
+            foreach ($lines as $line) {
+                if ((int)$line['quantity']<1||(int)$line['quantity']!==(int)$line['requested_quantity']||!is_string($line['line_amount'])||!preg_match('/^[0-9]{1,12}\.[0-9]{2}$/D',$line['line_amount'])||$line['line_amount']!==$line['requested_amount']) throw new DomainException('REFUND_ITEMS_MISMATCH');
+                $sum+=(int)str_replace('.','',$line['line_amount']);
+                if ($sum>99999999999999) throw new DomainException('REFUND_ITEMS_MISMATCH');
+            }
+            if ($sum!==(int)str_replace('.','',$r['requested_amount'])) throw new DomainException('REFUND_ITEMS_MISMATCH');
+            self::q($db,"UPDATE order_refund_requests SET state=?,reviewer_user_id=?,reviewed_at=UTC_TIMESTAMP(),updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$decision,$actor,$merchant,$oid,$rid]);
+            self::q($db,"INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state,reason_code) VALUES(?,?,?,?,'review','review','submitted',?,?)",[$merchant,$oid,$rid,$actor,$decision,$reason]);
+            $db->commit();return ['refund_id'=>$rid,'state'=>$decision,'replayed'=>false];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
 }

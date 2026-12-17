@@ -624,3 +624,29 @@ $refundItems->execute([$merchant,$r['refund_id']]);check($refundItems->fetchColu
 check($snapshot()===$beforeRefund,'intake leaves order inventory and order events unchanged');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','no refund execution');
 echo "R1-06C internal refund intake real MySQL: $n checks passed\n";
+
+
+$n=0;
+$refundId=$r['refund_id'];
+$reviewPolicy=static fn(array $s):bool=>$s['action']==='refund_request_review'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302'&&$s['refund_id']===$refundId;
+$review=static fn(string $decision,?callable $a,?callable $p,string $reason='ci_review')=>\app\OrderRefundIntake::review($db,$merchant,995302,$dispatchPublic,$refundId,$decision,$reason,$a,$p);
+reject(fn()=>$review('approved',null,$reviewPolicy),'REFUND_DISABLED');
+reject(fn()=>$review('approved',$auth,$reviewPolicy),'FORBIDDEN');
+reject(fn()=>$review('approved',$merchantAuth,static fn(array $s):bool=>false),'FORBIDDEN');
+reject(fn()=>\app\OrderRefundIntake::review($db,101,995302,$dispatchPublic,$refundId,'approved','ci_review',$merchantAuth,static fn(array $s):bool=>true),'FORBIDDEN');
+reject(fn()=>$review('paid',$merchantAuth,$reviewPolicy),'INVALID_REVIEW');
+$beforeReview=$snapshot();
+$badRefundLine=$db->prepare('UPDATE order_refund_items SET requested_quantity=requested_quantity+? WHERE merchant_id=? AND refund_request_id=?');
+$badRefundLine->execute([1,$merchant,$refundId]);
+reject(fn()=>$review('approved',$merchantAuth,$reviewPolicy),'REFUND_ITEMS_MISMATCH');
+$badRefundLine->execute([-1,$merchant,$refundId]);
+$approved=$review('approved',$merchantAuth,$reviewPolicy);
+check($approved['state']==='approved'&&!$approved['replayed'],'decision persisted');
+check($review('approved',$merchantAuth,$reviewPolicy)['replayed'],'review replay');
+reject(fn()=>$review('rejected',$merchantAuth,$reviewPolicy),'REVIEW_CONFLICT');
+reject(fn()=>$review('approved',$merchantAuth,$reviewPolicy,'changed'),'REVIEW_CONFLICT');
+$reviewCheck=$db->prepare("SELECT COUNT(*) FROM refund_request_events WHERE merchant_id=? AND refund_request_id=? AND event_key='review' AND to_state='approved'");
+$reviewCheck->execute([$merchant,$refundId]);check((int)$reviewCheck->fetchColumn()===1,'one review event');
+check($snapshot()===$beforeReview,'review does not change order stock or order events');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','approval is not a refund');
+echo "R1-06D internal refund review real MySQL: $n checks passed\n";
