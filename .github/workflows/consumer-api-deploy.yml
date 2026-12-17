@@ -23,9 +23,27 @@ jobs:
         run: |
           set -euo pipefail
           find services/backend/src/app/consumer services/backend/src/route/consumer.php -name '*.php' -print0 | xargs -0 -n1 php -l
+          # Shared A-line helpers that consumer.php require_once's at boot; missing files make /health 500.
+          shared=(
+            ConsumerCatalogRead.php
+            CatalogImageUpload.php
+            ConsumerCart.php
+            ConsumerCheckoutSession.php
+            OrderDraftService.php
+            OrderStockService.php
+            ConsumerOrderCheckout.php
+            AppMessagingService.php
+          )
+          for f in "${shared[@]}"; do
+            test -f "services/backend/src/app/$f"
+            php -l "services/backend/src/app/$f"
+          done
           package="$RUNNER_TEMP/consumer-api-package"
           mkdir -p "$package/app" "$package/route"
           cp -a services/backend/src/app/consumer "$package/app/consumer"
+          for f in "${shared[@]}"; do
+            cp "services/backend/src/app/$f" "$package/app/$f"
+          done
           cp services/backend/src/route/consumer.php "$package/route/consumer.php"
           cp deploy/consumer-api/publish-consumer-api.sh "$package/"
           printf '%s\n' "$GITHUB_SHA" > "$package/REVISION"

@@ -18,6 +18,14 @@ test "$(cat "$package_dir/REVISION")" = "$GITHUB_SHA"
 (cd "$package_dir" && sha256sum --check SHA256SUMS)
 test -f "$package_dir/route/consumer.php"
 test -d "$package_dir/app/consumer"
+test -f "$package_dir/app/ConsumerCatalogRead.php"
+test -f "$package_dir/app/CatalogImageUpload.php"
+test -f "$package_dir/app/ConsumerCart.php"
+test -f "$package_dir/app/ConsumerCheckoutSession.php"
+test -f "$package_dir/app/OrderDraftService.php"
+test -f "$package_dir/app/OrderStockService.php"
+test -f "$package_dir/app/ConsumerOrderCheckout.php"
+test -f "$package_dir/app/AppMessagingService.php"
 test -f "$package_dir/publish-consumer-api.sh"
 (cd "$package_dir" && sha256sum --check publish-consumer-api.sh.sha256)
 
@@ -108,6 +116,11 @@ cleanup() {
       else
         rm -f -- "$backend/route/consumer.php"
       fi
+      if test -d "$backup_code/app/shared"; then
+        while IFS= read -r -d '' shared; do
+          install -m 0644 "$shared" "$backend/app/$(basename "$shared")"
+        done < <(find "$backup_code/app/shared" -maxdepth 1 -type f -name '*.php' -print0)
+      fi
       if test -d "$backend/runtime/cache"; then
         find "$backend/runtime/cache" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
       fi
@@ -148,12 +161,26 @@ fi
 if test -f "$backend/route/consumer.php"; then
   install -m 0644 "$backend/route/consumer.php" "$backup_code/route/consumer.php"
 fi
+# Backup shared app helpers that consumer routes boot-load (restore on failed publish).
+mkdir -p "$backup_code/app/shared"
+while IFS= read -r -d '' shared; do
+  base=$(basename "$shared")
+  [[ "$base" == *.php ]] || continue
+  if test -f "$backend/app/$base"; then
+    install -m 0644 "$backend/app/$base" "$backup_code/app/shared/$base"
+  fi
+done < <(find "$package_dir/app" -maxdepth 1 -type f -name '*.php' -print0)
 
 # Sync consumer PHP into the live ThinkPHP app (additive; does not replace admin app code).
 mkdir -p "$backend/app/consumer"
 rm -rf -- "$backend/app/consumer"
 cp -a "$package_dir/app/consumer" "$backend/app/consumer"
 install -m 0644 "$package_dir/route/consumer.php" "$backend/route/consumer.php"
+# Install shared helpers required by consumer.php (same basename under app/).
+while IFS= read -r -d '' shared; do
+  base=$(basename "$shared")
+  install -m 0644 "$shared" "$backend/app/$base"
+done < <(find "$package_dir/app" -maxdepth 1 -type f -name '*.php' -print0)
 if test -d "$backend/runtime/cache"; then
   find "$backend/runtime/cache" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 fi
