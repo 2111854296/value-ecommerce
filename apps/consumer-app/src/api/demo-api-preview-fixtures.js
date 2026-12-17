@@ -486,8 +486,8 @@ export function buildDemoReadAck() {
 export function buildDemoInvoices({ page = 1, pageSize = 20 } = {}) {
   const all = [
     {
-      id: 'inv_demo_001',
-      order_id: 'fixture-order-detail-001',
+      id: '20261210001',
+      order_id: '20261208001',
       invoice_kind: 'electronic',
       header_kind: 'personal',
       header_name: '演示用户',
@@ -498,8 +498,8 @@ export function buildDemoInvoices({ page = 1, pageSize = 20 } = {}) {
       updated_at: '2026-12-10T04:00:00Z',
     },
     {
-      id: 'inv_demo_002',
-      order_id: 'fixture-order-detail-002',
+      id: '20261209002',
+      order_id: '20261207002',
       invoice_kind: 'electronic',
       header_kind: 'enterprise',
       header_name: '演示商贸有限公司',
@@ -521,8 +521,8 @@ export function buildDemoInvoices({ page = 1, pageSize = 20 } = {}) {
 export function buildDemoPaymentObservations({ page = 1, pageSize = 20 } = {}) {
   const all = [
     {
-      id: 'payobs_demo_001',
-      order_id: 'fixture-order-detail-001',
+      id: '20261209011',
+      order_id: '20261208001',
       reported_state: 'observed',
       reported_amount: '128.00',
       currency_code: 'CNY',

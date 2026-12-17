@@ -10,7 +10,9 @@
     </template>
 
     <view class="rr-body">
-      <text class="rr-note">{{ note }}</text>
+      <view class="rr-banner">
+        <text class="rr-banner-text">{{ note }}</text>
+      </view>
 
       <AppListState
         v-if="bootLoading && !items.length && !fatalError"
@@ -45,8 +47,16 @@
             class="rr-card"
           >
             <view class="rr-record-head">
-              <text class="rr-ticket">{{ item.head }}</text>
-              <text class="rr-status">{{ item.status }}</text>
+              <view class="rr-head-copy">
+                <text class="rr-title">{{ item.title }}</text>
+                <text v-if="item.subtitle" class="rr-subtitle">{{ item.subtitle }}</text>
+              </view>
+              <text class="rr-status" :class="item.statusTone">{{ item.status }}</text>
+            </view>
+
+            <view v-if="item.amount" class="rr-amount-block">
+              <text class="rr-amount-label">{{ item.amountLabel }}</text>
+              <text class="rr-amount-value">{{ item.amount }}</text>
             </view>
 
             <view
@@ -55,7 +65,7 @@
               class="rr-row"
             >
               <text class="rr-key">{{ row.key }}</text>
-              <text class="rr-value" :class="{ 'is-amount': row.amount }">{{ row.value }}</text>
+              <text class="rr-value">{{ row.value }}</text>
             </view>
 
             <view class="rr-footer">
@@ -64,7 +74,7 @@
             </view>
           </view>
 
-          <view v-if="loadingMore" class="rr-note">加载更多…</view>
+          <view v-if="loadingMore" class="rr-more-hint">加载更多…</view>
           <HomeButton
             v-else-if="hasMore"
             class="rr-load-more"
@@ -116,29 +126,29 @@ const meta = computed(() => {
   if (props.kind === 'invoices') {
     return {
       title: '发票申请',
-      note: '仅展示本人已记录的开票申请；申请状态不等于已开票，也不展示税号/票号。',
+      note: '这里只看申请进度，不代表已经开出正式发票。',
       loadingTitle: '正在加载发票申请…',
       emptyTitle: '暂无发票申请',
-      emptyDescription: '还没有可展示的开票申请记录',
+      emptyDescription: '下单后如需开票，可在订单相关入口申请',
       failTitle: '发票申请加载失败',
     }
   }
   if (props.kind === 'paymentObservations') {
     return {
-      title: '支付观测',
-      note: '仅展示已核验的支付观测记录；上报状态与金额不等于到账或结算完成。',
-      loadingTitle: '正在加载支付观测…',
-      emptyTitle: '暂无支付观测',
-      emptyDescription: '当前没有带核验标记的支付观测记录',
-      failTitle: '支付观测加载失败',
+      title: '支付记录',
+      note: '这里展示已核验的支付观测，金额不等于到账或结算完成。',
+      loadingTitle: '正在加载支付记录…',
+      emptyTitle: '暂无支付记录',
+      emptyDescription: '还没有可展示的已核验支付记录',
+      failTitle: '支付记录加载失败',
     }
   }
   return {
     title: '会员记录',
-    note: '仅展示已审核的普通会员记录；不等于当前资格、权益或返利。',
+    note: '只展示已审核的普通会员记录，不代表当前权益或返利。',
     loadingTitle: '正在加载会员记录…',
     emptyTitle: '暂无会员记录',
-    emptyDescription: '当前没有已审核的普通会员记录',
+    emptyDescription: '还没有已审核的普通会员记录',
     failTitle: '会员记录加载失败',
   }
 })
@@ -155,37 +165,134 @@ const emptyState = computed(() => {
   }
 })
 
-function formatAmount(amount, currency) {
-  const value = amount == null ? '' : String(amount)
-  if (!value) return '—'
-  const code = currency == null || currency === '' ? '' : String(currency)
-  return code ? `${code} ${value}` : value
+const INVOICE_STATE = {
+  submitted: '已提交',
+  processing: '处理中',
+  approved: '已通过',
+  rejected: '未通过',
+  issued: '已开票',
+  cancelled: '已取消',
+  draft: '草稿',
+}
+
+const INVOICE_KIND = {
+  electronic: '电子发票',
+  paper: '纸质发票',
+  special: '专用发票',
+  normal: '普通发票',
+}
+
+const HEADER_KIND = {
+  personal: '个人',
+  enterprise: '企业',
+  company: '企业',
+}
+
+const PAYMENT_STATE = {
+  observed: '已观测',
+  verified: '已核验',
+  pending: '待确认',
+  failed: '未通过',
+  succeeded: '渠道回报成功',
+  success: '渠道回报成功',
+}
+
+const MEMBER_RECORD = {
+  active: '有效',
+  inactive: '已失效',
+  expired: '已过期',
+  suspended: '已暂停',
+  cancelled: '已取消',
+}
+
+const MEMBER_TIER = {
+  published: '已发布',
+  active: '有效',
+  draft: '草稿',
+  archived: '已归档',
+}
+
+function labelOf(map, raw, fallback = '待确认') {
+  const key = raw == null ? '' : String(raw).trim().toLowerCase()
+  if (!key) return fallback
+  if (map[key]) return map[key]
+  // 已是中文则原样展示
+  if (/[\u4e00-\u9fff]/.test(String(raw))) return String(raw)
+  return String(raw)
+}
+
+function statusTone(kind, raw) {
+  const key = raw == null ? '' : String(raw).trim().toLowerCase()
+  if (['rejected', 'failed', 'cancelled', 'inactive', 'expired', 'suspended'].includes(key)) {
+    return 'is-warn'
+  }
+  if (['issued', 'approved', 'verified', 'active', 'published', 'succeeded', 'success'].includes(key)) {
+    return 'is-ok'
+  }
+  if (kind === 'paymentObservations') return 'is-info'
+  return 'is-progress'
+}
+
+function formatMoney(amount, currency) {
+  const value = amount == null ? '' : String(amount).trim()
+  if (!value) return ''
+  const code = currency == null ? '' : String(currency).trim().toUpperCase()
+  if (!code || code === 'CNY' || code === 'RMB') return `¥${value}`
+  return `${code} ${value}`
+}
+
+function friendlyId(value, prefix) {
+  const raw = value == null ? '' : String(value).trim()
+  if (!raw) return '—'
+  if (raw.startsWith('fixture-order-detail-')) {
+    return `${prefix}${raw.replace('fixture-order-detail-', '')}`
+  }
+  if (raw.startsWith('inv_demo_')) return `${prefix}${raw.replace('inv_demo_', '')}`
+  if (raw.startsWith('payobs_demo_')) return `${prefix}${raw.replace('payobs_demo_', '')}`
+  if (raw.startsWith('mem_demo_')) return `${prefix}${raw.replace('mem_demo_', '')}`
+  if (raw.length <= 12) return raw
+  return `${raw.slice(0, 6)}…${raw.slice(-4)}`
+}
+
+function formatTime(value) {
+  if (value == null || value === '') return '—'
+  const raw = String(value)
+  const matched = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/)
+  if (matched) return `${matched[1]}-${matched[2]}-${matched[3]} ${matched[4]}:${matched[5]}`
+  return raw
 }
 
 function mapInvoice(row) {
+  const kindLabel = labelOf(INVOICE_KIND, row?.invoice_kind, '')
+  const headerLabel = labelOf(HEADER_KIND, row?.header_kind, '')
+  const typeText = [kindLabel, headerLabel].filter(Boolean).join(' · ') || '发票申请'
   return {
-    _key: String(row?.id || ''),
-    head: `申请 ${row?.id || '—'}`,
-    status: row?.state || '状态待确认',
+    _key: String(row?.id || Math.random()),
+    title: row?.header_name || typeText,
+    subtitle: typeText,
+    status: labelOf(INVOICE_STATE, row?.state),
+    statusTone: statusTone('invoices', row?.state),
+    amountLabel: '申请金额',
+    amount: formatMoney(row?.requested_amount, row?.currency_code),
     rows: [
-      { key: '订单', value: row?.order_id || '—' },
-      { key: '抬头', value: row?.header_name || '—' },
-      { key: '类型', value: [row?.invoice_kind, row?.header_kind].filter(Boolean).join(' / ') || '—' },
-      { key: '申请金额', value: formatAmount(row?.requested_amount, row?.currency_code), amount: true },
+      { key: '关联订单', value: friendlyId(row?.order_id, '订单') },
+      { key: '申请编号', value: friendlyId(row?.id, '申请') },
     ],
     date: formatTime(row?.updated_at || row?.created_at),
-    hint: '不等于已开票',
+    hint: '进度仅供参考',
   }
 }
 
 function mapPaymentObservation(row) {
   return {
-    _key: String(row?.id || ''),
-    head: `观测 ${row?.id || '—'}`,
-    status: row?.reported_state || '状态待确认',
+    _key: String(row?.id || Math.random()),
+    title: `订单 ${friendlyId(row?.order_id, '')}`.replace(/\s+/g, ' ').trim() || '支付记录',
+    subtitle: '已核验观测',
+    status: labelOf(PAYMENT_STATE, row?.reported_state),
+    statusTone: statusTone('paymentObservations', row?.reported_state),
+    amountLabel: '观测金额',
+    amount: formatMoney(row?.reported_amount, row?.currency_code),
     rows: [
-      { key: '订单', value: row?.order_id || '—' },
-      { key: '上报金额', value: formatAmount(row?.reported_amount, row?.currency_code), amount: true },
       { key: '观测时间', value: formatTime(row?.observed_at) },
       { key: '核验时间', value: formatTime(row?.verified_at) },
     ],
@@ -195,28 +302,24 @@ function mapPaymentObservation(row) {
 }
 
 function mapMembership(row) {
+  const ends = row?.ends_at ? formatTime(row.ends_at) : '长期有效'
   return {
-    _key: String(row?.id || ''),
-    head: row?.tier_name || row?.tier_code || '会员记录',
-    status: row?.record_status || '状态待确认',
+    _key: String(row?.id || Math.random()),
+    title: row?.tier_name || labelOf({}, row?.tier_code, '普通会员'),
+    subtitle: '普通会员记录',
+    status: labelOf(MEMBER_RECORD, row?.record_status),
+    statusTone: statusTone('membership', row?.record_status),
+    amount: '',
+    amountLabel: '',
     rows: [
-      { key: '层级', value: row?.tier_code || '—' },
-      { key: '层级状态', value: row?.tier_status || '—' },
-      { key: '开始', value: formatTime(row?.starts_at) },
-      { key: '结束', value: formatTime(row?.ends_at) },
+      { key: '层级状态', value: labelOf(MEMBER_TIER, row?.tier_status) },
+      { key: '生效时间', value: formatTime(row?.starts_at) },
+      { key: '截止时间', value: ends },
       { key: '审核时间', value: formatTime(row?.reviewed_at) },
     ],
     date: formatTime(row?.created_at),
     hint: '不等于权益生效',
   }
-}
-
-function formatTime(value) {
-  if (value == null || value === '') return '—'
-  const raw = String(value)
-  const matched = raw.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/)
-  if (matched) return `${matched[1]} ${matched[2]}`
-  return raw
 }
 
 function mapRows(list) {

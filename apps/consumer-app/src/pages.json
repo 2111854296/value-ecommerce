@@ -422,7 +422,7 @@
       "path": "pages/payment-observations/index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "支付观测",
+        "navigationBarTitleText": "支付记录",
         "enablePullDownRefresh": true
       }
     },

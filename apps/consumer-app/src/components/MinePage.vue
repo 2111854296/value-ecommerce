@@ -130,7 +130,7 @@ const menu = [
   { label: '收货地址', icon: 'location', path: '/pages/addresses/index' },
   { label: '会员记录', icon: 'user', path: '/pages/membership/index' },
   { label: '发票申请', icon: 'clip', path: '/pages/invoices/index' },
-  { label: '支付观测', icon: 'order-pay', path: '/pages/payment-observations/index' },
+  { label: '支付记录', icon: 'order-pay', path: '/pages/payment-observations/index' },
   { label: '交易记录', icon: 'order-pay', path: '/pages/transaction-records/index' },
   { label: '商家入驻', icon: 'store', path: '/pages/merchant-join/index' },
   { label: '客服中心', icon: 'headset', path: '/pages/support/index' },
