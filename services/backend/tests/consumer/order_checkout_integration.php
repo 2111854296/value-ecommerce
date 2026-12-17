@@ -544,3 +544,28 @@ try {
     reject(fn()=>\app\ConsumerTaskRead::read($db,'995303','list',[]),'FORBIDDEN');
     echo "C-07 task read isolation: 7 checks passed\n";
 } finally {if($db->inTransaction())$db->rollBack();}
+
+
+require_once dirname(__DIR__,2).'/src/app/ConsumerVideoRead.php';
+require_once dirname(__DIR__,2).'/src/app/VideoDraftService.php';
+$video=\app\VideoDraftService::content($db,995301,995301,995301,'merchant','ci-video-read');
+$version=\app\VideoDraftService::version($db,995301,995301,(int)$video['id'],'ci-video-v1','CI video',str_repeat('d',64),[995301]);
+$review=\app\VideoDraftService::review($db,995301,995301,(int)$version['id'],'ci-video-review');
+$db->beginTransaction();
+try {
+    $id=(string)$video['id'];
+    reject(fn()=>\app\ConsumerVideoRead::read($db,'detail',['id'=>$id]),'NOT_FOUND');
+    $db->prepare("UPDATE video_content SET state='published' WHERE merchant_id=? AND id=?")->execute([995301,$id]);
+    $db->prepare("UPDATE video_versions SET state='published' WHERE merchant_id=? AND id=?")->execute([995301,$version['id']]);
+    reject(fn()=>\app\ConsumerVideoRead::read($db,'detail',['id'=>$id]),'NOT_FOUND');
+    $db->prepare("UPDATE video_review_requests SET state='approved' WHERE merchant_id=? AND version_id=?")->execute([995301,$version['id']]);
+    $detail=\app\ConsumerVideoRead::read($db,'detail',['id'=>$id]);
+    check($detail['title']==='CI video' && !isset($detail['content_hash']),'approved metadata only');
+    $products=\app\ConsumerVideoRead::read($db,'products',['id'=>$id]);
+    check(count($products['items'])===1 && $products['items'][0]['id']==='995301','eligible linked product');
+    $db->exec('UPDATE products SET status=0 WHERE merchant_id=995301 AND id=995301');
+    check(\app\ConsumerVideoRead::read($db,'products',['id'=>$id])['items']===[],'hidden product excluded');
+    $db->exec('UPDATE merchants SET closed_at=UTC_TIMESTAMP() WHERE id=995301');
+    reject(fn()=>\app\ConsumerVideoRead::read($db,'detail',['id'=>$id]),'NOT_FOUND');
+    echo "C-07 published video visibility: 6 checks passed\n";
+} finally {if($db->inTransaction())$db->rollBack();}

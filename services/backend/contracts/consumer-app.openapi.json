@@ -1545,22 +1545,48 @@
     },
     "/api/app/v1/videos": {
       "get": {
-        "operationId": "disabledgetapi_app_v1_videos",
-        "summary": "Unapproved capability disabled",
-        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "operationId": "consumerPublishedVideos",
         "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "description": "仅返回已发布且审核通过的版本元数据。默认关闭，不提供播放地址或奖励承诺。关联商品需目录开关。",
         "responses": {
+          "200": {
+            "description": "Published metadata"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
           "503": {
-            "$ref": "#/components/responses/Unavailable"
+            "description": "Disabled or unavailable"
           }
         }
       }
     },
     "/api/app/v1/videos/{id}/products": {
       "get": {
-        "operationId": "disabledgetapi_app_v1_videos__id_products",
-        "summary": "Unapproved capability disabled",
-        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "operationId": "consumerPublishedVideoProducts",
         "security": [],
         "parameters": [
           {
@@ -1569,22 +1595,30 @@
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              "pattern": "^[1-9][0-9]{0,19}$"
             }
           }
         ],
+        "description": "仅返回已发布且审核通过的版本元数据。默认关闭，不提供播放地址或奖励承诺。关联商品需目录开关。",
         "responses": {
+          "200": {
+            "description": "Published metadata"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
           "503": {
-            "$ref": "#/components/responses/Unavailable"
+            "description": "Disabled or unavailable"
           }
         }
       }
     },
     "/api/app/v1/videos/{id}": {
       "get": {
-        "operationId": "disabledgetapi_app_v1_videos__id",
-        "summary": "Unapproved capability disabled",
-        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "operationId": "consumerPublishedVideo",
         "security": [],
         "parameters": [
           {
@@ -1593,13 +1627,23 @@
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              "pattern": "^[1-9][0-9]{0,19}$"
             }
           }
         ],
+        "description": "仅返回已发布且审核通过的版本元数据。默认关闭，不提供播放地址或奖励承诺。关联商品需目录开关。",
         "responses": {
+          "200": {
+            "description": "Published metadata"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
           "503": {
-            "$ref": "#/components/responses/Unavailable"
+            "description": "Disabled or unavailable"
           }
         }
       }
