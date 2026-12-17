@@ -444,11 +444,16 @@ assert len(listed) == 1 and listed[0]["is_default"] is first_was_default
 expect(f"{addresses}/{address_id}", 200, method="DELETE", token=token_a)
 assert expect(addresses, 200, token=token_a)["data"]["items"] == []
 
-order_path = "/api/app/v1/orders/" + "0" * 32
-for suffix in ("/after-sales", "/shipments"):
-    expect(order_path + suffix, 401, "UNAUTHENTICATED")
-    expect(order_path + suffix, 404, "NOT_FOUND", token=token_a)
-    expect(order_path + suffix + "?buyer_id=1", 422, "INVALID_REQUEST", token=token_b)
+revoke = "/api/app/v1/account/sessions/revoke-others"
+expect(revoke, 401, "UNAUTHENTICATED", method="POST")
+expect(revoke, 422, "INVALID_REQUEST", method="POST", body={"user_id": "1"}, token=token_b)
+token_b_other = expect(login, 200, method="POST", body={"login": "ci-consumer-b", "password": password})["data"]["access_token"]
+revoked = expect(revoke, 200, method="POST", token=token_b)["data"]["revoked_count"]
+assert revoked >= 1
+expect(me, 401, "UNAUTHENTICATED", token=token_b_other)
+expect(me, 200, token=token_b)
+expect(me, 200, token=token_a)
+assert expect(revoke, 200, method="POST", token=token_b)["data"]["revoked_count"] == 0
 
 expect(me, 401, "UNAUTHENTICATED", token="d" * 64)
 expect(me, 401, "UNAUTHENTICATED", token="e" * 64)

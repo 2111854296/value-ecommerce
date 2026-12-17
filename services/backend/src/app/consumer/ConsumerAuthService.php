@@ -290,6 +290,34 @@ final class ConsumerAuthService
         return $session !== null && $session['user_id'] === $actor;
     }
 
+    /** Revoke only other active consumer sessions of the authenticated account. */
+    public static function revokeOtherSessions(Request $request): Response
+    {
+        if ($disabled=self::failClosed()) return $disabled;
+        if ($request->get(false)!==[] || $request->getContent()!=='') return self::error('INVALID_REQUEST',422);
+        try {
+            $db=self::database();$db->beginTransaction();
+            $initial=self::session($db,$request);
+            if ($initial===null) {$db->rollBack();return self::error('UNAUTHENTICATED',401);}
+            // Serialize account-wide revocation before locking the current session.
+            $lock=$db->prepare('SELECT id FROM users WHERE id=CAST(? AS UNSIGNED) AND status=1 FOR UPDATE');
+            $lock->execute([$initial['user_id']]);
+            if (!$lock->fetchColumn() || ($session=self::session($db,$request,true))===null) {
+                $db->rollBack();return self::error('UNAUTHENTICATED',401);
+            }
+            $hash=hash('sha256',(string)self::token($request));
+            $update=$db->prepare('UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP()
+                WHERE user_id=CAST(? AS UNSIGNED) AND portal="consumer" AND merchant_id IS NULL
+                AND token_hash<>? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+            $update->execute([$session['user_id'],$hash]);
+            $count=$update->rowCount();$db->commit();
+            return self::response(['data'=>['revoked_count'=>$count]]);
+        } catch (\Throwable) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     public static function logout(Request $request): Response
     {
         if ($disabled = self::failClosed()) {

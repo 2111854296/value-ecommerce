@@ -9041,6 +9041,50 @@
           }
         }
       }
+    },
+    "/api/app/v1/account/sessions/revoke-others": {
+      "post": {
+        "operationId": "revokeOtherConsumerSessions",
+        "summary": "Revoke other consumer sessions",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "description": "Revokes other active consumer sessions of the current account. The current session and other portals remain active.",
+        "responses": {
+          "200": {
+            "description": "Number of revoked sessions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "revoked_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
