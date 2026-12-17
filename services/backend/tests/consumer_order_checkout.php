@@ -650,3 +650,24 @@ $reviewCheck->execute([$merchant,$refundId]);check((int)$reviewCheck->fetchColum
 check($snapshot()===$beforeReview,'review does not change order stock or order events');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','approval is not a refund');
 echo "R1-06D internal refund review real MySQL: $n checks passed\n";
+
+
+$n=0;
+$dispatchRefundPolicy=static fn(array $s):bool=>$s['action']==='refund_claim_dispatch'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302'&&$s['refund_id']===$refundId&&$s['requested_amount']===$dispatchQuote['merchandise_subtotal']&&$s['provider_reference']===$reference;
+$claimRefund=static fn(?callable $a,?callable $p)=>\app\OrderRefundIntake::claimDispatch($db,$merchant,995302,$dispatchPublic,$refundId,$a,$p);
+reject(fn()=>$claimRefund(null,$dispatchRefundPolicy),'REFUND_DISABLED');
+reject(fn()=>$claimRefund($auth,$dispatchRefundPolicy),'FORBIDDEN');
+reject(fn()=>$claimRefund($merchantAuth,$reviewPolicy),'FORBIDDEN');
+reject(fn()=>$claimRefund($merchantAuth,static fn(array $s):bool=>false),'FORBIDDEN');
+$beforeRefundDispatch=$snapshot();
+$badRefundLine->execute([1,$merchant,$refundId]);
+reject(fn()=>$claimRefund($merchantAuth,$dispatchRefundPolicy),'REFUND_ITEMS_MISMATCH');
+$badRefundLine->execute([-1,$merchant,$refundId]);
+$refundClaim=$claimRefund($merchantAuth,$dispatchRefundPolicy);
+check($refundClaim['state']==='dispatch_pending'&&!$refundClaim['may_resend']&&$refundClaim['requested_amount']===$dispatchQuote['merchandise_subtotal'],'durable authorized claim, no funds movement');
+reject(fn()=>$claimRefund($merchantAuth,$dispatchRefundPolicy),'REFUND_REQUIRES_RECONCILIATION');
+$claimEvent=$db->prepare("SELECT COUNT(*) FROM refund_request_events WHERE merchant_id=? AND refund_request_id=? AND event_key='dispatch-claim' AND from_state='approved' AND to_state='dispatch_pending'");
+$claimEvent->execute([$merchant,$refundId]);check((int)$claimEvent->fetchColumn()===1,'one durable claim');
+check($snapshot()===$beforeRefundDispatch,'refund claim leaves stock and order unchanged');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','no actual refund executed');
+echo "R1-06E internal refund dispatch claim real MySQL: $n checks passed\n";

@@ -104,4 +104,51 @@ final class OrderRefundIntake
             $db->commit();return ['refund_id'=>$rid,'state'=>$decision,'replayed'=>false];
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
+
+    /** Durable claim for an authorized refund execution candidate.
+     * No provider I/O. A repeated claim requires reconciliation, never resending.
+     * The trusted policy must separately authorize the exact funds operation.
+     */
+    public static function claimDispatch(PDO $db,int $merchant,int $actor,string $public,string $refundId,?callable $authenticate=null,?callable $authorize=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authenticate===null||$authorize===null) throw new DomainException('REFUND_DISABLED');
+        if (min($merchant,$actor)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$refundId)) throw new DomainException('INVALID_REFUND');
+        $db->beginTransaction();
+        try {
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? AND status=1 FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$actor])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            if ($authenticate($db)!==(string)$actor) throw new DomainException('FORBIDDEN');
+            $o=self::q($db,'SELECT id,buyer_id,status,total_amount FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $oid=$o['id'];
+            $r=self::q($db,'SELECT buyer_id,payment_intent_id,request_kind,requested_amount,currency_code,state,reviewer_user_id,reviewed_at FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND id=? FOR UPDATE',[$merchant,$oid,$refundId])->fetch(PDO::FETCH_ASSOC);
+            if (!$r) throw new DomainException('REFUND_NOT_FOUND');
+            if ((string)$r['buyer_id']!==(string)$o['buyer_id']||$r['request_kind']!=='full_order'||$r['requested_amount']!==$o['total_amount']||$r['currency_code']!=='CNY'||!in_array($o['status'],['paid','shipped','received'],true)) throw new DomainException('INVALID_STATE');
+            $p=self::q($db,"SELECT id,requested_amount,currency_code,payment_channel,provider_reference FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND id=? AND payer_user_id=? AND state='verified_paid' AND verified_at IS NOT NULL FOR UPDATE",[$merchant,$oid,$r['payment_intent_id'],$o['buyer_id']])->fetch(PDO::FETCH_ASSOC);
+            if (!$p||$p['requested_amount']!==$r['requested_amount']||$p['currency_code']!==$r['currency_code']||$p['payment_channel']!=='wechat'||!is_string($p['provider_reference'])||!preg_match('/^[0-9]{1,64}$/D',$p['provider_reference'])) throw new DomainException('PAYMENT_NOT_VERIFIED');
+            $scope=['action'=>'refund_claim_dispatch','merchant_id'=>(string)$merchant,'actor_user_id'=>(string)$actor,'order_public_id'=>$public,'refund_id'=>$refundId,'payment_intent_id'=>(string)$p['id'],'provider_reference'=>$p['provider_reference'],'requested_amount'=>$r['requested_amount'],'currency_code'=>$r['currency_code'],'payment_channel'=>$p['payment_channel']];
+            if ($authorize($scope)!==true) throw new DomainException('FORBIDDEN');
+            $review=self::q($db,"SELECT actor_user_id,from_state,to_state FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? AND event_key='review' FOR UPDATE",[$merchant,$oid,$refundId])->fetch(PDO::FETCH_ASSOC);
+            if (!$review||$review['from_state']!=='submitted'||$review['to_state']!=='approved'||$r['reviewed_at']===null||(string)$review['actor_user_id']!==(string)$r['reviewer_user_id']) throw new DomainException('REFUND_NOT_APPROVED');
+            $others=self::q($db,'SELECT id FROM order_refund_requests WHERE merchant_id=? AND order_id=? FOR UPDATE',[$merchant,$oid])->fetchAll(PDO::FETCH_COLUMN);
+            if (count($others)!==1||(string)$others[0]!==$refundId) throw new DomainException('REFUND_REQUEST_CONFLICT');
+            $claimed=self::q($db,"SELECT from_state,to_state FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? AND event_key='dispatch-claim' FOR UPDATE",[$merchant,$oid,$refundId])->fetch(PDO::FETCH_ASSOC);
+            if ($r['state']==='dispatch_pending'||$claimed) throw new DomainException('REFUND_REQUIRES_RECONCILIATION');
+            if ($r['state']!=='approved') throw new DomainException('REFUND_NOT_APPROVED');
+            $lines=self::q($db,'SELECT i.quantity,i.line_amount,r.requested_quantity,r.requested_amount FROM order_items i LEFT JOIN order_refund_items r ON r.merchant_id=i.merchant_id AND r.order_id=i.order_id AND r.order_item_id=i.id AND r.refund_request_id=? WHERE i.merchant_id=? AND i.order_id=? ORDER BY i.id FOR UPDATE',[$refundId,$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+            if (!$lines) throw new DomainException('EMPTY_ORDER');
+            $sum=0;
+            foreach ($lines as $line) {
+                if ((int)$line['quantity']<1||(int)$line['quantity']!==(int)$line['requested_quantity']||!is_string($line['line_amount'])||!preg_match('/^[0-9]{1,12}\.[0-9]{2}$/D',$line['line_amount'])||$line['line_amount']!==$line['requested_amount']) throw new DomainException('REFUND_ITEMS_MISMATCH');
+                $sum+=(int)str_replace('.','',$line['line_amount']);
+                if ($sum>99999999999999) throw new DomainException('REFUND_ITEMS_MISMATCH');
+            }
+            if ($sum<1||$sum!==(int)str_replace('.','',$r['requested_amount'])) throw new DomainException('REFUND_ITEMS_MISMATCH');
+            self::q($db,"UPDATE order_refund_requests SET state='dispatch_pending',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$merchant,$oid,$refundId]);
+            self::q($db,"INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state) VALUES(?,?,?,?,'dispatch-claim','dispatch_claim','approved','dispatch_pending')",[$merchant,$oid,$refundId,$actor]);
+            $db->commit();
+            return ['refund_id'=>$refundId,'state'=>'dispatch_pending','requested_amount'=>$r['requested_amount'],'currency_code'=>$r['currency_code'],'may_resend'=>false];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
 }
