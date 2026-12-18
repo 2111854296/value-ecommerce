@@ -58,6 +58,9 @@ kill "$parallel_pid" 2>/dev/null || true
 wait "$parallel_pid" 2>/dev/null || true
 parallel_pid=""
 stop_server
+# Fresh rate bucket so prior auth throttle/lockout fixtures do not block re-login.
+export CONSUMER_AUTH_RATE_DIR="$work/rate-after-sales"
+mkdir -p "$CONSUMER_AUTH_RATE_DIR"
 export CONSUMER_AFTER_SALES_APPLY_ENABLED=1
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-after-sales.log" 2>&1 &
 pid=$!
