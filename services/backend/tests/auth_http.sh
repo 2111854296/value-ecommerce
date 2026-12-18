@@ -469,6 +469,7 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/033_c_dep_video_local_life_review.sql
   php ../tests/c_dep_video_local_life_review.php
   php ../tests/video_private_storage.php
+  php ../tests/video_stream_response.php
 fi
 
 # R1-02C review decision evidence, no publication grant.

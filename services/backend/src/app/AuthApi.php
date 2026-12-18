@@ -644,6 +644,77 @@ final class AuthApi
         }
     }
 
+    public static function previewVideo(Request $request): Response
+    {
+        try {
+            $db = self::db();
+            $session = self::session($db, $request);
+            if (!$session) {
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            if ($session['portal'] !== 'admin'
+                || $session['merchant_id'] !== null) {
+                return self::error('FORBIDDEN', 403);
+            }
+            $videoId = $request->get('video_id');
+            if (!is_string($videoId)
+                || !preg_match('/\A[1-9][0-9]{0,19}\z/D', $videoId)) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            require_once __DIR__ . '/VideoPlaybackResponse.php';
+            $authenticate = static function (PDO $d) use ($session): string {
+                $actor = self::query(
+                    $d,
+                    "SELECT CAST(u.id AS CHAR)
+                     FROM auth_sessions s
+                     JOIN users u ON u.id=s.user_id AND u.status=1
+                     JOIN user_roles ur ON ur.user_id=u.id
+                     JOIN roles r ON r.id=ur.role_id
+                     WHERE s.token_hash=?
+                       AND s.portal='admin'
+                       AND s.merchant_id IS NULL
+                       AND s.revoked_at IS NULL
+                       AND s.expires_at>UTC_TIMESTAMP()
+                       AND r.scope='platform'
+                       AND r.code='platform-admin'
+                     FOR UPDATE",
+                    [$session['token_hash']]
+                )->fetchColumn();
+                return $actor === false ? '' : (string)$actor;
+            };
+            $authorize = static function (array $scope) use (
+                $session,
+                $videoId
+            ): bool {
+                return ($scope['action'] ?? null)
+                    === 'video_playback_content'
+                    && ($scope['actor_user_id'] ?? null)
+                    === (string)$session['user_id']
+                    && ($scope['video_id'] ?? null) === $videoId;
+            };
+            $range = $request->header('range', '');
+            if (!is_string($range)) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            return VideoPlaybackResponse::content(
+                $db,
+                $videoId,
+                $range === '' ? null : $range,
+                $authenticate,
+                $authorize
+            );
+        } catch (\DomainException $e) {
+            return match ($e->getMessage()) {
+                'UNAUTHENTICATED' => self::error('UNAUTHENTICATED', 401),
+                'FORBIDDEN' => self::error('FORBIDDEN', 403),
+                'INVALID_REQUEST' => self::error('INVALID_REQUEST', 422),
+                'NOT_FOUND' => self::error('NOT_FOUND', 404),
+                default => self::error('MEDIA_UNAVAILABLE', 503),
+            };
+        } catch (\Throwable $e) {
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
     public static function readCatalogImage(Request $request,bool $content,bool $linked=false): Response
     {
         try {

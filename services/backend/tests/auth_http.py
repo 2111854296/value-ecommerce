@@ -18,6 +18,11 @@ def request(path, expected, data=None, token=None):
         assert response.headers.get('Cache-Control')=='no-store', path
     count+=1
     return body.get('data',body)
+# Private video content must never bypass authentication.
+request(
+    "/api/v1/admin/video-playback/content?video_id=1",
+    401
+)
 def login(user, portal, merchant=None, expected=200, pw=None):
     data={'login':user,'password':password if pw is None else pw,'portal':portal}
     if merchant is not None: data['merchant']=merchant

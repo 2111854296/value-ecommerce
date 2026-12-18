@@ -63,6 +63,7 @@ Route::get('api/v1/admin/ad-reviews', function (\think\Request $request) { retur
 Route::get('api/v1/admin/ad-view-reports', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-ad-view-reports'); });
 Route::get('api/v1/merchant/ad-content', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-ad-content'); });
 Route::get('api/v1/merchant/ad-view-reports', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-ad-view-reports'); });
+Route::get('api/v1/admin/video-playback/content', function (\think\Request $request) { return \app\AuthApi::previewVideo($request); });
 Route::get('api/v1/admin/video-content', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-content'); });
 Route::get('api/v1/admin/video-versions', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-versions'); });
 Route::get('api/v1/admin/video-products', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-products'); });
