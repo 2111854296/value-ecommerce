@@ -1054,5 +1054,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 ## 2026-12-18 R1-06J 退款异常对账分类（已验）
 根因确认：Run 50210896747 / Job 154854864960 的 `different refund denied globally` 是测试用 `refund_id=>'1'` 与真实申请 ID 碰撞，门禁本身正确拒绝跨申请占用；已用 `999999999` 保留断言（aa5829a / Run 50211412137）。本批实际受测 `af37aca688d650079b26e07fb611409c8fe537c2`，[Run 50212818381](https://github.com/2111854296/value-ecommerce/actions/runs/50212818381) 9成功1条件跳过；backend-api-v2：F 19、F-FIX 7、G1 18、G 19、J 7、H 14 均通过。`recoveryStatus` 只读分类且 `may_resend=false`。R1-06I 未确认规则仍不实现。
 
-## 2026-12-18 R1-06K 渠道退款号全局唯一（待CI）
-新增 `refund_provider_refund_claims` 与 `claimGlobalProviderRefundId`；`applyObservedWechatRefund` 强制核查索引并同事务认领微信 `provider_refund_id`，跨申请冲突要求对账。不改库存/订单/支付意图；R1-06I 仍关闭。
+## 2026-12-18 R1-06K 渠道退款号全局唯一（已验）
+实际受测 `06c192320958c5ab644c56bccdb9aa6c1f8efdc3`，[Run 50215489002](https://github.com/2111854296/value-ecommerce/actions/runs/50215489002) 9成功1条件跳过；backend-api-v2 Job 154870077668：F 19、F-FIX 7、G1 18、G 19、J 7、H 15、K 6 均通过。`refund_provider_refund_claims` + `claimGlobalProviderRefundId` 已接入 apply；同申请可重认领、跨申请冲突对账；不改库存/订单/支付意图。R1-06I 未确认规则仍不实现。
