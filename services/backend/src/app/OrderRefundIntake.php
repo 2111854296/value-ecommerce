@@ -241,6 +241,113 @@ final class OrderRefundIntake
         } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
     }
 
+    /**
+     * Observe an authenticated WeChat refund callback against the locked binding.
+     * Evidence only: does not mark refunded, move funds, restock, or call the channel.
+     */
+    public static function observeWechatRefund(PDO $db,int $merchant,int $actor,string $public,string $refundId,string $serial,string $timestamp,string $nonce,string $body,string $signature,array $trustedKeys,int $now,int $maxSkew,string $apiV3Key,?callable $authenticate=null,?callable $authorize=null,?callable $resolveBinding=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authenticate===null||$authorize===null||$resolveBinding===null) throw new DomainException('REFUND_DISABLED');
+        if (min($merchant,$actor)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$refundId)) throw new DomainException('INVALID_REFUND');
+        $db->beginTransaction();
+        try {
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? FOR UPDATE',[$actor])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            if ($authenticate($db)!==(string)$actor) throw new DomainException('FORBIDDEN');
+            $o=self::q($db,'SELECT id,buyer_id,status,total_amount FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $oid=$o['id'];
+            $r=self::q($db,'SELECT buyer_id,payment_intent_id,request_kind,requested_amount,currency_code,state FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND id=? FOR UPDATE',[$merchant,$oid,$refundId])->fetch(PDO::FETCH_ASSOC);
+            if (!$r||$r['state']!=='dispatch_pending'||(string)$r['buyer_id']!==(string)$o['buyer_id']||$r['request_kind']!=='full_order'||$r['requested_amount']!==$o['total_amount']||$r['currency_code']!=='CNY') throw new DomainException('INVALID_STATE');
+            $p=self::q($db,"SELECT id,requested_amount,currency_code,payment_channel,provider_reference FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND id=? AND payer_user_id=? AND state='verified_paid' AND verified_at IS NOT NULL FOR UPDATE",[$merchant,$oid,$r['payment_intent_id'],$o['buyer_id']])->fetch(PDO::FETCH_ASSOC);
+            if (!$p||$p['requested_amount']!==$r['requested_amount']||$p['currency_code']!==$r['currency_code']||$p['payment_channel']!=='wechat'||!is_string($p['provider_reference'])||!preg_match('/^[0-9]{1,64}$/D',$p['provider_reference'])) throw new DomainException('PAYMENT_NOT_VERIFIED');
+            $bindingScope=['merchant_id'=>(string)$merchant,'actor_user_id'=>(string)$actor,'order_public_id'=>$public,'refund_id'=>$refundId,'payment_intent_id'=>(string)$p['id'],'provider_reference'=>$p['provider_reference'],'requested_amount'=>$r['requested_amount'],'currency_code'=>$r['currency_code'],'payment_channel'=>$p['payment_channel']];
+            if ($authorize(['action'=>'refund_observe_wechat']+$bindingScope)!==true) throw new DomainException('FORBIDDEN');
+            if (self::q($db,"SELECT id FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? AND event_key='dispatch-claim' FOR UPDATE",[$merchant,$oid,$refundId])->fetchColumn()===false) throw new DomainException('INVALID_STATE');
+            $commitment=self::q($db,"SELECT reason_code FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? AND event_key='dispatch-binding-v1' AND event_kind='dispatch_binding' FOR UPDATE",[$merchant,$oid,$refundId])->fetch(PDO::FETCH_ASSOC);
+            if (!$commitment||!is_string($commitment['reason_code'])||strlen($commitment['reason_code'])!==64) throw new DomainException('REFUND_BINDING_MISSING');
+            $binding=self::normalizeBinding($bindingScope,$p['provider_reference'],$resolveBinding($bindingScope));
+            if (!hash_equals($commitment['reason_code'],self::bindingDigest($bindingScope,$binding))) throw new DomainException('REFUND_BINDING_MISMATCH');
+            $matched=WechatRefundCallbackMatcher::match($serial,$timestamp,$nonce,$body,$signature,$trustedKeys,$now,$maxSkew,$apiV3Key,$binding+[
+                'requested_amount'=>$r['requested_amount'],
+                'currency_code'=>$r['currency_code'],
+                'payment_channel'=>'wechat',
+                'state'=>'dispatch_pending',
+            ]);
+            $eventKey='wx_rf_evt_'.substr(hash('sha256',$matched['event_id']),0,32);
+            $refundKey='wx_rf_id_'.substr(hash('sha256',$matched['provider_refund_id']),0,32);
+            $rows=self::q($db,"SELECT event_key,reason_code,event_kind FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? AND event_kind='wechat_refund_callback' FOR UPDATE",[$merchant,$oid,$refundId])->fetchAll(PDO::FETCH_ASSOC);
+            $replayed=false;
+            if ($rows) {
+                $byKey=array_column($rows,null,'event_key');
+                if (count($rows)!==2||!isset($byKey[$eventKey],$byKey[$refundKey])) throw new DomainException('REFUND_REQUIRES_RECONCILIATION');
+                foreach ($byKey as $row) {
+                    if (!hash_equals((string)$row['reason_code'],$matched['evidence_sha256'])) throw new DomainException('REFUND_CALLBACK_EVENT_CONFLICT');
+                }
+                $replayed=true;
+            } else {
+                foreach ([$eventKey,$refundKey] as $key) {
+                    self::q($db,"INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state,reason_code) VALUES(?,?,?,?,?,'wechat_refund_callback','dispatch_pending','refund_success_observed',?)",[$merchant,$oid,$refundId,$actor,$key,$matched['evidence_sha256']]);
+                }
+            }
+            $db->commit();
+            return [
+                'refund_id'=>$refundId,
+                'state'=>'dispatch_pending',
+                'observation'=>'refund_success_observed',
+                'provider_refund_id'=>$matched['provider_refund_id'],
+                'replayed'=>$replayed,
+                'funds_moved'=>false,
+            ];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
+    /**
+     * Offline query-body verification against the locked refund binding.
+     * Does not open sockets, mark refunded, or move funds.
+     */
+    public static function inspectWechatRefundQuery(PDO $db,int $merchant,int $actor,string $public,string $refundId,object $payload,?callable $authenticate=null,?callable $authorize=null,?callable $resolveBinding=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authenticate===null||$authorize===null||$resolveBinding===null) throw new DomainException('REFUND_DISABLED');
+        if (min($merchant,$actor)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$refundId)) throw new DomainException('INVALID_REFUND');
+        $db->beginTransaction();
+        try {
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? FOR UPDATE',[$actor])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            if ($authenticate($db)!==(string)$actor) throw new DomainException('FORBIDDEN');
+            $o=self::q($db,'SELECT id,buyer_id,status,total_amount FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $oid=$o['id'];
+            $r=self::q($db,'SELECT buyer_id,payment_intent_id,request_kind,requested_amount,currency_code,state FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND id=? FOR UPDATE',[$merchant,$oid,$refundId])->fetch(PDO::FETCH_ASSOC);
+            if (!$r||$r['state']!=='dispatch_pending') throw new DomainException('INVALID_STATE');
+            $p=self::q($db,"SELECT id,requested_amount,currency_code,payment_channel,provider_reference FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND id=? AND payer_user_id=? AND state='verified_paid' AND verified_at IS NOT NULL FOR UPDATE",[$merchant,$oid,$r['payment_intent_id'],$o['buyer_id']])->fetch(PDO::FETCH_ASSOC);
+            if (!$p||$p['payment_channel']!=='wechat'||!is_string($p['provider_reference'])) throw new DomainException('PAYMENT_NOT_VERIFIED');
+            $bindingScope=['merchant_id'=>(string)$merchant,'actor_user_id'=>(string)$actor,'order_public_id'=>$public,'refund_id'=>$refundId,'payment_intent_id'=>(string)$p['id'],'provider_reference'=>$p['provider_reference'],'requested_amount'=>$r['requested_amount'],'currency_code'=>$r['currency_code'],'payment_channel'=>$p['payment_channel']];
+            if ($authorize(['action'=>'refund_inspect_wechat_query']+$bindingScope)!==true) throw new DomainException('FORBIDDEN');
+            $commitment=self::q($db,"SELECT reason_code FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? AND event_key='dispatch-binding-v1' AND event_kind='dispatch_binding' FOR UPDATE",[$merchant,$oid,$refundId])->fetch(PDO::FETCH_ASSOC);
+            if (!$commitment||!is_string($commitment['reason_code'])||strlen($commitment['reason_code'])!==64) throw new DomainException('REFUND_BINDING_MISSING');
+            $binding=self::normalizeBinding($bindingScope,$p['provider_reference'],$resolveBinding($bindingScope));
+            if (!hash_equals($commitment['reason_code'],self::bindingDigest($bindingScope,$binding))) throw new DomainException('REFUND_BINDING_MISMATCH');
+            $matched=WechatRefundCallbackMatcher::matchQuery($payload,$binding+[
+                'requested_amount'=>$r['requested_amount'],
+                'currency_code'=>$r['currency_code'],
+                'payment_channel'=>'wechat',
+                'state'=>'dispatch_pending',
+            ]);
+            $db->commit();
+            return [
+                'refund_id'=>$refundId,
+                'state'=>'dispatch_pending',
+                'query'=>'refund_success_observed',
+                'provider_refund_id'=>$matched['provider_refund_id'],
+                'funds_moved'=>false,
+                'evidence_consistent'=>true,
+            ];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
     private static function persistBinding(PDO $db,int $merchant,string|int $oid,int $actor,string $refundId,array $scope,string $providerReference,callable $resolveBinding):string
     {
         $binding=self::normalizeBinding($scope,$providerReference,$resolveBinding($scope));

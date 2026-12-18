@@ -1088,3 +1088,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-17 R1-06E 已验 / R1-06F 退款渠道绑定与离线签名（待CI）
 实际受测 b406b5f7498a7433408fe9ad74e6f057f34a3b82，[Run 50029835746](https://github.com/2111854296/value-ecommerce/actions/runs/50029835746)，Foundation 成功；退款领取专项通过。本批在已领取 `dispatch_pending` 退款上新增可信渠道绑定承诺与离线微信退款请求签名：绑定必须匹配已核验 `transaction_id`、写入不可变 `dispatch-binding-v1` 摘要、重复绑定要求对账；`prepareWechatRefundRequest` 仅产出 API v3 Authorization 与 body，不发起 HTTP、不改支付/库存/订单。新增真实 MySQL 专项；回调/查询核验与正式授权仍待。不改 B/C/生产。
+
+## 2026-12-18 R1-06F 已验 / R1-06G 退款回调与查询核验（待CI）
+实际受测 67308810c1c7397f71a22d207cc7a8ec79335536，[Run 50082036129](https://github.com/2111854296/value-ecommerce/actions/runs/50082036129)，Foundation 成功；R1-06F 绑定与离线签名专项通过。本批新增退款回调匹配、观察落库与离线查询核验（无渠道 I/O、无资金变动）。待本轮 CI；通过后下一批 R1-06H：在已观察证据上做内部退款应用候选（库存回补/订单退款态/支付冲正边界仍须确认），正式授权与公开 API 继续关闭。不改 B/C/生产。
