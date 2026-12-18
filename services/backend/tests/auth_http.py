@@ -368,7 +368,8 @@ if v2:
     review_body={'order_public_id':review_row['order_public_id'],'refund_id':review_row['id'],'decision':'approved','reason_code':'merchant_approve'}
     request('merchant/refund-requests/review',401,data=review_body)
     request('merchant/refund-requests/review',403,token=admin,data=review_body)
-    request('merchant/refund-requests/review',403,token=b,data=review_body)
+    # Cross-merchant review resolves no order in session scope → 404 (no existence leak).
+    request('merchant/refund-requests/review',404,token=b,data=review_body)
     request('merchant/refund-requests/review',422,token=a,data={**review_body,'decision':'maybe'})
     approved=request('merchant/refund-requests/review',200,token=a,data=review_body)
     assert approved['state']=='approved' and approved['replayed'] is False
