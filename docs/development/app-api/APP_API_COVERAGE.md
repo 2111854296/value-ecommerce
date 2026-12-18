@@ -6,6 +6,7 @@
 - `GET /vouchers/account`、`/vouchers/intents`：默认关闭；技术账户/draft。
 - `GET /videos/{id}/playback`：固定不可用。
 - 前端售后/评价/私信发送已接真实契约。
+- 已验 `26b6158` [Run 50236422592](https://github.com/2111854296/value-ecommerce/actions/runs/50236422592) api 154938433705 / app 154938433422。
 
 ## C-05/C-07 发票取消 / 任务提交 / 确认收货
 

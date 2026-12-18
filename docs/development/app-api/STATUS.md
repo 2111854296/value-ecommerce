@@ -10,7 +10,7 @@
 - 安全核查：C 撤回 `FOR UPDATE`+`reviewed_at IS NULL`；发票取消 `draft AND issued_at IS NULL`；任务提交幂等+奖励隔离；rate 清理仅 CI `auth_http.sh` 临时目录。A 审核/开票须同行锁并写 `reviewed_at`/`issued_at`，否则存在竞态风险（待 A 确认）。
 - 资产核查：贡献值账户/条目、会员职级、商品收藏已有；店铺收藏缺模型；浏览记录缺已确认模型（阻塞，不发明规则）。确认收货/支付/真实退款/奖励保持关闭。
 
-本批 CI 待核验。
+本批已验：受测 `26b61581afd37ef8c1c06269e8b10d6ef741215d`，[Run 50236422592](https://github.com/2111854296/value-ecommerce/actions/runs/50236422592) consumer-api Job 154938433705 / consumer-app Job 154938433422 成功。专项：chat send 14、voucher 11；售后撤回16、发票取消10、任务提交10 仍通过；auth 启用态 360；契约审计 98 routes。
 
 ## C-05/C-07 发票取消 + 任务证据提交 + 确认收货门禁 + 撤回互斥加固
 
