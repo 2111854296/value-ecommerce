@@ -335,9 +335,22 @@ final class AuthApi
                 $items=self::query($db,'SELECT id,sku_id,sku_name_snapshot,quantity,unit_price FROM order_items WHERE merchant_id=? AND order_id=? ORDER BY id LIMIT 101',$scope)->fetchAll();
                 $events=self::query($db,'SELECT e.id,e.from_status,e.to_status,e.created_at FROM order_status_events e WHERE e.merchant_id=? AND e.order_id=? ORDER BY e.id DESC LIMIT 101',$scope)->fetchAll();
                 $reservations=self::query($db,'SELECT sku_id,quantity,created_at,released_at FROM order_stock_reservations WHERE merchant_id=? AND order_id=? ORDER BY sku_id LIMIT 101',$scope)->fetchAll();
+                $shipments=[];
+                require_once __DIR__.'/OrderOpsRead.php';
+                if (OrderOpsRead::shipmentsAvailable($db)) {
+                    $shipments=OrderOpsRead::shipmentsForOrder($db,(int)$order['merchant_id'],(int)$order['id']);
+                }
                 $db->commit();
                 unset($order['id'],$order['merchant_id']);
-                return self::ok(['order'=>$order,'items'=>array_slice($items,0,100),'events'=>array_slice($events,0,100),'reservations'=>array_slice($reservations,0,100),'truncated'=>count($items)>100||count($events)>100||count($reservations)>100]);
+                return self::ok([
+                    'order'=>$order,
+                    'items'=>array_slice($items,0,100),
+                    'events'=>array_slice($events,0,100),
+                    'reservations'=>array_slice($reservations,0,100),
+                    'shipments'=>$shipments,
+                    'carrier_verified'=>false,
+                    'truncated'=>count($items)>100||count($events)>100||count($reservations)>100||count($shipments)>100,
+                ]);
             }
             $rawPage=$request->get('page','1');$rawSize=$request->get('page_size','100');
             if ((!is_string($rawPage)&&!is_int($rawPage))||(!is_string($rawSize)&&!is_int($rawSize))||
@@ -347,6 +360,36 @@ final class AuthApi
             if (in_array($kind,['merchant-refund-requests','merchant-refund-events','merchant-shipments','merchant-shipment-events'],true) && $merchant===null) return self::error('FORBIDDEN',403);
             if (str_contains($kind,'refund-')) require_once __DIR__.'/RefundOpsRead.php';
             if (str_contains($kind,'shipment')) require_once __DIR__.'/FulfillmentOpsRead.php';
+            $refundState=null;$shipState=null;$orderStatus=null;
+            if (in_array($kind,['admin-refund-requests','merchant-refund-requests'],true)) {
+                $rawState=$request->get('state');
+                if ($rawState!==null) {
+                    if (!is_string($rawState)||!in_array($rawState,['submitted','approved','rejected','dispatch_pending','verified_refunded'],true)) return self::error('INVALID_REQUEST',422);
+                    $refundState=$rawState;
+                }
+            }
+            if (in_array($kind,['admin-shipments','merchant-shipments'],true)) {
+                $rawState=$request->get('state');
+                if ($rawState!==null) {
+                    if (!is_string($rawState)||!in_array($rawState,['draft','shipped','delivered'],true)) return self::error('INVALID_REQUEST',422);
+                    $shipState=$rawState;
+                }
+            }
+            if (in_array($kind,['admin-orders','merchant-orders'],true)) {
+                $rawStatus=$request->get('status');
+                if ($rawStatus!==null) {
+                    if (!is_string($rawStatus)||!in_array($rawStatus,['draft','reserved','paid','shipped','received','cancelled','expired'],true)) return self::error('INVALID_REQUEST',422);
+                    $orderStatus=$rawStatus;
+                }
+            }
+            $adminOrdersSql='SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id';
+            $adminOrdersArgs=[];
+            if ($orderStatus!==null) {$adminOrdersSql.=' WHERE o.status=?';$adminOrdersArgs[]=$orderStatus;}
+            $adminOrdersSql.=' ORDER BY o.id';
+            $merchantOrdersSql='SELECT public_id,status,total_amount,created_at FROM orders WHERE merchant_id=?';
+            $merchantOrdersArgs=[$merchant];
+            if ($orderStatus!==null) {$merchantOrdersSql.=' AND status=?';$merchantOrdersArgs[]=$orderStatus;}
+            $merchantOrdersSql.=' ORDER BY id';
             $query=match($kind) {
                 'admin-supply-suppliers'=>["SELECT CAST(s.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,s.state,s.created_at FROM supply_suppliers s JOIN merchants m ON m.id=s.merchant_id ORDER BY s.id",[]],
                 'admin-supply-mappings'=>["SELECT CAST(x.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,s.state AS supplier_state,x.external_sku_key,k.sku_code,p.name AS product_name,x.created_at FROM supply_sku_mappings x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id JOIN merchants m ON m.id=x.merchant_id JOIN product_skus k ON k.merchant_id=x.merchant_id AND k.id=x.sku_id JOIN products p ON p.merchant_id=k.merchant_id AND p.id=k.product_id ORDER BY x.id",[]],
@@ -366,8 +409,8 @@ final class AuthApi
                 'admin-products'=>["SELECT CAST(p.id AS CHAR) AS id,m.public_id AS merchant_public_id,m.name AS merchant_name,p.name,c.name AS category_name,p.status FROM products p JOIN merchants m ON m.id=p.merchant_id JOIN product_categories c ON c.merchant_id=p.merchant_id AND c.id=p.category_id ORDER BY p.id",[]],
                 'merchant-stores'=>['SELECT id,name,status FROM stores WHERE merchant_id=? ORDER BY id',[$merchant]],
                 'merchant-products'=>['SELECT id,name,status FROM products WHERE merchant_id=? ORDER BY id',[$merchant]],
-                'admin-orders'=>['SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id ORDER BY o.id',[]],
-                'merchant-orders'=>['SELECT public_id,status,total_amount,created_at FROM orders WHERE merchant_id=? ORDER BY id',[$merchant]],
+                'admin-orders'=>[$adminOrdersSql,$adminOrdersArgs],
+                'merchant-orders'=>[$merchantOrdersSql,$merchantOrdersArgs],
                 'admin-inventory'=>["SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id ORDER BY i.merchant_id,i.store_id,i.sku_id",[]],
                 'merchant-inventory'=>["SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id WHERE i.merchant_id=? ORDER BY i.store_id,i.sku_id",[$merchant]],
                 'admin-contribution-accounts'=>["SELECT CAST(a.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,CAST(a.balance_units AS CHAR) AS balance_units,CAST(a.revision AS CHAR) AS revision,a.created_at FROM contribution_accounts a LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE ((a.user_id IS NOT NULL AND a.merchant_id IS NULL) OR (a.user_id IS NULL AND a.merchant_id IS NOT NULL)) ORDER BY a.id",[]],
@@ -403,12 +446,12 @@ final class AuthApi
                 'merchant-video-reviews'=>["SELECT CAST(r.id AS CHAR) AS id,m.public_id AS merchant_public_id,c.content_key,v.version_key,v.title,r.state,r.created_at FROM video_review_requests r JOIN video_versions v ON v.merchant_id=r.merchant_id AND v.id=r.version_id JOIN video_content c ON c.merchant_id=v.merchant_id AND c.id=v.video_id JOIN merchants m ON m.id=r.merchant_id WHERE c.state='draft' AND v.state='draft' AND r.state='pending_review' AND r.merchant_id=? ORDER BY r.id",[$merchant]],
                 'admin-risk-cases'=>["SELECT CAST(c.id AS CHAR) AS id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,c.category,c.state,CAST(c.revision AS CHAR) AS revision,c.created_at FROM risk_review_cases c JOIN merchants m ON m.id=c.merchant_id JOIN orders o ON o.merchant_id=c.merchant_id AND o.id=c.order_id ORDER BY c.id",[]],
                 'admin-risk-events'=>["SELECT CAST(e.id AS CHAR) AS id,CAST(c.id AS CHAR) AS case_id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,u.public_id AS actor_public_id,CAST(e.revision AS CHAR) AS revision,e.from_state,e.to_state,e.reason_code,e.created_at FROM risk_case_events e JOIN risk_review_cases c ON c.merchant_id=e.merchant_id AND c.id=e.case_id JOIN merchants m ON m.id=c.merchant_id JOIN orders o ON o.merchant_id=c.merchant_id AND o.id=c.order_id JOIN users u ON u.id=e.actor_user_id ORDER BY e.id",[]],
-                'admin-refund-requests'=>RefundOpsRead::listSql(null),
-                'merchant-refund-requests'=>RefundOpsRead::listSql($merchant),
+                'admin-refund-requests'=>RefundOpsRead::listSql(null,$refundState),
+                'merchant-refund-requests'=>RefundOpsRead::listSql($merchant,$refundState),
                 'admin-refund-events'=>RefundOpsRead::eventsSql(null),
                 'merchant-refund-events'=>RefundOpsRead::eventsSql($merchant),
-                'admin-shipments'=>FulfillmentOpsRead::listSql(null),
-                'merchant-shipments'=>FulfillmentOpsRead::listSql($merchant),
+                'admin-shipments'=>FulfillmentOpsRead::listSql(null,$shipState),
+                'merchant-shipments'=>FulfillmentOpsRead::listSql($merchant,$shipState),
                 'admin-shipment-events'=>FulfillmentOpsRead::eventsSql(null),
                 'merchant-shipment-events'=>FulfillmentOpsRead::eventsSql($merchant),
                 default=>null,

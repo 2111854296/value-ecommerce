@@ -486,7 +486,20 @@ try{
  assert.equal(await admin.getByRole('cell',{name:'Shop B',exact:true}).count(),1);
  await list(admin,'订单与支付','订单列表','orders','orders-1','CI-ORDER-A');
  assert.equal(await admin.getByRole('cell',{name:'CI-ORDER-B',exact:true}).count(),1);
+ await admin.getByLabel('订单状态筛选',{exact:true}).waitFor();
  await detail(admin,'A','B');
+ if(process.env.VALUE_UI_EVIDENCE_DIR){
+  await list(admin,'订单与支付','订单列表','orders','orders-1','CI-ORDER-A');
+  await admin.getByRole('button',{name:'查看详情 CI-ORDER-A',exact:true}).click();
+  await admin.getByTestId('order-detail').getByText('发货物流',{exact:true}).waitFor();
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await admin.setViewportSize({width,height});
+   await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-order-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await admin.setViewportSize({width:1280,height:800});
+  await admin.getByRole('button',{name:'关闭详情',exact:true}).click();
+  await admin.getByTestId('order-detail').waitFor({state:'detached'});
+ }
  await list(admin,'商品与供应链','分类库存','products','products-2','SKU-A-DETAIL');
  assert.equal(await admin.getByRole('cell',{name:'SKU-B-DETAIL',exact:true}).count(),1);
  await list(admin,'商品与供应链','供应商档案','products','products-4','CI Supply A');
@@ -525,17 +538,33 @@ try{
  await list(admin,'风控审核','审核操作日志','risk','risk-3','记录完成');
  if(process.env.VALUE_CI_USE_V2==='1'){
   await list(admin,'订单与支付','退款审核','orders','orders-2','CI-ORDER-A');
+  await admin.getByLabel('退款状态筛选',{exact:true}).waitFor();
   await admin.getByRole('button',{name:/查看退款详情 /}).first().click();
   const refund=admin.getByTestId('refund-detail');
   await refund.getByText('操作审计',{exact:true}).waitFor();
   await refund.getByText('待商家审核',{exact:true}).first().waitFor();
+  if(process.env.VALUE_UI_EVIDENCE_DIR){
+   for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+    await admin.setViewportSize({width,height});
+    await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-refund-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+   }
+   await admin.setViewportSize({width:1280,height:800});
+  }
   await admin.getByRole('button',{name:'返回退款列表',exact:true}).click();
   await refund.waitFor({state:'detached'});checks++;
   await list(admin,'订单与支付','发货物流','orders','orders-3','SFSHIP0001');
+  await admin.getByLabel('发货状态筛选',{exact:true}).waitFor();
   await admin.getByRole('button',{name:/查看发货详情 /}).first().click();
   const shipment=admin.getByTestId('shipment-detail');
   await shipment.getByText('物流事件',{exact:true}).waitFor();
   await shipment.getByText('未核验',{exact:true}).first().waitFor();
+  if(process.env.VALUE_UI_EVIDENCE_DIR){
+   for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+    await admin.setViewportSize({width,height});
+    await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-shipment-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+   }
+   await admin.setViewportSize({width:1280,height:800});
+  }
   await admin.getByRole('button',{name:'返回发货列表',exact:true}).click();
   await shipment.waitFor({state:'detached'});checks++;
  }
@@ -600,9 +629,21 @@ try{
  checks+=4;
 
  await list(page,'订单管理','订单列表','orders','orders-1','CI-ORDER-'+own,'CI-ORDER-'+other);
+ await page.getByLabel('订单状态筛选',{exact:true}).waitFor();
  await page.getByLabel('每页条数',{exact:true}).selectOption('20');
  await page.getByRole('cell',{name:'CI-ORDER-'+own,exact:true}).waitFor();
  await detail(page,own,other);
+ if(process.env.VALUE_UI_EVIDENCE_DIR&&own==='A'){
+  await page.getByRole('button',{name:'查看详情 CI-ORDER-A',exact:true}).click();
+  await page.getByTestId('order-detail').getByText('发货物流',{exact:true}).waitFor();
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await page.setViewportSize({width,height});
+   await page.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'merchant-order-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await page.setViewportSize({width:1280,height:800});
+  await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+  await page.getByTestId('order-detail').waitFor({state:'detached'});
+ }
  assert.equal(await page.getByLabel('每页条数',{exact:true}).inputValue(),'20');
  await page.evaluate(other=>{location.hash='#/orders/CI-ORDER-'+other+'?size=20';},other);
  await page.getByTestId('order-detail').getByText('订单不存在或不可访问',{exact:true}).waitFor();

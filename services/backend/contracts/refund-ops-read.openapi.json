@@ -11,13 +11,14 @@
         "summary": "Platform refund request list",
         "parameters": [
           {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 10000}},
-          {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}}
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}},
+          {"name": "state", "in": "query", "schema": {"type": "string", "enum": ["submitted","approved","rejected","dispatch_pending","verified_refunded"]}}
         ],
         "responses": {
           "200": {"description": "Paged refund requests"},
           "401": {"description": "Unauthenticated"},
           "403": {"description": "Forbidden"},
-          "422": {"description": "Invalid pagination or tenant override"},
+          "422": {"description": "Invalid pagination, state, or tenant override"},
           "503": {"description": "Refund tables unavailable"}
         }
       }
@@ -52,10 +53,16 @@
     "/api/v1/merchant/refund-requests": {
       "get": {
         "summary": "Merchant-scoped refund request list",
+        "parameters": [
+          {"name": "state", "in": "query", "schema": {"type": "string", "enum": ["submitted","approved","rejected","dispatch_pending","verified_refunded"]}},
+          {"name": "page", "in": "query", "schema": {"type": "integer"}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer"}}
+        ],
         "responses": {
           "200": {"description": "Paged refund requests for session merchant"},
           "401": {"description": "Unauthenticated"},
           "403": {"description": "Forbidden"},
+          "422": {"description": "Invalid state or pagination"},
           "503": {"description": "Unavailable"}
         }
       }

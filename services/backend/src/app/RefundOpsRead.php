@@ -15,13 +15,21 @@ final class RefundOpsRead
         return $stmt;
     }
 
-    public static function listSql(?int $merchant): array
+    public static function listSql(?int $merchant, ?string $state = null): array
     {
         $sql = "SELECT CAST(r.id AS CHAR) AS id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,u.public_id AS buyer_public_id,r.request_kind,r.reason_code,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.submitted_at,r.reviewed_at,r.created_at FROM order_refund_requests r JOIN merchants m ON m.id=r.merchant_id JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id JOIN users u ON u.id=r.buyer_id";
         $args = [];
+        $where = [];
         if ($merchant !== null) {
-            $sql .= ' WHERE r.merchant_id=?';
+            $where[] = 'r.merchant_id=?';
             $args[] = $merchant;
+        }
+        if ($state !== null) {
+            $where[] = 'r.state=?';
+            $args[] = $state;
+        }
+        if ($where) {
+            $sql .= ' WHERE '.implode(' AND ', $where);
         }
         $sql .= ' ORDER BY r.id';
         return [$sql, $args];

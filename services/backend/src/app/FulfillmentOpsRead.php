@@ -15,13 +15,21 @@ final class FulfillmentOpsRead
         return $stmt;
     }
 
-    public static function listSql(?int $merchant): array
+    public static function listSql(?int $merchant, ?string $state = null): array
     {
         $sql = "SELECT CAST(s.id AS CHAR) AS id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,o.status AS order_status,s.shipment_key,s.delivery_method,s.carrier_code,s.tracking_number,s.state,s.shipped_at,s.delivered_at,s.created_at FROM order_shipments s JOIN merchants m ON m.id=s.merchant_id JOIN orders o ON o.merchant_id=s.merchant_id AND o.id=s.order_id";
         $args = [];
+        $where = [];
         if ($merchant !== null) {
-            $sql .= ' WHERE s.merchant_id=?';
+            $where[] = 's.merchant_id=?';
             $args[] = $merchant;
+        }
+        if ($state !== null) {
+            $where[] = 's.state=?';
+            $args[] = $state;
+        }
+        if ($where) {
+            $sql .= ' WHERE '.implode(' AND ', $where);
         }
         $sql .= ' ORDER BY s.id';
         return [$sql, $args];

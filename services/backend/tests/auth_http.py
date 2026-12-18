@@ -413,6 +413,18 @@ if v2:
     assert request('merchant/shipments/ship',200,token=a,data=ship_body)['replayed'] is True
     assert request('merchant/shipments',200,token=a)['total']==2
     assert request('merchant/shipments/detail?shipment_id='+shipped['shipment_id'],200,token=a)['shipment']['tracking_number']=='ZTOSHIP0003'
+    submitted=request('admin/refund-requests?state=submitted',200,token=admin)
+    assert submitted['total']>=1 and all(r['state']=='submitted' for r in submitted['items'])
+    request('admin/refund-requests?state=bogus',422,token=admin)
+    shipped_only=request('admin/shipments?state=shipped',200,token=admin)
+    assert shipped_only['total']>=1 and all(r['state']=='shipped' for r in shipped_only['items'])
+    request('admin/shipments?state=bogus',422,token=admin)
+    paid=request('admin/orders?status=paid',200,token=admin)
+    assert all(r['status']=='paid' for r in paid['items'])
+    request('admin/orders?status=bogus',422,token=admin)
+    ship_order=request('merchant/orders/detail?public_id=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',200,token=a)
+    assert ship_order['carrier_verified'] is False and isinstance(ship_order.get('shipments'),list) and len(ship_order['shipments'])>=1
+    assert ship_order['shipments'][0]['tracking_number']=='ZTOSHIP0003'
 vp='admin/products/v2'
 mp='merchant/products/v2'
 up='admin/users/v2/detail?public_id=ci-admin'

@@ -11,13 +11,14 @@
         "summary": "Platform shipment list",
         "parameters": [
           {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 10000}},
-          {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}}
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}},
+          {"name": "state", "in": "query", "schema": {"type": "string", "enum": ["draft","shipped","delivered"]}}
         ],
         "responses": {
           "200": {"description": "Paged shipments"},
           "401": {"description": "Unauthenticated"},
           "403": {"description": "Forbidden"},
-          "422": {"description": "Invalid pagination or tenant override"},
+          "422": {"description": "Invalid pagination, state, or tenant override"},
           "503": {"description": "Shipment tables unavailable"}
         }
       }

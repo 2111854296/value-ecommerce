@@ -1112,3 +1112,9 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 A-FULFILL-OPS-01 后台/商家履约发货运营（已验）
 实际受测 `58551f8e73564360eb037de0a8ba5786b410d443`，[Run 50230372311](https://github.com/2111854296/value-ecommerce/actions/runs/50230372311) 9成功1条件跳过。交付：`admin|merchant /shipments` 列表与详情、`/shipment-events`、商家 `POST /shipments/ship`（整单快递）。跨商家隔离；店员拒绝；不调用承运商、不伪造签收。OpenAPI：`fulfillment-ops-read.openapi.json`。R1-06I 继续隔离；不改 B/C/生产。下一批可推进其他已确认核心业务（拆单/承运商核验/买家收货 HTTP 仍待）。
+
+## 2026-12-18 A-ORDER-OPS-01 订单运营闭环（进行中）
+- [x] 订单详情 logistics 投影 + 列表 status 筛选 + 售后/发货 state 筛选
+- [x] C 交接文档与 OpenAPI（不改 C 分支）
+- [ ] CI 绿后回填 STATUS；下一批：已确认的权益账务/商家结算/服务商规则，或拆单/承运商核验（均须规则确认）
+- R1-06I 库存回补/订单 refunded/真实退款 I/O 继续隔离

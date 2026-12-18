@@ -1075,3 +1075,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - 平台/商家独立路由工作区；跨商家隔离；店员拒绝；跨商家发货 404。
 - OpenAPI：`services/backend/contracts/fulfillment-ops-read.openapi.json`。
 - `carrier_verified` 恒 false；不调用承运商、不伪造签收/结算；不改 B/C/生产。
+
+## 2026-12-18 A-ORDER-OPS-01 订单运营闭环与售后筛选（待 CI）
+交付：订单详情附带 shipments 投影与 carrier_verified=false；admin/merchant 订单列表可选 status；售后/发货列表可选 state；平台订单独立路由工作区；商家订单详情可跳转发货并预填。C 交接：docs/development/C_ORDER_FULFILLMENT_HANDOFF.md + order-ops-read.openapi.json。买家 receive/tracking HTTP 仍归 C。R1-06I 继续隔离；不改 B/C/生产。受测 SHA / Run 以 CI 结果回填。

@@ -1,0 +1,18 @@
+const pageNum=v=>/^[1-9][0-9]{0,4}$/.test(String(v))&&Number(v)<=10000?Number(v):1;
+const pageSize=v=>[10,20,50,100].includes(Number(v))?Number(v):10;
+const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,36}$/.test(v)&&!v.includes('..')&&!v.includes('/');
+export function parseOrderRoute(hash){
+ const [path,query='']=String(hash).split('?');
+ if(path!=='#/orders'&&!path.startsWith('#/orders/'))return null;
+ const params=new URLSearchParams(query),page=pageNum(params.get('page')),size=pageSize(params.get('size'));
+ const status=params.get('status')||'';
+ if(path==='#/orders')return {id:null,page,size,status};
+ const id=path.slice('#/orders/'.length);
+ return {id:validId(id)?id:null,page,size,status,invalid:!validId(id)};
+}
+export function orderRoute(id=null,page=1,size=10,status=''){
+ if(id!==null&&!validId(id))throw Error('INVALID_ORDER_ID');
+ const q=new URLSearchParams({page:String(pageNum(page)),size:String(pageSize(size))});
+ if(status)q.set('status',status);
+ return '#/orders'+(id===null?'':'/'+id)+'?'+q.toString();
+}
