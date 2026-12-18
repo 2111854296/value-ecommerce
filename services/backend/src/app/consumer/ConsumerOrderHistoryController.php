@@ -631,12 +631,73 @@ final class ConsumerOrderHistoryController
     }
 
     /**
-     * Confirm-receipt stays closed: A OrderStockService only allows draft→reserved→cancelled/expired.
-     * No shipped/delivered/completed transition exists to reuse; do not invent buyer delivery status rules.
+     * Buyer confirm-receipt via A OrderFulfillmentService::receive.
+     * Default off CONSUMER_CONFIRM_RECEIPT_ENABLED. Marks order received only; not carrier delivery, settlement, or rewards.
      */
     public static function confirmReceipt(Request $request): Response
     {
-        return self::error('CAPABILITY_DISABLED', 503);
+        if (getenv('CONSUMER_CONFIRM_RECEIPT_ENABLED') !== '1') {
+            return self::error('CAPABILITY_DISABLED', 503);
+        }
+        $ctx = ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) {
+            return $ctx;
+        }
+        $public = $request->route('id');
+        if (!is_string($public) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $public)) {
+            return self::error('NOT_FOUND', 404);
+        }
+        $public = strtolower($public);
+        try {
+            if ($request->get(false) !== [] || strlen((string) $request->getContent()) > 0) {
+                throw new \InvalidArgumentException('INVALID_REQUEST');
+            }
+            $db = $ctx['db'];
+            $buyer = (string) $ctx['session']['user_id'];
+            if (!ConsumerAuthService::recheckConsumerSession($db, $request, $buyer)) {
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            $lookup = $db->prepare('SELECT CAST(merchant_id AS CHAR) AS merchant_id FROM orders WHERE public_id=? AND buyer_id=CAST(? AS UNSIGNED)');
+            $lookup->execute([$public, $buyer]);
+            $merchant = $lookup->fetchColumn();
+            if ($merchant === false) {
+                return self::error('NOT_FOUND', 404);
+            }
+            $authenticate = static fn (\PDO $unused) => $buyer;
+            $authorize = static function (array $scope) use ($buyer, $public, $merchant): bool {
+                return ($scope['action'] ?? null) === 'receive'
+                    && ($scope['buyer_id'] ?? null) === $buyer
+                    && ($scope['order_public_id'] ?? null) === $public
+                    && ($scope['merchant_id'] ?? null) === (string) $merchant;
+            };
+            $row = \app\OrderFulfillmentService::receive($db, (int) $merchant, (int) $buyer, $public, $authenticate, $authorize);
+            return json(['data' => [
+                'order_id' => $public,
+                'order_status' => $row['order_status'],
+                'replayed' => $row['replayed'] === true,
+            ]])->header(['Cache-Control' => 'no-store']);
+        } catch (\InvalidArgumentException) {
+            return self::error('INVALID_REQUEST', 422);
+        } catch (\DomainException $e) {
+            $code = $e->getMessage();
+            $status = match ($code) {
+                'INVALID_REQUEST', 'INVALID_ORDER', 'INVALID_STATE', 'INVALID_SHIPMENT_STATE', 'SHIPMENT_INCOMPLETE', 'EMPTY_ORDER', 'RECEIPT_INCONSISTENT' => 422,
+                'FORBIDDEN' => 403,
+                'ORDER_NOT_FOUND' => 404,
+                'FULFILLMENT_DISABLED', 'CAPABILITY_DISABLED' => 503,
+                default => 503,
+            };
+            if ($status === 404) {
+                $code = 'NOT_FOUND';
+            } elseif ($status === 422 && !in_array($code, ['INVALID_REQUEST'], true)) {
+                $code = 'INVALID_REQUEST';
+            } elseif ($status === 503 && $code !== 'CAPABILITY_DISABLED') {
+                $code = 'SERVICE_UNAVAILABLE';
+            }
+            return self::error($code, $status);
+        } catch (\Throwable) {
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
     }
 
     /**

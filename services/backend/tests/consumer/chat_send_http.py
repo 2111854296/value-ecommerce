@@ -66,6 +66,7 @@ assert len(created["public_id"]) == 36
 replay = expect(path, 200, method="POST", body=body, token=owner)["data"]
 assert replay == created
 expect(path, 409, "IDEMPOTENCY_CONFLICT", method="POST", body={**body, "body_text": "changed"}, token=owner)
+expect(path, 422, "INVALID_REQUEST", method="POST", body={"idempotency_key": "ci-chat-long", "body_text": "x" * 4001}, token=owner)
 
 # Peer unread increases; sender unread for private messages stays scoped.
 unread_other = expect("/api/app/v1/messages/unread-count", 200, token=other)["data"]

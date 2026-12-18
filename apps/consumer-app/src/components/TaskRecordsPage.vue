@@ -133,33 +133,54 @@ function icon(name) {
 async function fetchPage(nextPage) {
   bootLoading.value = true
   try {
-    const data = await consumerApi.tasks.records({
+    // Formal path: GET /tasks/submissions (published tasks only; no evidence/reward fields).
+    const data = await consumerApi.tasks.submissions({
       page: nextPage,
       page_size: pageSize,
-      status: activeFilter.value === 'all' ? undefined : activeFilter.value,
-      empty: forceEmpty.value ? 1 : undefined,
-      query_failed: forceQueryFailed.value ? 1 : undefined,
-      unavailable: forceUnavailable.value ? 1 : undefined,
     })
-    payload.value = data
-    if (Array.isArray(data.filters) && data.filters.length) serverFilters.value = data.filters
-    if (data.active_filter) activeFilter.value = data.active_filter
-    items.value = Array.isArray(data.items) ? data.items : []
-    page.value = Number(data.page) || nextPage
+    const rows = Array.isArray(data?.items) ? data.items : []
+    const filtered = activeFilter.value === 'all'
+      ? rows
+      : rows.filter((row) => String(row.state || '') === activeFilter.value)
+    const mapped = filtered.map((row) => ({
+      id: String(row.id),
+      title: row.title || '任务提交',
+      status: row.state || '',
+      status_label: row.state === 'unverified' ? '未核验' : (row.state || '—'),
+      subtitle: row.kind ? `类型：${row.kind}` : '',
+      created_at: row.created_at || '',
+    }))
+    payload.value = {
+      query_ok: true,
+      preview: false,
+      items: mapped,
+      total: data?.total,
+      page: data?.page || nextPage,
+      has_more: Number(data?.total || 0) > nextPage * pageSize,
+      empty: mapped.length ? null : { title: '暂无任务记录', description: '提交不等于完成或奖励到账' },
+    }
+    items.value = mapped
+    page.value = Number(data?.page) || nextPage
     if (typeof window !== 'undefined') {
       window.__taskRecordsDebug = {
         filter: activeFilter.value,
         count: items.value.length,
-        total: data.total,
+        total: data?.total,
         page: page.value,
         showPager: true,
       }
     }
   } catch (err) {
     items.value = []
+    const status = Number(err?.status || 0)
+    const code = err?.code || err?.data?.code || ''
     payload.value = {
       query_ok: false,
-      error: { title: '任务记录加载失败', description: err?.message || '请检查网络后重试', retryable: true },
+      error: {
+        title: status === 503 || code === 'CAPABILITY_DISABLED' ? '任务记录尚未开放' : '任务记录加载失败',
+        description: err?.message || '请检查网络后重试',
+        retryable: true,
+      },
     }
   } finally {
     bootLoading.value = false

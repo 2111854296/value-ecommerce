@@ -1,5 +1,11 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-05 确认收货 / 浏览店铺收藏门禁 / 任务列表联调
+
+- `POST /orders/{id}/confirm-receipt`：默认关闭；复用 A `OrderFulfillmentService::receive`。
+- `GET/POST browsing-history*`、`store-favorites*`：固定 503。
+- 前端任务列表/提交记录/售后撤回已接真实契约；Vite 真实 API 时不再用浏览/店铺收藏夹具冒充成功。
+
 ## C-08/C-06 消息发送 / 代金券只读 / 视频播放门禁
 
 - `POST /chat/sessions/{id}/messages`：默认关闭；双人会话成员发送+幂等。

@@ -658,6 +658,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/browsing-history')) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/browsing-history') {
               try {
                 const url = new URL(raw, 'http://localhost')
@@ -699,6 +703,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/store-favorites')) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/store-favorites') {
               try {
                 const url = new URL(raw, 'http://localhost')

@@ -54,6 +54,11 @@ Route::get('api/app/v1/food/stores', static fn (\think\Request $request) => json
 Route::get('api/app/v1/food/menu/:id', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']))->pattern(['id' => '[A-Za-z0-9_-]{1,128}']);
 Route::get('api/app/v1/local-life/categories', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 Route::get('api/app/v1/local-life/services', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
+Route::get('api/app/v1/browsing-history', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
+Route::post('api/app/v1/browsing-history/remove', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
+Route::get('api/app/v1/store-favorites', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
+Route::post('api/app/v1/store-favorites/remove', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
+Route::post('api/app/v1/store-favorites/toggle', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 require_once dirname(__DIR__) . '/app/ConsumerCart.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerRealCartController.php';
 Route::get('api/app/v1/cart', static fn (\think\Request $r) => \app\consumer\ConsumerRealCartController::handle($r,'list'));
@@ -73,6 +78,7 @@ Route::post('api/app/v1/payments/attempt', static fn (\think\Request $request) =
 require_once dirname(__DIR__) . '/app/ConsumerCheckoutSession.php';
 require_once dirname(__DIR__) . '/app/OrderDraftService.php';
 require_once dirname(__DIR__) . '/app/OrderStockService.php';
+require_once dirname(__DIR__) . '/app/OrderFulfillmentService.php';
 require_once dirname(__DIR__) . '/app/ConsumerOrderCheckout.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerTransactionController.php';
 Route::post('api/app/v1/orders/quote', static fn (\think\Request $r) => \app\consumer\ConsumerTransactionController::handle($r,'quote'));

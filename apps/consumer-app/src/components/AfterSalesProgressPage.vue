@@ -148,8 +148,17 @@
     <template #footer>
       <view class="asp-footer">
         <HomeButton
+          v-if="canWithdraw"
           class="asp-footer-btn"
-          :class="{ 'is-outline': !!fatalError }"
+          :class="{ 'is-disabled': withdrawing }"
+          :disabled="withdrawing"
+          @click="withdraw"
+        >
+          {{ withdrawing ? '撤回中…' : '撤回申请' }}
+        </HomeButton>
+        <HomeButton
+          class="asp-footer-btn"
+          :class="{ 'is-outline': !!fatalError || canWithdraw }"
           @click="backToRecords"
         >
           返回售后记录
@@ -195,6 +204,7 @@ const lineItemsPageSize = 20
 const lineItemsTotal = ref(0)
 const lineItemsLoading = ref(false)
 const lineItemsError = ref('')
+const withdrawing = ref(false)
 let requestSeq = 0
 let lineItemsSeq = 0
 
@@ -215,6 +225,7 @@ const latestState = computed(() => {
   return first.to_state || first.event_kind || detail.value?.state || hintState.value || ''
 })
 const displayState = computed(() => detail.value?.state || latestState.value || '')
+const canWithdraw = computed(() => String(displayState.value || '') === 'submitted' && !!orderId.value && !!refundId.value)
 const requestedAmountLabel = computed(() => {
   const amount = detail.value?.requested_amount
   if (amount == null || amount === '') return ''
@@ -432,6 +443,32 @@ function copyTicket() {
     success: () => toast('售后单号已复制'),
     fail: () => toast('复制失败'),
   })
+}
+
+async function withdraw() {
+  if (!canWithdraw.value || withdrawing.value) return
+  withdrawing.value = true
+  try {
+    const data = await consumerApi.orders.withdrawAfterSales(orderId.value, refundId.value, {
+      idempotency_key: `withdraw-${Date.now()}`.toLowerCase(),
+    })
+    const record = data?.record || data
+    if (!record?.id || record.state !== 'withdrawn') {
+      toast('撤回未确认')
+      return
+    }
+    toast('已撤回申请')
+    hintState.value = 'withdrawn'
+    await reload()
+  } catch (err) {
+    const status = Number(err?.status || 0)
+    const code = err?.code || err?.data?.code || ''
+    if (status === 503 || code === 'CAPABILITY_DISABLED') toast('撤回能力尚未开放')
+    else if (status === 409) toast('当前状态不可撤回')
+    else toast(err?.message || '撤回失败')
+  } finally {
+    withdrawing.value = false
+  }
 }
 
 function backToRecords() {

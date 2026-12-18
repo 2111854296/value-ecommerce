@@ -217,7 +217,7 @@ export const consumerApi = {
       `/orders/${encodeURIComponent(id)}/invoice-requests`,
       { method: 'POST', data },
     ),
-    /** C-05：确认收货（A 无正式签收状态机；固定 CAPABILITY_DISABLED） */
+    /** C-05：确认收货（默认关闭；复用 A OrderFulfillmentService::receive） */
     confirmReceipt: (id) => consumerRequest(
       `/orders/${encodeURIComponent(String(id))}/confirm-receipt`,
       { method: 'POST' },
@@ -335,7 +335,7 @@ export const consumerApi = {
     markRead: (id) => consumerRequest(`/messages/${encodeURIComponent(id)}/read`, { method: 'PATCH' }),
     markAllRead: () => consumerRequest('/messages/read-all', { method: 'PATCH' }),
   },
-  /** C07-1/C07-2：私信会话 / 历史游标 / 单条与会话批量已读；发送固定 503 CAPABILITY_DISABLED */
+  /** C07-1/C07-2：私信会话 / 历史游标 / 已读；发送默认关闭 CONSUMER_CHAT_SEND_ENABLED */
   chatSessions: {
     list: (params = {}) => consumerRequest(`/chat/sessions${queryString(params)}`),
     messages: (sessionId, params = {}) => consumerRequest(

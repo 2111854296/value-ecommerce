@@ -89,9 +89,13 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 
 ## 2026-12-16 C-04 配送快照已验 / A订单ID兼容候选
 - 实际受测 `5b6774136cfdb71f6eeea5d24d9d1084c703ff11`，[Run 49705348183 / Job 153112494736](https://github.com/2111854296/value-ecommerce/actions/runs/49705348183/job/153112494736) 后端成功；315项认证及个人业务HTTP、118项结算HTTP、OpenAPI通过；前端Job 153112495139布局失败。
+## 2026-12-18 C-05 确认收货接入 / 联调续批
+
+- 复用 A `OrderFulfillmentService::receive`：`POST /orders/{id}/confirm-receipt`（默认关闭）。任务列表/提交记录/售后撤回联调；浏览/店铺收藏正式 503；代金券 draft 禁止显示为可用余额。A 依赖见 `docs/development/app-api/A_LINE_DEPENDENCIES.md`。CI 待核验；未改 A/B 或生产。
+
 ## 2026-12-18 C-08/C-06 消息发送 / 代金券只读 / 前端联调
 
-- 新增默认关闭 `POST /chat/sessions/{id}/messages`、`GET /vouchers/account`、`GET /vouchers/intents`；`GET /videos/{id}/playback` 固定关闭。任务详情投影 `own_submission`。前端售后/评价/私信/代金券规划意向/任务详情/发票取消接真实契约。受测 `26b6158` [Run 50236422592](https://github.com/2111854296/value-ecommerce/actions/runs/50236422592) api 154938433705 / app 154938433422（chat 14、voucher 11）；前端续接 `e77e8b2` [Run 50236945771](https://github.com/2111854296/value-ecommerce/actions/runs/50236945771) api 154940092647 / app 154940092919。浏览记录/support/settings/本地生活正式投影仍阻塞；确认收货/支付/奖励关闭；未改 A/B 或生产。
+- 新增默认关闭 `POST /chat/sessions/{id}/messages`、`GET /vouchers/account`、`GET /vouchers/intents`；`GET /videos/{id}/playback` 固定关闭。任务详情投影 `own_submission`。前端售后/评价/私信/代金券规划意向/任务详情/发票取消接真实契约。受测 `26b6158` [Run 50236422592](https://github.com/2111854296/value-ecommerce/actions/runs/50236422592) api 154938433705 / app 154938433422（chat 14、voucher 11）；前端续接 `e77e8b2` [Run 50236945771](https://github.com/2111854296/value-ecommerce/actions/runs/50236945771) api 154940092647 / app 154940092919。浏览记录/support/settings/本地生活正式投影仍阻塞；支付/奖励关闭；未改 A/B 或生产。
 
 ## 2026-12-18 C-05/C-07 发票取消 / 任务提交 / 确认收货依赖
 

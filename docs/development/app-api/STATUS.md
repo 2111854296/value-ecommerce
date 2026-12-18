@@ -1,5 +1,12 @@
 # C 线路实际状态
 
+## C-05 确认收货接入 + 任务列表联调 + 浏览/店铺收藏正式 503
+
+- 复用 A `OrderFulfillmentService::receive`：`POST /orders/{id}/confirm-receipt`（`CONSUMER_CONFIRM_RECEIPT_ENABLED` 默认关）；shipped→received；非承运商签收/结算/奖励。
+- 浏览记录/店铺收藏后端固定 503；Vite 配置真实 API 时 proxy，禁止夹具冒充正式成功。
+- 前端：任务列表/提交记录接 `/tasks`、`/tasks/submissions`；售后进度可撤回；代金券 draft 不显示 ¥/可用余额。
+- 私信：幂等+成员锁+正文≤4000；超长 422。A 依赖见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。支付/真实退款/奖励仍关闭。CI 待核验。
+
 ## C-08/C-06/C-07 消息发送 + 代金券只读 + 视频播放门禁 + 前端联调
 
 - `POST /chat/sessions/{id}/messages`（`CONSUMER_CHAT_SEND_ENABLED`）：复用 `AppMessagingWrite::send`；仅已有双人会话成员；`request_key` 幂等；不建会话、不发系统通知、无附件。
@@ -8,7 +15,7 @@
 - 任务详情增加 `own_submission`（无 evidence_hash/奖励字段）。
 - 前端：私信发送探测门禁；售后申请/写评价改为真实 `refund-requests` / `reviews` 契约（不伪造成功）。
 - 安全核查：C 撤回 `FOR UPDATE`+`reviewed_at IS NULL`；发票取消 `draft AND issued_at IS NULL`；任务提交幂等+奖励隔离；rate 清理仅 CI `auth_http.sh` 临时目录。A 审核/开票须同行锁并写 `reviewed_at`/`issued_at`，否则存在竞态风险（待 A 确认）。
-- 资产核查：贡献值账户/条目、会员职级、商品收藏已有；店铺收藏缺模型；浏览记录缺已确认模型（阻塞，不发明规则）。确认收货/支付/真实退款/奖励保持关闭。
+- 资产核查：贡献值账户/条目、会员职级、商品收藏已有；店铺收藏缺模型；浏览记录缺已确认模型（阻塞，不发明规则）。
 
 本批已验：受测 `26b61581afd37ef8c1c06269e8b10d6ef741215d`，[Run 50236422592](https://github.com/2111854296/value-ecommerce/actions/runs/50236422592) consumer-api Job 154938433705 / consumer-app Job 154938433422 成功。专项：chat send 14、voucher 11；售后撤回16、发票取消10、任务提交10 仍通过；auth 启用态 360；契约审计 98 routes。
 前端续接 `e77e8b29bbb7750aec475bf7a53e6cf21135c242`：[Run 50236945771](https://github.com/2111854296/value-ecommerce/actions/runs/50236945771) api 154940092647 / app 154940092919 成功（任务详情正式投影、草稿发票取消；证据采集 UI 未确认故不伪造提交）。

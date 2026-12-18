@@ -224,7 +224,7 @@ async function refreshAssets() {
     const draftTotal = Number(intents?.total)
     voucherLabel.value = Number.isFinite(draftTotal) && draftTotal > 0
       ? `规划 ${draftTotal}`
-      : '暂无可用券'
+      : '暂无可兑付券'
   } catch (err) {
     const status = Number(err?.status || 0)
     voucherLabel.value = status === 503 || status === 404 ? '暂未开放' : '查看'

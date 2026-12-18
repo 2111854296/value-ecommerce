@@ -59,7 +59,7 @@
           >
             <view class="vc-amount">
               <view class="vc-amount-value">
-                <text class="vc-currency">¥</text>
+                <text v-if="item.currency_prefix" class="vc-currency">{{ item.currency_prefix }}</text>
                 <text class="vc-number">{{ item.display_amount || item.amount }}</text>
               </view>
               <text class="vc-amount-label">{{ item.amount_label || '代金券' }}</text>
@@ -171,12 +171,13 @@ async function fetchPage(nextPage, { append = false } = {}) {
     ]
     const mapped = data.items.map((row) => ({
       public_id: String(row.id),
-      status: 'available',
+      status: 'planning',
+      currency_prefix: '',
       display_amount: String(row.planned_units ?? ''),
       amount: String(row.planned_units ?? ''),
       amount_label: '规划单位（未发放）',
       title: row.event_kind === 'dispatch' ? '发放规划意向' : `意向：${row.event_kind || 'draft'}`,
-      condition_label: 'draft ≠ 已发放/可核销',
+      condition_label: 'draft ≠ 已发放/可核销/可用余额',
       expiry_label: row.created_at ? `记录于 ${row.created_at}` : '',
       action: null,
     }))

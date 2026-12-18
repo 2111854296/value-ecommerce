@@ -715,8 +715,8 @@
     "/api/app/v1/orders/{id}/confirm-receipt": {
       "post": {
         "operationId": "consumerConfirmReceipt",
-        "summary": "Confirm order receipt (blocked pending A lifecycle)",
-        "description": "Always returns CAPABILITY_DISABLED. A OrderStockService only supports draft→reserved→cancelled/expired. No shipped/delivered/completed transition exists to reuse; C does not invent buyer delivery status rules. Route reserved for future authorized reuse.",
+        "summary": "Confirm order receipt via A OrderFulfillmentService::receive",
+        "description": "Default off CONSUMER_CONFIRM_RECEIPT_ENABLED. Reuses A OrderFulfillmentService::receive for shipped→received buyer acknowledgement. Not carrier delivery verification, settlement, payment, or rewards. Idempotent replay when already received.",
         "security": [
           {
             "consumerBearer": []
@@ -728,8 +728,20 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Received or idempotent replay"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown or inaccessible order"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           },
           "503": {
             "$ref": "#/components/responses/Unavailable"
@@ -1765,6 +1777,71 @@
         "operationId": "disabledgetapi_app_v1_local_life_services",
         "summary": "Unapproved capability disabled",
         "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/browsing-history": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_browsing_history",
+        "summary": "Browsing history disabled pending confirmed model",
+        "description": "Always CAPABILITY_DISABLED. No confirmed browsing_history table or retention policy; UI fixtures must not be treated as production success.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/browsing-history/remove": {
+      "post": {
+        "operationId": "disabledpostapi_app_v1_browsing_history_remove",
+        "summary": "Browsing history remove disabled",
+        "description": "Always CAPABILITY_DISABLED pending confirmed model.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/store-favorites": {
+      "get": {
+        "operationId": "disabledgetapi_app_v1_store_favorites",
+        "summary": "Store favorites disabled pending confirmed model",
+        "description": "Always CAPABILITY_DISABLED. product_favorites exists; store_favorites table/policy is not confirmed.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/store-favorites/remove": {
+      "post": {
+        "operationId": "disabledpostapi_app_v1_store_favorites_remove",
+        "summary": "Store favorites remove disabled",
+        "description": "Always CAPABILITY_DISABLED pending confirmed model.",
+        "security": [],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/store-favorites/toggle": {
+      "post": {
+        "operationId": "disabledpostapi_app_v1_store_favorites_toggle",
+        "summary": "Store favorites toggle disabled",
+        "description": "Always CAPABILITY_DISABLED pending confirmed model.",
         "security": [],
         "responses": {
           "503": {

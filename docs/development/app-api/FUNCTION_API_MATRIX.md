@@ -162,7 +162,7 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 | C-04 | confirm 确认订单 | P /orders/quote, /orders/drafts | AUTH；只读报价/已授权单商家单门店草稿；库存与实际价格重验；配送、优惠、跨店拆单未批准不自行计算 |
 | C-04 | orders / order 我的订单、详情、取消 | G /orders, /orders/{id}, /orders/{id}/shipments；P /orders/{id}/cancel | AUTH；buyer_id 与商家，快照、状态、物流；取消/预占状态转换经审批，不能取消他人订单 |
 | C-05 | pay / result 支付、结果 | P /orders/{id}/payment-intents；G /orders/{id}/payment | BLOCK 写；仅经授权真实回调/服务端核验后显示状态，不能信任 APP 结果；没有渠道时不可发起 |
-| C-05 | after 售后、退款、退货、开票 | G /orders/{id}/after-sales；P /orders/{id}/refund-requests（默认关闭）；P /orders/{id}/after-sales/{refund_id}/withdraw（默认关闭）；P /orders/{id}/invoice-requests（默认关闭）；P /invoices/{id}/cancel（默认关闭）；G /orders/{id}/after-sales/{refund_id}；G /invoices/{id}；P /orders/{id}/confirm-receipt（固定关闭） | AUTH 真实查询已验；售后申请/撤回/评价/发票申请/发票取消有实现；order_refund_* 快照金额非到账；发票 draft≠已开票；确认收货依赖 A 履约状态机；资金退款仍关闭 |
+| C-05 | after 售后、退款、退货、开票 | G /orders/{id}/after-sales；P /orders/{id}/refund-requests（默认关闭）；P /orders/{id}/after-sales/{refund_id}/withdraw（默认关闭）；P /orders/{id}/invoice-requests（默认关闭）；P /invoices/{id}/cancel（默认关闭）；G /orders/{id}/after-sales/{refund_id}；G /invoices/{id}；P /orders/{id}/confirm-receipt（默认关闭，复用 A receive） | AUTH 真实查询已验；售后申请/撤回/评价/发票申请/发票取消有实现；order_refund_* 快照金额非到账；发票 draft≠已开票；确认收货 shipped→received；资金退款仍关闭 |
 | C-06 | contribution / ledger / rules 贡献值总览、明细、规则 | G /contribution/account, /contribution/entries, /contribution/rules | AUTH（公开规则须批准）；仅自己账户与账本，单位原样整数；无批准规则时不显示虚构公式 |
 | C-06 | coupons / coupon / usage 我的代金券、详情、使用记录 | G /vouchers/account, /vouchers/intents（默认关闭）；旧 list/detail/usage 仍无正式实例模型 | AUTH；技术账户+draft 意向已候选；balance_units 不代表可兑付；真实券实例/使用明细仍待 A |
 | C-06 | mine 会员职级、推荐关系 | G /membership, /rank, /referrals | AUTH；普通会员与价值职级分开；无自动升级、分佣、奖励；绑定规则待确认 |
@@ -179,3 +179,14 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 | C-01/09 | unavailable 功能预览/错误/空态 | 无专用业务路由 | 由真实 API 返回的明确错误/能力标识驱动，不伪造 200 成功或余额 |
 
 APP 首页五栏首页/商城/视频/任务/我的与十宫格顺序严格采用 HOME_REQUIREMENTS；其余功能如会员、收藏、地址、评价来自数据库范围及商城流程规划，属于待细化研发需求，不能标成用户已批准所有字段/规则。C 每批输出路径、请求体、响应体、错误码、依赖迁移、授权、状态、测试及可供 B/APP 联调的示例（全合成）。
+
+## 2026-12-18 全量功能矩阵审计计数（C 源码+OpenAPI+CI）
+
+| 分类 | 数量 | 说明 |
+|---|---:|---|
+| 已开发（有控制器/路由） | 78 | `/api/app/v1` 业务路径量级（含门禁关闭） |
+| 已测试（CI 真实 HTTP/契约覆盖） | 61+360 | 专项业务≥61；认证隔离 360；契约路由 98 |
+| 已联调（正式页面接真实契约，无夹具成功） | 22 | 登录/地址/订单读/物流售后读/评价售后写/发票/消息私信/收藏商品/贡献值/会员/支付观测/任务读提交投影/确认收货客户端预留等 |
+| 门禁关闭（默认 503 或写闸） | 18 | 含 chat send、voucher、confirm-receipt、售后写、评价写、任务提交、支付发起等 |
+| 依赖 A 线 | 8 | 见 A_LINE_DEPENDENCIES.md（发票开具锁、019、浏览、店铺收藏、播放、本地生活、证据采集、支付退款奖励） |
+| 客户待确认 | 5 | 证据采集 UI/哈希、浏览保留策略、店铺收藏规则、本地生活定位、播放授权策略 |

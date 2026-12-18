@@ -288,6 +288,8 @@ expect("/api/app/v1/vouchers/account", 503, "CAPABILITY_DISABLED", token=owner_t
 expect("/api/app/v1/vouchers/intents", 503, "CAPABILITY_DISABLED", token=owner_token)
 expect("/api/app/v1/chat/sessions/ci-chat-owner/messages", 503, "CAPABILITY_DISABLED", method="POST", body={"idempotency_key": "ci-off", "body_text": "x"}, token=owner_token)
 expect("/api/app/v1/videos/1/playback", 503, "CAPABILITY_DISABLED")
+expect("/api/app/v1/browsing-history", 503, "CAPABILITY_DISABLED", token=owner_token)
+expect("/api/app/v1/store-favorites", 503, "CAPABILITY_DISABLED", token=owner_token)
 expect(chat+"/unknown/messages", 404, "NOT_FOUND", token=owner_token)
 expect(hist, 404, "NOT_FOUND", token=token_a)
 expect(notice+"/ci-notice-owner/read", 404, "NOT_FOUND", method="PATCH", token=other_token)

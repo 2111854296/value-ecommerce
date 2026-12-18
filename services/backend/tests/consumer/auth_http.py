@@ -60,6 +60,8 @@ expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001/confirm-receipt"
 expect("/api/app/v1/chat/sessions/x/messages", 503, "CAPABILITY_DISABLED", method="POST", body={"idempotency_key": "ci-off", "body_text": "x"})
 expect("/api/app/v1/vouchers/account", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/videos/1/playback", 503, "CAPABILITY_DISABLED")
+expect("/api/app/v1/browsing-history", 503, "CAPABILITY_DISABLED")
+expect("/api/app/v1/store-favorites", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/account/sessions", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/messages", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/chat/sessions", 503, "CAPABILITY_DISABLED")
