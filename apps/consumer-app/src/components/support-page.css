@@ -209,6 +209,30 @@
   opacity: 0.55;
 }
 
+.su-ticket-block {
+  margin-top: calc(var(--or) * 12);
+}
+
+.su-ticket-heading {
+  display: block;
+  margin: calc(var(--or) * 8) calc(var(--or) * 8) calc(var(--or) * 16);
+  font-size: calc(var(--or) * 34);
+  font-weight: 600;
+  color: #202020;
+}
+
+.su-ticket-meta {
+  display: block;
+  margin: 0 calc(var(--or) * 8) calc(var(--or) * 16);
+  color: #8a8a8a;
+  font-size: calc(var(--or) * 26);
+  line-height: 1.45;
+}
+
+.su-ticket-card {
+  min-height: calc(var(--or) * 120);
+}
+
 .su-demo-note {
   display: block;
   margin: calc(var(--or) * 28) calc(var(--or) * 8) 0;

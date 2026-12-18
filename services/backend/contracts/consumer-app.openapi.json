@@ -11806,6 +11806,30 @@
             }
           }
         }
+      },
+      "Forbidden": {
+        "description": "Authenticated consumer is not allowed for this resource or action.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "no-store"
+              ]
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "code": "FORBIDDEN",
+              "message": "FORBIDDEN"
+            }
+          }
+        }
       }
     }
   }
