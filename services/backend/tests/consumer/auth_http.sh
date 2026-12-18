@@ -75,10 +75,22 @@ for _ in $(seq 1 20); do
   if curl -fsS http://127.0.0.1:18763/api/app/v1/health >/dev/null 2>&1; then break; fi
   sleep 1
 done
+# Clear host-local login rate files between suites (PHP workers already hold RATE_DIR path).
+clear_rate() {
+  rm -rf "$CONSUMER_AUTH_RATE_DIR"
+  mkdir -p "$CONSUMER_AUTH_RATE_DIR"
+}
+clear_rate
 python3 ../tests/consumer/after_sales_apply_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
+clear_rate
 python3 ../tests/consumer/after_sales_withdraw_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
+clear_rate
 python3 ../tests/consumer/review_submit_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
+clear_rate
 python3 ../tests/consumer/review_archive_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
+clear_rate
 python3 ../tests/consumer/invoice_apply_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
+clear_rate
 python3 ../tests/consumer/invoice_cancel_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
+clear_rate
 python3 ../tests/consumer/task_submit_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
