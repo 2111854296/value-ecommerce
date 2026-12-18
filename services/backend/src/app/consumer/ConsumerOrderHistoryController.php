@@ -229,6 +229,40 @@ final class ConsumerOrderHistoryController
         } catch (\Throwable) { return self::error('SERVICE_UNAVAILABLE',503); }
     }
 
+    /** Compare a persisted application with the current request after normalizing DB/driver quirks. */
+    private static function sameRefundApplication(array $prior, mixed $reason, mixed $explanation, string $currency, array $itemIds, \PDO $db, string $merchant, string $orderId, ?string $requestedAmount = null): bool
+    {
+        $text = static fn(mixed $value): string => trim((string) ($value ?? ''));
+        if ($text($prior['request_kind']) !== 'refund' || $text($prior['state']) !== 'submitted' || $prior['submitted_at'] === null) {
+            return false;
+        }
+        if ($text($prior['currency_code']) !== $text($currency)) {
+            return false;
+        }
+        if ($text($prior['reason_code']) !== $text($reason) || $text($prior['buyer_explanation']) !== $text($explanation)) {
+            return false;
+        }
+        if ($requestedAmount !== null) {
+            $amount = number_format((float) $prior['requested_amount'], 2, '.', '');
+            if ($amount !== $requestedAmount) {
+                return false;
+            }
+        }
+        $count = $db->prepare('SELECT COUNT(*) FROM order_refund_items WHERE merchant_id=CAST(? AS UNSIGNED) AND order_id=CAST(? AS UNSIGNED) AND refund_request_id=CAST(? AS UNSIGNED)');
+        $count->execute([$merchant, $orderId, (string) $prior['id']]);
+        if ((int) $count->fetchColumn() !== count($itemIds)) {
+            return false;
+        }
+        $find = $db->prepare('SELECT 1 FROM order_refund_items WHERE merchant_id=CAST(? AS UNSIGNED) AND order_id=CAST(? AS UNSIGNED) AND refund_request_id=CAST(? AS UNSIGNED) AND order_item_id=CAST(? AS UNSIGNED)');
+        foreach ($itemIds as $id) {
+            $find->execute([$merchant, $orderId, (string) $prior['id'], (string) $id]);
+            if ($find->fetchColumn() === false) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static function paymentObservations(Request $request): Response { return self::read($request, 'payment_observations'); }
     public static function invoices(Request $request): Response { return self::read($request, 'invoices'); }
     public static function shipments(Request $request): Response { return self::read($request, 'shipments'); }
@@ -330,14 +364,7 @@ final class ConsumerOrderHistoryController
             $existing->execute([$merchant, $orderId, $body['idempotency_key']]);
             $prior = $existing->fetch(\PDO::FETCH_ASSOC);
             if ($prior !== false) {
-                $priorItems = $db->prepare('SELECT CAST(order_item_id AS CHAR) AS order_item_id,requested_quantity,CAST(requested_amount AS CHAR) AS requested_amount FROM order_refund_items WHERE merchant_id=? AND order_id=? AND refund_request_id=? ORDER BY order_item_id');
-                $priorItems->execute([$merchant, $orderId, $prior['id']]);
-                $stored = $priorItems->fetchAll(\PDO::FETCH_ASSOC);
-                $storedIds = array_column($stored, 'order_item_id');
-                $sameReason = ($prior['reason_code'] === null && $reason === null) || ((string) $prior['reason_code'] === (string) $reason);
-                $sameExplanation = ($prior['buyer_explanation'] === null && $explanation === null) || ((string) $prior['buyer_explanation'] === (string) $explanation);
-                if ($prior['request_kind'] !== 'refund' || $prior['state'] !== 'submitted' || $prior['submitted_at'] === null
-                    || $prior['currency_code'] !== $currency || !$sameReason || !$sameExplanation || $storedIds !== $itemIds) {
+                if (!self::sameRefundApplication($prior, $reason, $explanation, $currency, $itemIds, $db, $merchant, $orderId)) {
                     throw new \DomainException('IDEMPOTENCY_CONFLICT');
                 }
                 $db->commit();
@@ -402,14 +429,7 @@ final class ConsumerOrderHistoryController
                 if ($prior === false) {
                     throw new \DomainException('IDEMPOTENCY_CONFLICT');
                 }
-                $priorItems = $db->prepare('SELECT CAST(order_item_id AS CHAR) AS order_item_id FROM order_refund_items WHERE merchant_id=? AND order_id=? AND refund_request_id=? ORDER BY order_item_id');
-                $priorItems->execute([$merchant, $orderId, $prior['id']]);
-                $storedIds = array_column($priorItems->fetchAll(\PDO::FETCH_ASSOC), 'order_item_id');
-                $sameReason = ($prior['reason_code'] === null && $reason === null) || ((string) $prior['reason_code'] === (string) $reason);
-                $sameExplanation = ($prior['buyer_explanation'] === null && $explanation === null) || ((string) $prior['buyer_explanation'] === (string) $explanation);
-                if ($prior['request_kind'] !== 'refund' || $prior['state'] !== 'submitted' || $prior['submitted_at'] === null
-                    || (string) $prior['requested_amount'] !== $requestedAmount || $prior['currency_code'] !== $currency
-                    || !$sameReason || !$sameExplanation || $storedIds !== $itemIds) {
+                if (!self::sameRefundApplication($prior, $reason, $explanation, $currency, $itemIds, $db, $merchant, $orderId, $requestedAmount)) {
                     throw new \DomainException('IDEMPOTENCY_CONFLICT');
                 }
                 $db->commit();

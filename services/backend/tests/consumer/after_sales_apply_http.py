@@ -42,6 +42,11 @@ def expect(path, status, code=None, method="GET", body=None, token=None):
 with open(os.path.join(work, "after-sales-apply-fixture.json"), encoding="ascii") as fixture_file:
     fixture = json.load(fixture_file)
 
+# JSON may decode numeric ids; the API requires decimal strings.
+apply_item_id = str(fixture["apply_item_id"])
+no_ship_item_id = str(fixture["no_ship_item_id"])
+no_currency_item_id = str(fixture["no_currency_item_id"])
+
 login = "/api/app/v1/auth/login"
 token_a = expect(login, 200, method="POST", body={"login": "ci-consumer-a", "password": password})["data"]["access_token"]
 token_b = expect(login, 200, method="POST", body={"login": "ci-consumer-b", "password": password})["data"]["access_token"]
@@ -54,7 +59,7 @@ body = {
     "idempotency_key": "ci-apply-1",
     "reason_code": "quality",
     "buyer_explanation": "CI after-sales application",
-    "items": [{"order_item_id": fixture["apply_item_id"]}],
+    "items": [{"order_item_id": apply_item_id}],
 }
 
 expect(apply_order, 401, "UNAUTHENTICATED", method="POST", body=body)
@@ -63,8 +68,8 @@ expect(apply_order, 422, "INVALID_REQUEST", method="POST", body={**body, "user_i
 expect(apply_order, 422, "INVALID_REQUEST", method="POST", body={**body, "items": [{"order_item_id": fixture["apply_item_id"], "quantity": 1}]}, token=token_a)
 expect(apply_order, 404, "NOT_FOUND", method="POST", body=body, token=token_b)
 expect(foreign, 404, "NOT_FOUND", method="POST", body=body, token=token_a)
-expect(no_ship, 409, "INVALID_STATE", method="POST", body={**body, "idempotency_key": "ci-noship", "items": [{"order_item_id": fixture["no_ship_item_id"]}]}, token=token_a)
-expect(no_currency, 422, "INVALID_REQUEST", method="POST", body={**body, "idempotency_key": "ci-nocurrency", "items": [{"order_item_id": fixture["no_currency_item_id"]}]}, token=token_a)
+expect(no_ship, 409, "INVALID_STATE", method="POST", body={**body, "idempotency_key": "ci-noship", "items": [{"order_item_id": no_ship_item_id}]}, token=token_a)
+expect(no_currency, 422, "INVALID_REQUEST", method="POST", body={**body, "idempotency_key": "ci-nocurrency", "items": [{"order_item_id": no_currency_item_id}]}, token=token_a)
 
 created = expect(apply_order, 200, method="POST", body=body, token=token_a)["data"]["record"]
 assert created["order_id"] == fixture["apply_order"]
@@ -80,6 +85,13 @@ assert set(created) == {
     "requested_amount", "currency_code", "state", "submitted_at", "created_at", "updated_at",
 }
 assert "review_note" not in created
+created_items = expect(
+    "/api/app/v1/orders/" + fixture["apply_order"] + "/after-sales/" + created["id"] + "/items",
+    200,
+    token=token_a,
+)["data"]
+assert created_items["total"] == 1
+assert created_items["items"][0]["order_item_id"] == apply_item_id
 
 replay = expect(apply_order, 200, method="POST", body=body, token=token_a)["data"]["record"]
 assert replay == created

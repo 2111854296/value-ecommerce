@@ -59,7 +59,7 @@ try {
         'no_ship_item_id'=>$noShipItem,
         'no_currency_order'=>str_repeat('e',32),
         'no_currency_item_id'=>$noCurrencyItem,
-    ], JSON_THROW_ON_ERROR), "\n";
+    ], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION), "\n";
 } catch (Throwable $e) {
     if ($db->inTransaction()) $db->rollBack();
     throw $e;
