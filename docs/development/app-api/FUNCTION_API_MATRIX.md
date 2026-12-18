@@ -1,10 +1,15 @@
 # APP 页面—API—数据—交付边界
 
+## 2026-12-18 C 收尾（A `012be12`）
+
+- 契约 **111**；`794f9c0` [Run 50279536049](https://github.com/2111854296/value-ecommerce/actions/runs/50279536049) success；batch1 17 + batch2 14 + wrapup 5。
+- 034 schema 同步；本地生活服务详情 FE；任务 evidence_hash 提交；工单创建；发票申请动作。
+- 能力分层见 [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md)。
+
 ## 2026-12-18 C-DEP batch1/batch2（A `9ae8a54`）
 
-- 契约约 **111** 路由；Batch1 工单/浏览/店铺收藏/通知偏好；Batch2 发票取消互斥、视频播放 resolve、本地生活只读。
-- 受测 `f4d3a494` [Run 50277282980](https://github.com/2111854296/value-ecommerce/actions/runs/50277282980) consumer-api/app success；batch1 17 + batch2 14 专项 HTTP。
-- 固定/门禁：food 503；支付/奖励关闭；`signed_url=null`、`distance_m=null`。公开评价仅 `approved`+`published_at`。
+- Batch1 工单/浏览/店铺收藏/通知偏好；Batch2 发票取消互斥、视频播放 resolve、本地生活只读。
+- 受测 `f4d3a494` [Run 50277282980](https://github.com/2111854296/value-ecommerce/actions/runs/50277282980)。
 
 ## 2026-12-17 C-05 取消订单与支付派发互斥
 
