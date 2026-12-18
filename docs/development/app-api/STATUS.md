@@ -1,5 +1,9 @@
 # C 线路实际状态
 
+## C-05 消费者售后撤回
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`（`CONSUMER_AFTER_SALES_WITHDRAW_ENABLED`）。仅本人已提交且未审核申请；`submitted→withdrawn` 并写 withdraw 事件；不改订单/库存/支付、不表示退款到账。撤回后明细可再申请。待 CI。
+
 ## C-05 消费者发票申请
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`（`CONSUMER_INVOICE_APPLY_ENABLED`）。仅个人电子发票；金额取订单 `total_amount` 与已知币种；写入 draft，不表示已开票；拒绝税号/邮箱入参且响应不回传。同单仅一条申请（幂等键重放除外）。

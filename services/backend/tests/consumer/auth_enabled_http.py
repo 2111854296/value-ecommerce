@@ -398,6 +398,14 @@ apply_body = {
     "items": [{"order_item_id": apply_fixture["apply_item_id"]}],
 }
 expect(apply_path, 503, "CAPABILITY_DISABLED", method="POST", body=apply_body, token=token_a)
+expect(
+    "/api/app/v1/orders/" + apply_fixture["apply_order"] + "/after-sales/1/withdraw",
+    503,
+    "CAPABILITY_DISABLED",
+    method="POST",
+    body={"idempotency_key": "ci-withdraw-off"},
+    token=token_a,
+)
 invoice_apply_path = "/api/app/v1/orders/" + apply_fixture["apply_order"] + "/invoice-requests"
 expect(
     invoice_apply_path,

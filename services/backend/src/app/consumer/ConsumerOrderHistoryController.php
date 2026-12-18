@@ -551,7 +551,8 @@ final class ConsumerOrderHistoryController
                 if ($row['line_amount'] !== null && (string) $row['line_amount'] !== $lineAmount) {
                     throw new \DomainException('INVALID_REQUEST');
                 }
-                $overlap = $db->prepare('SELECT 1 FROM order_refund_items WHERE merchant_id=? AND order_id=? AND order_item_id=? LIMIT 1');
+                // Withdrawn applications do not keep the line reserved for a new submit.
+                $overlap = $db->prepare('SELECT 1 FROM order_refund_items i JOIN order_refund_requests r ON r.merchant_id=i.merchant_id AND r.order_id=i.order_id AND r.id=i.refund_request_id WHERE i.merchant_id=? AND i.order_id=? AND i.order_item_id=? AND r.state<>"withdrawn" LIMIT 1');
                 $overlap->execute([$merchant, $orderId, $row['id']]);
                 if ($overlap->fetchColumn() !== false) {
                     throw new \DomainException('INVALID_STATE');
@@ -604,6 +605,139 @@ final class ConsumerOrderHistoryController
             $row = $q->fetch(\PDO::FETCH_ASSOC);
             if ($row === false) {
                 throw new \RuntimeException('Missing refund projection');
+            }
+            $db->commit();
+            return json(['data' => ['record' => $row]])->header(['Cache-Control' => 'no-store']);
+        } catch (\InvalidArgumentException|\JsonException) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('INVALID_REQUEST', 422);
+        } catch (\DomainException $e) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return match ($e->getMessage()) {
+                'INVALID_REQUEST' => self::error('INVALID_REQUEST', 422),
+                'INVALID_STATE', 'IDEMPOTENCY_CONFLICT' => self::error($e->getMessage(), 409),
+                default => self::error('SERVICE_UNAVAILABLE', 503),
+            };
+        } catch (\Throwable) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
+
+    /**
+     * Buyer withdraw of own submitted after-sales application before review.
+     * Marks withdrawn only; does not move funds, delete lines, or claim refund success.
+     */
+    public static function withdrawRefund(Request $request): Response
+    {
+        if (getenv('CONSUMER_AFTER_SALES_WITHDRAW_ENABLED') !== '1') {
+            return self::error('CAPABILITY_DISABLED', 503);
+        }
+        $ctx = ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) {
+            return $ctx;
+        }
+        $public = $request->route('id');
+        $refundId = $request->route('refund_id');
+        if (!is_string($public) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $public)
+            || !self::validId($refundId)) {
+            return self::error('NOT_FOUND', 404);
+        }
+        $public = strtolower($public);
+        try {
+            $type = strtolower(trim(explode(';', (string) $request->header('content-type', ''))[0]));
+            $raw = $request->getContent();
+            if ($request->get(false) !== [] || $type !== 'application/json' || strlen($raw) > 8192) {
+                throw new \InvalidArgumentException();
+            }
+            $body = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+            if (!is_array($body) || array_is_list($body) || array_keys($body) !== ['idempotency_key']
+                || !is_string($body['idempotency_key']) || !preg_match('/^[a-z0-9_-]{1,80}$/D', $body['idempotency_key'])) {
+                throw new \InvalidArgumentException();
+            }
+
+            $db = $ctx['db'];
+            $buyer = (string) $ctx['session']['user_id'];
+            $db->beginTransaction();
+            if (!ConsumerAuthService::recheckConsumerSession($db, $request, $buyer)) {
+                $db->rollBack();
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            $lock = $db->prepare('SELECT id,merchant_id FROM orders WHERE public_id=? AND buyer_id=CAST(? AS UNSIGNED) FOR UPDATE');
+            $lock->execute([$public, $buyer]);
+            $order = $lock->fetch(\PDO::FETCH_ASSOC);
+            if ($order === false) {
+                $db->rollBack();
+                return self::error('NOT_FOUND', 404);
+            }
+            $merchant = (string) $order['merchant_id'];
+            $orderId = (string) $order['id'];
+
+            $existing = $db->prepare('SELECT CAST(id AS CHAR) AS id,request_kind,reason_code,buyer_explanation,CAST(requested_amount AS CHAR) AS requested_amount,currency_code,state,submitted_at,reviewed_at,created_at,updated_at FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND buyer_id=CAST(? AS UNSIGNED) AND id=CAST(? AS UNSIGNED) AND submitted_at IS NOT NULL FOR UPDATE');
+            $existing->execute([$merchant, $orderId, $buyer, $refundId]);
+            $prior = $existing->fetch(\PDO::FETCH_ASSOC);
+            if ($prior === false) {
+                $db->rollBack();
+                return self::error('NOT_FOUND', 404);
+            }
+
+            $eventLookup = $db->prepare('SELECT event_kind,from_state,to_state FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=CAST(? AS UNSIGNED) AND event_key=? FOR UPDATE');
+            $eventLookup->execute([$merchant, $orderId, $refundId, $body['idempotency_key']]);
+            $priorEvent = $eventLookup->fetch(\PDO::FETCH_ASSOC);
+            if ($priorEvent !== false) {
+                if ($priorEvent['event_kind'] !== 'withdraw' || $priorEvent['from_state'] !== 'submitted' || $priorEvent['to_state'] !== 'withdrawn'
+                    || (string) $prior['state'] !== 'withdrawn') {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                $db->commit();
+                return json(['data' => ['record' => [
+                    'id' => (string) $prior['id'],
+                    'order_id' => $public,
+                    'request_kind' => $prior['request_kind'],
+                    'reason_code' => $prior['reason_code'],
+                    'buyer_explanation' => $prior['buyer_explanation'],
+                    'requested_amount' => (string) $prior['requested_amount'],
+                    'currency_code' => $prior['currency_code'],
+                    'state' => $prior['state'],
+                    'submitted_at' => $prior['submitted_at'],
+                    'created_at' => $prior['created_at'],
+                    'updated_at' => $prior['updated_at'],
+                ]]])->header(['Cache-Control' => 'no-store']);
+            }
+
+            if ((string) $prior['state'] === 'withdrawn') {
+                throw new \DomainException('INVALID_STATE');
+            }
+            if ((string) $prior['state'] !== 'submitted' || $prior['reviewed_at'] !== null) {
+                throw new \DomainException('INVALID_STATE');
+            }
+
+            $update = $db->prepare('UPDATE order_refund_requests SET state="withdrawn",updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=CAST(? AS UNSIGNED) AND state="submitted" AND reviewed_at IS NULL');
+            $update->execute([$merchant, $orderId, $refundId]);
+            if ($update->rowCount() !== 1) {
+                throw new \DomainException('INVALID_STATE');
+            }
+            try {
+                $event = $db->prepare('INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state) VALUES(?,?,?,?,?,"withdraw","submitted","withdrawn")');
+                $event->execute([$merchant, $orderId, $refundId, $buyer, $body['idempotency_key']]);
+            } catch (\PDOException $e) {
+                if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                throw $e;
+            }
+
+            $q = $db->prepare('SELECT CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.request_kind,r.reason_code,r.buyer_explanation,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.submitted_at,r.created_at,r.updated_at FROM order_refund_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.public_id=? AND r.id=CAST(? AS UNSIGNED) AND r.submitted_at IS NOT NULL');
+            $q->execute([$buyer, $public, $refundId]);
+            $row = $q->fetch(\PDO::FETCH_ASSOC);
+            if ($row === false || (string) $row['state'] !== 'withdrawn') {
+                throw new \RuntimeException('Missing withdrawn projection');
             }
             $db->commit();
             return json(['data' => ['record' => $row]])->header(['Cache-Control' => 'no-store']);

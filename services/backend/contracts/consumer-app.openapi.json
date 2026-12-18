@@ -9679,6 +9679,78 @@
           }
         }
       }
+    },
+    "/api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw": {
+      "post": {
+        "operationId": "consumerAfterSalesWithdraw",
+        "summary": "Withdraw own submitted after-sales application before review",
+        "description": "Default off CONSUMER_AFTER_SALES_WITHDRAW_ENABLED. Authenticated buyer only. Transitions submitted→withdrawn when reviewed_at is null. Writes a withdraw event keyed by idempotency_key. Does not move funds, change order status, inventory, or claim refund arrival. Withdrawn lines may be reused by a later application.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[a-fA-F0-9]{32}|[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[1-8][a-fA-F0-9]{3}-[89abAB][a-fA-F0-9]{3}-[a-fA-F0-9]{12})$"
+            }
+          },
+          {
+            "name": "refund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "idempotency_key"
+                ],
+                "properties": {
+                  "idempotency_key": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,80}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Withdrawn application; not a refund payment"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "Order or application not found for buyer"
+          },
+          "409": {
+            "description": "Not withdrawable or idempotency conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {

@@ -1,5 +1,9 @@
 # 价值电商研发总计划
 
+## C-05 消费者售后撤回
+
+C 线新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`：未审核申请撤回为 withdrawn；不改订单/库存/支付；撤回后明细可再申请。待 CI。
+
 ## C-05 消费者发票申请
 
 C 线新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`：个人电子发票 draft 申请；金额取订单总额快照；拒税号/邮箱；不表示已开票。`eacd5dd` CI 已通过。

@@ -1,5 +1,9 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-05 消费者售后撤回
+
+`POST /orders/{id}/after-sales/{refund_id}/withdraw` 候选：默认关闭；未审核撤回；非资金退款；撤回后可再申请。待 CI。
+
 ## C-05 消费者发票申请
 
 `POST /orders/{id}/invoice-requests`：默认关闭；个人电子发票 draft；非已开票。`eacd5dd` CI 已通过。

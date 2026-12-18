@@ -1,5 +1,9 @@
 # C 线路开发任务清单（Codex 执行）
 
+## C-05 消费者售后撤回
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`。未审核 submitted→withdrawn；事件幂等；不执行退款；撤回后可再申请。待 CI。
+
 ## C-05 消费者发票申请
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`。个人电子发票 draft 申请；金额=订单总额快照；拒税号/邮箱；一单一申请+幂等。`eacd5dd` Run 50227232593 consumer-api/app 均成功。

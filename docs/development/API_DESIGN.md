@@ -1,5 +1,9 @@
 # API 设计 V0.1（草案）
 
+## C-05 消费者售后撤回
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`。请求体：`idempotency_key`。仅 `submitted` 且 `reviewed_at` 为空；状态改为 `withdrawn` 并写事件；不改资金。待 CI。
+
 ## C-05 消费者发票申请
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`。请求体：`idempotency_key`、`invoice_kind=electronic`、`header_kind=personal`、`header_name`。金额与币种取订单快照；state=draft；不接受税号/邮箱。`eacd5dd` CI 已通过。

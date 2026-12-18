@@ -51,6 +51,7 @@ expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001/reviews", 503, "
 expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001/reviews", 503, "CAPABILITY_DISABLED", method="POST", body={"order_item_id": "1", "product_rating": 5, "service_rating": None, "review_text": None, "anonymous_flag": False})
 expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001/after-sales/901", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001/refund-requests", 503, "CAPABILITY_DISABLED", method="POST", body={"idempotency_key": "ci-off", "reason_code": None, "buyer_explanation": None, "items": [{"order_item_id": "1"}]})
+expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001/after-sales/1/withdraw", 503, "CAPABILITY_DISABLED", method="POST", body={"idempotency_key": "ci-off"})
 expect("/api/app/v1/orders/70000000-0000-4000-8000-000000000001/invoice-requests", 503, "CAPABILITY_DISABLED", method="POST", body={"idempotency_key": "ci-off", "invoice_kind": "electronic", "header_kind": "personal", "header_name": "CI"})
 expect("/api/app/v1/account/sessions", 503, "CAPABILITY_DISABLED")
 expect("/api/app/v1/messages", 503, "CAPABILITY_DISABLED")
