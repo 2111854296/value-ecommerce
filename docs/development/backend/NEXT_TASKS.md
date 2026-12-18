@@ -1094,3 +1094,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 R1-06G 已验 / R1-06H 观察证据内部应用（待CI）
 实际受测 006d7c650530be2c4346f74cff895f74c8823ff2，[Run 50205038248](https://github.com/2111854296/value-ecommerce/actions/runs/50205038248) 9成功1条件跳过；R1-06G1/G 各18项通过。本批 R1-06H：已观察证据 → `verified_refunded`（无库存/订单/支付变更）。待 CI；通过后 R1-06I 再处理库存回补与订单退款态（规则确认前不擅定）。不改 B/C/生产。
+
+## 2026-12-18 R1-06H 已验 / 下一批 R1-06I
+实际受测 b19294bfee5647549ee5bfc8b15a4b0e37db4f60，[Run 50208326276](https://github.com/2111854296/value-ecommerce/actions/runs/50208326276) 9成功1条件跳过。退款证据链已到 `verified_refunded`。下一批 R1-06I：库存回补与订单退款态（须确认已发货/已收货是否回补、支付意图是否冲正）；规则未确认前不擅定。正式授权与公开 API 继续关闭。不改 B/C/生产。

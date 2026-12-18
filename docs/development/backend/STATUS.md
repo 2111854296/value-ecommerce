@@ -1044,3 +1044,9 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 R1-06G 已验 / R1-06H 观察证据内部应用（待CI）
 实际受测 006d7c650530be2c4346f74cff895f74c8823ff2，[Run 50205038248](https://github.com/2111854296/value-ecommerce/actions/runs/50205038248) 9成功1条件跳过；backend-api-v2 154835332274：R1-06G1 18项、R1-06G 观察/查询 18项通过。本批在已观察退款证据上新增内部应用候选：校验双观察承诺与 `provider_refund_id`、事务内将退款申请置为 `verified_refunded` 并写幂等 apply 事件；明确不回补库存、不改订单/支付意图、不调用渠道。库存回补与订单退款态另批确认。不改 B/C/生产。
+
+## 2026-12-18 R1-06H 已验 / 下一批 R1-06I（库存回补与订单退款态，待规则确认）
+实际受测 b19294bfee5647549ee5bfc8b15a4b0e37db4f60，[Run 50208326276](https://github.com/2111854296/value-ecommerce/actions/runs/50208326276) 9成功1条件跳过；backend-api-v2：R1-06H apply 专项通过（中间失败 Run 50207662969 已用策略修正修复）。退款链已闭环至 `verified_refunded` 证据应用；库存回补、订单 `refunded`、支付冲正与公开 API/正式授权仍待确认后推进 R1-06I。不改 B/C/生产。
+
+## 2026-12-18 R1-06H 已验 / 下一批 R1-06I（库存回补与订单退款态，待规则确认）
+实际受测 b19294bfee5647549ee5bfc8b15a4b0e37db4f60，[Run 50208326276](https://github.com/2111854296/value-ecommerce/actions/runs/50208326276) 9成功1条件跳过；backend-api-v2：R1-06H apply 专项通过（中间失败 Run 50207662969 已用策略修正修复）。退款链已闭环至 `verified_refunded` 证据应用；库存回补、订单 `refunded`、支付冲正与公开 API/正式授权仍待确认后推进 R1-06I。不改 B/C/生产。
