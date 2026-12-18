@@ -65,12 +65,12 @@
       <view class="td-footer">
         <HomeButton
           class="td-action"
-          :class="{ 'is-disabled': !actionEnabled }"
-          :disabled="!actionEnabled"
-          :aria-disabled="actionEnabled ? 'false' : 'true'"
+          :class="{ 'is-disabled': !actionEnabled || submitting }"
+          :disabled="!actionEnabled || submitting"
+          :aria-disabled="actionEnabled && !submitting ? 'false' : 'true'"
           @click="doAction"
         >
-          {{ actionLabel }}
+          {{ submitting ? '提交中…' : actionLabel }}
         </HomeButton>
       </view>
     </template>
@@ -90,14 +90,13 @@ import { assetUrl } from '../utils/assets.js'
 const taskId = ref('')
 const bootLoading = ref(true)
 const payload = ref(null)
-const forceQueryFailed = ref(false)
-const forceUnavailable = ref(false)
-const forceActionOff = ref(false)
+const submitting = ref(false)
+const submitSupported = ref(false)
 
 const item = computed(() => payload.value?.item || null)
 const previewNote = computed(() => (payload.value?.preview ? (payload.value.note || '') : ''))
 const recordsLabel = computed(() => payload.value?.records_label || '完成记录')
-const actionEnabled = computed(() => item.value?.action?.enabled === true)
+const actionEnabled = computed(() => item.value?.action?.enabled === true && submitSupported.value)
 const actionLabel = computed(() => item.value?.action?.label || '暂不可用')
 const fatalError = computed(() => {
   if (payload.value?.query_ok === true && item.value) return null
@@ -115,56 +114,119 @@ function icon(name) {
   return assetUrl(`static/task-detail/${key}.svg`)
 }
 
+function statusLabel(own) {
+  if (!own) return '未提交'
+  if (own.state === 'unverified') return '已提交（未核验）'
+  if (own.state === 'verified') return '已核验'
+  return String(own.state)
+}
+
+function mapFormalDetail(data) {
+  const own = data?.own_submission || null
+  return {
+    query_ok: true,
+    preview: false,
+    note: '',
+    records_label: '我的提交记录',
+    records_path: '/pages/task-records/index',
+    item: {
+      title: data?.title || '任务',
+      status_label: statusLabel(own),
+      summary: data?.kind ? `类型：${data.kind}` : '任务详情',
+      reward_display: '奖励未开放',
+      reward_confirmed: false,
+      rules: ['提交仅保存未核验证据摘要，不代表任务完成或奖励到账。'],
+      instructions: own
+        ? [
+            `最近提交状态：${own.state}`,
+            own.created_at ? `提交时间：${own.created_at}` : '',
+            '证据哈希与奖励字段不在详情中返回。',
+          ].filter(Boolean)
+        : ['可查看已发布任务；证据采集通道确认前不伪造成功提交。'],
+      // Evidence capture UI is not confirmed; keep CTA off even when API gate may be on.
+      action: {
+        enabled: false,
+        label: '证据提交待确认',
+        message: '正式证据采集入口未确认前不开放提交；后端提交接口默认关闭且不含奖励。',
+      },
+      own_submission: own,
+    },
+  }
+}
+
+async function probeSubmitCapability() {
+  if (!/^[1-9][0-9]{0,19}$/.test(String(taskId.value || ''))) {
+    submitSupported.value = false
+    return
+  }
+  try {
+    // Intentionally invalid evidence_hash: probe gate only; never write a submission.
+    await consumerApi.tasks.submit(taskId.value, {
+      idempotency_key: `probe-${Date.now()}`,
+      evidence_hash: 'invalid',
+    })
+    submitSupported.value = false
+  } catch (err) {
+    const status = Number(err?.status || 0)
+    const code = err?.code || err?.data?.code || ''
+    if (status === 503 || code === 'CAPABILITY_DISABLED') {
+      submitSupported.value = false
+      return
+    }
+    // Gate on → validation/not-found before insert.
+    submitSupported.value = status === 422 || status === 404
+      || code === 'INVALID_REQUEST' || code === 'NOT_FOUND'
+  }
+}
+
 async function reload() {
   bootLoading.value = true
   try {
-    const data = await consumerApi.tasks.detail(taskId.value, {
-      query_failed: forceQueryFailed.value ? 1 : undefined,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-      unavailable_action: forceActionOff.value ? 1 : undefined,
-    })
-    payload.value = data
+    const data = await consumerApi.tasks.detail(taskId.value)
+    // Formal contract: {id,kind,title,own_submission}; fixture packs may still return query_ok wrappers.
+    if (data && data.query_ok === true && data.item) {
+      payload.value = data
+    } else if (data && (data.id != null || data.title != null)) {
+      payload.value = mapFormalDetail(data)
+    } else {
+      throw new Error('任务详情响应无法识别')
+    }
+    await probeSubmitCapability()
     if (typeof window !== 'undefined') {
       window.__taskDetailDebug = {
         id: taskId.value,
-        queryOk: data?.query_ok,
-        actionEnabled: data?.item?.action?.enabled === true,
-        rewardConfirmed: data?.item?.reward_confirmed === true,
+        queryOk: payload.value?.query_ok === true,
+        ownSubmission: payload.value?.item?.own_submission?.state || null,
+        submitSupported: submitSupported.value,
+        rewardConfirmed: payload.value?.item?.reward_confirmed === true,
       }
     }
   } catch (err) {
+    const status = Number(err?.status || 0)
+    const code = err?.code || err?.data?.code || ''
     payload.value = {
       query_ok: false,
-      preview: true,
+      preview: false,
       error: {
-        title: '任务详情加载失败',
+        title: status === 503 || code === 'CAPABILITY_DISABLED' ? '任务能力尚未开放' : '任务详情加载失败',
         description: err?.message || '请检查网络后重试',
-        retryable: true,
+        retryable: status !== 404,
       },
     }
+    submitSupported.value = false
   } finally {
     bootLoading.value = false
   }
 }
 
-function doAction() {
+async function doAction() {
   const action = item.value?.action
-  if (!action?.enabled) {
+  if (!action?.enabled || !submitSupported.value) {
     toast(action?.message || '任务通道尚未开放')
     return
   }
-  if (action.path) {
-    if (action.path.includes('/pages/tasks/') || action.path.includes('/pages/video/')) {
-      uni.switchTab({
-        url: action.path.split('?')[0],
-        fail: () => uni.navigateTo({ url: action.path, fail: () => toast('入口暂不可用') }),
-      })
-      return
-    }
-    uni.navigateTo({ url: action.path, fail: () => toast('入口暂不可用') })
-    return
-  }
-  toast(action.message || '操作尚未接入')
+  // Formal submit requires confirmed evidence capture; never invent a success hash here.
+  toast('证据采集入口尚未确认')
 }
 
 function openRecords() {
@@ -186,16 +248,14 @@ onLoad((query) => {
   try {
     if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
   } catch { /* */ }
-  taskId.value = String(query?.id || 'task-signin').trim()
-  forceQueryFailed.value = query?.demo === 'error' || query?.query_failed === '1'
-  forceUnavailable.value = query?.demo === 'unavailable' || query?.unavailable === '1'
-  forceActionOff.value = query?.demo === 'unavailable_action' || query?.unavailable_action === '1' || query?.demo === 'unavailable'
-  if (query?.demo === 'unavailable' && !forceUnavailable.value) forceActionOff.value = true
-  // demo=unavailable for task detail in pack means action disabled, not whole service
-  if (query?.demo === 'unavailable') {
-    forceUnavailable.value = false
-    forceActionOff.value = true
-    taskId.value = 'task-browse'
+  taskId.value = String(query?.id || '').trim()
+  if (!taskId.value) {
+    payload.value = {
+      query_ok: false,
+      error: { title: '缺少任务编号', description: '请从任务列表重新进入', retryable: false },
+    }
+    bootLoading.value = false
+    return
   }
   reload()
 })

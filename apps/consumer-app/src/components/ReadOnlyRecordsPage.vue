@@ -72,6 +72,15 @@
               <text class="rr-date">{{ item.date }}</text>
               <text class="rr-hint">{{ item.hint }}</text>
             </view>
+            <HomeButton
+              v-if="item.canCancel"
+              class="rr-cancel"
+              :class="{ 'is-disabled': cancellingId === item.rawId }"
+              :disabled="cancellingId === item.rawId"
+              @click="cancelInvoice(item)"
+            >
+              {{ cancellingId === item.rawId ? '取消中…' : '取消申请' }}
+            </HomeButton>
           </view>
 
           <view v-if="loadingMore" class="rr-more-hint">加载更多…</view>
@@ -121,6 +130,7 @@ const fatalError = ref(null)
 const items = ref([])
 const page = ref(1)
 const totalCount = ref(0)
+const cancellingId = ref('')
 let requestSeq = 0
 
 const meta = computed(() => {
@@ -263,12 +273,14 @@ function mapInvoice(row) {
   const kindLabel = labelOf(INVOICE_KIND, row?.invoice_kind, '')
   const headerLabel = labelOf(HEADER_KIND, row?.header_kind, '')
   const typeText = [kindLabel, headerLabel].filter(Boolean).join(' · ') || '发票申请'
+  const state = row?.state == null ? '' : String(row.state)
   return {
     _key: String(row?.id || Math.random()),
+    rawId: row?.id == null ? '' : String(row.id),
     title: row?.header_name || typeText,
     subtitle: typeText,
-    status: labelOf(INVOICE_STATE, row?.state),
-    statusTone: statusTone('invoices', row?.state),
+    status: labelOf(INVOICE_STATE, state),
+    statusTone: statusTone('invoices', state),
     amountLabel: '申请金额',
     amount: formatMoney(row?.requested_amount, row?.currency_code),
     rows: [
@@ -276,7 +288,34 @@ function mapInvoice(row) {
       { key: '申请编号', value: friendlyId(row?.id, '申请') },
     ],
     date: formatTime(row?.updated_at || row?.created_at),
-    hint: '进度仅供参考',
+    hint: state === 'draft' ? '草稿可取消；已开票不可取消' : '进度仅供参考',
+    canCancel: state === 'draft' && row?.id != null,
+  }
+}
+
+async function cancelInvoice(item) {
+  if (!item?.canCancel || !item.rawId || cancellingId.value) return
+  cancellingId.value = item.rawId
+  try {
+    const data = await consumerApi.invoices.cancel(item.rawId)
+    if (!data?.record?.id || data.record.state !== 'cancelled') {
+      uni.showToast({ title: '取消未确认', icon: 'none' })
+      return
+    }
+    uni.showToast({ title: '已取消申请', icon: 'none' })
+    await reload()
+  } catch (err) {
+    const status = Number(err?.status || 0)
+    const code = err?.code || err?.data?.code || ''
+    if (status === 503 || code === 'CAPABILITY_DISABLED') {
+      uni.showToast({ title: '取消能力尚未开放', icon: 'none' })
+    } else if (status === 409) {
+      uni.showToast({ title: '当前状态不可取消', icon: 'none' })
+    } else {
+      uni.showToast({ title: err?.message || '取消失败', icon: 'none' })
+    }
+  } finally {
+    cancellingId.value = ''
   }
 }
 

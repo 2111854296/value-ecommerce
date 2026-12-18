@@ -208,3 +208,22 @@
   font-weight: 600;
   box-shadow: 0 calc(var(--or) * 4) calc(var(--or) * 16) rgba(180, 40, 30, 0.05);
 }
+
+.rr-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: calc(var(--or) * 16);
+  border-radius: calc(var(--or) * 16);
+  border: 1px solid #e8d2cf;
+  background: #fff8f7;
+  color: #c5221f;
+  font-size: calc(var(--or) * 26);
+  font-weight: 600;
+}
+
+.rr-cancel.is-disabled {
+  opacity: 0.55;
+}
