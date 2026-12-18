@@ -161,6 +161,7 @@ import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'
 import { buildProductFixtureDetail } from '../api/product-fixtures.js'
 import { assetUrl } from '../utils/assets.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 
 const productId = ref('')
 const product = ref(null)
@@ -289,6 +290,29 @@ function applyProduct(record) {
   return true
 }
 
+async function syncFavoriteState() {
+  if (!hasRealConsumerApi() || !product.value?.id || !getConsumerToken()) {
+    favorited.value = false
+    return
+  }
+  try {
+    const data = await consumerApi.favorites.list({ page: 1, page_size: 100 })
+    const list = Array.isArray(data?.items) ? data.items : []
+    favorited.value = list.some((row) => String(row.product_id) === String(product.value.id))
+  } catch {
+    favorited.value = false
+  }
+}
+
+function catalogErrorMessage(err) {
+  if (err?.status === 401) return err?.message || '登录状态已失效，请重新登录。'
+  if (err?.status === 403) return err?.message || '当前账号没有访问权限。'
+  if (err?.status === 404) return '商品不存在或目录接口尚未开放。'
+  if (err?.status === 422) return err?.message || '请求参数不正确。'
+  if (err?.status === 503) return err?.message || '商品目录服务暂不可用。'
+  return err?.message || '商品详情服务暂不可用。'
+}
+
 async function loadProduct() {
   if (!productId.value) {
     error.value = '缺少商品编号。'
@@ -297,21 +321,22 @@ async function loadProduct() {
   }
   loading.value = true
   error.value = ''
-  // 客户看样式：有本地 fixture 立刻渲染，不堵在未部署的目录 API 上
-  const demo = buildProductFixtureDetail(productId.value) || buildProductFixtureDetail('fixture-apple')
-  if (demo && applyProduct(demo)) {
-    loading.value = false
-    return
+  favorited.value = false
+  if (!hasRealConsumerApi()) {
+    const demo = buildProductFixtureDetail(productId.value) || buildProductFixtureDetail('fixture-apple')
+    if (demo && applyProduct(demo)) {
+      loading.value = false
+      return
+    }
   }
   try {
     const result = await consumerApi.products.detail(productId.value)
     const record = result?.record && typeof result.record === 'object' ? result.record : result
     if (!applyProduct(record)) throw new Error('商品详情响应格式待确认。')
+    await syncFavoriteState()
   } catch (err) {
     product.value = null
-    error.value = err?.status === 404
-      ? '商品不存在或目录接口尚未开放。'
-      : (err?.message || '商品详情服务暂不可用。')
+    error.value = catalogErrorMessage(err)
   } finally {
     loading.value = false
   }

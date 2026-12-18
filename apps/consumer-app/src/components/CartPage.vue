@@ -157,6 +157,8 @@ import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
+import { getConsumerToken } from '../api/client.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
 
@@ -282,6 +284,17 @@ function removeSelected() {
 
 async function checkout() {
   if (selectedCount.value < 1 || busy.value) return
+  if (hasRealConsumerApi()) {
+    if (!getConsumerToken()) {
+      uni.navigateTo({ url: '/pages/account/index' })
+      return
+    }
+    uni.navigateTo({
+      url: '/pages/confirm/index',
+      fail: () => toast('结算页尚未接通'),
+    })
+    return
+  }
   busy.value = true
   try {
     const itemIds = groups.value.flatMap((group) => group.items.filter((item) => item.selected).map((item) => item.id))

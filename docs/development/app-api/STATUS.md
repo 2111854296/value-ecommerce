@@ -1,11 +1,18 @@
 # C 线路实际状态
 
+## C-05 确认收货 CI 通过 + 前端结算/详情联调
+
+- 复用 A `OrderFulfillmentService::receive`：`POST /orders/{id}/confirm-receipt`（`CONSUMER_CONFIRM_RECEIPT_ENABLED` 默认关）；会话复核在 receive 事务内；UUID+32-hex；shipped→received；非结算/奖励。
+- 浏览/店铺收藏固定 503；代金券 draft≠可用余额；私信幂等+成员+≤4000。
+- 前端真实 API：商品详情/收藏、确认订单 quote→draft（不支付）、购物车进结算；任务列表/售后撤回已接。
+- 受测 `5d10d4ed11c41c48e7a0a3164425309d390dadec`，[Run 50244225370](https://github.com/2111854296/value-ecommerce/actions/runs/50244225370) consumer-api Job 154963862503 / consumer-app Job 154963862800 成功。契约 103 routes；认证隔离 363；confirm-receipt 10、chat send 15、voucher 11；售后/评价/发票/任务专项仍通过。A 依赖见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。支付/真实退款/奖励关闭。
+
 ## C-05 确认收货接入 + 任务列表联调 + 浏览/店铺收藏正式 503
 
 - 复用 A `OrderFulfillmentService::receive`：`POST /orders/{id}/confirm-receipt`（`CONSUMER_CONFIRM_RECEIPT_ENABLED` 默认关）；shipped→received；非承运商签收/结算/奖励。
 - 浏览记录/店铺收藏后端固定 503；Vite 配置真实 API 时 proxy，禁止夹具冒充正式成功。
 - 前端：任务列表/提交记录接 `/tasks`、`/tasks/submissions`；售后进度可撤回；代金券 draft 不显示 ¥/可用余额。
-- 私信：幂等+成员锁+正文≤4000；超长 422。A 依赖见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。支付/真实退款/奖励仍关闭。CI 待核验。
+- 私信：幂等+成员锁+正文≤4000；超长 422。A 依赖见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。支付/真实退款/奖励仍关闭。
 
 ## C-08/C-06/C-07 消息发送 + 代金券只读 + 视频播放门禁 + 前端联调
 

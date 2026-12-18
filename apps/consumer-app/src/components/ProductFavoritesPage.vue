@@ -50,7 +50,7 @@
         <template v-else>
           <view v-if="items.length" class="fav-summary">
             <text class="fav-summary-count">共 {{ totalCount }} 条收藏</text>
-            <text class="fav-summary-note">演示预览样式 · 非正式可售目录</text>
+            <text class="fav-summary-note">{{ summaryNote }}</text>
           </view>
 
           <AppListState
@@ -162,6 +162,7 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { buildProductFixtureDetail } from '../api/product-fixtures.js'
 import { assetUrl } from '../utils/assets.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { openTabPage, safeHideTabBar } from '../utils/tab.js'
 import { classifyApiError } from '../utils/global-state.js'
 
@@ -177,6 +178,12 @@ const page = ref(1)
 const totalCount = ref(0)
 const savedScrollTop = ref(0)
 let requestSeq = 0
+
+const summaryNote = computed(() => (
+  hasRealConsumerApi()
+    ? '正式收藏引用；展示字段来自目录接口'
+    : '演示预览样式 · 非正式可售目录'
+))
 
 const hasMore = computed(() => page.value * PAGE_SIZE < totalCount.value)
 const canManage = computed(() => items.value.length > 0 && !fatalError.value)
@@ -216,18 +223,56 @@ function resolveCover(url) {
 function normalizeItem(row) {
   const merchantId = row?.merchant_id == null ? '' : String(row.merchant_id)
   const productId = row?.product_id == null ? '' : String(row.product_id)
-  const demo = productId ? buildProductFixtureDetail(productId) : null
-  return {
+  const base = {
     merchant_id: merchantId,
     product_id: productId,
     created_at: row?.created_at == null ? '' : String(row.created_at),
     ref_key: refKey(merchantId, productId),
+    name: '',
+    summary: '',
+    display_price: '',
+    cover_url: '',
+    preview: false,
+  }
+  if (hasRealConsumerApi()) return base
+  const demo = productId ? buildProductFixtureDetail(productId) : null
+  return {
+    ...base,
     name: demo?.name || '',
     summary: demo?.summary || '',
     display_price: demo?.display_price || '',
     cover_url: demo?.cover_url || '',
     preview: true,
   }
+}
+
+async function enrichCatalogFields(list) {
+  if (!hasRealConsumerApi() || !list.length) return list
+  const enriched = await Promise.all(list.map(async (item) => {
+    if (!item.product_id) return item
+    try {
+      const result = await consumerApi.products.detail(item.product_id)
+      const record = result?.record && typeof result.record === 'object' ? result.record : result
+      if (!record || typeof record !== 'object') return item
+      const cover = record.cover_url
+        || (Array.isArray(record.gallery_images) ? record.gallery_images[0] : '')
+      return {
+        ...item,
+        name: typeof record.name === 'string' ? record.name : item.name,
+        summary: typeof record.summary === 'string'
+          ? record.summary
+          : (typeof record.subtitle === 'string' ? record.subtitle : item.summary),
+        display_price: typeof record.display_price === 'string'
+          ? record.display_price
+          : (record.price != null ? `¥ ${record.price}` : item.display_price),
+        cover_url: typeof cover === 'string' ? cover : item.cover_url,
+        preview: record.preview === true,
+      }
+    } catch {
+      return item
+    }
+  }))
+  return enriched
 }
 
 function isSelected(item) {
@@ -288,7 +333,9 @@ async function fetchPage(nextPage, { append = false } = {}) {
     if (seq !== requestSeq) return
     if (!data || !Array.isArray(data.items)) throw new Error('收藏响应格式无法识别。')
 
-    const list = data.items.map(normalizeItem).filter((item) => item.merchant_id && item.product_id)
+    let list = data.items.map(normalizeItem).filter((item) => item.merchant_id && item.product_id)
+    list = await enrichCatalogFields(list)
+    if (seq !== requestSeq) return
     items.value = append ? items.value.concat(list) : list
     page.value = Number(data.page) || nextPage
     totalCount.value = Number.isFinite(Number(data.total)) ? Number(data.total) : items.value.length

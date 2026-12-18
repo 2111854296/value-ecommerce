@@ -89,9 +89,13 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 
 ## 2026-12-16 C-04 配送快照已验 / A订单ID兼容候选
 - 实际受测 `5b6774136cfdb71f6eeea5d24d9d1084c703ff11`，[Run 49705348183 / Job 153112494736](https://github.com/2111854296/value-ecommerce/actions/runs/49705348183/job/153112494736) 后端成功；315项认证及个人业务HTTP、118项结算HTTP、OpenAPI通过；前端Job 153112495139布局失败。
+## 2026-12-18 C-05 确认收货 CI 通过 / 前端结算联调
+
+- 复用 A `OrderFulfillmentService::receive`：`POST /orders/{id}/confirm-receipt`（默认关闭；会话复核在 receive 事务内）。受测 `5d10d4e` [Run 50244225370](https://github.com/2111854296/value-ecommerce/actions/runs/50244225370) api Job 154963862503 / app Job 154963862800：契约 103、认证 363、confirm-receipt 10。前端商品详情/收藏与确认订单 quote→draft（不支付）。浏览/店铺收藏 503；draft 券≠余额。A 依赖见 `docs/development/app-api/A_LINE_DEPENDENCIES.md`。未改 A/B 或生产。
+
 ## 2026-12-18 C-05 确认收货接入 / 联调续批
 
-- 复用 A `OrderFulfillmentService::receive`：`POST /orders/{id}/confirm-receipt`（默认关闭）。任务列表/提交记录/售后撤回联调；浏览/店铺收藏正式 503；代金券 draft 禁止显示为可用余额。A 依赖见 `docs/development/app-api/A_LINE_DEPENDENCIES.md`。CI 待核验；未改 A/B 或生产。
+- 复用 A `OrderFulfillmentService::receive`：`POST /orders/{id}/confirm-receipt`（默认关闭）。任务列表/提交记录/售后撤回联调；浏览/店铺收藏正式 503；代金券 draft 禁止显示为可用余额。
 
 ## 2026-12-18 C-08/C-06 消息发送 / 代金券只读 / 前端联调
 

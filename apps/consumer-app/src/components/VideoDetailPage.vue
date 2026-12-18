@@ -95,6 +95,7 @@ import AppNavBar from './AppNavBar.vue'
 import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { assetUrl } from '../utils/assets.js'
 
 const videoId = ref('')
@@ -133,6 +134,14 @@ function resolveMedia(url) {
 async function reload() {
   bootLoading.value = true
   playing.value = false
+  if (!videoId.value) {
+    payload.value = {
+      query_ok: false,
+      error: { title: '缺少视频编号', description: '请从视频列表进入', retryable: false },
+    }
+    bootLoading.value = false
+    return
+  }
   try {
     const data = await consumerApi.videos.detail(videoId.value, {
       query_failed: forceQueryFailed.value ? 1 : undefined,
@@ -205,7 +214,8 @@ onLoad((query) => {
   try {
     if (typeof uni.hideTabBar === 'function') uni.hideTabBar({ animation: false })
   } catch { /* 二级页 */ }
-  videoId.value = String(query?.id || '').trim() || 'fixture-video-apple'
+  const fromQuery = String(query?.id || '').trim()
+  videoId.value = fromQuery || (hasRealConsumerApi() ? '' : 'fixture-video-apple')
   forceQueryFailed.value = query?.demo === 'error' || query?.query_failed === '1'
   forceUnavailable.value = query?.demo === 'unavailable' || query?.unavailable === '1'
   forcePaused.value = query?.demo === 'paused'

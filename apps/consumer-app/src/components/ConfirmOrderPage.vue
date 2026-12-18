@@ -163,10 +163,14 @@ import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'
 import { assetUrl } from '../utils/assets.js'
+import { adaptCheckoutPreview } from '../utils/checkout-preview-map.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 
 const VOUCHER_STORAGE_KEY = 'consumer_order_voucher_selection'
+const DRAFT_IDEMPOTENCY_KEY = 'consumer_order_draft_idempotency'
 
 const itemIds = ref([])
+const checkoutContext = ref(null)
 const loading = ref(false)
 const error = ref('')
 const submitting = ref(false)
@@ -178,7 +182,9 @@ const remarkOpen = ref(false)
 
 const items = computed(() => (Array.isArray(preview.value?.items) ? preview.value.items : []))
 const summary = computed(() => preview.value?.summary || null)
-const fixtureAddress = computed(() => preview.value?.address || null)
+const fixtureAddress = computed(() => (
+  hasRealConsumerApi() ? null : (preview.value?.address || null)
+))
 
 const address = computed(() => selectedAddress.value || fixtureAddress.value || null)
 
@@ -299,10 +305,47 @@ function readSelectedAddress() {
   }
 }
 
+function checkoutErrorMessage(err) {
+  if (err?.status === 401) return err?.message || '登录状态已失效，请重新登录。'
+  if (err?.status === 403) return err?.message || '当前账号没有访问权限。'
+  if (err?.status === 404) return err?.message || '结算预览接口尚未开放。'
+  if (err?.status === 409) return err?.message || '结算信息已变更，请重试。'
+  if (err?.status === 422) return err?.message || '请求参数不正确。'
+  if (err?.status === 503) return err?.message || '结算服务暂不可用。'
+  return err?.message || '暂时无法核验结算信息。'
+}
+
 async function loadPreview() {
   loading.value = true
   error.value = ''
+  checkoutContext.value = null
   try {
+    if (hasRealConsumerApi()) {
+      if (!getConsumerToken()) {
+        preview.value = null
+        error.value = '请先登录后再结算。'
+        return
+      }
+      readSelectedAddress()
+      if (!address.value?.id) {
+        preview.value = { items: [], summary: { display_total: '¥ —' }, preview: false }
+        return
+      }
+      const raw = await consumerApi.cart.checkoutPreview({ address_id: String(address.value.id) })
+      const adapted = adaptCheckoutPreview(raw)
+      if (!adapted?.items) throw new Error('结算预览响应格式无法识别。')
+      preview.value = adapted
+      checkoutContext.value = {
+        snapshot_token: adapted.snapshot_token,
+        store_id: adapted.store_id,
+        merchant_id: adapted.merchant_id,
+        quote_items: adapted.quote_items,
+        address_id: adapted.address_id || String(address.value.id),
+      }
+      readSelectedVoucher([])
+      return
+    }
+
     const ids = itemIds.value.length ? itemIds.value : null
     const data = await consumerApi.cart.checkoutPreview(ids)
     if (!data || !Array.isArray(data.items)) {
@@ -318,9 +361,7 @@ async function loadPreview() {
     readSelectedVoucher(itemIds.value)
   } catch (err) {
     preview.value = null
-    error.value = err?.status === 404
-      ? '结算预览接口尚未开放。'
-      : (err?.message || '暂时无法核验结算信息。')
+    error.value = checkoutErrorMessage(err)
   } finally {
     loading.value = false
   }
@@ -355,6 +396,74 @@ function goAddresses() {
   uni.navigateTo({ url: '/pages/addresses/index?select=1' })
 }
 
+function draftIdempotencyKey() {
+  try {
+    if (typeof uni.getStorageSync !== 'function') return `draft-${Date.now()}`
+    const existing = uni.getStorageSync(DRAFT_IDEMPOTENCY_KEY)
+    if (typeof existing === 'string' && existing.trim()) return existing.trim()
+    const key = `draft-${Date.now()}`
+    uni.setStorageSync(DRAFT_IDEMPOTENCY_KEY, key)
+    return key
+  } catch {
+    return `draft-${Date.now()}`
+  }
+}
+
+async function submitOrderReal() {
+  const addrId = String(address.value.id)
+  const snapshotToken = checkoutContext.value?.snapshot_token
+  if (!snapshotToken) throw new Error('结算快照已失效，请重试')
+
+  const confirmedRaw = await consumerApi.cart.checkoutConfirmation({
+    address_id: addrId,
+    snapshot_token: snapshotToken,
+  })
+  const confirmed = adaptCheckoutPreview(confirmedRaw)
+  if (!confirmed?.quote_items?.length) throw new Error('结算确认响应格式无法识别。')
+
+  preview.value = confirmed
+  checkoutContext.value = {
+    ...checkoutContext.value,
+    snapshot_token: confirmed.snapshot_token || snapshotToken,
+    store_id: confirmed.store_id || checkoutContext.value.store_id,
+    merchant_id: confirmed.merchant_id || checkoutContext.value.merchant_id,
+    quote_items: confirmed.quote_items,
+  }
+
+  const merchantId = confirmed.merchant_id || checkoutContext.value.merchant_id || confirmed.store_id
+  const storeId = confirmed.store_id || checkoutContext.value.store_id
+  if (!merchantId || !storeId) throw new Error('结算商户信息不完整。')
+
+  const quotePayload = {
+    merchant_id: String(merchantId),
+    store_id: String(storeId),
+    address_id: addrId,
+    items: confirmed.quote_items,
+  }
+  const quote = await consumerApi.orders.quote(quotePayload)
+  if (!quote?.quote_fingerprint || !quote?.confirmation_token) {
+    throw new Error('报价响应格式无法识别。')
+  }
+
+  const draft = await consumerApi.orders.createDraft({
+    ...quotePayload,
+    quote_fingerprint: quote.quote_fingerprint,
+    confirmation_token: quote.confirmation_token,
+    idempotency_key: draftIdempotencyKey(),
+  })
+
+  if (draft?.can_pay === true) {
+    toast('订单尚未开放支付')
+    return
+  }
+  const msg = draft?.preview
+    ? (draft.note || '演示草稿已记录，不可支付')
+    : (draft?.public_id
+      ? '订单草稿已提交，尚不可支付'
+      : '订单草稿已受理，尚不可支付')
+  toast(msg)
+}
+
 async function submitOrder() {
   if (submitting.value || !canAttemptSubmit.value) return
   if (!address.value) {
@@ -364,7 +473,11 @@ async function submitOrder() {
 
   submitting.value = true
   try {
-    // 再次拉预览，确保金额/库存以服务端最新核验为准
+    if (hasRealConsumerApi()) {
+      await submitOrderReal()
+      return
+    }
+
     const latest = await consumerApi.cart.checkoutPreview(itemIds.value)
     if (!latest?.summary?.display_total) {
       throw new Error('结算金额核验失败')
@@ -376,10 +489,9 @@ async function submitOrder() {
       return
     }
 
-    // 正式创建订单接口就绪后再接通；此处不模拟成功跳转
     toast('下单接口尚未开放')
   } catch (err) {
-    toast(err?.message || '提交失败，请重试')
+    toast(checkoutErrorMessage(err))
   } finally {
     submitting.value = false
   }

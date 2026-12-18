@@ -58,7 +58,20 @@ export const consumerApi = {
     selectStore: (storeId, selected) => consumerRequest(`/cart/stores/${encodeURIComponent(storeId)}/select`, { method: 'POST', data: { selected }, auth: false }),
     selectAll: (selected) => consumerRequest('/cart/select-all', { method: 'POST', data: { selected }, auth: false }),
     removeSelected: () => consumerRequest('/cart/selected', { method: 'DELETE', auth: false }),
-    checkoutPreview: (itemIds) => consumerRequest('/cart/checkout-preview', { method: 'POST', data: { item_ids: itemIds }, auth: false }),
+    /**
+     * Fixture UI: `checkoutPreview(['cart-item-id'])` (legacy item_ids body).
+     * Real API: `checkoutPreview({ address_id })` with Bearer auth.
+     */
+    checkoutPreview: (payload) => {
+      if (Array.isArray(payload)) {
+        return consumerRequest('/cart/checkout-preview', {
+          method: 'POST',
+          data: { item_ids: payload },
+          auth: false,
+        })
+      }
+      return consumerRequest('/cart/checkout-preview', { method: 'POST', data: payload || {} })
+    },
     checkoutConfirmation: (payload = {}) => consumerRequest('/cart/checkout-confirmation', {
       method: 'POST',
       data: payload,

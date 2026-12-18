@@ -2,8 +2,9 @@
 
 ## C-05 确认收货 + 页面联调续批
 
-- 已接 A `receive` 门禁确认收货；任务列表/提交记录/售后撤回/代金券展示修正；浏览/店铺收藏正式 503。
-- 详见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。下一批：发票开具写锁确认后的联调、019/工单、证据采集 UI（客户确认后）。本批 CI 待核验。
+- 已接 A `receive` 门禁确认收货；CI `5d10d4e` [Run 50244225370](https://github.com/2111854296/value-ecommerce/actions/runs/50244225370) api 154963862503 / app 154963862800。
+- 前端续批：商品详情/收藏、确认订单 quote/draft（无支付成功）、购物车进结算。
+- 详见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。下一批：发票开具写锁、019/工单、证据采集 UI（客户确认后）；支付/奖励仍关。
 
 ## C-08/C-06 消息发送与代金券只读
 

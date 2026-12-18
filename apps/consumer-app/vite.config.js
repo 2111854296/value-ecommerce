@@ -205,6 +205,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/cart')) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/cart') {
               const url = new URL(raw, 'http://localhost')
               if (url.searchParams.get('reset') === '1') resetCartFixtureState()
@@ -270,6 +274,14 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/orders')) {
+            if (
+              hasRealConsumerApi()
+              && method === 'POST'
+              && (pathOnly === '/api/app/v1/orders/quote' || pathOnly === '/api/app/v1/orders/drafts')
+            ) {
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/orders') {
               const url = new URL(raw, 'http://localhost')
               if (url.searchParams.get('reset') === '1') resetOrderFixtureState()
@@ -1506,6 +1518,10 @@ function consumerCatalogFixturePlugin() {
 
           const isProducts = pathOnly.startsWith('/api/app/v1/products')
           const isCategories = pathOnly === '/api/app/v1/categories'
+          if (hasRealConsumerApi() && method === 'GET' && isProducts) {
+            next()
+            return
+          }
           if (method !== 'GET' || (!isProducts && !isCategories)) {
             next()
             return
@@ -1603,6 +1619,9 @@ const consumerApiOrigin = String(process.env.CONSUMER_API_ORIGIN || '').trim().r
 
 export default defineConfig({
   base,
+  define: {
+    'import.meta.env.VITE_CONSUMER_REAL_API': JSON.stringify(consumerApiOrigin ? '1' : '0'),
+  },
   build: { assetsDir: base === '/' ? 'consumer-app/assets' : 'assets' },
   plugins: [uniPlugin.default(), consumerCatalogFixturePlugin()],
   server: consumerApiOrigin
@@ -1616,7 +1635,9 @@ export default defineConfig({
               const url = String(req.url || '')
               const pathOnly = url.split('?')[0]
               const real = (
-                /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
+                pathOnly === '/api/app/v1/orders/quote'
+                || pathOnly === '/api/app/v1/orders/drafts'
+                || /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/status-events$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/(?:events|items))?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/(?:events|items))?$/.test(pathOnly)
@@ -1634,6 +1655,14 @@ export default defineConfig({
             changeOrigin: true,
           },
           '/api/app/v1/favorites': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/cart': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/products': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },
