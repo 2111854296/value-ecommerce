@@ -2,7 +2,9 @@
 
 ## C-05 消费者售后申请
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`（`CONSUMER_AFTER_SALES_APPLY_ENABLED`）。本人订单、已发货包裹、已知币种；申请金额仅订单商品快照行合计，不改订单状态、库存或支付，不表示退款到账。幂等键写入 `request_key`；同键重放；冲突与已占用明细行返回 409。合成 HTTP 覆盖关闭态、跨用户、未发货、缺币种、幂等与详情可读，待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`（`CONSUMER_AFTER_SALES_APPLY_ENABLED`）。本人订单、已发货包裹、已知币种；申请金额仅订单商品快照行合计，不改订单状态、库存或支付，不表示退款到账。幂等键写入 `request_key`；同键重放；冲突与已占用明细行返回 409。合成 HTTP 覆盖关闭态、跨用户、未发货、缺币种、幂等与详情可读。
+
+实际受测 `63ac9dd750e437d7a5e21565e208163052934cce`，[Run 50224453497](https://github.com/2111854296/value-ecommerce/actions/runs/50224453497) / consumer-api Job 154899492499 成功；consumer-app Job 154899492289 成功。确认收货与真实资金退款仍关闭。
 
 ## C-05 发票记录详情
 
