@@ -236,4 +236,232 @@ final class ConsumerOrderHistoryController
     public static function orderRefunds(Request $request): Response { return self::read($request, 'order_refunds'); }
     public static function refunds(Request $request): Response { return self::read($request, 'refunds'); }
     public static function refundEvents(Request $request): Response { return self::read($request, 'refund_events'); }
+
+    /**
+     * Buyer after-sales application only. Amount is the merchandise line snapshot sum.
+     * Does not move funds, change order status, or confirm refund arrival.
+     */
+    public static function applyRefund(Request $request): Response
+    {
+        if (getenv('CONSUMER_AFTER_SALES_APPLY_ENABLED') !== '1') {
+            return self::error('CAPABILITY_DISABLED', 503);
+        }
+        $ctx = ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) {
+            return $ctx;
+        }
+        $public = $request->route('id');
+        if (!is_string($public) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $public)) {
+            return self::error('NOT_FOUND', 404);
+        }
+        $public = strtolower($public);
+        try {
+            $type = strtolower(trim(explode(';', (string) $request->header('content-type', ''))[0]));
+            $raw = $request->getContent();
+            if ($request->get(false) !== [] || $type !== 'application/json' || strlen($raw) > 8192) {
+                throw new \InvalidArgumentException();
+            }
+            $body = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+            $fields = ['idempotency_key', 'reason_code', 'buyer_explanation', 'items'];
+            if (!is_array($body) || array_is_list($body) || array_diff(array_keys($body), $fields) || array_diff($fields, array_keys($body))) {
+                throw new \InvalidArgumentException();
+            }
+            if (!is_string($body['idempotency_key']) || !preg_match('/^[a-z0-9_-]{1,80}$/D', $body['idempotency_key'])) {
+                throw new \InvalidArgumentException();
+            }
+            $reason = $body['reason_code'];
+            if ($reason !== null && (!is_string($reason) || !preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $reason))) {
+                throw new \InvalidArgumentException();
+            }
+            $explanation = $body['buyer_explanation'];
+            if ($explanation !== null) {
+                if (!is_string($explanation) || !mb_check_encoding($explanation, 'UTF-8') || preg_match('/[\p{Cc}\p{Cf}]/u', $explanation)) {
+                    throw new \InvalidArgumentException();
+                }
+                $explanation = trim($explanation);
+                if ($explanation === '' || mb_strlen($explanation, 'UTF-8') > 500) {
+                    throw new \InvalidArgumentException();
+                }
+            }
+            if (!is_array($body['items']) || !array_is_list($body['items']) || count($body['items']) < 1 || count($body['items']) > 50) {
+                throw new \InvalidArgumentException();
+            }
+            $itemIds = [];
+            foreach ($body['items'] as $line) {
+                if (!is_array($line) || array_keys($line) !== ['order_item_id'] || !self::validId($line['order_item_id'])) {
+                    throw new \InvalidArgumentException();
+                }
+                $id = (string) $line['order_item_id'];
+                if (isset($itemIds[$id])) {
+                    throw new \InvalidArgumentException();
+                }
+                $itemIds[$id] = true;
+            }
+            $itemIds = array_keys($itemIds);
+            sort($itemIds, SORT_STRING);
+
+            $db = $ctx['db'];
+            $buyer = (string) $ctx['session']['user_id'];
+            $db->beginTransaction();
+            if (!ConsumerAuthService::recheckConsumerSession($db, $request, $buyer)) {
+                $db->rollBack();
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            $lock = $db->prepare('SELECT id,merchant_id,currency_code FROM orders WHERE public_id=? AND buyer_id=CAST(? AS UNSIGNED) FOR UPDATE');
+            $lock->execute([$public, $buyer]);
+            $order = $lock->fetch(\PDO::FETCH_ASSOC);
+            if ($order === false) {
+                $db->rollBack();
+                return self::error('NOT_FOUND', 404);
+            }
+            $merchant = (string) $order['merchant_id'];
+            $orderId = (string) $order['id'];
+            $currency = $order['currency_code'];
+            if (!is_string($currency) || !preg_match('/^[A-Z]{3}$/D', $currency)) {
+                throw new \DomainException('INVALID_REQUEST');
+            }
+            $ship = $db->prepare('SELECT 1 FROM order_shipments WHERE merchant_id=? AND order_id=? AND shipped_at IS NOT NULL LIMIT 1');
+            $ship->execute([$merchant, $orderId]);
+            if ($ship->fetchColumn() === false) {
+                throw new \DomainException('INVALID_STATE');
+            }
+
+            $existing = $db->prepare('SELECT id,request_kind,reason_code,buyer_explanation,requested_amount,currency_code,state,submitted_at,created_at,updated_at FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND request_key=? FOR UPDATE');
+            $existing->execute([$merchant, $orderId, $body['idempotency_key']]);
+            $prior = $existing->fetch(\PDO::FETCH_ASSOC);
+            if ($prior !== false) {
+                $priorItems = $db->prepare('SELECT CAST(order_item_id AS CHAR) AS order_item_id,requested_quantity,CAST(requested_amount AS CHAR) AS requested_amount FROM order_refund_items WHERE merchant_id=? AND order_id=? AND refund_request_id=? ORDER BY order_item_id');
+                $priorItems->execute([$merchant, $orderId, $prior['id']]);
+                $stored = $priorItems->fetchAll(\PDO::FETCH_ASSOC);
+                $storedIds = array_column($stored, 'order_item_id');
+                $sameReason = ($prior['reason_code'] === null && $reason === null) || ((string) $prior['reason_code'] === (string) $reason);
+                $sameExplanation = ($prior['buyer_explanation'] === null && $explanation === null) || ((string) $prior['buyer_explanation'] === (string) $explanation);
+                if ($prior['request_kind'] !== 'refund' || $prior['state'] !== 'submitted' || $prior['submitted_at'] === null
+                    || $prior['currency_code'] !== $currency || !$sameReason || !$sameExplanation || $storedIds !== $itemIds) {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                $db->commit();
+                return json(['data' => ['record' => [
+                    'id' => (string) $prior['id'],
+                    'order_id' => $public,
+                    'request_kind' => $prior['request_kind'],
+                    'reason_code' => $prior['reason_code'],
+                    'buyer_explanation' => $prior['buyer_explanation'],
+                    'requested_amount' => (string) $prior['requested_amount'],
+                    'currency_code' => $prior['currency_code'],
+                    'state' => $prior['state'],
+                    'submitted_at' => $prior['submitted_at'],
+                    'created_at' => $prior['created_at'],
+                    'updated_at' => $prior['updated_at'],
+                ]]])->header(['Cache-Control' => 'no-store']);
+            }
+
+            $placeholders = implode(',', array_fill(0, count($itemIds), '?'));
+            $lines = $db->prepare('SELECT CAST(id AS CHAR) AS id,quantity,unit_price,line_amount FROM order_items WHERE merchant_id=? AND order_id=? AND id IN ('.$placeholders.') FOR UPDATE');
+            $lines->execute(array_merge([$merchant, $orderId], $itemIds));
+            $rows = $lines->fetchAll(\PDO::FETCH_ASSOC);
+            if (count($rows) !== count($itemIds)) {
+                throw new \DomainException('INVALID_REQUEST');
+            }
+            $totalCents = 0;
+            $prepared = [];
+            foreach ($rows as $row) {
+                $qty = (int) $row['quantity'];
+                $price = (string) $row['unit_price'];
+                if ($qty < 1 || $qty > 1000 || !preg_match('/^([0-9]{1,12})\.([0-9]{2})$/D', $price, $m)) {
+                    throw new \DomainException('INVALID_REQUEST');
+                }
+                $cents = ((int) $m[1] * 100 + (int) $m[2]) * $qty;
+                $totalCents += $cents;
+                if ($totalCents > 99999999999999) {
+                    throw new \DomainException('INVALID_REQUEST');
+                }
+                $lineAmount = intdiv($cents, 100) . '.' . str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
+                if ($row['line_amount'] !== null && (string) $row['line_amount'] !== $lineAmount) {
+                    throw new \DomainException('INVALID_REQUEST');
+                }
+                $overlap = $db->prepare('SELECT 1 FROM order_refund_items WHERE merchant_id=? AND order_id=? AND order_item_id=? LIMIT 1');
+                $overlap->execute([$merchant, $orderId, $row['id']]);
+                if ($overlap->fetchColumn() !== false) {
+                    throw new \DomainException('INVALID_STATE');
+                }
+                $prepared[] = ['order_item_id' => $row['id'], 'quantity' => $qty, 'requested_amount' => $lineAmount];
+            }
+            $requestedAmount = intdiv($totalCents, 100) . '.' . str_pad((string) ($totalCents % 100), 2, '0', STR_PAD_LEFT);
+
+            $insert = $db->prepare('INSERT INTO order_refund_requests(merchant_id,order_id,buyer_id,request_key,request_kind,reason_code,buyer_explanation,requested_amount,currency_code,state,submitted_at,created_at,updated_at) VALUES(?,?,?,?,"refund",?,?,?,?,"submitted",UTC_TIMESTAMP(),UTC_TIMESTAMP(),UTC_TIMESTAMP())');
+            try {
+                $insert->execute([$merchant, $orderId, $buyer, $body['idempotency_key'], $reason, $explanation, $requestedAmount, $currency]);
+            } catch (\PDOException $e) {
+                // Lost the unique-key race; re-check for an exact replay under the order lock.
+                if ((int) ($e->errorInfo[1] ?? 0) !== 1062) {
+                    throw $e;
+                }
+                $existing->execute([$merchant, $orderId, $body['idempotency_key']]);
+                $prior = $existing->fetch(\PDO::FETCH_ASSOC);
+                if ($prior === false) {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                $priorItems = $db->prepare('SELECT CAST(order_item_id AS CHAR) AS order_item_id FROM order_refund_items WHERE merchant_id=? AND order_id=? AND refund_request_id=? ORDER BY order_item_id');
+                $priorItems->execute([$merchant, $orderId, $prior['id']]);
+                $storedIds = array_column($priorItems->fetchAll(\PDO::FETCH_ASSOC), 'order_item_id');
+                $sameReason = ($prior['reason_code'] === null && $reason === null) || ((string) $prior['reason_code'] === (string) $reason);
+                $sameExplanation = ($prior['buyer_explanation'] === null && $explanation === null) || ((string) $prior['buyer_explanation'] === (string) $explanation);
+                if ($prior['request_kind'] !== 'refund' || $prior['state'] !== 'submitted' || $prior['submitted_at'] === null
+                    || (string) $prior['requested_amount'] !== $requestedAmount || $prior['currency_code'] !== $currency
+                    || !$sameReason || !$sameExplanation || $storedIds !== $itemIds) {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                $db->commit();
+                return json(['data' => ['record' => [
+                    'id' => (string) $prior['id'],
+                    'order_id' => $public,
+                    'request_kind' => $prior['request_kind'],
+                    'reason_code' => $prior['reason_code'],
+                    'buyer_explanation' => $prior['buyer_explanation'],
+                    'requested_amount' => (string) $prior['requested_amount'],
+                    'currency_code' => $prior['currency_code'],
+                    'state' => $prior['state'],
+                    'submitted_at' => $prior['submitted_at'],
+                    'created_at' => $prior['created_at'],
+                    'updated_at' => $prior['updated_at'],
+                ]]])->header(['Cache-Control' => 'no-store']);
+            }
+            $refundId = (string) $db->lastInsertId();
+            $itemInsert = $db->prepare('INSERT INTO order_refund_items(merchant_id,order_id,refund_request_id,order_item_id,requested_quantity,requested_amount) VALUES(?,?,?,?,?,?)');
+            foreach ($prepared as $line) {
+                $itemInsert->execute([$merchant, $orderId, $refundId, $line['order_item_id'], $line['quantity'], $line['requested_amount']]);
+            }
+            $event = $db->prepare('INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state) VALUES(?,?,?,?,?,"submit",NULL,"submitted")');
+            $event->execute([$merchant, $orderId, $refundId, $buyer, 'submit']);
+
+            $q = $db->prepare('SELECT CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.request_kind,r.reason_code,r.buyer_explanation,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.submitted_at,r.created_at,r.updated_at FROM order_refund_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND o.public_id=? AND r.id=CAST(? AS UNSIGNED) AND r.submitted_at IS NOT NULL');
+            $q->execute([$buyer, $public, $refundId]);
+            $row = $q->fetch(\PDO::FETCH_ASSOC);
+            if ($row === false) {
+                throw new \RuntimeException('Missing refund projection');
+            }
+            $db->commit();
+            return json(['data' => ['record' => $row]])->header(['Cache-Control' => 'no-store']);
+        } catch (\InvalidArgumentException|\JsonException) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('INVALID_REQUEST', 422);
+        } catch (\DomainException $e) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return match ($e->getMessage()) {
+                'INVALID_REQUEST' => self::error('INVALID_REQUEST', 422),
+                'INVALID_STATE', 'IDEMPOTENCY_CONFLICT' => self::error($e->getMessage(), 409),
+                default => self::error('SERVICE_UNAVAILABLE', 503),
+            };
+        } catch (\Throwable) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
 }

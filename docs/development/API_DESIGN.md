@@ -1,5 +1,9 @@
 # API 设计 V0.1（草案）
 
+## C-05 消费者售后申请
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`。请求体：`idempotency_key`、`reason_code`、`buyer_explanation`、`items[].order_item_id`。服务端按订单商品快照数量与单价合计 `requested_amount`；写入 `order_refund_requests`/`order_refund_items`/`refund_request_events`；不改订单状态、库存或支付。响应字段与售后详情只读投影一致。待 CI。
+
 ## C-05 发票记录详情
 
 新增 GET /invoices/{id}，仅本人申请记录，字段与列表一致。税号、邮箱、私有文件键不返回；草稿不表示已开票。合成 MySQL 真实 HTTP 检查本人、跨用户、未登录和参数注入，待 CI。

@@ -57,3 +57,12 @@ for child in $(pgrep -P "$parallel_pid" 2>/dev/null || true); do kill "$child" 2
 kill "$parallel_pid" 2>/dev/null || true
 wait "$parallel_pid" 2>/dev/null || true
 parallel_pid=""
+stop_server
+export CONSUMER_AFTER_SALES_APPLY_ENABLED=1
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-after-sales.log" 2>&1 &
+pid=$!
+for _ in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:18763/api/app/v1/health >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+python3 ../tests/consumer/after_sales_apply_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }

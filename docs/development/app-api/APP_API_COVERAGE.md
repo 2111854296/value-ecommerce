@@ -1,5 +1,9 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-05 消费者售后申请
+
+`POST /orders/{id}/refund-requests` 候选：默认关闭；申请金额=商品行快照合计；非资金退款；幂等与明细冲突防护。确认收货仍关闭。待 CI。
+
 ## C-05 发票记录详情
 
 新增 GET /invoices/{id}，仅本人申请记录，字段与列表一致。税号、邮箱、私有文件键不返回；草稿不表示已开票。合成 MySQL 真实 HTTP 检查本人、跨用户、未登录和参数注入，待 CI。
@@ -314,7 +318,7 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 | B9-04 订单代金券选择 | 无 | 核销及抵扣规则待 A | M/B |
 | B9-05 物流详情 | 无 | 本人订单归属、物流来源待核实 | M/B |
 | B9-06/07 评价/发表 | GET /orders/{id}/reviews | 本人订单未归档评价，分页/日期/排序；CI待验；公开评价与写入/图片待 A | D/B |
-| B9-08/09 售后记录/进度；申请售后 | GET /after-sales-records；GET /orders/{id}/after-sales/{refund_id}；GET /orders/{id}/after-sales/{refund_id}/events | 本人已提交申请，记录/事件分页；详情CI待验；禁止未批准退款，写入待 A | D/B |
+| B9-08/09 售后记录/进度；申请售后 | GET /after-sales-records；GET /orders/{id}/after-sales/{refund_id}；GET /orders/{id}/after-sales/{refund_id}/events；POST /orders/{id}/refund-requests | 只读已交付；申请写入默认关闭，快照金额非到账，CI 待验；真实退款/确认收货仍关闭 | D/B |
 | B10-01 商品收藏 | 无 | 本人收藏、真实商品公开契约、唯一键与分页 | M/B |
 | B10-02 店铺收藏 | 无 | 本人收藏、店铺公开契约、分页 | M/B |
 | B10-03 浏览记录 | 无 | 本人记录、保留政策、真实日期分页 | M/B |

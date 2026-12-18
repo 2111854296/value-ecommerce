@@ -385,7 +385,18 @@ assert status == 403, (status, result)
 
 token_b = expect(login, 200, method="POST", body={"login": "ci-consumer-b", "password": password})["data"]["access_token"]
 
-subprocess.run(["php", os.path.join(os.path.dirname(__file__), "seed_order_history_http.php")], check=True)
+seed_out = subprocess.check_output(["php", os.path.join(os.path.dirname(__file__), "seed_order_history_http.php")], text=True).strip().splitlines()[-1]
+apply_fixture = json.loads(seed_out)
+with open(os.path.join(work, "after-sales-apply-fixture.json"), "w", encoding="ascii") as fixture_file:
+    json.dump(apply_fixture, fixture_file)
+apply_path = "/api/app/v1/orders/" + apply_fixture["apply_order"] + "/refund-requests"
+apply_body = {
+    "idempotency_key": "ci-apply-off",
+    "reason_code": "quality",
+    "buyer_explanation": "CI disabled gate",
+    "items": [{"order_item_id": apply_fixture["apply_item_id"]}],
+}
+expect(apply_path, 503, "CAPABILITY_DISABLED", method="POST", body=apply_body, token=token_a)
 invoice_a = expect("/api/app/v1/invoices", 200, token=token_a)["data"]["items"][0]
 invoice_b = expect("/api/app/v1/invoices", 200, token=token_b)["data"]["items"][0]
 invoice_path_a = "/api/app/v1/invoices/" + invoice_a["id"]

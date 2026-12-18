@@ -1,5 +1,7 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
+最新候选：默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`（售后申请，快照金额非到账）。状态见 [STATUS](docs/development/app-api/STATUS.md) / [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md)。
+
 ## 2026-12-17 C-05 取消订单与支付派发互斥
 
 56d070e 的 Run 49974268537 后端 Job 154039740703 成功，库存覆盖 8 项通过，前端布局失败。消费者取消在订单锁内先鉴权，再检查支付意向。未关闭意向、渠道凭据或观测记录阻止释放库存，返回 PAYMENT_REQUIRES_RECONCILIATION。已内部关闭且无渠道记录的意向允许按原规则取消。派发前复核共享库存，失败不创建绑定。无新增 HTTP 接口。MySQL 回归待本批 CI。
