@@ -1,0 +1,33 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "A/C shared invoice, support, browse, store-favorite services",
+    "version": "1.0.0",
+    "description": "Internal shared services for C consumer API. Invoice issue writes issued_at under FOR UPDATE and races with cancel(draft AND issued_at IS NULL). tax_channel_verified always false. Support uses formal support_tickets (not 019 draft ENUM). Browse delete never deletes products. Store favorites are separate from product_favorites."
+  },
+  "x-a-shared-services": {
+    "OrderInvoiceService": {
+      "methods": ["accept", "review", "issue", "cancel"],
+      "states": ["draft", "accepted", "approved", "rejected", "issued", "cancelled"],
+      "issue_predicate": "issued_at IS NULL AND state IN (draft,accepted,approved)",
+      "cancel_predicate": "state=draft AND issued_at IS NULL",
+      "tax_channel_verified": false
+    },
+    "SupportTicketService": {
+      "methods": ["create", "accept", "reply", "close", "listForBuyer", "setNotificationPreference"],
+      "states": ["submitted", "accepted", "replied", "closed"],
+      "tables": ["support_tickets", "support_ticket_messages", "support_ticket_events", "consumer_notification_preferences"]
+    },
+    "BrowsingHistoryService": {
+      "methods": ["record", "list", "remove"],
+      "tables": ["browsing_history"],
+      "remove_preserves_product": true
+    },
+    "StoreFavoriteService": {
+      "methods": ["toggle", "remove", "list"],
+      "tables": ["store_favorites"],
+      "separate_from": "product_favorites"
+    }
+  },
+  "x-migration": "services/backend/database/upgrade-candidates/032_c_dep_support_browse_store.sql"
+}

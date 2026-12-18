@@ -1108,4 +1108,13 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - 明确阻塞：会员权益写入、库存调整 HTTP、系统角色权限写、未确认资金公式；`V1.1_PENDING_RULES_CHECKLIST.md` 仍为候选核对清单。
 - 不改 B/C/生产；不重复优化已验收入驻/服务商只读台。受测 SHA / Run 以 CI 回填。
 ### A-CATALOG-STATUS-01 CI 核验（2026-12-18）
-实际受测 `99c35fcdc2562e821fbc1f6dbabc7c96a86a7551`（功能 `35fc0a5` + 登录夹具修复），[Run 50245065552](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552) 9成功1条件跳过；backend-api-v2 Job [154966619956](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552/job/154966619956)：Auth HTTP 611、Catalog product status HTTP 19、服务商 HTTP 174；browser-integration-v2 Job [154966619816](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552/job/154966619816)：Chromium 167、服务商 Chromium 68。Artifact 含商品状态面板截图；**不等于人工视觉通过**。未部署生产；未改 B/C。SALE_NOT_READY 与草稿执行隔离保持。
+实际受测 `99c35fcdc2562e821fbc1f6dbabc7c96a86a7551`（功能 `35fc0a5` + 登录夹具修复），[Run 50245065552](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552) 9成功1条件跳过；backend-api-v2 Job [154966619956](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552/job/154966619956)：Auth HTTP 611、Catalog product status HTTP 19、服务商 HTTP 174；browser-integration-v2 Job [154966619816](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552/job/154966619816)：Chromium 167、服务商 Chromium 68。Artifact 含商品状态面板截图；**不等于人工视觉通过**。未部署生产；未改 B/C。SALE_NOT_READY 与草稿执行隔离保持。用户确认阶段性交付。
+
+## 2026-12-18 A-C-DEP-01..04 解除 C 核心依赖（待 CI）
+对照 C `A_LINE_DEPENDENCIES.md`（相对 A `99c35fc` / 证据 `2db695d`）。交付：
+- **发票**：`OrderInvoiceService` accept/review/issue/cancel；issue 写 `issued_at`；与 cancel（draft∧issued_at IS NULL）同行锁互斥；并发专项；`tax_channel_verified=false`。
+- **工单**：正式表 032（非 019 ENUM draft）；`SupportTicketService` 状态机 submitted→accepted→replied→closed；通知偏好。
+- **浏览记录**：`browsing_history` + record/list/remove；删除不删商品。
+- **店铺收藏**：`store_favorites`（与 product_favorites 分离）toggle/list/remove。
+- 迁移 `032_c_dep_support_browse_store.sql`；交接 `C_DEP_INVOICE_SUPPORT_BROWSE_STORE_HANDOFF.md`；契约 `c-dep-invoice-support-browse-store.openapi.json`。
+- 不改 B/C/生产；资金/R1-06I 继续隔离。受测 SHA/Run 以 CI 回填。

@@ -1320,3 +1320,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 正式商品审核/上架/下架 HTTP + 详情状态面板；保留 SALE_NOT_READY；上线前技术准备清单（不部署）。会员权益写入、库存调整 HTTP、角色权限写、未确认资金公式继续阻塞/候选。不改 B/C/生产。
 ### A-CATALOG-STATUS-01 CI 核验（2026-12-18）
 实际受测 `99c35fc` / [Run 50245065552](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552) 9成功1条件跳过；status HTTP 19、Chromium 167。Artifact ≠ 人工视觉通过；未改 B/C/生产。
+
+## 2026-12-18 A-C-DEP-01..04（待 CI）
+按 C `A_LINE_DEPENDENCIES.md` 优先解除发票开具写锁、正式工单、浏览记录、店铺收藏；交接见 `C_DEP_INVOICE_SUPPORT_BROWSE_STORE_HANDOFF.md`。不改 B/C/生产。

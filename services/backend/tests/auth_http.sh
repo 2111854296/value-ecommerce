@@ -452,6 +452,14 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/consumer_checkout_concurrency.php
 fi
 
+# A-C-DEP-01..04: invoice issue lock + support/browse/store favorites for C sync.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/032_c_dep_support_browse_store.sql
+  php ../tests/order_invoice_service.php
+  php ../tests/order_invoice_concurrency.php
+  php ../tests/c_dep_support_browse_store.php
+fi
+
 # R1-02C review decision evidence, no publication grant.
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/merchant_catalog_review_decision.php
