@@ -1143,9 +1143,9 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - [x] `GET|POST admin/products/status` + 详情状态面板 + OpenAPI + HTTP/浏览器探针
 - [x] 保留 SALE_NOT_READY / 审核≠上架；不解除草稿执行隔离
 - [x] 上线前技术准备清单 `PRE_LAUNCH_TECH_PREP.md`（不部署）
-- [ ] CI 绿后回填；人工视觉待
+- [x] CI 绿（`99c35fc` / Run 50245065552）；人工视觉待
 - 阻塞/候选：会员权益写入、库存调整 HTTP、角色权限写、未确认资金公式；`V1.1_PENDING_RULES_CHECKLIST.md` 仅候选核对
 ### 当前优先（规则确认前）
-1. 核验本批 CI；失败修复。
-2. 有明确缺口再开：库存调整 HTTP、平台运营写配置（须规则确认）。
-3. 不重复优化已验收只读台；R1-06I / 分佣结算继续关闭。
+1. 有明确缺口再开：库存调整 HTTP、平台运营写配置（须规则确认）。
+2. 不重复优化已验收只读台与已交付上下架门禁；R1-06I / 分佣结算继续关闭。
+3. 对照客户 V1.1 原始方案核对 `V1.1_PENDING_RULES_CHECKLIST.md`，未确认不开发。

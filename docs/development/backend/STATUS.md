@@ -1107,3 +1107,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - 一期上线前技术准备清单 `docs/development/PRE_LAUNCH_TECH_PREP.md`（不部署生产）。
 - 明确阻塞：会员权益写入、库存调整 HTTP、系统角色权限写、未确认资金公式；`V1.1_PENDING_RULES_CHECKLIST.md` 仍为候选核对清单。
 - 不改 B/C/生产；不重复优化已验收入驻/服务商只读台。受测 SHA / Run 以 CI 回填。
+### A-CATALOG-STATUS-01 CI 核验（2026-12-18）
+实际受测 `99c35fcdc2562e821fbc1f6dbabc7c96a86a7551`（功能 `35fc0a5` + 登录夹具修复），[Run 50245065552](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552) 9成功1条件跳过；backend-api-v2 Job [154966619956](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552/job/154966619956)：Auth HTTP 611、Catalog product status HTTP 19、服务商 HTTP 174；browser-integration-v2 Job [154966619816](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552/job/154966619816)：Chromium 167、服务商 Chromium 68。Artifact 含商品状态面板截图；**不等于人工视觉通过**。未部署生产；未改 B/C。SALE_NOT_READY 与草稿执行隔离保持。
