@@ -531,6 +531,13 @@ try{
   await refund.getByText('待商家审核',{exact:true}).first().waitFor();
   await admin.getByRole('button',{name:'返回退款列表',exact:true}).click();
   await refund.waitFor({state:'detached'});checks++;
+  await list(admin,'订单与支付','发货物流','orders','orders-3','SFSHIP0001');
+  await admin.getByRole('button',{name:/查看发货详情 /}).first().click();
+  const shipment=admin.getByTestId('shipment-detail');
+  await shipment.getByText('物流事件',{exact:true}).waitFor();
+  await shipment.getByText('未核验',{exact:true}).first().waitFor();
+  await admin.getByRole('button',{name:'返回发货列表',exact:true}).click();
+  await shipment.waitFor({state:'detached'});checks++;
  }
  await list(admin,'结算与对账','未验证对账草稿','finance','finance-2','31.49');
  assert.equal(await admin.getByRole('cell',{name:'CI-ORDER-A',exact:true}).count(),2);
@@ -543,7 +550,7 @@ try{
  const page=await browser.newPage();
  await login(page,18763,user,merchant);
  await page.getByTestId('dashboard-progress').filter({hasText:'已读取 8 / 8 项指标'}).waitFor();
- assert.equal(await page.getByTestId('metric-value-orders-1').innerText(),process.env.VALUE_CI_USE_V2==='1'&&own==='A'?'2':'1');
+ assert.equal(await page.getByTestId('metric-value-orders-1').innerText(),process.env.VALUE_CI_USE_V2==='1'?(own==='A'?'4':'2'):'1');
  assert.equal(await page.getByTestId('metric-value-shop-2').innerText(),'1');
  assert.equal(await page.getByTestId('metric-value-products-1').innerText(),'1');
  assert.equal(await page.getByTestId('metric-value-products-2').innerText(),'1');
@@ -620,6 +627,25 @@ try{
   assert.equal(await refund.getByText('CI-ORDER-'+other,{exact:true}).count(),0);
   await page.getByRole('button',{name:'返回退款列表',exact:true}).click();
   await refund.waitFor({state:'detached'});checks++;
+  const ownTrack=own==='A'?'SFSHIP0001':'YTSHIP0002',otherTrack=own==='A'?'YTSHIP0002':'SFSHIP0001';
+  await list(page,'订单管理','发货物流','orders','orders-3',ownTrack,otherTrack);
+  await page.getByRole('button',{name:/查看发货详情 /}).first().click();
+  const shipment=page.getByTestId('shipment-detail');
+  await shipment.getByText('物流事件',{exact:true}).waitFor();
+  assert.equal(await shipment.getByText(otherTrack,{exact:true}).count(),0);
+  await page.getByRole('button',{name:'返回发货列表',exact:true}).click();
+  await shipment.waitFor({state:'detached'});checks++;
+  if(own==='A'){
+   await page.getByTestId('shipment-ship-form').waitFor();
+   await page.getByLabel('发货订单编号',{exact:true}).fill('eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee');
+   await page.getByLabel('发货键',{exact:true}).fill('ci-ship-write-a');
+   await page.getByLabel('承运商代码',{exact:true}).fill('ZTO');
+   await page.getByLabel('运单号',{exact:true}).fill('ZTOSHIP0003');
+   await page.getByRole('button',{name:'提交发货',exact:true}).click();
+   await page.getByText('发货已登记',{exact:true}).waitFor();
+   await page.getByRole('cell',{name:'ZTOSHIP0003',exact:true}).waitFor();
+   checks++;
+  }
  }
  await list(page,'商品管理','分类库存','products','products-2','SKU-'+own+'-DETAIL','SKU-'+other+'-DETAIL');
  await list(page,'商品管理','供应商档案','products','products-4','CI Supply '+own,'CI Supply '+other);

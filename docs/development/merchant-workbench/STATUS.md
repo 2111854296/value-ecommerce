@@ -259,3 +259,8 @@ MW-CATALOG-02 实际受测 `737ede27fed9fd70b77e67e37c73ef0f66aca66a`，[Foundat
 ## MW-CATALOG-04A-R1 修复后端V2及用户确认调整A线优先级（待重测）
 受测 `026f8a9899f9b3326d278a47c07871955fabc5fb`，[Foundation 47637785041](https://github.com/2111854296/value-ecommerce/actions/runs/47637785041) completed/failure，8成功1失败1条件跳过；backend-api-v2 [146044874107](https://github.com/2111854296/value-ecommerce/actions/runs/47637785041/job/146044874107) 日志：默认关闭通过，merchant_catalog_review_http.py:72 请求 drafts/save 返回422 INVALID_REQUEST。源码核对：CatalogDraftRead投影包含新建商品product_id:null，CatalogDraftInput禁止显式null而接受省略；原测试将读取对象直接回写，仅清理SKU空id，遗漏product_id。本次仅修复测试序列化，并新增显式null仍422及版本未变化断言；不放宽输入、审核历史、租户、事务、快照或发布门禁。新CI未完成。
 用户明确要求先修复CI、优先完善管理员后台，特别是用户及商品字段显示不足、功能缺失。此要求覆盖原下一批04B优先顺序：04A修复通过后立即转入 [AD-COMPLETE 优先补全计划](admin-console/ADMIN_COMPLETION_PLAN.md)（相对路径以总计划所在目录为准），先用户及商品数据/独立详情/检索/管理权限，再逐一补平台17个一级菜单现有可实现功能；04B商家提审UI延后或仅按平台商品审核依赖并入，不抢先继续商家其它模块。用户字段、商品字段核对真实SQL/API，不造字段值、虚假交易或敏感隐私泄露；未确认的业务规则/正式审批权限继续关闭。A共享数据库/API为C唯一来源，任何兼容变更必须记录并通知C同步；本次未改业务源码、SQL、UI、C/B分支或生产。人工视觉仍待验。
+
+
+## 2026-12-18 A-FULFILL-OPS-01 ������������������CI)
+�̼ҡ��������� / ����������������ʵ merchant/shipments �б�/������ǼǷ������������̼Ҹ��룻��Ա��Ȩ�ޡ��˹��Ӿ��� Artifact������ B/C/������
+

@@ -34,7 +34,7 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
-assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-reconciliation-drafts','merchant-refund-events','merchant-refund-requests','merchant-stores','merchant-supply-audit-events','merchant-supply-mappings','merchant-supply-suppliers','merchant-supply-sync-drafts','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
+assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-reconciliation-drafts','merchant-refund-events','merchant-refund-requests','merchant-shipment-events','merchant-shipments','merchant-stores','merchant-supply-audit-events','merchant-supply-mappings','merchant-supply-suppliers','merchant-supply-sync-drafts','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
@@ -321,7 +321,7 @@ for portal,token in [('admin',admin),('merchant',a)]:
     request(portal+'/'+recon+'?page_size=101',422,token=token)
 # Additive V2 reads: legacy routes keep their original projections.
 v2 = os.environ.get('VALUE_CI_USE_V2') == '1'
-for route in ['refund-requests','refund-events']:
+for route in ['refund-requests','refund-events','shipments','shipment-events']:
     request('admin/'+route,401)
     request('merchant/'+route,401)
     if not v2:
@@ -345,7 +345,7 @@ if v2:
     assert a_rows['total']==2 and b_rows['total']==1
     assert all(r['merchant_public_id']=='ci-shop-a' for r in a_rows['items'])
     assert all(r['merchant_public_id']=='ci-shop-b' for r in b_rows['items'])
-    assert {x['public_id'] for x in request('merchant/orders',200,token=a)['items']}=={'CI-ORDER-A','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1'}
+    assert {x['public_id'] for x in request('merchant/orders',200,token=a)['items']}=={'CI-ORDER-A','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1','cccccccccccccccccccccccccccccccc','eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'}
     assert request('merchant/refund-requests?page=3&page_size=1',200,token=a)['items']==[]
     request('merchant/refund-requests?merchant_id=101',422,token=a)
     request('admin/refund-requests?page_size=101',422,token=admin)
@@ -376,6 +376,43 @@ if v2:
     assert approved['state']=='approved' and approved['replayed'] is False
     assert request('merchant/refund-requests/review',200,token=a,data=review_body)['replayed'] is True
     assert request('merchant/refund-requests/detail?refund_id='+review_row['id'],200,token=a)['request']['state']=='approved'
+    admin_ships=request('admin/shipments',200,token=admin)
+    assert admin_ships['total']==2 and len(admin_ships['items'])==2
+    assert {r['tracking_number'] for r in admin_ships['items']}=={'SFSHIP0001','YTSHIP0002'}
+    for row in admin_ships['items']:
+        assert set(row)=={'id','merchant_public_id','order_public_id','order_status','shipment_key','delivery_method','carrier_code','tracking_number','state','shipped_at','delivered_at','created_at'}
+        assert all(k not in row for k in ['merchant_id','order_id','actor_user_id','event_key'])
+    a_ships=request('merchant/shipments',200,token=a)
+    b_ships=request('merchant/shipments',200,token=b)
+    assert a_ships['total']==1 and b_ships['total']==1
+    assert a_ships['items'][0]['merchant_public_id']=='ci-shop-a' and a_ships['items'][0]['tracking_number']=='SFSHIP0001'
+    assert b_ships['items'][0]['merchant_public_id']=='ci-shop-b'
+    request('merchant/shipments?merchant_id=101',422,token=a)
+    request('admin/shipments?page_size=101',422,token=admin)
+    ship_id=a_ships['items'][0]['id']
+    ship_path='admin/shipments/detail?shipment_id='+ship_id
+    request(ship_path,401)
+    request(ship_path,403,token=a)
+    ship_detail=request(ship_path,200,token=admin)
+    assert ship_detail['shipment']['id']==ship_id and ship_detail['carrier_verified'] is False and ship_detail['funds_moved'] is False
+    assert len(ship_detail['items'])==1 and ship_detail['items'][0]['sku_name_snapshot']=='Ship Snapshot A'
+    assert len(ship_detail['events'])>=1 and ship_detail['events'][0]['event_kind']=='shipped'
+    assert request('merchant/shipments/detail?shipment_id='+ship_id,200,token=a)['shipment']['id']==ship_id
+    request('merchant/shipments/detail?shipment_id='+ship_id,404,token=b)
+    for bad in ['0','-1','1.0','18446744073709551616','']:
+        request('admin/shipments/detail?shipment_id='+bad,422,token=admin)
+    assert request('admin/shipment-events',200,token=admin)['total']>=2
+    assert request('merchant/shipment-events',200,token=a)['total']>=1
+    ship_body={'order_public_id':'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee','shipment_key':'ci-ship-write-a','carrier_code':'ZTO','tracking_number':'ZTOSHIP0003'}
+    request('merchant/shipments/ship',401,data=ship_body)
+    request('merchant/shipments/ship',403,token=admin,data=ship_body)
+    request('merchant/shipments/ship',404,token=b,data=ship_body)
+    request('merchant/shipments/ship',422,token=a,data={**ship_body,'tracking_number':'bad tracking'})
+    shipped=request('merchant/shipments/ship',200,token=a,data=ship_body)
+    assert shipped['order_status']=='shipped' and shipped['replayed'] is False and shipped['shipment_id']
+    assert request('merchant/shipments/ship',200,token=a,data=ship_body)['replayed'] is True
+    assert request('merchant/shipments',200,token=a)['total']==2
+    assert request('merchant/shipments/detail?shipment_id='+shipped['shipment_id'],200,token=a)['shipment']['tracking_number']=='ZTOSHIP0003'
 vp='admin/products/v2'
 mp='merchant/products/v2'
 up='admin/users/v2/detail?public_id=ci-admin'
@@ -434,6 +471,9 @@ if v2:
     request('merchant/refund-requests',403,token=staff)
     request('merchant/refund-events',403,token=staff)
     request('merchant/refund-requests/review',403,token=staff,data={'order_public_id':'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1','refund_id':'1','decision':'approved','reason_code':'x'})
+    request('merchant/shipments',403,token=staff)
+    request('merchant/shipment-events',403,token=staff)
+    request('merchant/shipments/ship',403,token=staff,data={'order_public_id':'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee','shipment_key':'x','carrier_code':'SF','tracking_number':'1'})
 request('merchant/inventory',403,token=staff)
 request('merchant/'+recon,403,token=staff)
 request('admin/'+recon,403,token=staff)

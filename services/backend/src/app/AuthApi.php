@@ -47,8 +47,8 @@ final class AuthApi
 
     // Default deny; current role assignments are loaded for every request.
     private const GRANTS = [
-        'platform-admin' => ['admin-users','admin-merchants','admin-stores','admin-products','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events','admin-refund-requests','admin-refund-events','admin-supply-suppliers','admin-supply-mappings','admin-supply-sync-drafts','admin-supply-audit-events','admin-reconciliation-drafts'],
-        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory','merchant-contribution-accounts','merchant-contribution-entries','merchant-voucher-accounts','merchant-voucher-intents','merchant-concession-drafts','merchant-tip-intents','merchant-ad-content','merchant-ad-view-reports','merchant-video-content','merchant-video-versions','merchant-video-products','merchant-video-reviews','merchant-refund-requests','merchant-refund-events','merchant-supply-suppliers','merchant-supply-mappings','merchant-supply-sync-drafts','merchant-supply-audit-events','merchant-reconciliation-drafts'],
+        'platform-admin' => ['admin-users','admin-merchants','admin-stores','admin-products','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events','admin-refund-requests','admin-refund-events','admin-shipments','admin-shipment-events','admin-supply-suppliers','admin-supply-mappings','admin-supply-sync-drafts','admin-supply-audit-events','admin-reconciliation-drafts'],
+        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory','merchant-contribution-accounts','merchant-contribution-entries','merchant-voucher-accounts','merchant-voucher-intents','merchant-concession-drafts','merchant-tip-intents','merchant-ad-content','merchant-ad-view-reports','merchant-video-content','merchant-video-versions','merchant-video-products','merchant-video-reviews','merchant-refund-requests','merchant-refund-events','merchant-shipments','merchant-shipment-events','merchant-supply-suppliers','merchant-supply-mappings','merchant-supply-sync-drafts','merchant-supply-audit-events','merchant-reconciliation-drafts'],
         'merchant-staff' => ['merchant-stores','merchant-products'],
         'provider-owner' => ['provider-overview','provider-regions','provider-teams'],
     ];
@@ -306,6 +306,22 @@ final class AuthApi
                     return self::error('SERVICE_UNAVAILABLE',503);
                 }
             }
+            if ($detail && in_array($kind,['admin-shipments','merchant-shipments'],true)) {
+                $id=$request->get('shipment_id');
+                if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
+                if ($kind==='merchant-shipments' && $merchant===null) return self::error('FORBIDDEN',403);
+                $db->beginTransaction();
+                try {
+                    require_once __DIR__.'/FulfillmentOpsRead.php';
+                    $data=FulfillmentOpsRead::detail($db,$id,$kind==='merchant-shipments'?$merchant:null);
+                    if(!$data){$db->commit();return self::error('NOT_FOUND',404);}
+                    $db->commit();
+                    return self::ok($data);
+                } catch (PDOException $e) {
+                    if ($db->inTransaction()) $db->rollBack();
+                    return self::error('SERVICE_UNAVAILABLE',503);
+                }
+            }
             if ($detail) {
                 $public=$request->get('public_id');
                 if (!is_string($public)||!preg_match('/^[A-Za-z0-9_-]{1,36}$/D',$public)) return self::error('INVALID_REQUEST',422);
@@ -328,8 +344,9 @@ final class AuthApi
                 !preg_match('/^[1-9][0-9]{0,4}$/D',(string)$rawPage)||!preg_match('/^[1-9][0-9]{0,2}$/D',(string)$rawSize)) return self::error('INVALID_REQUEST',422);
             $page=(int)$rawPage;$size=(int)$rawSize;
             if ($page>10000||$size>100) return self::error('INVALID_REQUEST',422);
-            if (in_array($kind,['merchant-refund-requests','merchant-refund-events'],true) && $merchant===null) return self::error('FORBIDDEN',403);
+            if (in_array($kind,['merchant-refund-requests','merchant-refund-events','merchant-shipments','merchant-shipment-events'],true) && $merchant===null) return self::error('FORBIDDEN',403);
             if (str_contains($kind,'refund-')) require_once __DIR__.'/RefundOpsRead.php';
+            if (str_contains($kind,'shipment')) require_once __DIR__.'/FulfillmentOpsRead.php';
             $query=match($kind) {
                 'admin-supply-suppliers'=>["SELECT CAST(s.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,s.state,s.created_at FROM supply_suppliers s JOIN merchants m ON m.id=s.merchant_id ORDER BY s.id",[]],
                 'admin-supply-mappings'=>["SELECT CAST(x.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,s.state AS supplier_state,x.external_sku_key,k.sku_code,p.name AS product_name,x.created_at FROM supply_sku_mappings x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id JOIN merchants m ON m.id=x.merchant_id JOIN product_skus k ON k.merchant_id=x.merchant_id AND k.id=x.sku_id JOIN products p ON p.merchant_id=k.merchant_id AND p.id=k.product_id ORDER BY x.id",[]],
@@ -390,6 +407,10 @@ final class AuthApi
                 'merchant-refund-requests'=>RefundOpsRead::listSql($merchant),
                 'admin-refund-events'=>RefundOpsRead::eventsSql(null),
                 'merchant-refund-events'=>RefundOpsRead::eventsSql($merchant),
+                'admin-shipments'=>FulfillmentOpsRead::listSql(null),
+                'merchant-shipments'=>FulfillmentOpsRead::listSql($merchant),
+                'admin-shipment-events'=>FulfillmentOpsRead::eventsSql(null),
+                'merchant-shipment-events'=>FulfillmentOpsRead::eventsSql($merchant),
                 default=>null,
             };
             if ($query===null) return self::error('NOT_FOUND',404);
@@ -821,6 +842,60 @@ final class AuthApi
                 'REFUND_NOT_FOUND','ORDER_NOT_FOUND'=>self::error('NOT_FOUND',404),
                 'REFUND_DISABLED'=>self::error('SERVICE_UNAVAILABLE',503),
                 'INVALID_REVIEW','INVALID_STATE','INVALID_ACCOUNT','INVALID_MERCHANT','PAYMENT_NOT_VERIFIED','REVIEW_CONFLICT','REFUND_ITEMS_MISMATCH','EMPTY_ORDER'=>self::error($code,422),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
+        } catch (PDOException|\RuntimeException $e) {
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
+    /** Merchant-owner whole-order express ship. No carrier API or invented delivery verification. */
+    public static function shipOrder(Request $request): Response
+    {
+        try {
+            $db=self::db();
+            $s=self::session($db,$request);
+            if (!$s) return self::error('UNAUTHENTICATED',401);
+            if ($s['portal']!=='merchant' || $s['merchant_id']===null) return self::error('FORBIDDEN',403);
+            $merchant=(int)$s['merchant_id'];
+            $permissions=self::permissions($db,(int)$s['user_id'],'merchant',$merchant);
+            if (!in_array('merchant-shipments',$permissions,true)) return self::error('FORBIDDEN',403);
+            if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            $body=json_decode($request->getContent(),true);
+            if (!is_array($body)
+                || !is_string($body['order_public_id']??null) || !preg_match('/^[a-f0-9]{32}$/D',$body['order_public_id'])
+                || !is_string($body['shipment_key']??null) || !preg_match('/^[a-z0-9_-]{1,60}$/D',$body['shipment_key'])
+                || !is_string($body['carrier_code']??null) || !preg_match('/^[A-Za-z0-9_-]{1,64}$/D',$body['carrier_code'])
+                || !is_string($body['tracking_number']??null) || !preg_match('/^[A-Za-z0-9_-]{1,100}$/D',$body['tracking_number'])) {
+                return self::error('INVALID_REQUEST',422);
+            }
+            require_once __DIR__.'/OrderFulfillmentService.php';
+            $actor=(int)$s['user_id'];
+            $tokenHash=$s['token_hash'];
+            $auth=static function(PDO $d) use ($tokenHash,$merchant,$actor): string {
+                $stmt=$d->prepare('SELECT user_id FROM auth_sessions WHERE token_hash=? AND portal=? AND merchant_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+                $stmt->execute([$tokenHash,'merchant',$merchant]);
+                $ok=$stmt->fetchColumn();
+                return $ok!==false&&(int)$ok===$actor?(string)$actor:'';
+            };
+            $authorize=static function(array $scope) use ($merchant,$actor,$body): bool {
+                return ($scope['action']??null)==='ship'
+                    && ($scope['merchant_id']??null)===(string)$merchant
+                    && ($scope['actor_user_id']??null)===(string)$actor
+                    && ($scope['order_public_id']??null)===$body['order_public_id']
+                    && ($scope['shipment_key']??null)===$body['shipment_key']
+                    && ($scope['carrier_code']??null)===$body['carrier_code']
+                    && ($scope['tracking_number']??null)===$body['tracking_number'];
+            };
+            $result=OrderFulfillmentService::ship($db,$merchant,$actor,$body['order_public_id'],$body['shipment_key'],$body['carrier_code'],$body['tracking_number'],$auth,$authorize);
+            return self::ok($result);
+        } catch (\DomainException $e) {
+            $code=$e->getMessage();
+            return match($code) {
+                'FORBIDDEN'=>self::error('FORBIDDEN',403),
+                'ORDER_NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'FULFILLMENT_DISABLED'=>self::error('SERVICE_UNAVAILABLE',503),
+                'INVALID_SHIPMENT','INVALID_STATE','INVALID_ACCOUNT','INVALID_MERCHANT','PAYMENT_NOT_VERIFIED','DELIVERY_REQUIRED','SHIPMENT_CONFLICT','EMPTY_ORDER','INVALID_ORDER_ITEM'=>self::error($code,422),
                 default=>self::error('SERVICE_UNAVAILABLE',503)
             };
         } catch (PDOException|\RuntimeException $e) {

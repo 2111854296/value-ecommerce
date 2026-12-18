@@ -3,6 +3,7 @@ set -euo pipefail
 # GitHub-hosted isolated CI service only.
 php -l services/backend/src/app/AdminCatalogRead.php
 php -l services/backend/src/app/RefundOpsRead.php
+php -l services/backend/src/app/FulfillmentOpsRead.php
 php -l services/backend/src/route/app.php
 : "${DB_CONTAINER:?}" "${VALUE_DB_PORT:?}"
 for f in services/backend/database/migrations/*.sql; do docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < "$f"; done
@@ -38,8 +39,17 @@ DELETE FROM order_refund_requests WHERE request_key IN ('ci-refund-read-a','ci-r
 DELETE FROM order_payment_intents WHERE merchant_id=101 AND order_id=201;
 DELETE FROM order_items WHERE merchant_id=101 AND order_id=201;
 DELETE FROM orders WHERE merchant_id=101 AND id=201;
+DELETE e FROM shipment_tracking_events e JOIN order_shipments s ON s.merchant_id=e.merchant_id AND s.order_id=e.order_id AND s.id=e.shipment_id WHERE s.shipment_key IN ('ci-ship-read-a','ci-ship-read-b','ci-ship-write-a');
+DELETE i FROM order_shipment_items i JOIN order_shipments s ON s.merchant_id=i.merchant_id AND s.order_id=i.order_id AND s.id=i.shipment_id WHERE s.shipment_key IN ('ci-ship-read-a','ci-ship-read-b','ci-ship-write-a');
+DELETE FROM order_shipments WHERE shipment_key IN ('ci-ship-read-a','ci-ship-read-b','ci-ship-write-a');
+DELETE FROM order_delivery_snapshots WHERE order_id IN (301,302,303);
+DELETE FROM order_payment_intents WHERE order_id IN (301,302,303);
+DELETE FROM order_items WHERE order_id IN (301,302,303);
+DELETE FROM order_status_events WHERE order_id IN (301,302,303);
+DELETE FROM orders WHERE id IN (301,302,303);
 SQL
   php services/backend/tests/seed_refund_reads.php
+  php services/backend/tests/seed_fulfillment_reads.php
 fi
 cd services/backend/src
 work=$(mktemp -d)

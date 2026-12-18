@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Fulfillment operations read and merchant ship",
+    "version": "0.1.0",
+    "description": "Admin/merchant shipment list, detail, tracking events, and merchant whole-order express ship. Carrier verification, split shipments, buyer receipt HTTP, and settlement remain gated."
+  },
+  "paths": {
+    "/api/v1/admin/shipments": {
+      "get": {
+        "summary": "Platform shipment list",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 10000}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}}
+        ],
+        "responses": {
+          "200": {"description": "Paged shipments"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "422": {"description": "Invalid pagination or tenant override"},
+          "503": {"description": "Shipment tables unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/shipments/detail": {
+      "get": {
+        "summary": "Platform shipment detail",
+        "parameters": [
+          {"name": "shipment_id", "in": "query", "required": true, "schema": {"type": "string", "pattern": "^[1-9][0-9]{0,19}$"}}
+        ],
+        "responses": {
+          "200": {"description": "Shipment, items, tracking events; carrier_verified always false"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "Not found"},
+          "422": {"description": "Invalid shipment_id"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/shipment-events": {
+      "get": {
+        "summary": "Platform shipment tracking events",
+        "responses": {
+          "200": {"description": "Paged events without internal event_key"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/merchant/shipments": {
+      "get": {
+        "summary": "Merchant-scoped shipment list",
+        "responses": {
+          "200": {"description": "Paged shipments for session merchant"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/merchant/shipments/detail": {
+      "get": {
+        "summary": "Merchant-scoped shipment detail",
+        "parameters": [
+          {"name": "shipment_id", "in": "query", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"description": "Detail"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "Not found or cross-merchant"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/merchant/shipment-events": {
+      "get": {
+        "summary": "Merchant-scoped shipment tracking events",
+        "responses": {
+          "200": {"description": "Paged events"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/merchant/shipments/ship": {
+      "post": {
+        "summary": "Register whole-order express shipment",
+        "description": "Uses OrderFulfillmentService::ship. Does not call carriers, invent delivery verification, restock, or settle.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["order_public_id", "shipment_key", "carrier_code", "tracking_number"],
+                "properties": {
+                  "order_public_id": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+                  "shipment_key": {"type": "string", "pattern": "^[a-z0-9_-]{1,60}$"},
+                  "carrier_code": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+                  "tracking_number": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Ship result with shipment_id, order_status, replayed"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "Not found"},
+          "422": {"description": "Invalid state or payload"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    }
+  }
+}

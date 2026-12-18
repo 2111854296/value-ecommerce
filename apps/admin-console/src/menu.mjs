@@ -120,7 +120,7 @@ export const menus = [
       },
       {
         "key": "orders-3",
-        "label": "聚合支付"
+        "label": "发货物流"
       }
     ]
   },

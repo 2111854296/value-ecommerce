@@ -1068,3 +1068,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 已明确：后台/商家售后查询、审核、审计、对账分类、契约。
 仍隔离：库存回补、订单 `refunded`、支付/权益冲正、结算调账、真实微信退款 I/O。
 后续安全补强（不单独阻塞）：provider_refund_id 独立连接并发、完整唯一索引检查、退款门禁正式迁移。
+
+## 2026-12-18 A-FULFILL-OPS-01 后台/商家履约发货运营（待CI）
+交付候选：`admin|merchant /shipments` 列表/详情、`/shipment-events`、商家 `POST /shipments/ship`；平台菜单「发货物流」、商家「发货物流」+登记发货表单；契约 `fulfillment-ops-read.openapi.json`。不调用承运商、不伪造签收/结算；R1-06I 继续隔离；不改 B/C/生产。CI 通过后更新本条为已验。
