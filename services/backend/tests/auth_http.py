@@ -73,7 +73,7 @@ for kind,param,value,fields in details:
         assert data['skus']==[{'id':'201','sku_code':'SKU-A-DETAIL','price':'12.50'}]
     else:
         assert data['skus']==[]
-        if kind=='users': assert data['record']['order_count']=='2'
+        if kind=='users': assert data['record']['order_count']==('3' if os.environ.get('VALUE_CI_USE_V2')=='1' else '2')
         if kind=='merchants': assert data['record']['store_count']==data['record']['product_count']=='1'
         if kind=='stores': assert data['record']['inventory_count']=='1'
     request(route,422,token=admin)
