@@ -1,0 +1,48 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Provider Ops",
+    "version": "1.0.0",
+    "description": "Platform provider detail and enable/disable. Commission, settlement, and funds stay closed."
+  },
+  "paths": {
+    "/api/v1/admin/providers": {
+      "get": {
+        "summary": "List providers",
+        "parameters": [
+          {"name": "status", "in": "query", "schema": {"type": "string", "enum": ["0", "1"]}}
+        ],
+        "responses": {"200": {"description": "Paged list"}}
+      }
+    },
+    "/api/v1/admin/providers/detail": {
+      "get": {
+        "summary": "Provider detail with regions and teams",
+        "parameters": [{"name": "provider_id", "in": "query", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Detail; commission_executable false"}}
+      }
+    },
+    "/api/v1/admin/providers/status": {
+      "post": {
+        "summary": "Enable or disable provider",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["provider_id", "status", "reason_code"],
+                "properties": {
+                  "provider_id": {"type": "string"},
+                  "status": {"enum": [0, 1]},
+                  "reason_code": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {"200": {"description": "Status updated"}, "503": {"description": "Audit table unavailable"}}
+      }
+    }
+  }
+}

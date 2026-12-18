@@ -1093,3 +1093,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - 不重做订单/售后/物流/账本；不假定分佣/结算公式；R1-06I 继续隔离；不改 B/C/生产。受测 SHA / Run 以 CI 回填。
 ### A-MERCHANT-OPS-01 CI 核验（2026-12-18）
 实际受测 `644f752c221d5bb5ce64b94152b7dd86115957e6`，[Run 50236881436](https://github.com/2111854296/value-ecommerce/actions/runs/50236881436) 9成功1条件跳过；backend-api-v2 Job 154939877511：Auth HTTP 597、贡献值账本26、服务商HTTP 174；browser-integration-v2 Job 154939877521：Chromium 166、服务商 Chromium 68。Artifact 含入驻详情截图；**不等于人工视觉通过**。未部署生产；未改 B/C。
+
+## 2026-12-18 A-PROVIDER-OPS-01 服务商详情与启用/停用（待 CI）
+交付：`GET admin/providers/detail`、列表 `status` 筛选、`POST admin/providers/status`（仅 status 0/1）；独立工作区；`commission_executable`/`settlement_ready`/`funds_moved` 恒否；不分佣、不结算。OpenAPI `provider-ops.openapi.json`。不改 B/C/生产。

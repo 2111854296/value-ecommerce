@@ -557,6 +557,19 @@ try{
  await list(admin,'代金券管理','派发计划草稿','vouchers','vouchers-2','ci-read-batch');
  await list(admin,'代金券管理','生命周期草稿','vouchers','vouchers-3','ci-no-role');
  await list(admin,'服务商与职级','服务商列表','providers','providers-1','ci-merchant-user');
+ await admin.getByLabel('服务商状态筛选',{exact:true}).waitFor();
+ await admin.getByRole('button',{name:/查看服务商详情 /}).first().click();
+ const providerDetail=admin.getByTestId('provider-detail');
+ await providerDetail.getByText('关联区域',{exact:true}).waitFor();
+ if(process.env.VALUE_UI_EVIDENCE_DIR){
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await admin.setViewportSize({width,height});
+   await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-provider-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await admin.setViewportSize({width:1280,height:800});
+ }
+ await admin.getByRole('button',{name:'返回服务商列表',exact:true}).click();
+ await providerDetail.waitFor({state:'detached'});checks++;
  await list(admin,'服务商与职级','职级版本草稿','providers','providers-2','CI Read Rank 8');
  await list(admin,'服务商与职级','晋升审核草稿','providers','providers-3','CI Read Rank 2');
  await list(admin,'网格化管理','区域管理','grid','grid-1','CI Region B');

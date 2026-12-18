@@ -158,6 +158,26 @@ for route,total in admin_review_routes:
     request('admin/'+route+'?page=0',422,token=admin)
 providers=request('admin/providers',200,token=admin)['items']
 assert providers[0]['user_public_id']=='ci-merchant-user' and int(providers[0]['region_count'])==1 and int(providers[0]['team_count'])==2
+provider_detail=request('admin/providers/detail?provider_id=301',200,token=admin)
+assert provider_detail['provider']['id']=='301' and provider_detail['commission_executable'] is False and provider_detail['settlement_ready'] is False and provider_detail['funds_moved'] is False
+assert isinstance(provider_detail['regions'],list) and isinstance(provider_detail['teams'],list)
+request('admin/providers/detail?provider_id=0',422,token=admin)
+request('admin/providers/detail?provider_id=999999',404,token=admin)
+request('admin/providers?status=bogus',422,token=admin)
+assert request('admin/providers?status=1',200,token=admin)['total']>=1
+assert all(int(r['status'])==1 for r in request('admin/providers?status=1',200,token=admin)['items'])
+if os.environ.get('VALUE_CI_USE_V2')=='1':
+    status_body={'provider_id':'302','status':1,'reason_code':'platform_enable'}
+    request('admin/providers/status',401,data=status_body)
+    request('admin/providers/status',403,token=a,data=status_body)
+    request('admin/providers/status',422,token=admin,data={**status_body,'status':2})
+    enabled=request('admin/providers/status',200,token=admin,data=status_body)
+    assert enabled['status']==1 and enabled['replayed'] is False and enabled['commission_executable'] is False
+    assert request('admin/providers/status',200,token=admin,data=status_body)['replayed'] is True
+    assert request('admin/providers/detail?provider_id=302',200,token=admin)['provider']['status']==1
+    disabled=request('admin/providers/status',200,token=admin,data={'provider_id':'302','status':0,'reason_code':'platform_disable'})
+    assert disabled['status']==0 and disabled['replayed'] is False
+    assert request('admin/providers/detail?provider_id=302',200,token=admin)['provider']['status']==0
 regions=request('admin/regions',200,token=admin)['items']
 assert regions[1]['parent_code']=='CI-R-A'
 teams=request('admin/teams',200,token=admin)['items']

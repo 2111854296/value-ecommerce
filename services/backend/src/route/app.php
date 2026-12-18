@@ -44,7 +44,10 @@ Route::get('api/v1/merchant/contribution-entries', function (\think\Request $req
 Route::get('api/v1/merchant/voucher-accounts/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-voucher-accounts',true); });
 Route::get('api/v1/merchant/voucher-accounts', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-voucher-accounts'); });
 Route::get('api/v1/merchant/voucher-intents', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-voucher-intents'); });
+require_once dirname(__DIR__) . '/app/ProviderOps.php';
+Route::get('api/v1/admin/providers/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-providers',true); });
 Route::get('api/v1/admin/providers', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-providers'); });
+Route::post('api/v1/admin/providers/status', function (\think\Request $request) { return \app\AuthApi::setProviderStatus($request); });
 Route::get('api/v1/admin/regions', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-regions'); });
 Route::get('api/v1/admin/teams', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-teams'); });
 Route::get('api/v1/admin/rank-definitions', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-rank-definitions'); });

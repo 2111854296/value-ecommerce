@@ -322,6 +322,21 @@ final class AuthApi
                     return self::error('SERVICE_UNAVAILABLE',503);
                 }
             }
+            if ($detail && $kind==='admin-providers') {
+                $id=$request->get('provider_id');
+                if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
+                $db->beginTransaction();
+                try {
+                    require_once __DIR__.'/ProviderOps.php';
+                    $data=ProviderOps::detail($db,$id);
+                    if(!$data){$db->commit();return self::error('NOT_FOUND',404);}
+                    $db->commit();
+                    return self::ok($data);
+                } catch (PDOException $e) {
+                    if ($db->inTransaction()) $db->rollBack();
+                    return self::error('SERVICE_UNAVAILABLE',503);
+                }
+            }
             if ($detail && in_array($kind,['admin-merchant-onboarding-requests','merchant-onboarding-requests'],true)) {
                 $id=$request->get('request_id');
                 if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
@@ -400,7 +415,7 @@ final class AuthApi
             if (str_contains($kind,'refund-')) require_once __DIR__.'/RefundOpsRead.php';
             if (str_contains($kind,'shipment')) require_once __DIR__.'/FulfillmentOpsRead.php';
             if (str_contains($kind,'onboarding')) require_once __DIR__.'/MerchantOnboardingOps.php';
-            $refundState=null;$shipState=null;$orderStatus=null;$ledgerOwnerType=null;$ledgerAccountId=null;$reconState=null;$onboardStatus=null;
+            $refundState=null;$shipState=null;$orderStatus=null;$ledgerOwnerType=null;$ledgerAccountId=null;$reconState=null;$onboardStatus=null;$providerStatus=null;
             if (in_array($kind,['admin-refund-requests','merchant-refund-requests'],true)) {
                 $rawState=$request->get('state');
                 if ($rawState!==null) {
@@ -451,6 +466,14 @@ final class AuthApi
                     $onboardStatus=$rawState;
                 }
             }
+            if ($kind==='admin-providers') {
+                require_once __DIR__.'/ProviderOps.php';
+                $rawStatus=$request->get('status');
+                if ($rawStatus!==null) {
+                    if (!is_string($rawStatus)||!in_array($rawStatus,['0','1'],true)) return self::error('INVALID_REQUEST',422);
+                    $providerStatus=(int)$rawStatus;
+                }
+            }
             if (str_contains($kind,'contribution-')||str_contains($kind,'voucher-accounts')||str_contains($kind,'reconciliation-')) require_once __DIR__.'/LedgerOpsRead.php';
             $adminOrdersSql='SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id';
             $adminOrdersArgs=[];
@@ -492,7 +515,7 @@ final class AuthApi
                 'merchant-voucher-accounts'=>LedgerOpsRead::voucherAccountsSql($merchant,null),
                 'merchant-voucher-intents'=>["SELECT CAST(e.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,e.event_kind,CAST(e.planned_units AS CHAR) AS planned_units,e.state,e.created_at FROM voucher_lifecycle_intents e JOIN voucher_accounts a ON a.id=e.account_id LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE a.user_id IS NULL AND a.merchant_id=? AND e.state='draft' ORDER BY e.id",[$merchant]],
                 'admin-voucher-batches'=>["SELECT CAST(id AS CHAR) AS id,batch_key,CAST(planned_units AS CHAR) AS planned_units,CAST(allocated_units AS CHAR) AS allocated_units,state,created_at FROM voucher_dispatch_batches WHERE state='draft' ORDER BY id",[]],
-                'admin-providers'=>["SELECT CAST(p.id AS CHAR) AS id,u.public_id AS user_public_id,p.status,(SELECT COUNT(*) FROM provider_regions pr WHERE pr.provider_id=p.id) AS region_count,(SELECT COUNT(*) FROM teams t WHERE t.provider_id=p.id) AS team_count FROM service_providers p JOIN users u ON u.id=p.user_id ORDER BY p.id",[]],
+                'admin-providers'=>ProviderOps::listSql($providerStatus),
                 'admin-regions'=>["SELECT CAST(r.id AS CHAR) AS id,r.code,r.name,r.level,p.code AS parent_code FROM regions r LEFT JOIN regions p ON p.id=r.parent_id ORDER BY r.id",[]],
                 'admin-teams'=>["SELECT CAST(t.id AS CHAR) AS id,t.name,u.public_id AS provider_public_id,p.name AS parent_name,(SELECT COUNT(*) FROM team_members tm WHERE tm.provider_id=t.provider_id AND tm.team_id=t.id) AS member_count FROM teams t JOIN service_providers sp ON sp.id=t.provider_id JOIN users u ON u.id=sp.user_id LEFT JOIN teams p ON p.provider_id=t.provider_id AND p.id=t.parent_id ORDER BY t.id",[]],
                 'admin-rank-definitions'=>["SELECT CONCAT(v.id,':',r.ordinal) AS id,v.version_key,r.ordinal,r.label,v.state,v.created_at FROM rank_definitions r JOIN rank_config_versions v ON v.id=r.version_id WHERE v.state='draft' ORDER BY v.id,r.ordinal",[]],
@@ -1011,6 +1034,57 @@ final class AuthApi
                 'ORDER_NOT_FOUND'=>self::error('NOT_FOUND',404),
                 'FULFILLMENT_DISABLED'=>self::error('SERVICE_UNAVAILABLE',503),
                 'INVALID_SHIPMENT','INVALID_STATE','INVALID_ACCOUNT','INVALID_MERCHANT','PAYMENT_NOT_VERIFIED','DELIVERY_REQUIRED','SHIPMENT_CONFLICT','EMPTY_ORDER','INVALID_ORDER_ITEM'=>self::error($code,422),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
+        } catch (PDOException|\RuntimeException $e) {
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
+    /** Platform enable/disable provider record. No commission or settlement. */
+    public static function setProviderStatus(Request $request): Response
+    {
+        try {
+            $db=self::db();
+            $s=self::session($db,$request);
+            if (!$s) return self::error('UNAUTHENTICATED',401);
+            if ($s['portal']!=='admin' || $s['merchant_id']!==null) return self::error('FORBIDDEN',403);
+            $permissions=self::permissions($db,(int)$s['user_id'],'admin',null);
+            if (!in_array('admin-providers',$permissions,true)) return self::error('FORBIDDEN',403);
+            if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            $body=json_decode($request->getContent(),true);
+            if (!is_array($body)
+                || !is_string($body['provider_id']??null) || !preg_match('/^[1-9][0-9]{0,19}$/D',$body['provider_id'])
+                || !array_key_exists('status',$body) || !in_array($body['status'],[0,1,'0','1'],true)
+                || !is_string($body['reason_code']??null) || !preg_match('/^[a-z0-9_-]{1,64}$/D',$body['reason_code'])) {
+                return self::error('INVALID_REQUEST',422);
+            }
+            require_once __DIR__.'/ProviderOps.php';
+            $actor=(int)$s['user_id'];
+            $tokenHash=$s['token_hash'];
+            $status=(int)$body['status'];
+            $auth=static function(PDO $d) use ($tokenHash,$actor): string {
+                $stmt=$d->prepare('SELECT user_id FROM auth_sessions WHERE token_hash=? AND portal=? AND merchant_id IS NULL AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+                $stmt->execute([$tokenHash,'admin']);
+                $ok=$stmt->fetchColumn();
+                return $ok!==false&&(int)$ok===$actor?(string)$actor:'';
+            };
+            $authorize=static function(array $scope) use ($actor,$body,$status): bool {
+                return ($scope['action']??null)==='provider_status_set'
+                    && ($scope['actor_user_id']??null)===(string)$actor
+                    && ($scope['provider_id']??null)===$body['provider_id']
+                    && ($scope['status']??null)===$status
+                    && ($scope['reason_code']??null)===$body['reason_code'];
+            };
+            $result=ProviderOps::setStatus($db,$actor,$body['provider_id'],$status,$body['reason_code'],$auth,$authorize);
+            return self::ok($result);
+        } catch (\DomainException $e) {
+            $code=$e->getMessage();
+            return match($code) {
+                'FORBIDDEN'=>self::error('FORBIDDEN',403),
+                'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'PROVIDER_OPS_DISABLED'=>self::error('SERVICE_UNAVAILABLE',503),
+                'INVALID_STATUS','INVALID_ACCOUNT','STATUS_CONFLICT'=>self::error($code,422),
                 default=>self::error('SERVICE_UNAVAILABLE',503)
             };
         } catch (PDOException|\RuntimeException $e) {
