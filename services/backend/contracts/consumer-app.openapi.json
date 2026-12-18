@@ -1687,9 +1687,9 @@
     },
     "/api/app/v1/videos/{id}/playback": {
       "get": {
-        "operationId": "consumerVideoPlaybackDisabled",
-        "summary": "Playback URL blocked",
-        "description": "Always CAPABILITY_DISABLED. Published video metadata never includes playable media URLs, signed streams, or reward verification.",
+        "operationId": "consumerVideoPlayback",
+        "summary": "Resolve registered playback descriptor for a published video",
+        "description": "Requires CONSUMER_VIDEO_PLAYBACK_ENABLED=1 (default off). Returns registered private object metadata only. signed_url stays null; media_channel_verified and reward flags stay false. PLAYBACK_UNAVAILABLE when no asset is bound.",
         "security": [],
         "parameters": [
           {
@@ -1703,6 +1703,119 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Playback descriptor without signed URL.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "video_id",
+                        "available",
+                        "playback_kind",
+                        "signed_url",
+                        "media_channel_verified",
+                        "reward_eligible",
+                        "reward_verified"
+                      ],
+                      "properties": {
+                        "video_id": {
+                          "type": "string"
+                        },
+                        "version_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "available": {
+                          "type": "boolean"
+                        },
+                        "playback_kind": {
+                          "type": "string"
+                        },
+                        "object_key": {
+                          "type": "string"
+                        },
+                        "content_sha256": {
+                          "type": "string"
+                        },
+                        "mime_type": {
+                          "type": "string"
+                        },
+                        "duration_ms": {
+                          "type": "integer"
+                        },
+                        "signed_url": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "expires_at": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "media_channel_verified": {
+                          "type": "boolean"
+                        },
+                        "reward_eligible": {
+                          "type": "boolean"
+                        },
+                        "reward_verified": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "Published video has no registered playback asset.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "PLAYBACK_UNAVAILABLE",
+                  "message": "PLAYBACK_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
@@ -1761,11 +1874,61 @@
     },
     "/api/app/v1/local-life/categories": {
       "get": {
-        "operationId": "disabledgetapi_app_v1_local_life_categories",
-        "summary": "Unapproved capability disabled",
-        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "operationId": "consumerLocalLifeCategories",
+        "summary": "List local-life public categories",
+        "description": "Requires CONSUMER_LOCAL_LIFE_ENABLED=1 (default off). Read-only projection; distance policy remains unconfirmed.",
         "security": [],
         "responses": {
+          "200": {
+            "description": "Category list.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "distance_policy_confirmed",
+                        "source"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "distance_policy_confirmed": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
@@ -1774,11 +1937,79 @@
     },
     "/api/app/v1/local-life/services": {
       "get": {
-        "operationId": "disabledgetapi_app_v1_local_life_services",
-        "summary": "Unapproved capability disabled",
-        "description": "Always returns 503 until a real approved data source and authorization contract exist. UI fixture is not a production response.",
+        "operationId": "consumerLocalLifeServices",
+        "summary": "List published local-life services",
+        "description": "Requires CONSUMER_LOCAL_LIFE_ENABLED=1. distance_m is always null until location policy is confirmed. No trade actions.",
         "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        ],
         "responses": {
+          "200": {
+            "description": "Service list projection.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
@@ -10181,7 +10412,7 @@
       "post": {
         "operationId": "consumerInvoiceCancel",
         "summary": "Cancel own draft invoice application",
-        "description": "Default off CONSUMER_INVOICE_CANCEL_ENABLED. Authenticated buyer only. Draft with issued_at NULL becomes cancelled; cancelled replay returns the same record. Does not issue, void, or delete tax invoices. After cancel, a new draft application may be submitted for the same order. Rejects query/body extras.",
+        "description": "Default off CONSUMER_INVOICE_CANCEL_ENABLED. Uses OrderInvoiceService::cancel (FOR UPDATE; draft AND issued_at IS NULL). Issued/accepted invoices return INVALID_STATE 409. Does not issue, void, or delete tax invoices.",
         "security": [
           {
             "consumerBearer": []
@@ -10924,6 +11155,64 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/local-life/services/{id}": {
+      "get": {
+        "operationId": "consumerLocalLifeServiceDetail",
+        "summary": "Published local-life service detail",
+        "description": "Requires CONSUMER_LOCAL_LIFE_ENABLED=1. distance_m stays null.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Service detail.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"

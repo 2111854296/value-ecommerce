@@ -133,3 +133,23 @@ if ($batch1Tables === 4) {
     $pdo->exec("INSERT INTO store_favorites (user_id,merchant_id,store_id) SELECT id,901,901 FROM users WHERE public_id='ci-order-owner'");
     $pdo->exec("INSERT INTO consumer_notification_preferences (user_id,channel_kind,topic_code,enabled_preference) SELECT id,'in_app','order',1 FROM users WHERE public_id='ci-order-owner'");
 }
+
+// C-DEP batch2: local-life + video playback when 033 present. Merchant must be approved for playback visibility.
+$batch2Local = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('local_life_categories','local_life_services')")->fetchColumn();
+if ($batch2Local === 2) {
+    $pdo->exec("INSERT INTO local_life_categories (id,category_code,label,icon_code,sort_order,visibility) VALUES (901,'ci-life','CI Life','life',1,1)");
+    $pdo->exec("INSERT INTO local_life_services (public_id,category_id,merchant_id,store_id,title,description,cover_object_key,state,published_at) VALUES ('ciLocalLifeSvc901',901,901,901,'CI Local Service','CI local life projection only',NULL,'published','2026-01-01 00:00:00')");
+}
+$batch2Video = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('video_content','video_versions','video_review_requests','video_playback_assets')")->fetchColumn();
+if ($batch2Video === 4) {
+    $pdo->exec("UPDATE merchants SET status=1,review_status='approved',approved_at='2020-01-01 00:00:00',closed_at=NULL WHERE id=901");
+    $pdo->exec("INSERT INTO video_content (id,merchant_id,creator_user_id,actor_user_id,content_key,creator_kind,state) SELECT 901,901,id,id,'ci-video-901','merchant','published' FROM users WHERE public_id='ci-order-owner'");
+    $pdo->exec("INSERT INTO video_versions (id,merchant_id,video_id,actor_user_id,version_key,title,content_hash,state) SELECT 901,901,901,id,'ci-video-v1','CI Published Video',REPEAT('a',64),'published' FROM users WHERE public_id='ci-order-owner'");
+    $pdo->exec("INSERT INTO video_review_requests (merchant_id,version_id,actor_user_id,request_key,state) SELECT 901,901,id,'ci-video-review','approved' FROM users WHERE public_id='ci-order-owner'");
+    $pdo->exec("INSERT INTO video_playback_assets (merchant_id,video_id,version_id,object_key,content_sha256,mime_type,duration_ms,actor_user_id) SELECT 901,901,901,'ci/videos/901.mp4',REPEAT('b',64),'video/mp4',12000,id FROM users WHERE public_id='ci-order-owner'");
+    $pdo->exec("INSERT INTO video_content (id,merchant_id,creator_user_id,actor_user_id,content_key,creator_kind,state) SELECT 902,901,id,id,'ci-video-902','merchant','published' FROM users WHERE public_id='ci-order-owner'");
+    $pdo->exec("INSERT INTO video_versions (id,merchant_id,video_id,actor_user_id,version_key,title,content_hash,state) SELECT 902,901,902,id,'ci-video-v2','CI No Asset Video',REPEAT('c',64),'published' FROM users WHERE public_id='ci-order-owner'");
+    $pdo->exec("INSERT INTO video_review_requests (merchant_id,version_id,actor_user_id,request_key,state) SELECT 901,902,id,'ci-video-review-2','approved' FROM users WHERE public_id='ci-order-owner'");
+}
+// Issued invoice for cancel mutex (draft AND issued_at IS NULL fails).
+$pdo->exec("INSERT INTO order_invoice_requests (merchant_id,order_id,buyer_id,request_key,invoice_kind,header_kind,header_name,requested_amount,currency_code,state,issued_at) SELECT merchant_id,id,buyer_id,'ci-invoice-issued','electronic','personal','CI Issued',12.50,'CNY','issued',UTC_TIMESTAMP() FROM orders WHERE id=903");

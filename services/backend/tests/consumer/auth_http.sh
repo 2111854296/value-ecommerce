@@ -129,3 +129,17 @@ for _ in $(seq 1 20); do
   sleep 1
 done
 python3 ../tests/consumer/c_dep_batch1_http.py "$work" || { cat "$work/server-batch1.log"; exit 1; }
+stop_server
+export CONSUMER_AUTH_RATE_DIR="$work/rate-batch2"
+mkdir -p "$CONSUMER_AUTH_RATE_DIR"
+export CONSUMER_LOCAL_LIFE_ENABLED=1
+export CONSUMER_VIDEO_PLAYBACK_ENABLED=1
+export CONSUMER_INVOICE_CANCEL_ENABLED=1
+unset CONSUMER_BROWSING_HISTORY_ENABLED CONSUMER_STORE_FAVORITES_ENABLED CONSUMER_SUPPORT_ENABLED CONSUMER_NOTIFICATION_PREFERENCES_ENABLED CONSUMER_CHAT_SEND_ENABLED CONSUMER_VOUCHERS_ENABLED CONSUMER_AFTER_SALES_APPLY_ENABLED CONSUMER_AFTER_SALES_WITHDRAW_ENABLED CONSUMER_REVIEW_SUBMIT_ENABLED CONSUMER_REVIEW_ARCHIVE_ENABLED CONSUMER_INVOICE_APPLY_ENABLED CONSUMER_TASK_SUBMIT_ENABLED CONSUMER_CONFIRM_RECEIPT_ENABLED
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-batch2.log" 2>&1 &
+pid=$!
+for _ in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:18763/api/app/v1/health >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+python3 ../tests/consumer/c_dep_batch2_http.py "$work" || { cat "$work/server-batch2.log"; exit 1; }

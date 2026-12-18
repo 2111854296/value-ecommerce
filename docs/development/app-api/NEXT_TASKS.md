@@ -6,11 +6,11 @@
 - [ ] batch2+：支付观测写、奖励、本地生活、播放等（见 A_LINE_DEPENDENCIES）；生产部署与四态单独确认。
 - [ ] 设置页通知偏好独立子页（当前设置页单条 PATCH 探测，非完整 UI）。
 
-## C-DEP Batch1 完成 → Batch2 发票/视频/本地生活
+## C-DEP Batch2 完成 → Batch3 任务/评价/剩余联调
 
-- Batch1：工单/浏览/店铺收藏/通知偏好已接 A `9ae8a54` 共享服务 + 032。
-- 下一批：`OrderInvoiceService` 开票互斥联调、`VideoPlayback*`、`LocalLifePublicRead` + 033；前端页面真实 API。
-- 仍门禁：真实支付/退款/奖励公式。见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
+- Batch2：发票取消走 `OrderInvoiceService`；播放 resolve；本地生活只读投影。
+- 下一批：任务证据可见状态、评价审核展示、剩余页面真实 API、清理夹具成功路径。
+- 仍门禁：真实支付/退款/奖励公式/CDN 签名播放。见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
 
 ## C-05/C-FE 对照 A 99c35fcd + 撤回 16 项恢复 + 确认收货页联调
 

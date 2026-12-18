@@ -702,7 +702,8 @@ final class ConsumerOrderHistoryController
     }
 
     /**
-     * Cancel own draft invoice application. Does not issue or void a tax invoice.
+     * Cancel own draft invoice application via OrderInvoiceService.
+     * Mutex with issue: draft AND issued_at IS NULL under FOR UPDATE. Does not issue or void a tax invoice.
      */
     public static function cancelInvoice(Request $request): Response
     {
@@ -721,57 +722,37 @@ final class ConsumerOrderHistoryController
             if ($request->get(false) !== [] || strlen((string) $request->getContent()) > 0) {
                 throw new \InvalidArgumentException();
             }
+            require_once dirname(__DIR__) . '/OrderInvoiceService.php';
             $db = $ctx['db'];
             $buyer = (string) $ctx['session']['user_id'];
-            $db->beginTransaction();
-            if (!ConsumerAuthService::recheckConsumerSession($db, $request, $buyer)) {
-                $db->rollBack();
-                return self::error('UNAUTHENTICATED', 401);
-            }
-            $existing = $db->prepare('SELECT CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.invoice_kind,r.header_kind,r.header_name,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.created_at,r.updated_at,r.issued_at FROM order_invoice_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND r.id=CAST(? AS UNSIGNED) FOR UPDATE');
-            $existing->execute([$buyer, $invoiceId]);
-            $prior = $existing->fetch(\PDO::FETCH_ASSOC);
-            if ($prior === false) {
-                $db->rollBack();
-                return self::error('NOT_FOUND', 404);
-            }
-            if ((string) $prior['state'] === 'cancelled') {
-                unset($prior['issued_at']);
-                $db->commit();
-                return json(['data' => ['record' => $prior]])->header(['Cache-Control' => 'no-store']);
-            }
-            if ((string) $prior['state'] !== 'draft' || $prior['issued_at'] !== null) {
-                throw new \DomainException('INVALID_STATE');
-            }
-            $update = $db->prepare('UPDATE order_invoice_requests SET state="cancelled",updated_at=UTC_TIMESTAMP() WHERE id=CAST(? AS UNSIGNED) AND state="draft" AND issued_at IS NULL');
-            $update->execute([$invoiceId]);
-            if ($update->rowCount() !== 1) {
-                throw new \DomainException('INVALID_STATE');
-            }
+            $auth = static function (\PDO $pdo) use ($request, $buyer): ?string {
+                return ConsumerAuthService::recheckConsumerSession($pdo, $request, $buyer) ? $buyer : null;
+            };
+            $authorize = static function (array $scope) use ($buyer, $invoiceId): bool {
+                return ($scope['action'] ?? null) === 'invoice_cancel'
+                    && ($scope['buyer_id'] ?? null) === $buyer
+                    && ($scope['invoice_id'] ?? null) === (string) $invoiceId;
+            };
+            \app\OrderInvoiceService::cancel($db, (int) $buyer, (string) $invoiceId, $auth, $authorize);
             $q = $db->prepare('SELECT CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.invoice_kind,r.header_kind,r.header_name,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.created_at,r.updated_at FROM order_invoice_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND r.id=CAST(? AS UNSIGNED)');
             $q->execute([$buyer, $invoiceId]);
             $row = $q->fetch(\PDO::FETCH_ASSOC);
-            if ($row === false || (string) $row['state'] !== 'cancelled') {
-                throw new \RuntimeException('Missing cancelled invoice projection');
+            if ($row === false) {
+                return self::error('NOT_FOUND', 404);
             }
-            $db->commit();
             return json(['data' => ['record' => $row]])->header(['Cache-Control' => 'no-store']);
         } catch (\InvalidArgumentException) {
-            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
-                $db->rollBack();
-            }
             return self::error('INVALID_REQUEST', 422);
         } catch (\DomainException $e) {
-            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
-                $db->rollBack();
-            }
-            return $e->getMessage() === 'INVALID_STATE'
-                ? self::error('INVALID_STATE', 409)
-                : self::error('SERVICE_UNAVAILABLE', 503);
+            $code = $e->getMessage();
+            return match ($code) {
+                'NOT_FOUND' => self::error('NOT_FOUND', 404),
+                'FORBIDDEN' => self::error('FORBIDDEN', 403),
+                'INVALID_STATE' => self::error('INVALID_STATE', 409),
+                'INVOICE_DISABLED' => self::error('CAPABILITY_DISABLED', 503),
+                default => self::error('SERVICE_UNAVAILABLE', 503),
+            };
         } catch (\Throwable) {
-            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
-                $db->rollBack();
-            }
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
     }

@@ -147,15 +147,54 @@ async function reload() {
       query_failed: forceQueryFailed.value ? 1 : undefined,
       unavailable: forceUnavailable.value ? 1 : undefined,
     })
-    payload.value = data && typeof data === 'object' ? data : null
+    let next = data && typeof data === 'object' ? { ...data } : null
+    if (next && hasRealConsumerApi()) {
+      try {
+        const playback = await consumerApi.videos.playback(videoId.value)
+        const playAvailable = playback?.available === true && playback?.signed_url == null
+          ? Boolean(playback?.object_key)
+          : Boolean(playback?.signed_url)
+        next = {
+          ...next,
+          query_ok: next.query_ok !== false,
+          item: {
+            ...(next.item || next),
+            play_available: playAvailable && playback?.media_channel_verified === true,
+            playback,
+            reward_claimable: false,
+          },
+          note: playback?.signed_url
+            ? undefined
+            : '已解析私有播放对象；正式 CDN 签名地址尚未接通，不伪造成功播放。',
+        }
+      } catch (playErr) {
+        const code = playErr?.code || playErr?.message || ''
+        next = {
+          ...next,
+          query_ok: next.query_ok !== false,
+          item: {
+            ...(next.item || next),
+            play_available: false,
+            reward_claimable: false,
+            playback_error: code,
+          },
+          note: code === 'PLAYBACK_UNAVAILABLE'
+            ? '视频已发布但播放资产未绑定，暂不可播。'
+            : (code === 'CAPABILITY_DISABLED'
+              ? '播放能力暂未开放。'
+              : '播放解析失败，不伪造播放成功。'),
+        }
+      }
+    }
+    payload.value = next
     if (forcePaused.value) playing.value = false
     if (typeof window !== 'undefined') {
       window.__videoDetailDebug = {
         id: videoId.value,
-        queryOk: data?.query_ok,
-        playAvailable: data?.item?.play_available === true,
+        queryOk: next?.query_ok,
+        playAvailable: next?.item?.play_available === true,
         playing: playing.value,
-        rewardClaimable: data?.item?.reward_claimable === true,
+        rewardClaimable: next?.item?.reward_claimable === true,
         tabVisible: false,
       }
     }
@@ -177,11 +216,13 @@ async function reload() {
 
 function togglePlay() {
   if (!item.value?.play_available) {
-    toast('播放源待接入')
+    toast(item.value?.playback_error === 'PLAYBACK_UNAVAILABLE'
+      ? '播放资产未绑定'
+      : '播放源待接入')
     playing.value = false
     return
   }
-  // 预览：仅切换可见控件状态；默认静音且不发放奖励
+  // 真实 signed_url 未接通前不宣称可播；仅在 media_channel_verified 时切换控件
   playing.value = !playing.value
   if (typeof window !== 'undefined' && window.__videoDetailDebug) {
     window.__videoDetailDebug.playing = playing.value

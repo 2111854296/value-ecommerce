@@ -1,11 +1,18 @@
 # C 线路实际状态
 
+## C-DEP batch2 发票互斥 / 视频播放 / 本地生活（默认关）
+
+- 发票取消改走 `OrderInvoiceService::cancel`（FOR UPDATE；`draft AND issued_at IS NULL`），与开票互斥；已开票 409。
+- `GET /videos/{id}/playback` → `VideoPlaybackService::resolve`（`CONSUMER_VIDEO_PLAYBACK_ENABLED`）；`signed_url=null`，无资产 409 `PLAYBACK_UNAVAILABLE`。
+- `local-life/categories|services|services/{id}` → `LocalLifePublicRead`（`CONSUMER_LOCAL_LIFE_ENABLED`）；`distance_m=null`。
+- 专项 HTTP：`c_dep_batch2_http.py`；契约约 111 routes。前端视频详情/本地生活接真实契约，不伪造 CDN 播放成功。
+
 ## C-DEP batch1 浏览/店铺收藏/工单/通知偏好（默认关）
 
 - 复用 A 副本服务：`BrowsingHistoryService`、`StoreFavoriteService`、`SupportTicketService::create/listForBuyer/setNotificationPreference`；路由见 OpenAPI `consumerBrowsingHistory*`、`consumerStoreFavorites*`、`consumerSupport*`、`consumerNotificationPreferences*`。
-- 门禁（默认关）：`CONSUMER_BROWSING_HISTORY_ENABLED`、`CONSUMER_STORE_FAVORITES_ENABLED`、`CONSUMER_SUPPORT_ENABLED`、`CONSUMER_NOTIFICATION_PREFERENCES_ENABLED`。CI 应用 `032_c_dep_support_browse_store.sql`（+033 前向）并对 `browsing_history`/`store_favorites` 授 DELETE。
-- 前端：`BrowsingHistoryPage`/`StoreFavoritesPage`/`SettingsPage` 通知项在 `hasRealConsumerApi()` 时接真实契约；商品详情浏览记录 best-effort `POST /browsing-history`。
-- 专项 HTTP：`c_dep_batch1_http.py`（`auth_http.sh` 末段独立进程启门禁）。契约审计 110 routes。
+- 门禁（默认关）：`CONSUMER_BROWSING_HISTORY_ENABLED`、`CONSUMER_STORE_FAVORITES_ENABLED`、`CONSUMER_SUPPORT_ENABLED`、`CONSUMER_NOTIFICATION_PREFERENCES_ENABLED`。CI 应用 `032`/`033` 并对 `browsing_history`/`store_favorites` 授 DELETE。
+- 前端：浏览/店铺收藏/设置通知/客服工单列表在真实 API 时接契约；商品详情 best-effort 写入浏览。
+- 专项 HTTP：`c_dep_batch1_http.py`。
 
 ## C-05/C-FE 对照 A `99c35fcd` + 撤回覆盖恢复 + 确认收货联调
 

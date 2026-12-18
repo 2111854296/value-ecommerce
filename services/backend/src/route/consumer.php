@@ -52,8 +52,11 @@ Route::get('api/app/v1/videos/:id', static fn (\think\Request $r) => \app\consum
 Route::get('api/app/v1/food/categories', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 Route::get('api/app/v1/food/stores', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
 Route::get('api/app/v1/food/menu/:id', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']))->pattern(['id' => '[A-Za-z0-9_-]{1,128}']);
-Route::get('api/app/v1/local-life/categories', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
-Route::get('api/app/v1/local-life/services', static fn (\think\Request $request) => json(['code' => 'CAPABILITY_DISABLED', 'message' => 'CAPABILITY_DISABLED'], 503)->header(['Cache-Control' => 'no-store']));
+require_once dirname(__DIR__) . '/app/LocalLifePublicRead.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerLocalLifeController.php';
+Route::get('api/app/v1/local-life/categories', static fn (\think\Request $r) => \app\consumer\ConsumerLocalLifeController::categories($r));
+Route::get('api/app/v1/local-life/services', static fn (\think\Request $r) => \app\consumer\ConsumerLocalLifeController::services($r));
+Route::get('api/app/v1/local-life/services/:id', static fn (\think\Request $r) => \app\consumer\ConsumerLocalLifeController::serviceDetail($r))->pattern(['id' => '[A-Za-z0-9_-]{8,32}']);
 require_once dirname(__DIR__) . '/app/BrowsingHistoryService.php';
 require_once dirname(__DIR__) . '/app/StoreFavoriteService.php';
 require_once dirname(__DIR__) . '/app/SupportTicketService.php';
@@ -153,7 +156,9 @@ require_once dirname(__DIR__) . '/app/consumer/ConsumerVoucherController.php';
 Route::get('api/app/v1/vouchers/account', static fn (\think\Request $r) => \app\consumer\ConsumerVoucherController::handle($r,'account'));
 Route::get('api/app/v1/vouchers/intents', static fn (\think\Request $r) => \app\consumer\ConsumerVoucherController::handle($r,'intents'));
 
-Route::get('api/app/v1/videos/:id/playback', static fn (\think\Request $r) => json(['code'=>'CAPABILITY_DISABLED','message'=>'CAPABILITY_DISABLED'],503)->header(['Cache-Control'=>'no-store']))->pattern(['id'=>'[0-9]{1,20}']);
+require_once dirname(__DIR__) . '/app/VideoPlaybackService.php';
+require_once dirname(__DIR__) . '/app/consumer/ConsumerVideoPlaybackController.php';
+Route::get('api/app/v1/videos/:id/playback', static fn (\think\Request $r) => \app\consumer\ConsumerVideoPlaybackController::playback($r))->pattern(['id'=>'[0-9]{1,20}']);
 
 require_once dirname(__DIR__) . '/app/consumer/ConsumerContributionController.php';
 Route::get('api/app/v1/contribution/account', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'account'));

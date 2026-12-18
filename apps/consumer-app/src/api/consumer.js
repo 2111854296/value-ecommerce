@@ -100,6 +100,7 @@ export const consumerApi = {
       { auth: false },
     ),
     products: id => consumerRequest(`/videos/${encodeURIComponent(id)}/products`, { auth: false }),
+    playback: (id) => consumerRequest(`/videos/${encodeURIComponent(String(id))}/playback`, { auth: false }),
   },
   tasks: {
     list: (params = {}) => consumerRequest(`/tasks${queryString(params)}`),
