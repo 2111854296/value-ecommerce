@@ -1106,3 +1106,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 R1-06K 渠道退款号全局唯一（已验）
 实际受测 `06c192320958c5ab644c56bccdb9aa6c1f8efdc3`，[Run 50215489002](https://github.com/2111854296/value-ecommerce/actions/runs/50215489002) 成功；H 15 / K 6。R1-06I 规则未确认前不实现库存回补/订单退款态；可继续独立资金安全/契约任务。
+
+## 2026-12-18 A-REFUND-OPS-01 后台/商家售后退款运营（待CI）
+平台退款审核 + 商家售后退款列表/详情/审核写 + 审计事件 + OpenAPI `refund-ops-read.openapi.json`。待本轮 Foundation CI。R1-06I 资金/库存/订单冲正继续隔离；下一批可推进履约发货后台或其他已确认核心业务。

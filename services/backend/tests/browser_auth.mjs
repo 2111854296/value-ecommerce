@@ -523,6 +523,15 @@ try{
  await admin.getByRole('button',{name:'关闭风险详情',exact:true}).click();
  await panel.waitFor({state:'detached'});checks++;
  await list(admin,'风控审核','审核操作日志','risk','risk-3','记录完成');
+ if(process.env.VALUE_CI_USE_V2==='1'){
+  await list(admin,'订单与支付','退款审核','orders','orders-2','CI-ORDER-A');
+  await admin.getByRole('button',{name:/查看退款详情 /}).first().click();
+  const refund=admin.getByTestId('refund-detail');
+  await refund.getByText('操作审计',{exact:true}).waitFor();
+  await refund.getByText('待商家审核',{exact:true}).first().waitFor();
+  await admin.getByRole('button',{name:'返回退款列表',exact:true}).click();
+  await refund.waitFor({state:'detached'});checks++;
+ }
  await list(admin,'结算与对账','未验证对账草稿','finance','finance-2','31.49');
  assert.equal(await admin.getByRole('cell',{name:'CI-ORDER-A',exact:true}).count(),2);
  assert.equal(await admin.getByRole('cell',{name:'草稿（未执行）',exact:true}).count(),3);
@@ -534,7 +543,7 @@ try{
  const page=await browser.newPage();
  await login(page,18763,user,merchant);
  await page.getByTestId('dashboard-progress').filter({hasText:'已读取 8 / 8 项指标'}).waitFor();
- assert.equal(await page.getByTestId('metric-value-orders-1').innerText(),'1');
+ assert.equal(await page.getByTestId('metric-value-orders-1').innerText(),process.env.VALUE_CI_USE_V2==='1'&&own==='A'?'2':'1');
  assert.equal(await page.getByTestId('metric-value-shop-2').innerText(),'1');
  assert.equal(await page.getByTestId('metric-value-products-1').innerText(),'1');
  assert.equal(await page.getByTestId('metric-value-products-2').innerText(),'1');
@@ -594,6 +603,24 @@ try{
  await page.getByRole('cell',{name:'CI-ORDER-'+own,exact:true}).waitFor();
  assert.equal(await page.locator('.ant-drawer-open').count(),0);
  checks+=3;
+ if(process.env.VALUE_CI_USE_V2==='1'){
+  await list(page,'订单管理','售后退款','orders','orders-2','CI-ORDER-'+own,'CI-ORDER-'+other);
+  await page.getByRole('button',{name:/查看退款详情 /}).first().click();
+  const refund=page.getByTestId('refund-detail');
+  await refund.getByText('审核与进度',{exact:true}).waitFor();
+  assert.equal(await refund.getByText('CI-ORDER-'+other,{exact:true}).count(),0);
+  await page.getByRole('button',{name:'返回退款列表',exact:true}).click();
+  await refund.waitFor({state:'detached'});checks++;
+ }
+ if(process.env.VALUE_CI_USE_V2==='1'){
+  await list(page,'订单管理','售后退款','orders','orders-2',own==='A'?'CI-ORDER-A':'CI-ORDER-B',own==='A'?'CI-ORDER-B':'CI-ORDER-A');
+  await page.getByRole('button',{name:/查看退款详情 /}).first().click();
+  const refund=page.getByTestId('refund-detail');
+  await refund.getByText('审核与进度',{exact:true}).waitFor();
+  assert.equal(await refund.getByText('CI-ORDER-'+other,{exact:true}).count(),0);
+  await page.getByRole('button',{name:'返回退款列表',exact:true}).click();
+  await refund.waitFor({state:'detached'});checks++;
+ }
  await list(page,'商品管理','分类库存','products','products-2','SKU-'+own+'-DETAIL','SKU-'+other+'-DETAIL');
  await list(page,'商品管理','供应商档案','products','products-4','CI Supply '+own,'CI Supply '+other);
  await list(page,'商品管理','供应链商品映射','products','products-5','ci-external-'+own.toLowerCase(),'ci-external-'+other.toLowerCase());

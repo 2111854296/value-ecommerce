@@ -38,6 +38,7 @@ php services/backend/tests/seed_engagement_reads.php
 php services/backend/tests/seed_video_reads.php
 php services/backend/tests/seed_risk_reads.php
 php services/backend/tests/seed_supply_reads.php
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then php services/backend/tests/seed_refund_reads.php; fi
 php services/backend/tests/seed_reconciliation_reads.php
 work=$(mktemp -d)
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then

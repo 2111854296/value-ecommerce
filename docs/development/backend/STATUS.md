@@ -1056,3 +1056,15 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 R1-06K 渠道退款号全局唯一（已验）
 实际受测 `06c192320958c5ab644c56bccdb9aa6c1f8efdc3`，[Run 50215489002](https://github.com/2111854296/value-ecommerce/actions/runs/50215489002) 9成功1条件跳过；backend-api-v2 Job 154870077668：F 19、F-FIX 7、G1 18、G 19、J 7、H 15、K 6 均通过。`refund_provider_refund_claims` + `claimGlobalProviderRefundId` 已接入 apply；同申请可重认领、跨申请冲突对账；不改库存/订单/支付意图。R1-06I 未确认规则仍不实现。
+
+## 2026-12-18 A-REFUND-OPS-01 后台/商家售后退款运营模块（待CI）
+基准 50f4698 / 06c1923 / Run 50215489002。完整售后运营模块（非重复 F/G/H/J/K）：
+- 真实 API：`admin|merchant /refund-requests` 列表与详情、`/refund-events` 审计、商家 `POST /refund-requests/review`（复用 `OrderRefundIntake::review`）。
+- 平台/商家独立路由工作区：列表、详情、审核记录、退货物流草稿、对账分类；跨商家隔离；店员拒绝。
+- OpenAPI：`services/backend/contracts/refund-ops-read.openapi.json` 交付 C 线。
+- 不调用渠道、不伪造到账；资金安全门禁保持；不改 B/C。
+
+### R1-06I 规则核对（V1.1，不阻塞本批）
+已明确：后台/商家售后查询、审核、审计、对账分类展示、契约交付；证据链至 `verified_refunded`。
+仍隔离：库存回补条件、订单 `refunded`、支付冲正、权益冲正、结算调账、真实微信退款 I/O。
+后续安全补强（不单独阻塞）：provider_refund_id 独立连接并发、完整唯一索引检查、退款门禁纳入正式迁移。

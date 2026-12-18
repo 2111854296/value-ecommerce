@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Refund operations read and merchant review",
+    "version": "0.1.0",
+    "description": "Admin/merchant refund request list, detail, audit events, and merchant review. Channel refund execution, inventory restock, and order refunded state remain gated."
+  },
+  "paths": {
+    "/api/v1/admin/refund-requests": {
+      "get": {
+        "summary": "Platform refund request list",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 10000}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}}
+        ],
+        "responses": {
+          "200": {"description": "Paged refund requests"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "422": {"description": "Invalid pagination or tenant override"},
+          "503": {"description": "Refund tables unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/refund-requests/detail": {
+      "get": {
+        "summary": "Platform refund request detail",
+        "parameters": [
+          {"name": "refund_id", "in": "query", "required": true, "schema": {"type": "string", "pattern": "^[1-9][0-9]{0,19}$"}}
+        ],
+        "responses": {
+          "200": {"description": "Request, items, events, return shipment drafts, recovery_status"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "Not found"},
+          "422": {"description": "Invalid refund_id"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/admin/refund-events": {
+      "get": {
+        "summary": "Platform refund audit events",
+        "responses": {
+          "200": {"description": "Paged events without internal event_key"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/merchant/refund-requests": {
+      "get": {
+        "summary": "Merchant-scoped refund request list",
+        "responses": {
+          "200": {"description": "Paged refund requests for session merchant"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/merchant/refund-requests/detail": {
+      "get": {
+        "summary": "Merchant-scoped refund detail",
+        "parameters": [
+          {"name": "refund_id", "in": "query", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"description": "Detail"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "Not found or cross-merchant"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/merchant/refund-events": {
+      "get": {
+        "summary": "Merchant-scoped refund audit events",
+        "responses": {
+          "200": {"description": "Paged events"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    },
+    "/api/v1/merchant/refund-requests/review": {
+      "post": {
+        "summary": "Approve or reject a submitted refund request",
+        "description": "Uses OrderRefundIntake::review. Does not call WeChat, restock inventory, or change order/payment state.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["order_public_id", "refund_id", "decision", "reason_code"],
+                "properties": {
+                  "order_public_id": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+                  "refund_id": {"type": "string"},
+                  "decision": {"type": "string", "enum": ["approved", "rejected"]},
+                  "reason_code": {"type": "string", "pattern": "^[a-z0-9_-]{1,64}$"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Review result with replayed flag"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "Not found"},
+          "422": {"description": "Invalid state or payload"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    }
+  }
+}

@@ -47,8 +47,8 @@ final class AuthApi
 
     // Default deny; current role assignments are loaded for every request.
     private const GRANTS = [
-        'platform-admin' => ['admin-users','admin-merchants','admin-stores','admin-products','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events','admin-supply-suppliers','admin-supply-mappings','admin-supply-sync-drafts','admin-supply-audit-events','admin-reconciliation-drafts'],
-        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory','merchant-contribution-accounts','merchant-contribution-entries','merchant-voucher-accounts','merchant-voucher-intents','merchant-concession-drafts','merchant-tip-intents','merchant-ad-content','merchant-ad-view-reports','merchant-video-content','merchant-video-versions','merchant-video-products','merchant-video-reviews','merchant-supply-suppliers','merchant-supply-mappings','merchant-supply-sync-drafts','merchant-supply-audit-events','merchant-reconciliation-drafts'],
+        'platform-admin' => ['admin-users','admin-merchants','admin-stores','admin-products','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events','admin-refund-requests','admin-refund-events','admin-supply-suppliers','admin-supply-mappings','admin-supply-sync-drafts','admin-supply-audit-events','admin-reconciliation-drafts'],
+        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory','merchant-contribution-accounts','merchant-contribution-entries','merchant-voucher-accounts','merchant-voucher-intents','merchant-concession-drafts','merchant-tip-intents','merchant-ad-content','merchant-ad-view-reports','merchant-video-content','merchant-video-versions','merchant-video-products','merchant-video-reviews','merchant-refund-requests','merchant-refund-events','merchant-supply-suppliers','merchant-supply-mappings','merchant-supply-sync-drafts','merchant-supply-audit-events','merchant-reconciliation-drafts'],
         'merchant-staff' => ['merchant-stores','merchant-products'],
         'provider-owner' => ['provider-overview','provider-regions','provider-teams'],
     ];
@@ -290,6 +290,22 @@ final class AuthApi
                 $db->commit();
                 return self::ok(['case'=>$case,'events'=>array_slice($events,0,100),'truncated'=>count($events)>100]);
             }
+            if ($detail && in_array($kind,['admin-refund-requests','merchant-refund-requests'],true)) {
+                $id=$request->get('refund_id');
+                if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
+                if ($kind==='merchant-refund-requests' && $merchant===null) return self::error('FORBIDDEN',403);
+                $db->beginTransaction();
+                try {
+                    require_once __DIR__.'/RefundOpsRead.php';
+                    $data=RefundOpsRead::detail($db,$id,$kind==='merchant-refund-requests'?$merchant:null);
+                    if(!$data){$db->commit();return self::error('NOT_FOUND',404);}
+                    $db->commit();
+                    return self::ok($data);
+                } catch (PDOException $e) {
+                    if ($db->inTransaction()) $db->rollBack();
+                    return self::error('SERVICE_UNAVAILABLE',503);
+                }
+            }
             if ($detail) {
                 $public=$request->get('public_id');
                 if (!is_string($public)||!preg_match('/^[A-Za-z0-9_-]{1,36}$/D',$public)) return self::error('INVALID_REQUEST',422);
@@ -312,6 +328,8 @@ final class AuthApi
                 !preg_match('/^[1-9][0-9]{0,4}$/D',(string)$rawPage)||!preg_match('/^[1-9][0-9]{0,2}$/D',(string)$rawSize)) return self::error('INVALID_REQUEST',422);
             $page=(int)$rawPage;$size=(int)$rawSize;
             if ($page>10000||$size>100) return self::error('INVALID_REQUEST',422);
+            if (in_array($kind,['merchant-refund-requests','merchant-refund-events'],true) && $merchant===null) return self::error('FORBIDDEN',403);
+            if (str_contains($kind,'refund-')) require_once __DIR__.'/RefundOpsRead.php';
             $query=match($kind) {
                 'admin-supply-suppliers'=>["SELECT CAST(s.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,s.state,s.created_at FROM supply_suppliers s JOIN merchants m ON m.id=s.merchant_id ORDER BY s.id",[]],
                 'admin-supply-mappings'=>["SELECT CAST(x.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,s.state AS supplier_state,x.external_sku_key,k.sku_code,p.name AS product_name,x.created_at FROM supply_sku_mappings x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id JOIN merchants m ON m.id=x.merchant_id JOIN product_skus k ON k.merchant_id=x.merchant_id AND k.id=x.sku_id JOIN products p ON p.merchant_id=k.merchant_id AND p.id=k.product_id ORDER BY x.id",[]],
@@ -368,6 +386,10 @@ final class AuthApi
                 'merchant-video-reviews'=>["SELECT CAST(r.id AS CHAR) AS id,m.public_id AS merchant_public_id,c.content_key,v.version_key,v.title,r.state,r.created_at FROM video_review_requests r JOIN video_versions v ON v.merchant_id=r.merchant_id AND v.id=r.version_id JOIN video_content c ON c.merchant_id=v.merchant_id AND c.id=v.video_id JOIN merchants m ON m.id=r.merchant_id WHERE c.state='draft' AND v.state='draft' AND r.state='pending_review' AND r.merchant_id=? ORDER BY r.id",[$merchant]],
                 'admin-risk-cases'=>["SELECT CAST(c.id AS CHAR) AS id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,c.category,c.state,CAST(c.revision AS CHAR) AS revision,c.created_at FROM risk_review_cases c JOIN merchants m ON m.id=c.merchant_id JOIN orders o ON o.merchant_id=c.merchant_id AND o.id=c.order_id ORDER BY c.id",[]],
                 'admin-risk-events'=>["SELECT CAST(e.id AS CHAR) AS id,CAST(c.id AS CHAR) AS case_id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,u.public_id AS actor_public_id,CAST(e.revision AS CHAR) AS revision,e.from_state,e.to_state,e.reason_code,e.created_at FROM risk_case_events e JOIN risk_review_cases c ON c.merchant_id=e.merchant_id AND c.id=e.case_id JOIN merchants m ON m.id=c.merchant_id JOIN orders o ON o.merchant_id=c.merchant_id AND o.id=c.order_id JOIN users u ON u.id=e.actor_user_id ORDER BY e.id",[]],
+                'admin-refund-requests'=>RefundOpsRead::listSql(null),
+                'merchant-refund-requests'=>RefundOpsRead::listSql($merchant),
+                'admin-refund-events'=>RefundOpsRead::eventsSql(null),
+                'merchant-refund-events'=>RefundOpsRead::eventsSql($merchant),
                 default=>null,
             };
             if ($query===null) return self::error('NOT_FOUND',404);
@@ -750,6 +772,58 @@ final class AuthApi
             return self::error($status===503?'SERVICE_UNAVAILABLE':$code,$status);
         } catch (PDOException|\RuntimeException $e) {
             if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
+    /** Merchant-owner review of a submitted refund request. No channel refund or inventory change. */
+    public static function reviewRefund(Request $request): Response
+    {
+        try {
+            $db=self::db();
+            $s=self::session($db,$request);
+            if (!$s) return self::error('UNAUTHENTICATED',401);
+            if ($s['portal']!=='merchant' || $s['merchant_id']===null) return self::error('FORBIDDEN',403);
+            $merchant=(int)$s['merchant_id'];
+            $permissions=self::permissions($db,(int)$s['user_id'],'merchant',$merchant);
+            if (!in_array('merchant-refund-requests',$permissions,true)) return self::error('FORBIDDEN',403);
+            if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            $body=json_decode($request->getContent(),true);
+            if (!is_array($body)
+                || !is_string($body['order_public_id']??null) || !preg_match('/^[a-f0-9]{32}$/D',$body['order_public_id'])
+                || !is_string($body['refund_id']??null) || !preg_match('/^[1-9][0-9]{0,19}$/D',$body['refund_id'])
+                || !is_string($body['decision']??null) || !in_array($body['decision'],['approved','rejected'],true)
+                || !is_string($body['reason_code']??null) || !preg_match('/^[a-z0-9_-]{1,64}$/D',$body['reason_code'])) {
+                return self::error('INVALID_REQUEST',422);
+            }
+            require_once __DIR__.'/OrderRefundIntake.php';
+            $actor=(int)$s['user_id'];
+            $tokenHash=$s['token_hash'];
+            $auth=static function(PDO $d) use ($tokenHash,$merchant,$actor): string {
+                $stmt=$d->prepare('SELECT user_id FROM auth_sessions WHERE token_hash=? AND portal=? AND merchant_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+                $stmt->execute([$tokenHash,'merchant',$merchant]);
+                $ok=$stmt->fetchColumn();
+                return $ok!==false&&(int)$ok===$actor?(string)$actor:'';
+            };
+            $authorize=static function(array $scope) use ($merchant,$actor,$body): bool {
+                return ($scope['action']??null)==='refund_request_review'
+                    && ($scope['merchant_id']??null)===(string)$merchant
+                    && ($scope['actor_user_id']??null)===(string)$actor
+                    && ($scope['refund_id']??null)===$body['refund_id']
+                    && ($scope['decision']??null)===$body['decision'];
+            };
+            $result=OrderRefundIntake::review($db,$merchant,$actor,$body['order_public_id'],$body['refund_id'],$body['decision'],$body['reason_code'],$auth,$authorize);
+            return self::ok($result);
+        } catch (\DomainException $e) {
+            $code=$e->getMessage();
+            return match($code) {
+                'FORBIDDEN'=>self::error('FORBIDDEN',403),
+                'REFUND_NOT_FOUND','ORDER_NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'REFUND_DISABLED'=>self::error('SERVICE_UNAVAILABLE',503),
+                'INVALID_REVIEW','INVALID_STATE','INVALID_ACCOUNT','INVALID_MERCHANT','PAYMENT_NOT_VERIFIED','REVIEW_CONFLICT','REFUND_ITEMS_MISMATCH','EMPTY_ORDER'=>self::error($code,422),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
+        } catch (PDOException|\RuntimeException $e) {
             return self::error('SERVICE_UNAVAILABLE',503);
         }
     }

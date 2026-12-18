@@ -58,6 +58,13 @@ Route::get('api/v1/merchant/video-reviews', function (\think\Request $request) {
 Route::get('api/v1/admin/risk-cases/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-cases',true); });
 Route::get('api/v1/admin/risk-cases', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-cases'); });
 Route::get('api/v1/admin/risk-events', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-risk-events'); });
+Route::get('api/v1/admin/refund-requests/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-refund-requests',true); });
+Route::get('api/v1/admin/refund-requests', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-refund-requests'); });
+Route::get('api/v1/admin/refund-events', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-refund-events'); });
+Route::get('api/v1/merchant/refund-requests/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-refund-requests',true); });
+Route::get('api/v1/merchant/refund-requests', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-refund-requests'); });
+Route::get('api/v1/merchant/refund-events', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-refund-events'); });
+Route::post('api/v1/merchant/refund-requests/review', function (\think\Request $request) { return \app\AuthApi::reviewRefund($request); });
 Route::get('api/v1/admin/supply-suppliers', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-supply-suppliers'); });
 Route::get('api/v1/admin/supply-mappings', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-supply-mappings'); });
 Route::get('api/v1/admin/supply-sync-drafts', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-supply-sync-drafts'); });

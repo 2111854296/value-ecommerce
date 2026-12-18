@@ -18,6 +18,8 @@ Object.assign(livePages,{"products-4":["admin/supply-suppliers","供应商档案
 
 Object.assign(livePages,{"finance-2":["admin/reconciliation-drafts","未验证对账草稿"]});
 
+Object.assign(livePages,{"orders-2":["admin/refund-requests","退款审核"]});
+
 Object.assign(livePages,{"merchants-3":["admin/stores","门店管理"],"products-1":["admin/products","商品管理"]});
 
 Object.assign(livePages,{"users-2":["admin/users/v2/tiers","会员等级"],"users-3":["admin/users/v2","账户详情"]});
