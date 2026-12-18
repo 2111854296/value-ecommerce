@@ -38,7 +38,18 @@ php services/backend/tests/seed_engagement_reads.php
 php services/backend/tests/seed_video_reads.php
 php services/backend/tests/seed_risk_reads.php
 php services/backend/tests/seed_supply_reads.php
-if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then php services/backend/tests/seed_refund_reads.php; fi
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci <<'SQL'
+DELETE e FROM refund_request_events e JOIN order_refund_requests r ON r.merchant_id=e.merchant_id AND r.order_id=e.order_id AND r.id=e.refund_request_id WHERE r.request_key IN ('ci-refund-read-a','ci-refund-read-b','ci-refund-review-a');
+DELETE i FROM order_refund_items i JOIN order_refund_requests r ON r.merchant_id=i.merchant_id AND r.order_id=i.order_id AND r.id=i.refund_request_id WHERE r.request_key IN ('ci-refund-read-a','ci-refund-read-b','ci-refund-review-a');
+DELETE s FROM return_shipment_drafts s JOIN order_refund_requests r ON r.merchant_id=s.merchant_id AND r.order_id=s.order_id AND r.id=s.refund_request_id WHERE r.request_key IN ('ci-refund-read-a','ci-refund-read-b','ci-refund-review-a');
+DELETE FROM order_refund_requests WHERE request_key IN ('ci-refund-read-a','ci-refund-read-b','ci-refund-review-a');
+DELETE FROM order_payment_intents WHERE merchant_id=101 AND order_id=201;
+DELETE FROM order_items WHERE merchant_id=101 AND order_id=201;
+DELETE FROM orders WHERE merchant_id=101 AND id=201;
+SQL
+  php services/backend/tests/seed_refund_reads.php
+fi
 php services/backend/tests/seed_reconciliation_reads.php
 work=$(mktemp -d)
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then

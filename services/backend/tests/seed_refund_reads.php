@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Isolated CI read fixtures for refund request lists/detail. V2 tables only.
-// Cleanup is performed by auth_http.sh / browser_auth.sh as root before this script.
+// Cleanup is performed as MySQL root in auth_http.sh / browser_auth.sh before this seed.
 if (PHP_SAPI !== 'cli' || getenv('VALUE_DB_NAME') !== 'value_ecommerce_ci') {
     exit(1);
 }
@@ -14,6 +14,10 @@ $db = new PDO(
 $has = (int)$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='order_refund_requests'")->fetchColumn();
 if ($has !== 1) {
     fwrite(STDERR, "refund tables unavailable; skip refund read fixtures\n");
+    exit(0);
+}
+if ((int)$db->query("SELECT COUNT(*) FROM order_refund_requests WHERE request_key IN ('ci-refund-read-a','ci-refund-read-b','ci-refund-review-a')")->fetchColumn() > 0) {
+    echo "refund read fixtures already present\n";
     exit(0);
 }
 
@@ -40,12 +44,6 @@ if ((int)$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_
 }
 
 $reviewPublic = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1';
-$db->exec("DELETE e FROM refund_request_events e JOIN order_refund_requests r ON r.merchant_id=e.merchant_id AND r.order_id=e.order_id AND r.id=e.refund_request_id WHERE r.request_key='ci-refund-review-a'");
-$db->exec("DELETE i FROM order_refund_items i JOIN order_refund_requests r ON r.merchant_id=i.merchant_id AND r.order_id=i.order_id AND r.id=i.refund_request_id WHERE r.request_key='ci-refund-review-a'");
-$db->exec("DELETE FROM order_refund_requests WHERE request_key='ci-refund-review-a'");
-$db->exec("DELETE FROM order_payment_intents WHERE merchant_id=101 AND order_id=201");
-$db->exec("DELETE FROM order_items WHERE merchant_id=101 AND order_id=201");
-$db->exec("DELETE FROM orders WHERE merchant_id=101 AND id=201");
 $db->prepare("INSERT INTO orders(id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) VALUES (201,101,101,104,?, 'fixture-refund-review','paid',10.00)")->execute([$reviewPublic]);
 $db->exec("INSERT INTO order_items(merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price,line_amount) VALUES (101,201,201,'Review Snapshot',1,10.00,10.00)");
 $db->exec("INSERT INTO order_payment_intents(merchant_id,order_id,payer_user_id,intent_key,payment_channel,requested_amount,currency_code,state,provider_reference,verified_at,actor_user_id) VALUES (101,201,104,'ci-refund-pay','wechat',10.00,'CNY','verified_paid','wx-ci-refund-pay',UTC_TIMESTAMP(),102)");
