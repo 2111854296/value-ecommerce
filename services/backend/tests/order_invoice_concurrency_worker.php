@@ -18,7 +18,7 @@ if (!is_string($host) || !is_string($port) || !is_string($name) || !is_string($u
 }
 try {
     $db = new PDO('mysql:host='.$host.';port='.$port.';dbname='.$name.';charset=utf8mb4', $user, $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
-    $auth = static fn(PDO $d) use ($actor): string => (string)$actor;
+    $auth = static fn(PDO $d): string => (string)$actor;
     $allow = static fn(array $s): bool => true;
     if ($mode === 'issue') {
         echo json_encode(Inv::issue($db, (int)$actor, (string)$invoiceId, 'race_issue', $auth, $allow), JSON_THROW_ON_ERROR);
