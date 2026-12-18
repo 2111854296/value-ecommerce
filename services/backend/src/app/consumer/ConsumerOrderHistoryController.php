@@ -900,4 +900,104 @@ final class ConsumerOrderHistoryController
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
     }
+
+    /**
+     * Buyer archive of own pending unpublished review. Soft-hide only; unique line key still blocks a second insert.
+     */
+    public static function archiveReview(Request $request): Response
+    {
+        if (getenv('CONSUMER_REVIEW_ARCHIVE_ENABLED') !== '1') {
+            return self::error('CAPABILITY_DISABLED', 503);
+        }
+        $ctx = ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) {
+            return $ctx;
+        }
+        $public = $request->route('id');
+        $reviewId = $request->route('review_id');
+        if (!is_string($public) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $public)
+            || !self::validId($reviewId)) {
+            return self::error('NOT_FOUND', 404);
+        }
+        $public = strtolower($public);
+        try {
+            if ($request->get(false) !== [] || strlen((string) $request->getContent()) > 0) {
+                throw new \InvalidArgumentException();
+            }
+
+            $db = $ctx['db'];
+            $buyer = (string) $ctx['session']['user_id'];
+            $db->beginTransaction();
+            if (!ConsumerAuthService::recheckConsumerSession($db, $request, $buyer)) {
+                $db->rollBack();
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            $lock = $db->prepare('SELECT id,merchant_id FROM orders WHERE public_id=? AND buyer_id=CAST(? AS UNSIGNED) FOR UPDATE');
+            $lock->execute([$public, $buyer]);
+            $order = $lock->fetch(\PDO::FETCH_ASSOC);
+            if ($order === false) {
+                $db->rollBack();
+                return self::error('NOT_FOUND', 404);
+            }
+            $merchant = (string) $order['merchant_id'];
+            $orderId = (string) $order['id'];
+
+            $existing = $db->prepare('SELECT CAST(id AS CHAR) AS id,CAST(order_item_id AS CHAR) AS order_item_id,CAST(product_id AS CHAR) AS product_id,CAST(sku_id AS CHAR) AS sku_id,CAST(product_rating AS CHAR) AS product_rating,CAST(service_rating AS CHAR) AS service_rating,review_text,CAST(anonymous_flag AS CHAR) AS anonymous_flag,moderation_status,created_at,updated_at,published_at,archived_at FROM product_reviews WHERE merchant_id=? AND order_id=? AND buyer_id=CAST(? AS UNSIGNED) AND id=CAST(? AS UNSIGNED) FOR UPDATE');
+            $existing->execute([$merchant, $orderId, $buyer, $reviewId]);
+            $prior = $existing->fetch(\PDO::FETCH_ASSOC);
+            if ($prior === false) {
+                $db->rollBack();
+                return self::error('NOT_FOUND', 404);
+            }
+            if ($prior['archived_at'] !== null) {
+                unset($prior['archived_at']);
+                $db->commit();
+                return json(['data' => ['record' => $prior, 'archived' => true]])->header(['Cache-Control' => 'no-store']);
+            }
+            if ((string) $prior['moderation_status'] !== 'pending' || $prior['published_at'] !== null) {
+                throw new \DomainException('INVALID_STATE');
+            }
+
+            $update = $db->prepare('UPDATE product_reviews SET archived_at=UTC_TIMESTAMP(),updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND id=CAST(? AS UNSIGNED) AND archived_at IS NULL AND moderation_status="pending" AND published_at IS NULL');
+            $update->execute([$merchant, $reviewId]);
+            if ($update->rowCount() !== 1) {
+                throw new \DomainException('INVALID_STATE');
+            }
+            try {
+                $event = $db->prepare('INSERT INTO product_review_events(merchant_id,product_id,actor_user_id,event_key,event_kind,from_status,to_status) VALUES(?,?,?,?,"archive","pending","archived")');
+                $event->execute([$merchant, $prior['product_id'], $buyer, 'review-archive-'.$reviewId]);
+            } catch (\PDOException $e) {
+                if ((int) ($e->errorInfo[1] ?? 0) !== 1062) {
+                    throw $e;
+                }
+            }
+
+            $q = $db->prepare('SELECT CAST(id AS CHAR) AS id,CAST(order_item_id AS CHAR) AS order_item_id,CAST(product_id AS CHAR) AS product_id,CAST(sku_id AS CHAR) AS sku_id,CAST(product_rating AS CHAR) AS product_rating,CAST(service_rating AS CHAR) AS service_rating,review_text,CAST(anonymous_flag AS CHAR) AS anonymous_flag,moderation_status,created_at,updated_at,published_at FROM product_reviews WHERE merchant_id=? AND id=CAST(? AS UNSIGNED)');
+            $q->execute([$merchant, $reviewId]);
+            $row = $q->fetch(\PDO::FETCH_ASSOC);
+            if ($row === false) {
+                throw new \RuntimeException('Missing archived review projection');
+            }
+            $db->commit();
+            return json(['data' => ['record' => $row, 'archived' => true]])->header(['Cache-Control' => 'no-store']);
+        } catch (\InvalidArgumentException) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('INVALID_REQUEST', 422);
+        } catch (\DomainException $e) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return match ($e->getMessage()) {
+                'INVALID_STATE' => self::error('INVALID_STATE', 409),
+                default => self::error('SERVICE_UNAVAILABLE', 503),
+            };
+        } catch (\Throwable) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
 }

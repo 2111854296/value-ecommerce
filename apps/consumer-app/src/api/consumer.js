@@ -201,6 +201,27 @@ export const consumerApi = {
       `/orders/${encodeURIComponent(id)}/refund-requests`,
       { method: 'POST', data },
     ),
+    /** C-05：撤回未审核售后申请（state≠到账） */
+    withdrawAfterSales: (orderId, refundId, data) => consumerRequest(
+      `/orders/${encodeURIComponent(String(orderId))}/after-sales/${encodeURIComponent(String(refundId))}/withdraw`,
+      { method: 'POST', data },
+    ),
+    /** C-05：个人电子发票 draft 申请（≠已开票） */
+    submitInvoiceRequest: (id, data) => consumerRequest(
+      `/orders/${encodeURIComponent(id)}/invoice-requests`,
+      { method: 'POST', data },
+    ),
+    /** C-05：本人订单行评价提交（pending≠公开） */
+    submitReview: (id, data) => consumerRequest(
+      `/orders/${encodeURIComponent(id)}/reviews`,
+      { method: 'POST', data },
+    ),
+    /** C-05：归档本人 pending 未公开评价（软隐藏；同明细唯一键仍占用） */
+    archiveReview: (orderId, reviewId) => consumerRequest(
+      `/orders/${encodeURIComponent(String(orderId))}/reviews/${encodeURIComponent(String(reviewId))}/archive`,
+      { method: 'POST' },
+    ),
+    /** @deprecated 本地预览夹具路径；正式提交请用 submitReview */
     writeReview: (id, params = {}) => consumerRequest(
       `/orders/${encodeURIComponent(id)}/write-review${queryString(params)}`,
     ),
@@ -262,6 +283,7 @@ export const consumerApi = {
   /** 本人发票申请记录（state≠已开票；无税号/票号） */
   invoices: {
     list: (params = {}) => consumerRequest(`/invoices${queryString(params)}`),
+    detail: (id) => consumerRequest(`/invoices/${encodeURIComponent(String(id))}`),
   },
   /** 本人已核验支付观测（reported≠到账/结算） */
   paymentObservations: {

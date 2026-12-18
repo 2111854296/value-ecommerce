@@ -1,5 +1,9 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-05 消费者评价归档
+
+`POST /orders/{id}/reviews/{review_id}/archive` 候选：默认关闭；pending 软隐藏；同明细不可再插。前端客户端已挂契约路径。待 CI。
+
 ## C-05 消费者售后撤回
 
 `POST /orders/{id}/after-sales/{refund_id}/withdraw`：默认关闭；未审核撤回；非资金退款；撤回后可再申请。`ff6fdf7` CI 已通过。

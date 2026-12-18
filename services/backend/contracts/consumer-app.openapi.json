@@ -4307,6 +4307,58 @@
         }
       }
     },
+    "/api/app/v1/orders/{id}/reviews/{review_id}/archive": {
+      "post": {
+        "operationId": "consumerOwnOrderReviewArchive",
+        "summary": "Archive own pending unpublished review",
+        "description": "Default off CONSUMER_REVIEW_ARCHIVE_ENABLED. Authenticated buyer only. Soft-hides pending unpublished reviews from own lists. Does not publish, delete the unique order-line key, or allow a second insert for the same line. Empty body only.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[a-fA-F0-9]{32}|[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[1-8][a-fA-F0-9]{3}-[89abAB][a-fA-F0-9]{3}-[a-fA-F0-9]{12})$"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archived own review projection; not a publication change"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "Order or review not found for buyer"
+          },
+          "409": {
+            "description": "Review is not pending unpublished"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
     "/api/app/v1/orders/{id}/after-sales/{refund_id}": {
       "get": {
         "operationId": "consumerOwnRefundDetail",

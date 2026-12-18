@@ -406,6 +406,13 @@ expect(
     body={"idempotency_key": "ci-withdraw-off"},
     token=token_a,
 )
+expect(
+    "/api/app/v1/orders/" + apply_fixture["apply_order"] + "/reviews/1/archive",
+    503,
+    "CAPABILITY_DISABLED",
+    method="POST",
+    token=token_a,
+)
 invoice_apply_path = "/api/app/v1/orders/" + apply_fixture["apply_order"] + "/invoice-requests"
 expect(
     invoice_apply_path,

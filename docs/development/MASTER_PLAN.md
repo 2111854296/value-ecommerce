@@ -1,5 +1,9 @@
 # 价值电商研发总计划
 
+## C-05 消费者评价归档
+
+C 线新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`：pending 未公开评价软隐藏；同订单行唯一键仍占用。前端客户端同步已交付写接口。待 CI。
+
 ## C-05 消费者售后撤回
 
 C 线新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`：未审核申请撤回为 withdrawn；不改订单/库存/支付；撤回后明细可再申请。`ff6fdf7` CI 已通过。

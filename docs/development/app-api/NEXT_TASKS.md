@@ -1,5 +1,9 @@
 # C 线路开发任务清单（Codex 执行）
 
+## C-05 消费者评价归档
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`。pending 未公开软隐藏；唯一键仍占用。前端客户端同步评价提交/归档、售后撤回、发票申请与详情。待 CI。
+
 ## C-05 消费者售后撤回
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`。未审核 submitted→withdrawn；事件幂等；不执行退款；撤回后可再申请。`ff6fdf7` Run 50227942969 consumer-api/app 均成功。

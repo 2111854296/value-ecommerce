@@ -1,5 +1,9 @@
 # C 线路实际状态
 
+## C-05 消费者评价归档
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`（`CONSUMER_REVIEW_ARCHIVE_ENABLED`）。仅本人 pending 且未公开评价；软隐藏（`archived_at`），列表不再返回；同订单行唯一键仍占用，不可再插新评价。空请求体。前端 `consumer.js` 同步评价/售后撤回/发票申请/发票详情客户端。待 CI。
+
 ## C-05 消费者售后撤回
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`（`CONSUMER_AFTER_SALES_WITHDRAW_ENABLED`）。仅本人已提交且未审核申请；`submitted→withdrawn` 并写 withdraw 事件；不改订单/库存/支付、不表示退款到账。撤回后明细可再申请。

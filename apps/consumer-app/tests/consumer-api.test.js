@@ -607,6 +607,10 @@ test('C-05 new read/write clients use contract paths without extra bodies', asyn
   await consumerApi.invoices.list({ page: 1, page_size: 20, sort: 'newest' })
   assert.equal(lastRequest.url, '/api/app/v1/invoices?page=1&page_size=20&sort=newest')
 
+  setResponse(200, { data: { record: { id: '7', state: 'draft' } } })
+  await consumerApi.invoices.detail('7')
+  assert.equal(lastRequest.url, '/api/app/v1/invoices/7')
+
   await consumerApi.paymentObservations.list({ page: 1, page_size: 20 })
   assert.equal(lastRequest.url, '/api/app/v1/payment-observations?page=1&page_size=20')
 
@@ -623,4 +627,45 @@ test('C-05 new read/write clients use contract paths without extra bodies', asyn
   assert.equal(lastRequest.url, '/api/app/v1/orders/abc/cancel')
   assert.equal(lastRequest.method, 'POST')
   assert.equal(cancelled.can_pay, false)
+
+  setResponse(200, { data: { record: { id: '3', state: 'submitted' } } })
+  await consumerApi.orders.submitRefundRequest('abc', {
+    idempotency_key: 'r1',
+    reason_code: null,
+    buyer_explanation: null,
+    items: [{ order_item_id: '1' }],
+  })
+  assert.equal(lastRequest.url, '/api/app/v1/orders/abc/refund-requests')
+  assert.equal(lastRequest.method, 'POST')
+
+  setResponse(200, { data: { record: { id: '3', state: 'withdrawn' } } })
+  await consumerApi.orders.withdrawAfterSales('abc', '3', { idempotency_key: 'w1' })
+  assert.equal(lastRequest.url, '/api/app/v1/orders/abc/after-sales/3/withdraw')
+  assert.equal(lastRequest.method, 'POST')
+
+  setResponse(200, { data: { record: { id: '9', state: 'draft' } } })
+  await consumerApi.orders.submitInvoiceRequest('abc', {
+    idempotency_key: 'inv1',
+    invoice_kind: 'electronic',
+    header_kind: 'personal',
+    header_name: 'CI',
+  })
+  assert.equal(lastRequest.url, '/api/app/v1/orders/abc/invoice-requests')
+
+  setResponse(200, { data: { record: { id: '11', moderation_status: 'pending' } } })
+  await consumerApi.orders.submitReview('abc', {
+    order_item_id: '1',
+    product_rating: 5,
+    service_rating: null,
+    review_text: null,
+    anonymous_flag: false,
+  })
+  assert.equal(lastRequest.url, '/api/app/v1/orders/abc/reviews')
+  assert.equal(lastRequest.method, 'POST')
+
+  setResponse(200, { data: { record: { id: '11' }, archived: true } })
+  await consumerApi.orders.archiveReview('abc', '11')
+  assert.equal(lastRequest.url, '/api/app/v1/orders/abc/reviews/11/archive')
+  assert.equal(lastRequest.method, 'POST')
+  assert.equal(lastRequest.data, undefined)
 })
