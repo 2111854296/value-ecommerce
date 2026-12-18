@@ -1321,5 +1321,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 ### A-CATALOG-STATUS-01 CI 核验（2026-12-18）
 实际受测 `99c35fc` / [Run 50245065552](https://github.com/2111854296/value-ecommerce/actions/runs/50245065552) 9成功1条件跳过；status HTTP 19、Chromium 167。Artifact ≠ 人工视觉通过；未改 B/C/生产。
 
-## 2026-12-18 A-C-DEP-01..04（待 CI）
-按 C `A_LINE_DEPENDENCIES.md` 优先解除发票开具写锁、正式工单、浏览记录、店铺收藏；交接见 `C_DEP_INVOICE_SUPPORT_BROWSE_STORE_HANDOFF.md`。不改 B/C/生产。
+## 2026-12-18 A-C-DEP-01..04（CI 通过）
+发票 issue/cancel 互斥、正式工单 032、浏览记录、店铺收藏已交付。受测 `f99c0ef` / [Run 50259908059](https://github.com/2111854296/value-ecommerce/actions/runs/50259908059)；backend-api-v2 155015705802（发票9+并发5+C-dep23）。交接 `C_DEP_INVOICE_SUPPORT_BROWSE_STORE_HANDOFF.md`。不改 B/C/生产。下一批：A-C-DEP-05 视频播放、06 本地生活公开投影、任务/评价审核。

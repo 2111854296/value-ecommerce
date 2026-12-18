@@ -2,13 +2,14 @@
 
 不修改 C/B 分支。C 线自行接入本交接后的共享服务与迁移。
 
-## 受测定位（CI 回填）
+## 受测定位（CI 已通过）
 
 | 项 | 值 |
 | --- | --- |
-| 功能 Commit | （推送后回填） |
-| Foundation Run | （CI 回填） |
-| backend-api-v2 Job | （CI 回填） |
+| 功能 Commit | `f99c0ef42da7a27fa58ba14915bdcc48f9fc46e6`（含 032 服务 + ci_app DELETE 授权） |
+| Foundation Run | [50259908059](https://github.com/2111854296/value-ecommerce/actions/runs/50259908059) completed/success（9 成功 1 条件跳过） |
+| backend-api-v2 Job | [155015705802](https://github.com/2111854296/value-ecommerce/actions/runs/50259908059/job/155015705802)：发票 9 + 并发 5 + C-dep 23 项通过 |
+| browser-integration-v2 Job | [155015705683](https://github.com/2111854296/value-ecommerce/actions/runs/50259908059/job/155015705683) success |
 | 迁移 | `services/backend/database/upgrade-candidates/032_c_dep_support_browse_store.sql` |
 | 契约 | `services/backend/contracts/c-dep-invoice-support-browse-store.openapi.json` |
 
