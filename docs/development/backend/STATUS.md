@@ -1096,3 +1096,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 A-PROVIDER-OPS-01 服务商详情与启用/停用（待 CI）
 交付：`GET admin/providers/detail`、列表 `status` 筛选、`POST admin/providers/status`（仅 status 0/1）；独立工作区；`commission_executable`/`settlement_ready`/`funds_moved` 恒否；不分佣、不结算。OpenAPI `provider-ops.openapi.json`。不改 B/C/生产。
+### A-PROVIDER-OPS-01 CI 核验（2026-12-18）
+实际受测 `8a3147ad7ac569f445b4293bdc3c2b1d6f9cd746`，[Run 50238198176](https://github.com/2111854296/value-ecommerce/actions/runs/50238198176) 9成功1条件跳过；backend-api-v2 Job 154944160204：Auth HTTP 611、贡献值26、服务商HTTP 174；browser-integration-v2 Job 154944159962：Chromium 167、服务商 Chromium 68。Artifact 含服务商详情截图；**不等于人工视觉通过**。未部署生产；未改 B/C。
