@@ -2,7 +2,9 @@
 
 ## C-05 消费者订单评价提交
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/reviews`（`CONSUMER_REVIEW_SUBMIT_ENABLED`）。本人已发货订单行；写入 `pending` 评价，不设 `published_at`，不改订单状态。同订单行幂等重放；载荷冲突 409。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/reviews`（`CONSUMER_REVIEW_SUBMIT_ENABLED`）。本人已发货订单行；写入 `pending` 评价，不设 `published_at`，不改订单状态。同订单行幂等重放；载荷冲突 409。
+
+实际受测 `27db96a4b1a231a847232f1633e9aacdc3a2e277`，[Run 50225149890](https://github.com/2111854296/value-ecommerce/actions/runs/50225149890) / consumer-api Job 154901803108 成功；consumer-app Job 154901802820 成功。
 
 ## C-05 消费者售后申请
 

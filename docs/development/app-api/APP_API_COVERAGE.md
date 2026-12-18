@@ -2,7 +2,7 @@
 
 ## C-05 消费者订单评价提交
 
-`POST /orders/{id}/reviews` 候选：默认关闭；已发货订单行；pending 非公开。待 CI。
+`POST /orders/{id}/reviews`：默认关闭；已发货订单行；pending 非公开。`27db96a` CI 已通过。
 
 ## C-05 消费者售后申请
 
