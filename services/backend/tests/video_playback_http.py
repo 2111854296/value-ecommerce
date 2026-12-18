@@ -56,7 +56,7 @@ if os.environ.get('VIDEO_EXPECT_RESTORED') == '1':
     check(body == original, 'Republished media bytes')
     print('Video republished HTTP: passed')
     raise SystemExit(0)
-merchant = login('merchant-a', 'merchant', 'ci-shop-a')
+merchant = login('merchant-b', 'merchant', 'ci-shop-b')
 request(path, 401)
 request(path, 403, token=merchant)
 headers, body = request(path, 200, token=admin)
