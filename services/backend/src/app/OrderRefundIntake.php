@@ -472,7 +472,8 @@ final class OrderRefundIntake
             // Replay ignores original operator so an authorized recovery actor may finish the same evidence.
             $replayed=$r['state']==='verified_refunded'&&$applied&&$applied['from_state']==='dispatch_pending'&&$applied['to_state']==='verified_refunded'&&is_string($applied['reason_code'])&&hash_equals($applied['reason_code'],$evidence);
             if (!$replayed&&($r['state']!=='dispatch_pending'||$applied)) throw new DomainException('INVALID_STATE');
-            if ($claimProviderRefund($db,$scope)!==true||!$db->inTransaction()) throw new DomainException('REFUND_REQUIRES_RECONCILIATION');
+            $claimScope=['payment_channel'=>'wechat','provider_refund_id'=>$providerRefundId,'merchant_id'=>(string)$merchant,'order_id'=>(string)$oid,'refund_id'=>$refundId]+$scope;
+            if (!self::claimGlobalProviderRefundId($db,$claimScope)||$claimProviderRefund($db,$scope)!==true||!$db->inTransaction()) throw new DomainException('REFUND_REQUIRES_RECONCILIATION');
             if (!$replayed) {
                 self::q($db,"UPDATE order_refund_requests SET state='verified_refunded',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$merchant,$oid,$refundId]);
                 self::q($db,"INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state,reason_code) VALUES(?,?,?,?,'apply-observed','apply_observed','dispatch_pending','verified_refunded',?)",[$merchant,$oid,$refundId,$actor,$evidence]);
@@ -563,6 +564,30 @@ final class OrderRefundIntake
         if ($owner===false) {
             try {
                 self::q($db,'INSERT INTO refund_out_refund_claims(payment_channel,out_refund_no,merchant_id,order_id,refund_request_id) VALUES(?,?,?,?,?)',['wechat',$scope['out_refund_no'],$scope['merchant_id'],$scope['order_id'],$scope['refund_id']]);
+            } catch (\PDOException $e) {
+                if ((string)$e->getCode()==='23000') return false;
+                throw $e;
+            }
+            return true;
+        }
+        return (string)$owner['merchant_id']===$scope['merchant_id']&&(string)$owner['order_id']===$scope['order_id']&&(string)$owner['refund_request_id']===$scope['refund_id'];
+    }
+
+    /**
+     * Require the additive global WeChat provider refund_id claim table.
+     * Same refund may reclaim; another refund_request is denied.
+     */
+    public static function claimGlobalProviderRefundId(PDO $db,array $scope):bool
+    {
+        if (!$db->inTransaction()||($scope['payment_channel']??null)!=='wechat'
+            ||!is_string($scope['provider_refund_id']??null)||!preg_match('/^[0-9]{1,64}$/D',$scope['provider_refund_id'])
+            ||!is_string($scope['merchant_id']??null)||!is_string($scope['order_id']??null)||!is_string($scope['refund_id']??null)) return false;
+        $pk=self::q($db,"SELECT COLUMN_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='refund_provider_refund_claims' AND INDEX_NAME='PRIMARY' ORDER BY SEQ_IN_INDEX")->fetchAll(PDO::FETCH_COLUMN);
+        if ($pk!==['payment_channel','provider_refund_id']) return false;
+        $owner=self::q($db,'SELECT merchant_id,order_id,refund_request_id FROM refund_provider_refund_claims WHERE payment_channel=? AND provider_refund_id=? FOR UPDATE',['wechat',$scope['provider_refund_id']])->fetch(PDO::FETCH_ASSOC);
+        if ($owner===false) {
+            try {
+                self::q($db,'INSERT INTO refund_provider_refund_claims(payment_channel,provider_refund_id,merchant_id,order_id,refund_request_id) VALUES(?,?,?,?,?)',['wechat',$scope['provider_refund_id'],$scope['merchant_id'],$scope['order_id'],$scope['refund_id']]);
             } catch (\PDOException $e) {
                 if ((string)$e->getCode()==='23000') return false;
                 throw $e;

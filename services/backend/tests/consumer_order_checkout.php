@@ -861,4 +861,21 @@ $orderStatus=$db->prepare('SELECT status FROM orders WHERE merchant_id=? AND pub
 $orderStatus->execute([$merchant,$dispatchPublic]);check($orderStatus->fetchColumn()==='received','order status unchanged by refund apply');
 $appliedRecovery=$recoverRefund($merchantAuth,$recoveryRefundPolicy);
 check($appliedRecovery['recovery_status']==='verified_refund_applied'&&$appliedRecovery['refund_state']==='verified_refunded'&&!$appliedRecovery['may_resend']&&!$appliedRecovery['funds_moved'],'applied refund evidence recovery without resend');
+$providerClaim=$db->prepare('SELECT refund_request_id FROM refund_provider_refund_claims WHERE payment_channel=? AND provider_refund_id=?');
+$providerClaim->execute(['wechat',$providerRefundId]);check((string)$providerClaim->fetchColumn()===$refundId,'global provider_refund_id claimed on apply');
 echo "R1-06H apply observed WeChat refund real MySQL: $n checks passed\n";
+
+
+$n=0;
+check(!\app\OrderRefundIntake::claimGlobalProviderRefundId($db,['payment_channel'=>'wechat','provider_refund_id'=>$providerRefundId,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>$refundId]),'global provider refund claim requires transaction');
+$db->beginTransaction();
+check(\app\OrderRefundIntake::claimGlobalProviderRefundId($db,['payment_channel'=>'wechat','provider_refund_id'=>$providerRefundId,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>$refundId]),'same refund reclaims provider_refund_id');
+check(!\app\OrderRefundIntake::claimGlobalProviderRefundId($db,['payment_channel'=>'wechat','provider_refund_id'=>$providerRefundId,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>'999999998']),'different refund denied for provider_refund_id');
+$db->rollBack();
+try {
+    $db->prepare('INSERT INTO refund_provider_refund_claims(payment_channel,provider_refund_id,merchant_id,order_id,refund_request_id) VALUES(?,?,?,?,?)')->execute(['wechat',$providerRefundId,101,101,999999998]);
+    check(false,'duplicate provider_refund_id must fail');
+} catch (PDOException $e) {check((string)$e->getCode()==='23000'&&(int)$e->errorInfo[1]===1062,'database unique key rejects duplicate provider_refund_id');}
+check($snapshot()===$beforeRefundApply,'provider refund uniqueness checks leave stock and order unchanged');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','payment intent unchanged by provider refund uniqueness');
+echo "R1-06K global provider refund id uniqueness real MySQL: $n checks passed\n";

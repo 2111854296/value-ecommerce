@@ -1103,3 +1103,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 R1-06J 退款异常对账分类（已验）
 实际受测 `af37aca688d650079b26e07fb611409c8fe537c2`，[Run 50212818381](https://github.com/2111854296/value-ecommerce/actions/runs/50212818381) 成功；F/G/H/J 全绿。50210896747 根因：测试 `refund_id=>'1'` 碰撞。R1-06I 规则未确认前不实现库存回补/订单退款态；可继续独立资金安全/契约任务。
+
+## 2026-12-18 R1-06K 渠道退款号全局唯一（待CI）
+微信 `provider_refund_id` 全局唯一门禁接入 apply；待本轮 CI。R1-06I 继续阻塞。

@@ -416,6 +416,7 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test "$(docker inspect -f '{{.Config.Image}}' "$DB_CONTAINER")" = mysql:5.7.44
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/payment-gates/001_global_provider_reference.sql
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/refund-gates/001_global_out_refund_no.sql
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/refund-gates/002_global_provider_refund_id.sql
   php ../tests/consumer_order_checkout.php
   php ../tests/consumer_checkout_concurrency.php
 fi
