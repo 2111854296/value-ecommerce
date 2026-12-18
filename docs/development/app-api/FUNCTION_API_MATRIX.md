@@ -162,7 +162,7 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 | C-04 | confirm 确认订单 | P /orders/quote, /orders/drafts | AUTH；只读报价/已授权单商家单门店草稿；库存与实际价格重验；配送、优惠、跨店拆单未批准不自行计算 |
 | C-04 | orders / order 我的订单、详情、取消 | G /orders, /orders/{id}, /orders/{id}/shipments；P /orders/{id}/cancel | AUTH；buyer_id 与商家，快照、状态、物流；取消/预占状态转换经审批，不能取消他人订单 |
 | C-05 | pay / result 支付、结果 | P /orders/{id}/payment-intents；G /orders/{id}/payment | BLOCK 写；仅经授权真实回调/服务端核验后显示状态，不能信任 APP 结果；没有渠道时不可发起 |
-| C-05 | after 售后、退款、退货、开票 | G /orders/{id}/after-sales；P /orders/{id}/refund-requests（默认关闭）；G /orders/{id}/after-sales/{refund_id} | AUTH 真实查询已验；申请候选待 CI；order_refund_* 快照金额非到账；return_shipment/确认收货/资金退款仍关闭 |
+| C-05 | after 售后、退款、退货、开票 | G /orders/{id}/after-sales；P /orders/{id}/refund-requests（默认关闭）；P /orders/{id}/invoice-requests（默认关闭）；G /orders/{id}/after-sales/{refund_id}；G /invoices/{id} | AUTH 真实查询已验；售后/评价/发票申请均有 CI；order_refund_* 快照金额非到账；发票 draft≠已开票；return_shipment/确认收货/资金退款仍关闭 |
 | C-06 | contribution / ledger / rules 贡献值总览、明细、规则 | G /contribution/account, /contribution/entries, /contribution/rules | AUTH（公开规则须批准）；仅自己账户与账本，单位原样整数；无批准规则时不显示虚构公式 |
 | C-06 | coupons / coupon / usage 我的代金券、详情、使用记录 | G /vouchers, /vouchers/{id}, /vouchers/usage | AUTH；voucher_accounts、lifecycle_intents 是基础，真实券实例/使用明细模型须核对 A，草稿不是到账/核销；无模型明确不可用 |
 | C-06 | mine 会员职级、推荐关系 | G /membership, /rank, /referrals | AUTH；普通会员与价值职级分开；无自动升级、分佣、奖励；绑定规则待确认 |

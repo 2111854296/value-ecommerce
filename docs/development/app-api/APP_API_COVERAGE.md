@@ -2,7 +2,7 @@
 
 ## C-05 消费者发票申请
 
-`POST /orders/{id}/invoice-requests` 候选：默认关闭；个人电子发票 draft；非已开票。待 CI。
+`POST /orders/{id}/invoice-requests`：默认关闭；个人电子发票 draft；非已开票。`eacd5dd` CI 已通过。
 
 ## C-05 消费者订单评价提交
 

@@ -2,7 +2,7 @@
 
 ## C-05 消费者发票申请
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`。个人电子发票 draft 申请；金额=订单总额快照；拒税号/邮箱；一单一申请+幂等。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`。个人电子发票 draft 申请；金额=订单总额快照；拒税号/邮箱；一单一申请+幂等。`eacd5dd` Run 50227232593 consumer-api/app 均成功。
 
 ## C-05 消费者订单评价提交
 

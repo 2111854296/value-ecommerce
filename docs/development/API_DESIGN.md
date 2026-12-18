@@ -2,7 +2,7 @@
 
 ## C-05 消费者发票申请
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`。请求体：`idempotency_key`、`invoice_kind=electronic`、`header_kind=personal`、`header_name`。金额与币种取订单快照；state=draft；不接受税号/邮箱。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`。请求体：`idempotency_key`、`invoice_kind=electronic`、`header_kind=personal`、`header_name`。金额与币种取订单快照；state=draft；不接受税号/邮箱。`eacd5dd` CI 已通过。
 
 ## C-05 消费者订单评价提交
 

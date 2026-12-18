@@ -2,7 +2,9 @@
 
 ## C-05 消费者发票申请
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`（`CONSUMER_INVOICE_APPLY_ENABLED`）。仅个人电子发票；金额取订单 `total_amount` 与已知币种；写入 draft，不表示已开票；拒绝税号/邮箱入参且响应不回传。同单仅一条申请（幂等键重放除外）。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`（`CONSUMER_INVOICE_APPLY_ENABLED`）。仅个人电子发票；金额取订单 `total_amount` 与已知币种；写入 draft，不表示已开票；拒绝税号/邮箱入参且响应不回传。同单仅一条申请（幂等键重放除外）。
+
+实际受测 `eacd5ddc28d06c2e68e6fe8e0e76bb478b9ad9ad`，[Run 50227232593](https://github.com/2111854296/value-ecommerce/actions/runs/50227232593) / consumer-api Job 154908534683 成功（含 invoice apply 15 项 HTTP）；consumer-app Job 154908534494 成功。
 
 ## C-05 消费者订单评价提交
 
