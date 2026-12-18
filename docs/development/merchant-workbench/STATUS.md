@@ -267,3 +267,5 @@ MW-CATALOG-02 实际受测 `737ede27fed9fd70b77e67e37c73ef0f66aca66a`，[Foundat
 
 ## 2026-12-18 A-ORDER-OPS-01 商家订单/发货闭环（待 CI）
 订单详情含物流；已支付可「去发货」预填登记表；订单/售后/发货状态筛选；审核与发货操作反馈保留。不改 B/C/生产。
+### A-ORDER-OPS-01 CI 核验（2026-12-18）
+实际受测 `462e3475ed2448a97bfce4fe9815e80c562c4fb3`，[Run 50232307277](https://github.com/2111854296/value-ecommerce/actions/runs/50232307277) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含订单/售后/发货截图；**不等于人工视觉通过**。未部署生产；未改 B/C。

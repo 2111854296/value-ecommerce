@@ -650,3 +650,5 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 
 ## 2026-12-18 A-ORDER-OPS-01 平台订单独立工作区（待 CI）
 订单列表独立路由 + 状态筛选；详情含发货物流只读投影；售后退款/发货物流增加状态筛选；浏览器 Artifact 截图（不等于人工视觉通过）。不改 B/C/生产。
+### A-ORDER-OPS-01 CI 核验（2026-12-18）
+实际受测 `462e3475ed2448a97bfce4fe9815e80c562c4fb3`，[Run 50232307277](https://github.com/2111854296/value-ecommerce/actions/runs/50232307277) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含订单/售后/发货截图；**不等于人工视觉通过**。未部署生产；未改 B/C。
