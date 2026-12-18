@@ -77,7 +77,7 @@ reject(static fn() => Playback::register($db, 997402, '997401', 'videos/other.mp
 $play = Playback::resolve($db, '997401');
 check($play['available'] === true && $play['object_key'] === 'videos/ci-cdep2.mp4' && $play['reward_eligible'] === false && $play['signed_url'] === null && $play['media_channel_verified'] === false, 'playback resolve');
 reject(static fn() => Playback::resolve($db, '999999'), 'NOT_FOUND');
-reject(static fn() => Playback::register($db, 997403, '997401', 'videos/x.mp4', $sha, 'video/mp4', 1000, $authOther, $allow), 'FORBIDDEN');
+reject(static fn() => Playback::register($db, 997402, '997401', 'videos/x.mp4', $sha, 'video/mp4', 1000, $authOther, $allow), 'FORBIDDEN');
 
 $cats = LocalLife::categories($db);
 check(count($cats['items']) >= 2 && $cats['distance_policy_confirmed'] === false, 'local categories');
@@ -90,7 +90,7 @@ reject(static fn() => LocalLife::detail($db, 'missing00000000000000000000001'), 
 $accepted = TaskEvidence::review($db, 997402, '997401', 'ev-1', 'accepted', 'hash_ok', $authAgent, $allow);
 check($accepted['state'] === 'evidence_accepted' && $accepted['reward_granted'] === false && $accepted['completion_paid'] === false, 'task evidence accepted');
 check(TaskEvidence::review($db, 997402, '997401', 'ev-1', 'accepted', 'hash_ok', $authAgent, $allow)['state'] === 'evidence_accepted', 'task evidence replay');
-reject(static fn() => TaskEvidence::review($db, 997403, '997401', 'ev-x', 'rejected', 'nope', $authOther, $allow), 'FORBIDDEN');
+reject(static fn() => TaskEvidence::review($db, 997402, '997401', 'ev-x', 'rejected', 'nope', $authOther, $allow), 'FORBIDDEN');
 
 $approved = ReviewMod::moderate($db, 997402, '997401', '997401', 'mod-1', 'approved', 'ok', $authAgent, $allow);
 check($approved['moderation_status'] === 'approved' && $approved['published_at'] !== null && $approved['public_ranking_ready'] === false, 'review approved');
