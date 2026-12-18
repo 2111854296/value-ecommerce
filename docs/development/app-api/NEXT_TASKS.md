@@ -6,7 +6,7 @@
 - 前端售后/评价/私信/任务详情/发票取消已接真实契约。
 - 阻塞不发明：support/settings 通知偏好在 upgrade-candidate 019，未入 CI schema；本地生活正式投影与定位规则未确认（路由保持 503）；店铺收藏/浏览记录缺模型；任务证据采集 UI 未确认故前端不伪造提交成功。
 - 提请 A：019 正式落地或消费者可读工单模型；售后审核写 `reviewed_at` 同行锁；发票开具写 `issued_at` 同行锁；正式签收状态机。
-- 已验 `26b6158` [Run 50236422592](https://github.com/2111854296/value-ecommerce/actions/runs/50236422592) api 154938433705 / app 154938433422；chat send 14、voucher 11。
+- 已验 `26b6158` [Run 50236422592](https://github.com/2111854296/value-ecommerce/actions/runs/50236422592) api 154938433705 / app 154938433422；chat send 14、voucher 11。前端续接 `e77e8b2` [Run 50236945771](https://github.com/2111854296/value-ecommerce/actions/runs/50236945771) api 154940092647 / app 154940092919。
 
 ## C-05/C-07 发票取消、任务提交、确认收货依赖
 
