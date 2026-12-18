@@ -2,7 +2,7 @@
 
 ## C-05 消费者售后撤回
 
-C 线新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`：未审核申请撤回为 withdrawn；不改订单/库存/支付；撤回后明细可再申请。待 CI。
+C 线新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`：未审核申请撤回为 withdrawn；不改订单/库存/支付；撤回后明细可再申请。`ff6fdf7` CI 已通过。
 
 ## C-05 消费者发票申请
 

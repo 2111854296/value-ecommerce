@@ -2,7 +2,9 @@
 
 ## C-05 消费者售后撤回
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`（`CONSUMER_AFTER_SALES_WITHDRAW_ENABLED`）。仅本人已提交且未审核申请；`submitted→withdrawn` 并写 withdraw 事件；不改订单/库存/支付、不表示退款到账。撤回后明细可再申请。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`（`CONSUMER_AFTER_SALES_WITHDRAW_ENABLED`）。仅本人已提交且未审核申请；`submitted→withdrawn` 并写 withdraw 事件；不改订单/库存/支付、不表示退款到账。撤回后明细可再申请。
+
+实际受测 `ff6fdf72ca858f0d3d4922f6c2bb0871c2ec2e59`，[Run 50227942969](https://github.com/2111854296/value-ecommerce/actions/runs/50227942969) / consumer-api Job 154910853582 成功；consumer-app Job 154910853176 成功。
 
 ## C-05 消费者发票申请
 

@@ -2,7 +2,7 @@
 
 ## C-05 消费者售后撤回
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`。请求体：`idempotency_key`。仅 `submitted` 且 `reviewed_at` 为空；状态改为 `withdrawn` 并写事件；不改资金。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/after-sales/{refund_id}/withdraw`。请求体：`idempotency_key`。仅 `submitted` 且 `reviewed_at` 为空；状态改为 `withdrawn` 并写事件；不改资金。`ff6fdf7` CI 已通过。
 
 ## C-05 消费者发票申请
 

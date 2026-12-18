@@ -2,7 +2,7 @@
 
 ## C-05 消费者售后撤回
 
-`POST /orders/{id}/after-sales/{refund_id}/withdraw` 候选：默认关闭；未审核撤回；非资金退款；撤回后可再申请。待 CI。
+`POST /orders/{id}/after-sales/{refund_id}/withdraw`：默认关闭；未审核撤回；非资金退款；撤回后可再申请。`ff6fdf7` CI 已通过。
 
 ## C-05 消费者发票申请
 
