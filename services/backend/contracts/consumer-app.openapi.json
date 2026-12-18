@@ -712,6 +712,31 @@
         ]
       }
     },
+    "/api/app/v1/orders/{id}/confirm-receipt": {
+      "post": {
+        "operationId": "consumerConfirmReceipt",
+        "summary": "Confirm order receipt (blocked pending A lifecycle)",
+        "description": "Always returns CAPABILITY_DISABLED. A OrderStockService only supports draft→reserved→cancelled/expired. No shipped/delivered/completed transition exists to reuse; C does not invent buyer delivery status rules. Route reserved for future authorized reuse.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrderId"
+          }
+        ],
+        "responses": {
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
     "/api/app/v1/payments/preview": {
       "get": {
         "operationId": "consumerPaymentPreview",
@@ -8776,6 +8801,74 @@
         }
       }
     },
+    "/api/app/v1/tasks/{id}/submissions": {
+      "post": {
+        "operationId": "consumerTaskSubmit",
+        "summary": "Submit unverified task evidence",
+        "description": "Default off CONSUMER_TASK_SUBMIT_ENABLED. Authenticated buyer only. Stores evidence_hash as unverified; does not award contribution, mark completion, or verify viewing. Response omits evidence_hash.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "idempotency_key",
+                  "evidence_hash"
+                ],
+                "properties": {
+                  "idempotency_key": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,80}$"
+                  },
+                  "evidence_hash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Unverified submission; not completion or reward"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "Published task not found"
+          },
+          "409": {
+            "description": "Idempotency conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
     "/api/app/v1/tasks/submissions": {
       "get": {
         "operationId": "consumerTaskSubmissions",
@@ -9481,11 +9574,54 @@
         }
       }
     },
+    "/api/app/v1/invoices/{id}/cancel": {
+      "post": {
+        "operationId": "consumerInvoiceCancel",
+        "summary": "Cancel own draft invoice application",
+        "description": "Default off CONSUMER_INVOICE_CANCEL_ENABLED. Authenticated buyer only. Draft with issued_at NULL becomes cancelled; cancelled replay returns the same record. Does not issue, void, or delete tax invoices. After cancel, a new draft application may be submitted for the same order. Rejects query/body extras.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancelled draft invoice application"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Not a cancellable draft"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
     "/api/app/v1/orders/{id}/invoice-requests": {
       "post": {
         "operationId": "consumerInvoiceApply",
         "summary": "Submit own personal electronic invoice application",
-        "description": "Default off CONSUMER_INVOICE_APPLY_ENABLED. Authenticated buyer only. Amount copied from order merchandise total and known currency. Stores draft application only; not issued. Tax identifier, delivery email and document keys are rejected in request and omitted from response. One application per order except exact idempotent replay.",
+        "description": "Default off CONSUMER_INVOICE_APPLY_ENABLED. Authenticated buyer only. Amount copied from order merchandise total and known currency. Stores draft application only; not issued. Tax identifier, delivery email and document keys are rejected in request and omitted from response. One non-cancelled application per order except exact idempotent replay.",
         "security": [
           {
             "consumerBearer": []

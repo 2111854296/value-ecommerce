@@ -1,5 +1,16 @@
 # C 线路实际状态
 
+## C-05/C-07 发票取消 + 任务证据提交 + 确认收货门禁 + 撤回互斥加固
+
+本批代码交付（待本提交 CI）：
+
+- `POST /api/app/v1/invoices/{id}/cancel`（`CONSUMER_INVOICE_CANCEL_ENABLED`）：本人 draft 且 `issued_at IS NULL` → `cancelled`；幂等重放；取消后同单可再申请；不表示作废已开税票。
+- `POST /api/app/v1/tasks/{id}/submissions`（`CONSUMER_TASK_SUBMIT_ENABLED`）：仅 published 任务；写入 `unverified` + `evidence_hash`；响应不含证据哈希；不发贡献值/不标记完成。
+- `POST /api/app/v1/orders/{id}/confirm-receipt`：固定 `503 CAPABILITY_DISABLED`。A `OrderStockService` 仅 `draft→reserved→cancelled/expired`，无 shipped/delivered/completed 可复用；不自行定义签收规则。
+- 售后撤回互斥：事务内 `FOR UPDATE` + `state=submitted AND reviewed_at IS NULL`；合成已审核样例断言撤回 409。
+- 链路核查：评价 `pending` → 后台审核 `approved`+`published_at` 后才进公开 `GET /products/{id}/reviews`；发票 consumer 查 `state`（无税号/票号/文件键），开票由 A/后台写 `issued_at`/state，C 不伪造已开票。
+- 浏览记录仍缺已确认模型；消息/私信读已交付、发送仍关闭；真实支付/资金退款门禁保留。
+
 ## C-05 消费者评价归档
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`（`CONSUMER_REVIEW_ARCHIVE_ENABLED`）。仅本人 pending 且未公开评价；软隐藏（`archived_at`），列表不再返回；同订单行唯一键仍占用，不可再插新评价。空请求体。前端 `consumer.js` 同步评价/售后撤回/发票申请/发票详情客户端。

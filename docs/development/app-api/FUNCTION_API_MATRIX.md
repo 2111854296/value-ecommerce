@@ -162,11 +162,11 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 | C-04 | confirm 确认订单 | P /orders/quote, /orders/drafts | AUTH；只读报价/已授权单商家单门店草稿；库存与实际价格重验；配送、优惠、跨店拆单未批准不自行计算 |
 | C-04 | orders / order 我的订单、详情、取消 | G /orders, /orders/{id}, /orders/{id}/shipments；P /orders/{id}/cancel | AUTH；buyer_id 与商家，快照、状态、物流；取消/预占状态转换经审批，不能取消他人订单 |
 | C-05 | pay / result 支付、结果 | P /orders/{id}/payment-intents；G /orders/{id}/payment | BLOCK 写；仅经授权真实回调/服务端核验后显示状态，不能信任 APP 结果；没有渠道时不可发起 |
-| C-05 | after 售后、退款、退货、开票 | G /orders/{id}/after-sales；P /orders/{id}/refund-requests（默认关闭）；P /orders/{id}/after-sales/{refund_id}/withdraw（默认关闭）；P /orders/{id}/invoice-requests（默认关闭）；G /orders/{id}/after-sales/{refund_id}；G /invoices/{id} | AUTH 真实查询已验；售后申请/撤回/评价/发票申请有实现；order_refund_* 快照金额非到账；发票 draft≠已开票；确认收货/资金退款仍关闭 |
+| C-05 | after 售后、退款、退货、开票 | G /orders/{id}/after-sales；P /orders/{id}/refund-requests（默认关闭）；P /orders/{id}/after-sales/{refund_id}/withdraw（默认关闭）；P /orders/{id}/invoice-requests（默认关闭）；P /invoices/{id}/cancel（默认关闭）；G /orders/{id}/after-sales/{refund_id}；G /invoices/{id}；P /orders/{id}/confirm-receipt（固定关闭） | AUTH 真实查询已验；售后申请/撤回/评价/发票申请/发票取消有实现；order_refund_* 快照金额非到账；发票 draft≠已开票；确认收货依赖 A 履约状态机；资金退款仍关闭 |
 | C-06 | contribution / ledger / rules 贡献值总览、明细、规则 | G /contribution/account, /contribution/entries, /contribution/rules | AUTH（公开规则须批准）；仅自己账户与账本，单位原样整数；无批准规则时不显示虚构公式 |
 | C-06 | coupons / coupon / usage 我的代金券、详情、使用记录 | G /vouchers, /vouchers/{id}, /vouchers/usage | AUTH；voucher_accounts、lifecycle_intents 是基础，真实券实例/使用明细模型须核对 A，草稿不是到账/核销；无模型明确不可用 |
 | C-06 | mine 会员职级、推荐关系 | G /membership, /rank, /referrals | AUTH；普通会员与价值职级分开；无自动升级、分佣、奖励；绑定规则待确认 |
-| C-07 | tasks 任务中心、每日任务 | G /tasks, /tasks/{id}, /tasks/submissions；P /tasks/{id}/submissions | AUTH；只展示明确发布任务，现有任务/提交是草稿基础；证据待核验不发贡献值 |
+| C-07 | tasks 任务中心、每日任务 | G /tasks, /tasks/{id}, /tasks/submissions；P /tasks/{id}/submissions（默认关闭） | AUTH；只展示明确发布任务；提交存 unverified 证据哈希，不发贡献值/不标记完成 |
 | C-07 | video 短视频、关联商品 | G /videos, /videos/{id}, /videos/{id}/products | PUBL 仅批准发布；现有 video 版本/审核服务无播放/上传/发布，不暴露未审视频 |
 | C-07 | reward-video 激励视频 | G /reward-video/placements；P /reward-video/reports | BLOCK 外部投放与奖励；证据上报不等于有效观看，渠道和发放规则未确认 |
 | C-08 | food 大牌点餐 | G /food/brands, /food/stores, /food/menu | BLOCK 渠道；合作、价格、履约、授权未确认；不模拟真实点餐 |

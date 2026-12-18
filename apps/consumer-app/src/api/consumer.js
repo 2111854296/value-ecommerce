@@ -89,9 +89,15 @@ export const consumerApi = {
     products: id => consumerRequest(`/videos/${encodeURIComponent(id)}/products`, { auth: false }),
   },
   tasks: {
+    list: (params = {}) => consumerRequest(`/tasks${queryString(params)}`),
     detail: (id, params = {}) => consumerRequest(
       `/tasks/${encodeURIComponent(id)}${queryString(params)}`,
-      { auth: false },
+    ),
+    submissions: (params = {}) => consumerRequest(`/tasks/submissions${queryString(params)}`),
+    /** C-07：未核验证据提交（≠完成/奖励） */
+    submit: (id, data) => consumerRequest(
+      `/tasks/${encodeURIComponent(String(id))}/submissions`,
+      { method: 'POST', data },
     ),
     records: (params = {}) => consumerRequest(`/task-records${queryString(params)}`, { auth: false }),
   },
@@ -211,6 +217,11 @@ export const consumerApi = {
       `/orders/${encodeURIComponent(id)}/invoice-requests`,
       { method: 'POST', data },
     ),
+    /** C-05：确认收货（A 无正式签收状态机；固定 CAPABILITY_DISABLED） */
+    confirmReceipt: (id) => consumerRequest(
+      `/orders/${encodeURIComponent(String(id))}/confirm-receipt`,
+      { method: 'POST' },
+    ),
     /** C-05：本人订单行评价提交（pending≠公开） */
     submitReview: (id, data) => consumerRequest(
       `/orders/${encodeURIComponent(id)}/reviews`,
@@ -280,10 +291,15 @@ export const consumerApi = {
     remove: (data) => consumerRequest('/store-favorites/remove', { method: 'POST', data }),
     toggle: (data = {}) => consumerRequest('/store-favorites/toggle', { method: 'POST', data }),
   },
-  /** 本人发票申请记录（state≠已开票；无税号/票号） */
+  /** 本人发票申请记录（state 可查；无税号/票号/私有文件键；draft≠已开票） */
   invoices: {
     list: (params = {}) => consumerRequest(`/invoices${queryString(params)}`),
     detail: (id) => consumerRequest(`/invoices/${encodeURIComponent(String(id))}`),
+    /** C-05：撤回本人 draft 发票申请（≠作废税票；取消后可再申请） */
+    cancel: (id) => consumerRequest(
+      `/invoices/${encodeURIComponent(String(id))}/cancel`,
+      { method: 'POST' },
+    ),
   },
   /** 本人已核验支付观测（reported≠到账/结算） */
   paymentObservations: {

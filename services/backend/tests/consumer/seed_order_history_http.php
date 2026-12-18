@@ -40,6 +40,11 @@ try {
     $refund->execute([$oa,$a,'ci-submitted','submitted','2020-01-01 00:00:00']);
     $refund->execute([$oa,$a,'ci-draft','draft',null]);
     $refund->execute([$ob,$b,'ci-other','submitted','2020-01-01 00:00:00']);
+    // Merchant/platform already reviewed — buyer withdraw must stay closed (mutex with review).
+    $reviewed=$db->prepare("INSERT INTO order_refund_requests(merchant_id,order_id,buyer_id,request_key,request_kind,requested_amount,currency_code,state,submitted_at,reviewed_at)
+        VALUES(993001,?,?,?,'refund',12.34,'CNY','submitted','2020-01-01 00:00:00','2020-01-02 00:00:00')");
+    $reviewed->execute([$oa,$a,'ci-reviewed']);
+    $reviewedRefundId=(string)$db->lastInsertId();
     $ship=$db->prepare("INSERT INTO order_shipments(merchant_id,order_id,shipment_key,delivery_method,state,shipped_at,actor_user_id)
         VALUES(993001,?,?,'courier',?,?,?)");
     $ship->execute([$oa,'ci-shipped','shipped','2020-01-01 00:00:00',$a]);
@@ -59,6 +64,8 @@ try {
         'no_ship_item_id'=>$noShipItem,
         'no_currency_order'=>str_repeat('e',32),
         'no_currency_item_id'=>$noCurrencyItem,
+        'reviewed_order'=>str_repeat('a',32),
+        'reviewed_refund_id'=>$reviewedRefundId,
     ], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION), "\n";
 } catch (Throwable $e) {
     if ($db->inTransaction()) $db->rollBack();

@@ -112,6 +112,7 @@ require_once dirname(__DIR__) . '/app/ConsumerTaskRead.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerTaskController.php';
 Route::get('api/app/v1/tasks', static fn (\think\Request $r) => \app\consumer\ConsumerTaskController::handle($r,'list'));
 Route::get('api/app/v1/tasks/submissions', static fn (\think\Request $r) => \app\consumer\ConsumerTaskController::handle($r,'submissions'));
+Route::post('api/app/v1/tasks/:id/submissions', static fn (\think\Request $r) => \app\consumer\ConsumerTaskController::submit($r))->pattern(['id'=>'[0-9]{1,20}']);
 Route::get('api/app/v1/tasks/:id', static fn (\think\Request $r) => \app\consumer\ConsumerTaskController::handle($r,'detail'))->pattern(['id'=>'[0-9]{1,20}']);
 
 require_once dirname(__DIR__) . '/app/consumer/ConsumerMessagingController.php';
@@ -143,8 +144,10 @@ Route::get('api/app/v1/orders/:id/after-sales/:refund_id/items', static fn (\thi
 Route::get('api/app/v1/merchant-onboarding/me', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::onboarding($r));
 
 Route::get('api/app/v1/invoices/:id', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::invoiceDetail($r))->pattern(['id'=>'[0-9]{1,20}']);
+Route::post('api/app/v1/invoices/:id/cancel', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::cancelInvoice($r))->pattern(['id'=>'[0-9]{1,20}']);
 Route::get('api/app/v1/invoices', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::invoices($r));
 Route::post('api/app/v1/orders/:id/invoice-requests', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::applyInvoice($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
+Route::post('api/app/v1/orders/:id/confirm-receipt', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::confirmReceipt($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
 
 Route::get('api/app/v1/payment-observations', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::paymentObservations($r));
 

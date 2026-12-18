@@ -413,6 +413,22 @@ expect(
     method="POST",
     token=token_a,
 )
+expect("/api/app/v1/invoices/1/cancel", 503, "CAPABILITY_DISABLED", method="POST", token=token_a)
+expect(
+    "/api/app/v1/tasks/1/submissions",
+    503,
+    "CAPABILITY_DISABLED",
+    method="POST",
+    body={"idempotency_key": "ci-task-off", "evidence_hash": "a" * 64},
+    token=token_a,
+)
+expect(
+    "/api/app/v1/orders/" + apply_fixture["apply_order"] + "/confirm-receipt",
+    503,
+    "CAPABILITY_DISABLED",
+    method="POST",
+    token=token_a,
+)
 invoice_apply_path = "/api/app/v1/orders/" + apply_fixture["apply_order"] + "/invoice-requests"
 expect(
     invoice_apply_path,

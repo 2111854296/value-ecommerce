@@ -1,5 +1,12 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-05/C-07 发票取消 / 任务提交 / 确认收货
+
+- `POST /invoices/{id}/cancel`：默认关闭；draft→cancelled；取消后可再申请。
+- `POST /tasks/{id}/submissions`：默认关闭；unverified 证据哈希；非完成非奖励。
+- `POST /orders/{id}/confirm-receipt`：固定不可用（依赖 A 履约状态机）。
+- 前端 `consumer.js` 已挂 cancel / confirmReceipt / tasks.submit。
+
 ## C-05 消费者评价归档
 
 `POST /orders/{id}/reviews/{review_id}/archive`：默认关闭；pending 软隐藏；同明细不可再插。前端客户端已挂契约路径。`34a057f` CI 已通过。
