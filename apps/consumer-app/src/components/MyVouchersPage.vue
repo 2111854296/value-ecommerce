@@ -144,29 +144,53 @@ async function fetchPage(nextPage, { append = false } = {}) {
   if (!append) error.value = ''
 
   try {
-    const data = await consumerApi.vouchers.list({
-      status: activeTab.value,
+    // Formal C-06: draft lifecycle intents only. No issued/redeemable coupon inventory.
+    if (activeTab.value !== 'available') {
+      if (seq !== requestSeq) return
+      vouchers.value = []
+      tabs.value = DEFAULT_TABS.map((tab) => ({ ...tab }))
+      truncated.value = false
+      footerNote.value = '已使用/已失效券实例模型尚未确认，暂不可查询。'
+      previewNote.value = ''
+      return
+    }
+    const data = await consumerApi.vouchers.intents({
       page: nextPage,
       page_size: pageSize,
+      sort: 'newest',
     })
     if (seq !== requestSeq) return
     if (!data || !Array.isArray(data.items)) {
       throw new Error('代金券响应格式无法识别。')
     }
-    if (Array.isArray(data.tabs) && data.tabs.length) {
-      tabs.value = data.tabs
-    }
-    vouchers.value = append ? vouchers.value.concat(data.items) : data.items
+    const draftTotal = Number(data.total) || 0
+    tabs.value = [
+      { id: 'available', label: '可用', count: draftTotal, label_with_count: `规划意向(${draftTotal})` },
+      { id: 'used', label: '已使用', count: 0, label_with_count: '已使用(—)' },
+      { id: 'expired', label: '已失效', count: 0, label_with_count: '已失效(—)' },
+    ]
+    const mapped = data.items.map((row) => ({
+      public_id: String(row.id),
+      status: 'available',
+      display_amount: String(row.planned_units ?? ''),
+      amount: String(row.planned_units ?? ''),
+      amount_label: '规划单位（未发放）',
+      title: row.event_kind === 'dispatch' ? '发放规划意向' : `意向：${row.event_kind || 'draft'}`,
+      condition_label: 'draft ≠ 已发放/可核销',
+      expiry_label: row.created_at ? `记录于 ${row.created_at}` : '',
+      action: null,
+    }))
+    vouchers.value = append ? vouchers.value.concat(mapped) : mapped
     page.value = Number(data.page) || nextPage
-    truncated.value = Boolean(data.truncated) || (Number(data.total) || 0) > vouchers.value.length
-    footerNote.value = data.footer_note || ''
-    previewNote.value = data.preview ? (data.note || '') : ''
+    truncated.value = draftTotal > vouchers.value.length
+    footerNote.value = '当前仅展示 draft 规划意向；balance_units 与 planned_units 均不代表可兑付券。'
+    previewNote.value = ''
   } catch (err) {
     if (seq !== requestSeq) return
     if (!append) {
       vouchers.value = []
-      error.value = err?.status === 404
-        ? '代金券接口尚未开放。'
+      error.value = err?.status === 404 || err?.status === 503
+        ? '代金券正式实例尚未开放。'
         : (err?.message || '暂时无法读取代金券。')
     } else {
       toast(err?.message || '加载更多失败')

@@ -108,6 +108,7 @@ Route::post('api/app/v1/account/sessions/revoke-others', static fn (\think\Reque
 Route::get('api/app/v1/account/sessions', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::sessions($r));
 
 require_once dirname(__DIR__) . '/app/AppMessagingService.php';
+require_once dirname(__DIR__) . '/app/AppMessagingWrite.php';
 require_once dirname(__DIR__) . '/app/ConsumerTaskRead.php';
 require_once dirname(__DIR__) . '/app/consumer/ConsumerTaskController.php';
 Route::get('api/app/v1/tasks', static fn (\think\Request $r) => \app\consumer\ConsumerTaskController::handle($r,'list'));
@@ -124,9 +125,15 @@ Route::patch('api/app/v1/messages/:id/read', static fn (\think\Request $r) => \a
 Route::get('api/app/v1/chat/sessions', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'conversations'));
 Route::get('api/app/v1/chat/sessions/:id/messages', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'history'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
 Route::patch('api/app/v1/chat/sessions/:id/messages/:message_id/read', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'read_message'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}','message_id'=>'[A-Za-z0-9_-]{1,36}']);
-Route::post('api/app/v1/chat/sessions/:id/messages', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'disabled'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
+Route::post('api/app/v1/chat/sessions/:id/messages', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::send($r))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
 
 Route::patch('api/app/v1/chat/sessions/:id/read-all', static fn (\think\Request $r) => \app\consumer\ConsumerMessagingController::handle($r,'read_all_chat'))->pattern(['id'=>'[A-Za-z0-9_-]{1,36}']);
+
+require_once dirname(__DIR__) . '/app/consumer/ConsumerVoucherController.php';
+Route::get('api/app/v1/vouchers/account', static fn (\think\Request $r) => \app\consumer\ConsumerVoucherController::handle($r,'account'));
+Route::get('api/app/v1/vouchers/intents', static fn (\think\Request $r) => \app\consumer\ConsumerVoucherController::handle($r,'intents'));
+
+Route::get('api/app/v1/videos/:id/playback', static fn (\think\Request $r) => json(['code'=>'CAPABILITY_DISABLED','message'=>'CAPABILITY_DISABLED'],503)->header(['Cache-Control'=>'no-store']))->pattern(['id'=>'[0-9]{1,20}']);
 
 require_once dirname(__DIR__) . '/app/consumer/ConsumerContributionController.php';
 Route::get('api/app/v1/contribution/account', static fn (\think\Request $r) => \app\consumer\ConsumerContributionController::handle($r,'account'));

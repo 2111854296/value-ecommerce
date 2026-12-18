@@ -1673,6 +1673,30 @@
         }
       }
     },
+    "/api/app/v1/videos/{id}/playback": {
+      "get": {
+        "operationId": "consumerVideoPlaybackDisabled",
+        "summary": "Playback URL blocked",
+        "description": "Always CAPABILITY_DISABLED. Published video metadata never includes playable media URLs, signed streams, or reward verification.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
     "/api/app/v1/food/categories": {
       "get": {
         "operationId": "disabledgetapi_app_v1_food_categories",
@@ -5208,8 +5232,9 @@
         }
       },
       "post": {
-        "operationId": "consumerMessaging_disabled",
-        "summary": "Send disabled pending trusted server policy",
+        "operationId": "consumerChatSend",
+        "summary": "Send text into an existing two-member conversation",
+        "description": "Default off CONSUMER_CHAT_SEND_ENABLED. Reuses AppMessagingWrite::send with a trusted policy limited to action=send and the route conversation public_id. Existing membership, two active members, and request_key idempotency are enforced. Does not create conversations, publish notices, or accept attachments.",
         "security": [
           {
             "consumerBearer": []
@@ -5226,7 +5251,36 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "idempotency_key",
+                  "body_text"
+                ],
+                "properties": {
+                  "idempotency_key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,80}$"
+                  },
+                  "body_text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
+          "200": {
+            "description": "Sent or idempotent replay; UTC created_at"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
@@ -5235,6 +5289,9 @@
           },
           "404": {
             "description": "Unknown or inaccessible record"
+          },
+          "409": {
+            "description": "Idempotency conflict"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
@@ -5437,6 +5494,97 @@
           },
           "404": {
             "description": "Not found"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/vouchers/account": {
+      "get": {
+        "operationId": "consumerVoucherAccount",
+        "summary": "Read own voucher technical account",
+        "description": "Default off CONSUMER_VOUCHERS_ENABLED. Own user voucher_accounts only. balance_units are opaque technical units; draft planning is not issuance, redemption, or transferable coupon inventory.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own voucher account"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "No own voucher account"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/app/v1/vouchers/intents": {
+      "get": {
+        "operationId": "consumerVoucherIntents",
+        "summary": "List own draft voucher lifecycle intents",
+        "description": "Default off CONSUMER_VOUCHERS_ENABLED. Draft intents only; never marks executed/redeemed.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ],
+              "default": "newest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own draft intents"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "No own voucher account"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"

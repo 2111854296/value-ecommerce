@@ -89,6 +89,10 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 
 ## 2026-12-16 C-04 配送快照已验 / A订单ID兼容候选
 - 实际受测 `5b6774136cfdb71f6eeea5d24d9d1084c703ff11`，[Run 49705348183 / Job 153112494736](https://github.com/2111854296/value-ecommerce/actions/runs/49705348183/job/153112494736) 后端成功；315项认证及个人业务HTTP、118项结算HTTP、OpenAPI通过；前端Job 153112495139布局失败。
+## 2026-12-18 C-08/C-06 消息发送 / 代金券只读 / 前端联调
+
+- 新增默认关闭 `POST /chat/sessions/{id}/messages`、`GET /vouchers/account`、`GET /vouchers/intents`；`GET /videos/{id}/playback` 固定关闭。任务详情投影 `own_submission`。前端售后/评价/私信接真实契约。CI 待核验。浏览记录仍阻塞；确认收货/支付/奖励关闭；未改 A/B 或生产。
+
 ## 2026-12-18 C-05/C-07 发票取消 / 任务提交 / 确认收货依赖
 
 - 本批新增默认关闭 `POST /invoices/{id}/cancel`、`POST /tasks/{id}/submissions`；`POST /orders/{id}/confirm-receipt` 固定 `CAPABILITY_DISABLED`（A OrderStockService 无签收态）。售后撤回补充已审核 409 互斥。OpenAPI、HTTP 测试与 `consumer.js` 已同步。受测 `4144b57` [Run 50233248706](https://github.com/2111854296/value-ecommerce/actions/runs/50233248706) consumer-api Job 154928057618 / consumer-app Job 154928057324 成功。不开放真实支付/资金退款；未改 A/B 或生产。

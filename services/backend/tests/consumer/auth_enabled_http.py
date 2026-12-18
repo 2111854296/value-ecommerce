@@ -283,7 +283,11 @@ mr = expect(hist+"/ci-msg-1/read", 200, method="PATCH", token=owner_token)["data
 assert expect(hist+"/ci-msg-1/read", 200, method="PATCH", token=owner_token)["data"] == mr
 assert expect(notice+"/unread-count", 200, token=owner_token)["data"] == {"notifications":"0","private_messages":"0"}
 assert expect(chat, 200, token=other_token)["data"]["items"][0]["unread_count"] == "1"
-expect(hist, 503, "CAPABILITY_DISABLED", method="POST", token=owner_token, body={"body_text":"CI disabled"})
+expect(hist, 503, "CAPABILITY_DISABLED", method="POST", token=owner_token, body={"idempotency_key":"ci-send-off","body_text":"CI disabled"})
+expect("/api/app/v1/vouchers/account", 503, "CAPABILITY_DISABLED", token=owner_token)
+expect("/api/app/v1/vouchers/intents", 503, "CAPABILITY_DISABLED", token=owner_token)
+expect("/api/app/v1/chat/sessions/ci-chat-owner/messages", 503, "CAPABILITY_DISABLED", method="POST", body={"idempotency_key": "ci-off", "body_text": "x"}, token=owner_token)
+expect("/api/app/v1/videos/1/playback", 503, "CAPABILITY_DISABLED")
 expect(chat+"/unknown/messages", 404, "NOT_FOUND", token=owner_token)
 expect(hist, 404, "NOT_FOUND", token=token_a)
 expect(notice+"/ci-notice-owner/read", 404, "NOT_FOUND", method="PATCH", token=other_token)

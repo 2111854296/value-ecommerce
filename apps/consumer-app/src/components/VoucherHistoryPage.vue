@@ -163,37 +163,12 @@ async function fetchPage(nextPage) {
   error.value = ''
   records.value = []
 
-  try {
-    const data = await consumerApi.vouchers.usage({
-      status: activeTab.value,
-      page: nextPage,
-      page_size: pageSize,
-    })
-    if (seq !== requestSeq) return
-    if (!data || !Array.isArray(data.items)) {
-      throw new Error('使用记录响应格式无法识别。')
-    }
-    if (Array.isArray(data.tabs) && data.tabs.length) {
-      tabs.value = data.tabs
-    }
-    records.value = data.items
-    page.value = Number(data.page) || nextPage
-    total.value = readTotal(data.total)
-    hasMore.value = data.truncated != null
-      ? Boolean(data.truncated)
-      : (total.value != null ? page.value * pageSize < total.value : false)
-    footerNote.value = data.footer_note || ''
-    previewNote.value = data.preview ? (data.note || '') : ''
-  } catch (err) {
-    if (seq !== requestSeq) return
-    records.value = []
-    hasMore.value = false
-    error.value = err?.status === 404
-      ? '使用记录接口尚未开放。'
-      : (err?.message || '暂时无法读取使用记录。')
-  } finally {
-    if (seq === requestSeq) loading.value = false
-  }
+  // Formal redemption ledger is not confirmed; do not call demo usage as success.
+  if (seq !== requestSeq) return
+  records.value = []
+  hasMore.value = false
+  error.value = '使用记录接口尚未开放。'
+  loading.value = false
 }
 
 function reload() {

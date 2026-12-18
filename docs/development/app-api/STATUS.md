@@ -1,5 +1,17 @@
 # C 线路实际状态
 
+## C-08/C-06/C-07 消息发送 + 代金券只读 + 视频播放门禁 + 前端联调
+
+- `POST /chat/sessions/{id}/messages`（`CONSUMER_CHAT_SEND_ENABLED`）：复用 `AppMessagingWrite::send`；仅已有双人会话成员；`request_key` 幂等；不建会话、不发系统通知、无附件。
+- `GET /vouchers/account`、`GET /vouchers/intents`（`CONSUMER_VOUCHERS_ENABLED`）：本人技术账户与 draft 意向；`balance_units`≠可兑付；draft≠已发放/核销。
+- `GET /videos/{id}/playback`：固定 503；发布元数据不含播放地址。
+- 任务详情增加 `own_submission`（无 evidence_hash/奖励字段）。
+- 前端：私信发送探测门禁；售后申请/写评价改为真实 `refund-requests` / `reviews` 契约（不伪造成功）。
+- 安全核查：C 撤回 `FOR UPDATE`+`reviewed_at IS NULL`；发票取消 `draft AND issued_at IS NULL`；任务提交幂等+奖励隔离；rate 清理仅 CI `auth_http.sh` 临时目录。A 审核/开票须同行锁并写 `reviewed_at`/`issued_at`，否则存在竞态风险（待 A 确认）。
+- 资产核查：贡献值账户/条目、会员职级、商品收藏已有；店铺收藏缺模型；浏览记录缺已确认模型（阻塞，不发明规则）。确认收货/支付/真实退款/奖励保持关闭。
+
+本批 CI 待核验。
+
 ## C-05/C-07 发票取消 + 任务证据提交 + 确认收货门禁 + 撤回互斥加固
 
 - `POST /api/app/v1/invoices/{id}/cancel`（`CONSUMER_INVOICE_CANCEL_ENABLED`）：本人 draft 且 `issued_at IS NULL` → `cancelled`；幂等重放；取消后同单可再申请；不表示作废已开税票。

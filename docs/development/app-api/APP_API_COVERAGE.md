@@ -1,5 +1,12 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-08/C-06 消息发送 / 代金券只读 / 视频播放门禁
+
+- `POST /chat/sessions/{id}/messages`：默认关闭；双人会话成员发送+幂等。
+- `GET /vouchers/account`、`/vouchers/intents`：默认关闭；技术账户/draft。
+- `GET /videos/{id}/playback`：固定不可用。
+- 前端售后/评价/私信发送已接真实契约。
+
 ## C-05/C-07 发票取消 / 任务提交 / 确认收货
 
 - `POST /invoices/{id}/cancel`：默认关闭；draft→cancelled；取消后可再申请。

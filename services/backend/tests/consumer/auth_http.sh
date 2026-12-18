@@ -94,3 +94,19 @@ clear_rate
 python3 ../tests/consumer/invoice_cancel_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
 clear_rate
 python3 ../tests/consumer/task_submit_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
+# Messaging send + voucher reads use a fresh rate bucket and dedicated gates.
+stop_server
+export CONSUMER_AUTH_RATE_DIR="$work/rate-messaging"
+mkdir -p "$CONSUMER_AUTH_RATE_DIR"
+export CONSUMER_CHAT_SEND_ENABLED=1
+export CONSUMER_VOUCHERS_ENABLED=1
+unset CONSUMER_AFTER_SALES_APPLY_ENABLED CONSUMER_AFTER_SALES_WITHDRAW_ENABLED CONSUMER_REVIEW_SUBMIT_ENABLED CONSUMER_REVIEW_ARCHIVE_ENABLED CONSUMER_INVOICE_APPLY_ENABLED CONSUMER_INVOICE_CANCEL_ENABLED CONSUMER_TASK_SUBMIT_ENABLED
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-messaging.log" 2>&1 &
+pid=$!
+for _ in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:18763/api/app/v1/health >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+python3 ../tests/consumer/chat_send_http.py "$work" || { cat "$work/server-messaging.log"; exit 1; }
+clear_rate
+python3 ../tests/consumer/voucher_http.py "$work" || { cat "$work/server-messaging.log"; exit 1; }

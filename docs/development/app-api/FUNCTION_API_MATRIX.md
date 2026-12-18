@@ -164,7 +164,7 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 | C-05 | pay / result 支付、结果 | P /orders/{id}/payment-intents；G /orders/{id}/payment | BLOCK 写；仅经授权真实回调/服务端核验后显示状态，不能信任 APP 结果；没有渠道时不可发起 |
 | C-05 | after 售后、退款、退货、开票 | G /orders/{id}/after-sales；P /orders/{id}/refund-requests（默认关闭）；P /orders/{id}/after-sales/{refund_id}/withdraw（默认关闭）；P /orders/{id}/invoice-requests（默认关闭）；P /invoices/{id}/cancel（默认关闭）；G /orders/{id}/after-sales/{refund_id}；G /invoices/{id}；P /orders/{id}/confirm-receipt（固定关闭） | AUTH 真实查询已验；售后申请/撤回/评价/发票申请/发票取消有实现；order_refund_* 快照金额非到账；发票 draft≠已开票；确认收货依赖 A 履约状态机；资金退款仍关闭 |
 | C-06 | contribution / ledger / rules 贡献值总览、明细、规则 | G /contribution/account, /contribution/entries, /contribution/rules | AUTH（公开规则须批准）；仅自己账户与账本，单位原样整数；无批准规则时不显示虚构公式 |
-| C-06 | coupons / coupon / usage 我的代金券、详情、使用记录 | G /vouchers, /vouchers/{id}, /vouchers/usage | AUTH；voucher_accounts、lifecycle_intents 是基础，真实券实例/使用明细模型须核对 A，草稿不是到账/核销；无模型明确不可用 |
+| C-06 | coupons / coupon / usage 我的代金券、详情、使用记录 | G /vouchers/account, /vouchers/intents（默认关闭）；旧 list/detail/usage 仍无正式实例模型 | AUTH；技术账户+draft 意向已候选；balance_units 不代表可兑付；真实券实例/使用明细仍待 A |
 | C-06 | mine 会员职级、推荐关系 | G /membership, /rank, /referrals | AUTH；普通会员与价值职级分开；无自动升级、分佣、奖励；绑定规则待确认 |
 | C-07 | tasks 任务中心、每日任务 | G /tasks, /tasks/{id}, /tasks/submissions；P /tasks/{id}/submissions（默认关闭） | AUTH；只展示明确发布任务；提交存 unverified 证据哈希，不发贡献值/不标记完成 |
 | C-07 | video 短视频、关联商品 | G /videos, /videos/{id}, /videos/{id}/products | PUBL 仅批准发布；现有 video 版本/审核服务无播放/上传/发布，不暴露未审视频 |
@@ -175,7 +175,7 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 | C-08 | merchant-join 入驻 | G /merchant-onboarding/requirements, /merchant-onboarding/me；P /merchant-onboarding/requests | AUTH；候选表，准入材料、隐私、审核、文件上传政策需确认；不自动开商家角色 |
 | C-08 | gifts 礼包专区 | G /gifts, /gifts/{id}；P /gifts/{id}/claim | BLOCK 领取/购买；礼包模型及资格/库存/费用待批准；不把营销草稿当正式礼包 |
 | C-08 | support 客服 | G /support/channels, /support/tickets, /support/tickets/{id}；P /support/tickets, /support/tickets/{id}/messages | AUTH 自己工单；support_* 候选；客服渠道、附件政策需确认；不假造在线客服回复 |
-| C-08 | 首页铃铛/我的消息 | G /notifications, /notifications/{id}；P /notifications/{id}/read | AUTH；通知投递草稿/偏好不等于收件箱，真实模型待 A；无可用模型返回明确不可用 |
+| C-08 | 首页铃铛/我的消息 | G /messages*、/chat/sessions*；PATCH 已读；P /chat/sessions/{id}/messages（默认关闭） | AUTH；029 通知/私信读已验；成员发送复用 AppMessagingWrite；建会话/附件/群聊仍关闭 |
 | C-01/09 | unavailable 功能预览/错误/空态 | 无专用业务路由 | 由真实 API 返回的明确错误/能力标识驱动，不伪造 200 成功或余额 |
 
 APP 首页五栏首页/商城/视频/任务/我的与十宫格顺序严格采用 HOME_REQUIREMENTS；其余功能如会员、收藏、地址、评价来自数据库范围及商城流程规划，属于待细化研发需求，不能标成用户已批准所有字段/规则。C 每批输出路径、请求体、响应体、错误码、依赖迁移、授权、状态、测试及可供 B/APP 联调的示例（全合成）。

@@ -380,6 +380,10 @@ export const consumerApi = {
     rules: () => consumerRequest('/contribution/rules'),
   },
   vouchers: {
+    /** C-06：本人代金券技术账户（balance_units 不代表可兑付券） */
+    account: () => consumerRequest('/vouchers/account'),
+    /** C-06：本人 draft 生命周期意向（≠已发放/已核销） */
+    intents: (params = {}) => consumerRequest(`/vouchers/intents${queryString(params)}`),
     list: (params = {}) => consumerRequest(`/vouchers${queryString(params)}`, { auth: false }),
     detail: (id) => consumerRequest(`/vouchers/${encodeURIComponent(id)}`, { auth: false }),
     usage: (params = {}) => consumerRequest(`/vouchers/usage${queryString(params)}`, { auth: false }),

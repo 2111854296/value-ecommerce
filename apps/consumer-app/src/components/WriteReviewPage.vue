@@ -272,24 +272,44 @@ async function loadPreview() {
   loading.value = true
   bootError.value = ''
   try {
-    const data = await consumerApi.orders.writeReview(orderId.value || 'unknown', {
-      item_index: itemIndex.value,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-    })
-    if (!data || typeof data !== 'object') throw new Error('评价表单响应格式无法识别。')
-    preview.value = data
-    if (data.query_ok === false || data.error) {
-      bootError.value = data.error?.description || data.eligibility_message || '评价表单加载失败'
-      if (!data.eligible) preview.value = data
+    if (forceUnavailable.value) {
+      preview.value = { eligible: false, can_submit: false, eligibility_message: '评价暂不可用' }
+      return
     }
-    if (!dirty) {
-      anonymous.value = Boolean(data.anonymous_default)
+    const [orderPayload, logistics] = await Promise.all([
+      consumerApi.orders.detail(orderId.value),
+      consumerApi.orders.logistics(orderId.value).catch(() => ({ items: [] })),
+    ])
+    const order = orderPayload?.record || orderPayload
+    const items = Array.isArray(order?.items) ? order.items : []
+    const idx = Math.max(0, Math.min(itemIndex.value, Math.max(items.length - 1, 0)))
+    const line = items[idx] || null
+    const lineId = line?.id ?? line?.order_item_id
+    const shipped = Array.isArray(logistics?.items) && logistics.items.length > 0
+    const eligible = Boolean(shipped && lineId)
+    preview.value = {
+      eligible,
+      can_submit: eligible,
+      policy_confirmed: true,
+      anonymous_default: false,
+      anonymous_supported: true,
+      media_max_count: 0,
+      content_max: 2000,
+      order_item_id: lineId ? String(lineId) : '',
+      item: line
+        ? {
+            name: line.sku_name_snapshot || line.name || '商品',
+            spec_label: line.sku_code || '',
+          }
+        : null,
+      eligibility_message: eligible ? '' : (shipped ? '订单明细不可用' : '订单尚未发货，暂不可评价'),
     }
+    if (!dirty) anonymous.value = false
     syncDebug()
   } catch (err) {
     preview.value = null
     bootError.value = err?.status === 404
-      ? '评价接口尚未开放或订单不存在。'
+      ? '订单不存在或无权查看。'
       : (err?.message || '暂时无法核验评价资格。')
   } finally {
     loading.value = false
@@ -428,34 +448,32 @@ async function submit() {
   submitting.value = true
   submitError.value = ''
   try {
-    const result = await consumerApi.orders.submitWriteReview(orderId.value, {
-      rating: rating.value,
-      content: String(content.value || '').trim(),
-      media_ids: mediaFiles.value.map((file) => file.media_id).filter(Boolean),
-      anonymous: anonymousSupported.value ? anonymous.value : false,
-      item_index: itemIndex.value,
+    const orderItemId = preview.value?.order_item_id
+    if (!orderItemId) {
+      submitError.value = '缺少可评价的订单明细'
+      submitAttempted.value = true
+      return
+    }
+    const text = String(content.value || '').trim()
+    const payload = await consumerApi.orders.submitReview(orderId.value, {
+      order_item_id: String(orderItemId),
+      product_rating: Number(rating.value) || 5,
+      service_rating: null,
+      review_text: text || null,
+      anonymous_flag: anonymousSupported.value ? Boolean(anonymous.value) : false,
     })
+    const record = payload?.record || payload
 
     submitAttempted.value = true
 
-    if (result?.confirmed === true) {
-      toast(result.message || '评价已提交')
+    if (record?.id && record?.moderation_status === 'pending') {
+      toast('评价已提交（待审核，不会立即公开）')
       dirty = false
-      if (result.navigate) {
-        uni.redirectTo({
-          url: result.navigate,
-          fail: () => uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/orders/index' }) }),
-        })
-      } else {
-        uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/orders/index' }) })
-      }
+      uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/orders/index' }) })
       return
     }
 
-    // 失败/未确认：保留全部已填内容，允许重试
-    submitError.value = result?.message
-      || preview.value?.submit_blocked_reason
-      || '提交失败，内容已保留，请重试'
+    submitError.value = '提交未确认，内容已保留，请重试'
   } catch (err) {
     submitAttempted.value = true
     submitError.value = err?.message || '提交失败，内容已保留，请重试'

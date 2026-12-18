@@ -35,6 +35,10 @@ final class ConsumerTaskRead
             $row=self::q($db,"SELECT CAST(id AS CHAR) AS id,kind,title FROM task_definitions
                 WHERE id=CAST(? AS UNSIGNED) AND BINARY state='published'",[$id])->fetch(PDO::FETCH_ASSOC);
             if (!$row) throw new DomainException('NOT_FOUND');
+            // Own latest submission projection only; never returns evidence_hash or reward fields.
+            $mine=self::q($db,"SELECT CAST(id AS CHAR) AS id,state,created_at FROM task_submissions
+                WHERE task_id=CAST(? AS UNSIGNED) AND user_id=CAST(? AS UNSIGNED) ORDER BY id DESC LIMIT 1",[$id,$user])->fetch(PDO::FETCH_ASSOC);
+            $row['own_submission']=$mine===false?null:$mine;
             return $row;
         }
         $page=self::number($query['page']??'1',10000);

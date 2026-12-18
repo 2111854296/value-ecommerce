@@ -97,22 +97,24 @@
     </view>
 
     <template #footer>
-      <view class="cd-composer is-disabled">
+      <view class="cd-composer" :class="{ 'is-disabled': !sendSupported || sending }">
         <textarea
           class="cd-input"
           :value="draft"
-          disabled
-          placeholder="发送功能尚未开放"
-          :maxlength="500"
+          :disabled="!sendSupported || sending"
+          :placeholder="sendSupported ? '输入消息' : '发送功能尚未开放'"
+          :maxlength="4000"
           :auto-height="true"
           :show-confirm-bar="false"
           :adjust-position="false"
+          @input="onDraftInput"
         />
         <HomeButton
-          class="cd-send is-disabled"
-          disabled
-          aria-label="发送不可用"
-          @click="onSendBlocked"
+          class="cd-send"
+          :class="{ 'is-disabled': !canSend }"
+          :disabled="!canSend"
+          :aria-label="sendSupported ? '发送' : '发送不可用'"
+          @click="onSend"
         >
           发送
         </HomeButton>
@@ -133,8 +135,8 @@ import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
 
 /**
- * B11-04 / C07-1+C07-2：私信历史（倒序→正序）+ 进页会话批量已读。
- * 发送接口 503 CAPABILITY_DISABLED，禁止伪造成功。
+ * B11-04 / C07：私信历史（倒序→正序）+ 进页会话批量已读 + 成员发送（门禁开启时）。
+ * 发送失败（含 503）不伪造成功；会话创建仍关闭。
  */
 const PAGE_SIZE = 20
 const sessionId = ref('')
@@ -146,21 +148,31 @@ const fatalError = ref(null)
 const messages = ref([])
 const nextBefore = ref(null)
 const draft = ref('')
+const sendSupported = ref(false)
+const sending = ref(false)
 const scrollIntoView = ref('')
 const nearBottom = ref(true)
 const lastBulkUpdated = ref('0')
 let listRequestSeq = 0
 let historyRequestSeq = 0
 let markingRead = false
+let sendSeq = 0
 
 const hasMore = computed(() => nextBefore.value != null && nextBefore.value !== '')
+const canSend = computed(() => (
+  sendSupported.value
+  && !sending.value
+  && !bootLoading.value
+  && !fatalError.value
+  && String(draft.value || '').trim().length > 0
+))
 
 const emptyState = computed(() => {
   if (fatalError.value || bootLoading.value) return null
   if (messages.value.length) return null
   return {
     title: '暂无聊天消息',
-    description: '发送功能尚未开放，历史消息将显示在这里',
+    description: sendSupported.value ? '发送第一条消息开始对话' : '发送功能尚未开放，历史消息将显示在这里',
   }
 })
 
@@ -278,7 +290,64 @@ function syncDebug() {
     nextBefore: nextBefore.value,
     myPublicId: myPublicId.value,
     lastBulkUpdated: lastBulkUpdated.value,
-    sendSupported: false,
+    sendSupported: sendSupported.value,
+  }
+}
+
+function onDraftInput(event) {
+  draft.value = event?.detail?.value ?? event?.target?.value ?? ''
+  syncDebug()
+}
+
+async function probeSendCapability() {
+  if (!sessionId.value) {
+    sendSupported.value = false
+    return
+  }
+  try {
+    await consumerApi.chatSessions.sendMessage(sessionId.value, {
+      idempotency_key: `probe-${Date.now()}`,
+      body_text: '',
+    })
+    sendSupported.value = true
+  } catch (err) {
+    const status = Number(err?.status || 0)
+    const code = err?.code || err?.data?.code || ''
+    // Empty body is INVALID_REQUEST when gate is on; CAPABILITY_DISABLED when closed.
+    sendSupported.value = status === 422 || code === 'INVALID_REQUEST'
+  }
+  syncDebug()
+}
+
+async function onSend() {
+  if (!canSend.value || !sessionId.value) return
+  const text = String(draft.value || '').trim()
+  if (!text) return
+  sending.value = true
+  const key = `send-${Date.now()}-${++sendSeq}`
+  try {
+    const result = await consumerApi.chatSessions.sendMessage(sessionId.value, {
+      idempotency_key: key,
+      body_text: text,
+    })
+    if (!result?.public_id) {
+      toast('发送未确认，请稍后重试')
+      return
+    }
+    draft.value = ''
+    await fetchLatest()
+  } catch (err) {
+    const status = Number(err?.status || 0)
+    const code = err?.code || err?.data?.code || ''
+    if (status === 503 || code === 'CAPABILITY_DISABLED') {
+      sendSupported.value = false
+      toast('发送功能尚未开放')
+    } else {
+      toast(err?.message || '发送失败')
+    }
+  } finally {
+    sending.value = false
+    syncDebug()
   }
 }
 
@@ -427,9 +496,6 @@ function onScroll(event) {
   nearBottom.value = height > 0 ? top + 720 >= height - 80 : true
 }
 
-function onSendBlocked() {
-  toast('发送功能尚未开放（CAPABILITY_DISABLED）')
-}
 
 function goAccount() {
   uni.navigateTo({
@@ -457,6 +523,7 @@ onLoad((query) => {
     }
     return
   }
+  probeSendCapability()
   fetchLatest()
 })
 

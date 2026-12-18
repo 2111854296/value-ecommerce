@@ -73,6 +73,10 @@ $pdo->exec("INSERT INTO app_notification_inbox(user_id,notification_id) SELECT i
 
 $pdo->exec("INSERT INTO contribution_accounts(id,user_id,balance_units,revision) SELECT 901,id,90,2 FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO contribution_accounts(id,user_id,balance_units,revision) SELECT 902,id,7,1 FROM users WHERE public_id='ci-order-other'");
+
+$pdo->exec("INSERT INTO voucher_accounts(id,user_id,merchant_id,balance_units) SELECT 901,id,NULL,0 FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO voucher_accounts(id,user_id,merchant_id,balance_units) SELECT 902,id,NULL,0 FROM users WHERE public_id='ci-order-other'");
+$pdo->exec("INSERT INTO voucher_lifecycle_intents(account_id,event_key,actor_user_id,event_kind,planned_units,state) SELECT 901,'ci-voucher-draft',id,'dispatch',11,'draft' FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO contribution_entries(account_id,revision,event_key,actor_user_id,delta_units,before_units,after_units,created_at) SELECT 901,1,'ci-credit',id,100,0,100,'2026-01-01 00:00:00' FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO contribution_entries(account_id,revision,event_key,actor_user_id,delta_units,before_units,after_units,created_at) SELECT 901,2,'ci-debit',id,-10,100,90,'2026-01-02 00:00:00' FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO contribution_entries(account_id,revision,event_key,actor_user_id,delta_units,before_units,after_units,created_at) SELECT 902,1,'ci-credit',id,7,0,7,'2026-01-01 00:00:00' FROM users WHERE public_id='ci-order-other'");

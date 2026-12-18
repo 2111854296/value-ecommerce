@@ -218,11 +218,16 @@ async function refreshAssets() {
     contributionLabel.value = err?.status === 404 ? '暂无账户' : '查看明细'
   }
   try {
-    const vouchers = await consumerApi.vouchers.list({ status: 'available', page: 1, page_size: 1 })
-    const total = Number(vouchers?.total)
-    voucherLabel.value = Number.isFinite(total) ? `${total} 张` : '查看'
-  } catch {
-    voucherLabel.value = '查看'
+    // Formal path: technical account only. balance_units ≠ redeemable coupon count.
+    await consumerApi.vouchers.account()
+    const intents = await consumerApi.vouchers.intents({ page: 1, page_size: 1 })
+    const draftTotal = Number(intents?.total)
+    voucherLabel.value = Number.isFinite(draftTotal) && draftTotal > 0
+      ? `规划 ${draftTotal}`
+      : '暂无可用券'
+  } catch (err) {
+    const status = Number(err?.status || 0)
+    voucherLabel.value = status === 503 || status === 404 ? '暂未开放' : '查看'
   }
 }
 

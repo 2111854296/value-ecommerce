@@ -226,22 +226,47 @@ async function loadPreview() {
   loading.value = true
   error.value = ''
   try {
-    const data = await consumerApi.orders.afterSales(orderId.value)
-    if (!data || typeof data !== 'object') {
-      throw new Error('售后预览响应格式无法识别。')
+    const [orderPayload, logistics] = await Promise.all([
+      consumerApi.orders.detail(orderId.value),
+      consumerApi.orders.logistics(orderId.value).catch(() => ({ items: [] })),
+    ])
+    const order = orderPayload?.record || orderPayload
+    const items = Array.isArray(order?.items) ? order.items : []
+    const shipped = Array.isArray(logistics?.items) && logistics.items.length > 0
+    const line = items[0] || null
+    const lineId = line?.id ?? line?.order_item_id
+    const eligible = Boolean(shipped && lineId)
+    preview.value = {
+      eligible,
+      eligibility_message: eligible ? '' : (shipped ? '订单明细不可用' : '订单尚未发货，暂不可申请售后'),
+      item: line
+        ? {
+            id: String(lineId),
+            name: line.sku_name_snapshot || line.name || '商品',
+            spec_label: line.sku_code || '',
+            cover_url: '',
+            quantity: line.quantity || 1,
+            price: line.unit_price || line.line_amount || '',
+          }
+        : null,
+      types: [{ id: 'refund', label: '仅退款' }],
+      default_type_id: 'refund',
+      reasons: [
+        { id: 'quality', label: '质量问题' },
+        { id: 'wrong_item', label: '发错商品' },
+        { id: 'not_as_described', label: '与描述不符' },
+        { id: 'other', label: '其他原因' },
+      ],
+      description_max: 500,
+      evidence_max_count: 0,
+      policy_confirmed: true,
     }
-    preview.value = data
-    if (!selectedTypeId.value) {
-      selectedTypeId.value = data.default_type_id
-        || (Array.isArray(data.types) && data.types[0]?.id)
-        || ''
-    } else if (Array.isArray(data.types) && !data.types.some((t) => t.id === selectedTypeId.value)) {
-      selectedTypeId.value = data.default_type_id || data.types[0]?.id || ''
-    }
+    selectedTypeId.value = 'refund'
+    if (!selectedReasonId.value) selectedReasonId.value = 'quality'
   } catch (err) {
     preview.value = null
     error.value = err?.status === 404
-      ? '售后接口尚未开放。'
+      ? '订单不存在或无权查看。'
       : (err?.message || '暂时无法核验售后资格。')
   } finally {
     loading.value = false
@@ -384,28 +409,29 @@ async function submit() {
       .filter((item) => item.evidence_id)
       .map((item) => item.evidence_id)
 
-    const result = await consumerApi.orders.submitRefundRequest(orderId.value, {
-      type_id: selectedTypeId.value,
-      reason_id: selectedReasonId.value,
-      description: description.value.trim(),
-      evidence_ids: evidenceIds,
+    const orderItemId = preview.value?.item?.id
+    if (!orderItemId) {
+      toast('缺少可申请的订单明细')
+      return
+    }
+    const payload = await consumerApi.orders.submitRefundRequest(orderId.value, {
+      idempotency_key: `as-${Date.now()}`,
+      reason_code: selectedReasonId.value || 'other',
+      buyer_explanation: description.value.trim() || null,
+      items: [{ order_item_id: String(orderItemId) }],
     })
+    const record = payload?.record || payload
 
-    if (result?.confirmed === true) {
-      toast(result.message || '提交成功')
-      if (result.navigate) {
-        uni.redirectTo({
-          url: result.navigate,
-          fail: () => uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/orders/index' }) }),
-        })
-      } else {
-        uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/orders/index' }) })
-      }
+    if (record?.id && record?.state === 'submitted') {
+      toast('售后申请已提交（待审核，不等于退款到账）')
+      uni.redirectTo({
+        url: `/pages/after-sales-progress/index?order_id=${encodeURIComponent(orderId.value)}&refund_id=${encodeURIComponent(record.id)}&state=${encodeURIComponent(record.state || '')}`,
+        fail: () => uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/after-sales-records/index' }) }),
+      })
       return
     }
 
-    // 失败/未确认：保留表单，不跳转
-    toast(result?.message || preview.value?.submit_blocked_reason || '申请未提交')
+    toast('申请未确认，请稍后重试')
   } catch (err) {
     toast(err?.message || '提交失败，请重试')
   } finally {

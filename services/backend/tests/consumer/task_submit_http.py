@@ -74,4 +74,9 @@ expect(path, 409, "IDEMPOTENCY_CONFLICT", method="POST", body={**body, "evidence
 listed = expect("/api/app/v1/tasks/submissions", 200, token=token_a)["data"]
 assert any(item["id"] == created["id"] for item in listed["items"])
 
+detail = expect("/api/app/v1/tasks/" + published, 200, token=token_a)["data"]
+assert detail["own_submission"]["id"] == created["id"]
+assert detail["own_submission"]["state"] == "unverified"
+assert "evidence_hash" not in detail["own_submission"]
+
 print(f"C-07 task submit HTTP assertions passed ({http_requests} requests)")
