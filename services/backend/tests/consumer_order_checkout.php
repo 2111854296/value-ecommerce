@@ -725,10 +725,10 @@ $dispatchOid=(string)$dispatchOidStmt->fetchColumn();
 check(!\app\OrderRefundIntake::claimGlobalOutRefundNo($db,['payment_channel'=>'wechat','out_refund_no'=>$outRefundNo,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>$refundId]),'global out_refund claim requires transaction');
 $db->beginTransaction();
 check(\app\OrderRefundIntake::claimGlobalOutRefundNo($db,['payment_channel'=>'wechat','out_refund_no'=>$outRefundNo,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>$refundId]),'same refund reclaims out_refund_no');
-check(!\app\OrderRefundIntake::claimGlobalOutRefundNo($db,['payment_channel'=>'wechat','out_refund_no'=>$outRefundNo,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>'1']),'different refund denied globally');
+check(!\app\OrderRefundIntake::claimGlobalOutRefundNo($db,['payment_channel'=>'wechat','out_refund_no'=>$outRefundNo,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>'999999999']),'different refund denied globally');
 $db->rollBack();
 try {
-    $db->prepare('INSERT INTO refund_out_refund_claims(payment_channel,out_refund_no,merchant_id,order_id,refund_request_id) VALUES(?,?,?,?,?)')->execute(['wechat',$outRefundNo,101,101,1]);
+    $db->prepare('INSERT INTO refund_out_refund_claims(payment_channel,out_refund_no,merchant_id,order_id,refund_request_id) VALUES(?,?,?,?,?)')->execute(['wechat',$outRefundNo,101,101,999999999]);
     check(false,'duplicate out_refund_no must fail');
 } catch (PDOException $e) {check((string)$e->getCode()==='23000'&&(int)$e->errorInfo[1]===1062,'database unique key rejects duplicate out_refund_no');}
 $db->exec("INSERT INTO users(id,public_id,status) VALUES(995304,'ci-refund-recovery',1)");
