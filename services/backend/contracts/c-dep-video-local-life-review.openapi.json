@@ -1,0 +1,39 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "A/C shared video playback, local-life, task evidence and review moderation",
+    "version": "1.0.0",
+    "description": "Internal shared services for C. Playback returns registered private objects only; signed_url and reward flags stay false/null without a confirmed media/reward channel. Local-life distance_m stays null while distance_policy_confirmed=false. Task evidence and product review moderation never grant rewards or public ranking."
+  },
+  "x-a-shared-services": {
+    "VideoPlaybackService": {
+      "methods": ["register", "resolve"],
+      "tables": ["video_playback_assets"],
+      "requires": "published video_content + published video_versions + approved video_review_requests",
+      "signed_url": null,
+      "reward_eligible": false,
+      "media_channel_verified": false
+    },
+    "LocalLifePublicRead": {
+      "methods": ["categories", "list", "detail"],
+      "tables": ["local_life_categories", "local_life_services"],
+      "distance_m": null,
+      "distance_policy_confirmed": false
+    },
+    "TaskEvidenceReviewService": {
+      "methods": ["review"],
+      "tables": ["task_evidence_reviews"],
+      "states": ["unverified", "evidence_accepted", "evidence_rejected"],
+      "reward_granted": false,
+      "completion_paid": false
+    },
+    "ProductReviewModerationService": {
+      "methods": ["moderate"],
+      "tables": ["product_review_moderation_events"],
+      "moderation_status": ["pending", "approved", "rejected"],
+      "approve_sets_published_at": true,
+      "public_ranking_ready": false
+    }
+  },
+  "x-migration": "services/backend/database/upgrade-candidates/033_c_dep_video_local_life_review.sql"
+}

@@ -274,6 +274,7 @@ jobs:
           python3 -m json.tool services/backend/contracts/provider-overview.openapi.json > /dev/null
           python3 -m json.tool services/backend/contracts/catalog-product-status.openapi.json > /dev/null
           python3 -m json.tool services/backend/contracts/c-dep-invoice-support-browse-store.openapi.json > /dev/null
+          python3 -m json.tool services/backend/contracts/c-dep-video-local-life-review.openapi.json > /dev/null
   backend-api:
     if: github.repository == '2111854296/value-ecommerce' && github.actor == '2111854296'
     runs-on: ubuntu-latest

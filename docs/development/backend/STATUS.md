@@ -1118,3 +1118,10 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - **店铺收藏**：`store_favorites`（与 product_favorites 分离）toggle/list/remove。
 - 迁移 `032_c_dep_support_browse_store.sql`；交接 `C_DEP_INVOICE_SUPPORT_BROWSE_STORE_HANDOFF.md`；契约 `c-dep-invoice-support-browse-store.openapi.json`。
 - 实际受测 `f99c0ef42da7a27fa58ba14915bdcc48f9fc46e6`，[Run 50259908059](https://github.com/2111854296/value-ecommerce/actions/runs/50259908059) 9成功1条件跳过；backend-api-v2 [155015705802](https://github.com/2111854296/value-ecommerce/actions/runs/50259908059/job/155015705802)：发票 9、并发 5、C-dep 23；browser-integration-v2 [155015705683](https://github.com/2111854296/value-ecommerce/actions/runs/50259908059/job/155015705683)。不改 B/C/生产；资金/R1-06I 继续隔离。
+
+## 2026-12-18 A-C-DEP-05/06 + 任务证据/评价审核（待 CI）
+- **播放**：`VideoPlaybackService` register/resolve；仅 published+approved；`signed_url=null`；无奖励字段。
+- **本地生活**：`LocalLifePublicRead` categories/list/detail；`distance_m=null` 直至定位规则确认。
+- **任务证据**：`TaskEvidenceReviewService` unverified→evidence_accepted|rejected；不发奖励。
+- **评价审核**：`ProductReviewModerationService` pending→approved(写 published_at)|rejected；`public_ranking_ready=false`。
+- 迁移 033；交接 `C_DEP_VIDEO_LOCAL_LIFE_REVIEW_HANDOFF.md`。不改 B/C/生产。
