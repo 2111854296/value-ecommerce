@@ -1311,3 +1311,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - 商家入驻正式审核（提交/通过/拒绝）+ 平台独立工作区；商品提审 decide HTTP（不发布）。
 - 待确认规则清单：`docs/development/V1.1_PENDING_RULES_CHECKLIST.md`；C 交接 `C_MERCHANT_ONBOARDING_HANDOFF.md`。
 - 不重做订单/售后/物流/账本；服务商分佣/会员权益/结算打款/R1-06I 继续隔离；不改 B/C/生产。
+### A-MERCHANT-OPS-01 CI 核验（2026-12-18）
+实际受测 `644f752c221d5bb5ce64b94152b7dd86115957e6`，[Run 50236881436](https://github.com/2111854296/value-ecommerce/actions/runs/50236881436) 9成功1条件跳过；Auth HTTP 597、Chromium 166、服务商 HTTP 174/Chromium 68。Artifact 截图不等于人工视觉通过；未改 B/C/生产。

@@ -659,3 +659,5 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 
 ## 2026-12-18 A-MERCHANT-OPS-01 入驻审核工作区（待 CI）
 `merchants-1` 接通正式入驻列表/独立详情/通过拒绝；私有材料仅元数据；结算恒关。待确认规则见 `docs/development/V1.1_PENDING_RULES_CHECKLIST.md`。人工视觉待验。
+### A-MERCHANT-OPS-01 CI 核验（2026-12-18）
+实际受测 `644f752c221d5bb5ce64b94152b7dd86115957e6`，[Run 50236881436](https://github.com/2111854296/value-ecommerce/actions/runs/50236881436) 9成功1条件跳过；browser-integration-v2 含入驻详情 Artifact；**不等于人工视觉通过**。
