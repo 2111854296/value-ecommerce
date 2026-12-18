@@ -271,3 +271,5 @@ MW-CATALOG-02 实际受测 `737ede27fed9fd70b77e67e37c73ef0f66aca66a`，[Foundat
 实际受测 `462e3475ed2448a97bfce4fe9815e80c562c4fb3`，[Run 50232307277](https://github.com/2111854296/value-ecommerce/actions/runs/50232307277) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含订单/售后/发货截图；**不等于人工视觉通过**。未部署生产；未改 B/C。
 ## 2026-12-18 A-LEDGER-OPS-01 权益账本/对账运营（待 CI）
 贡献值/代金券账户与对账草稿：详情 API、独立路由工作区、主体/状态筛选；恒否定资金可执行与结算就绪。未开放奖励公式与结算打款。C 交接见 C_LEDGER_SETTLEMENT_HANDOFF.md。
+### A-LEDGER-OPS-01 CI 核验（2026-12-18）
+实际受测 `2f1d75505de107101fff57436a787bb04648fb2b`，[Run 50233777722](https://github.com/2111854296/value-ecommerce/actions/runs/50233777722) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含贡献值/代金券/对账截图；**不等于人工视觉通过**。未部署生产；未改 B/C。奖励比例与结算打款继续隔离。

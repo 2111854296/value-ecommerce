@@ -1279,3 +1279,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - A-LEDGER-OPS-01（本批）：贡献值/代金券/未验证对账独立工作区与详情 API；不假定奖励比例、结算打款、权益执行；R1-06I 继续隔离。
 - C 交接：`C_ORDER_FULFILLMENT_HANDOFF.md`、`C_LEDGER_SETTLEMENT_HANDOFF.md`（不改 C 分支）。
 - 人工视觉验收仍待；Artifact 截图不等于视觉通过；未改 B/C/生产。
+### A-LEDGER-OPS-01 CI 核验（2026-12-18）
+实际受测 `2f1d75505de107101fff57436a787bb04648fb2b`，[Run 50233777722](https://github.com/2111854296/value-ecommerce/actions/runs/50233777722) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含贡献值/代金券/对账截图；**不等于人工视觉通过**。未部署生产；未改 B/C。奖励比例与结算打款继续隔离。
