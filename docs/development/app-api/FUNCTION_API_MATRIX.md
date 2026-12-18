@@ -1,5 +1,11 @@
 # APP 页面—API—数据—交付边界
 
+## 2026-12-18 C-DEP batch1/batch2（A `9ae8a54`）
+
+- 契约约 **111** 路由；Batch1 工单/浏览/店铺收藏/通知偏好；Batch2 发票取消互斥、视频播放 resolve、本地生活只读。
+- 受测 `f4d3a494` [Run 50277282980](https://github.com/2111854296/value-ecommerce/actions/runs/50277282980) consumer-api/app success；batch1 17 + batch2 14 专项 HTTP。
+- 固定/门禁：food 503；支付/奖励关闭；`signed_url=null`、`distance_m=null`。公开评价仅 `approved`+`published_at`。
+
 ## 2026-12-17 C-05 取消订单与支付派发互斥
 
 56d070e 的 Run 49974268537 后端 Job 154039740703 成功，库存覆盖 8 项通过，前端布局失败。消费者取消在订单锁内先鉴权，再检查支付意向。未关闭意向、渠道凭据或观测记录阻止释放库存，返回 PAYMENT_REQUIRES_RECONCILIATION。已内部关闭且无渠道记录的意向允许按原规则取消。派发前复核共享库存，失败不创建绑定。无新增 HTTP 接口。MySQL 回归待本批 CI。

@@ -1,11 +1,15 @@
 # C 线路实际状态
 
-## C-DEP batch2 发票互斥 / 视频播放 / 本地生活（默认关）
+## C-DEP batch2 CI 通过（`f4d3a494`）
 
-- 发票取消改走 `OrderInvoiceService::cancel`（FOR UPDATE；`draft AND issued_at IS NULL`），与开票互斥；已开票 409。
-- `GET /videos/{id}/playback` → `VideoPlaybackService::resolve`（`CONSUMER_VIDEO_PLAYBACK_ENABLED`）；`signed_url=null`，无资产 409 `PLAYBACK_UNAVAILABLE`。
-- `local-life/categories|services|services/{id}` → `LocalLifePublicRead`（`CONSUMER_LOCAL_LIFE_ENABLED`）；`distance_m=null`。
-- 专项 HTTP：`c_dep_batch2_http.py`；契约约 111 routes。前端视频详情/本地生活接真实契约，不伪造 CDN 播放成功。
+- 受测 `f4d3a494f9ce3c8d0b0945600f06ae9c00053abb`，[Run 50277282980](https://github.com/2111854296/value-ecommerce/actions/runs/50277282980) consumer-api Job 155074307566 / consumer-app Job 155074307922 success。
+- 契约 111 routes；batch1 17 + batch2 14 专项 HTTP；认证隔离 363；售后/评价/发票/任务/确认收货/私信/代金券专项仍通过。
+- 发票取消改走 `OrderInvoiceService::cancel`；播放 `VideoPlaybackService::resolve`；本地生活 `LocalLifePublicRead`；门禁默认关；`signed_url`/`distance_m` 不伪造。
+
+## C-DEP batch1 CI 通过（`d897a40`）
+
+- 受测 `d897a40ff2336b6cfefb3086592504198d641567`，[Run 50276189309](https://github.com/2111854296/value-ecommerce/actions/runs/50276189309) success（OpenAPI Forbidden 修复 + SupportPage）。
+- 工单/浏览/店铺收藏/通知偏好接 A `9ae8a54` + 032。
 
 ## C-DEP batch1 浏览/店铺收藏/工单/通知偏好（默认关）
 

@@ -118,6 +118,8 @@ function statusLabel(own) {
   if (!own) return '未提交'
   if (own.state === 'unverified') return '已提交（未核验）'
   if (own.state === 'verified') return '已核验'
+  if (own.state === 'evidence_accepted') return '证据已通过（无奖励）'
+  if (own.state === 'evidence_rejected') return '证据未通过'
   return String(own.state)
 }
 

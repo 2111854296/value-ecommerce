@@ -1,6 +1,6 @@
 # 价值电商｜C 线路：消费者 APP 独立 API（Codex 研发入口）
 
-最新候选：默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`（售后申请，快照金额非到账）。状态见 [STATUS](docs/development/app-api/STATUS.md) / [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md)。
+最新：C-DEP Batch1+2 已过 CI（`f4d3a494` / [Run 50277282980](https://github.com/2111854296/value-ecommerce/actions/runs/50277282980)）——工单/浏览/店铺收藏/通知偏好、发票取消互斥、视频播放 resolve、本地生活只读；对照 A `9ae8a54`。支付/奖励/CDN 签名仍关闭。状态见 [STATUS](docs/development/app-api/STATUS.md) / [NEXT_TASKS](docs/development/app-api/NEXT_TASKS.md) / [A_LINE_DEPENDENCIES](docs/development/app-api/A_LINE_DEPENDENCIES.md)。
 
 ## 2026-12-17 C-05 取消订单与支付派发互斥
 
