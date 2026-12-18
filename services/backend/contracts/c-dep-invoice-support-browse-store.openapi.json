@@ -16,7 +16,8 @@
     "SupportTicketService": {
       "methods": ["create", "accept", "reply", "close", "listForBuyer", "setNotificationPreference"],
       "states": ["submitted", "accepted", "replied", "closed"],
-      "tables": ["support_tickets", "support_ticket_messages", "support_ticket_events", "consumer_notification_preferences"]
+      "tables": ["support_tickets", "support_ticket_posts", "support_ticket_transitions", "consumer_notification_preferences"],
+      "note": "Distinct from 019 support_ticket_drafts/messages/events ENUM(draft) candidates"
     },
     "BrowsingHistoryService": {
       "methods": ["record", "list", "remove"],

@@ -25,7 +25,7 @@
 ## A-C-DEP-02 客服工单
 
 - 019 `support_ticket_drafts` 仍为 `ENUM('draft')` 候选，**不**作为消费者正式工单。
-- 正式表（032）：`support_tickets` / `support_ticket_messages` / `support_ticket_events` / `consumer_notification_preferences`
+- 正式表（032）：`support_tickets` / `support_ticket_posts` / `support_ticket_transitions` / `consumer_notification_preferences`（避开 019 的 messages/events 表名）
 - 服务：`app\SupportTicketService`
 - 状态机：`submitted → accepted → replied → closed`
 - 方法：`create`（买家）/ `accept` / `reply` / `close` / `listForBuyer` / `setNotificationPreference`

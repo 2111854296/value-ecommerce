@@ -74,7 +74,7 @@ final class SupportTicketService
             $public = self::hex32();
             self::q($db, "INSERT INTO support_tickets(merchant_id,order_id,buyer_id,public_id,ticket_key,category_code,subject,state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'submitted',UTC_TIMESTAMP(),UTC_TIMESTAMP())", [$merchant, $order['id'], $buyer, $public, $ticketKey, $category, $subject]);
             $id = (string)$db->lastInsertId();
-            self::q($db, "INSERT INTO support_ticket_events(merchant_id,ticket_id,actor_user_id,event_key,event_kind,from_state,to_state) VALUES(?,?,?,?,'create',NULL,'submitted')", [$merchant, $id, $buyer, 'create-'.$ticketKey]);
+            self::q($db, "INSERT INTO support_ticket_transitions(merchant_id,ticket_id,actor_user_id,event_key,event_kind,from_state,to_state) VALUES(?,?,?,?,'create',NULL,'submitted')", [$merchant, $id, $buyer, 'create-'.$ticketKey]);
             $db->commit();
             return ['ticket_id' => $id, 'public_id' => $public, 'state' => 'submitted', 'replayed' => false];
         } catch (\Throwable $e) {
@@ -139,7 +139,7 @@ final class SupportTicketService
             if ($upd->rowCount() !== 1) {
                 throw new DomainException('INVALID_STATE');
             }
-            self::q($db, 'INSERT INTO support_ticket_events(merchant_id,ticket_id,actor_user_id,event_key,event_kind,from_state,to_state,reason_code) VALUES(?,?,?,?,?,?,?,?)', [$merchant, $ticketId, $actor, $action.'-'.$reasonCode, $action, $row['state'], $to, $reasonCode]);
+            self::q($db, 'INSERT INTO support_ticket_transitions(merchant_id,ticket_id,actor_user_id,event_key,event_kind,from_state,to_state,reason_code) VALUES(?,?,?,?,?,?,?,?)', [$merchant, $ticketId, $actor, $action.'-'.$reasonCode, $action, $row['state'], $to, $reasonCode]);
             $db->commit();
             return ['ticket_id' => $row['id'], 'public_id' => $row['public_id'], 'state' => $to, 'replayed' => false];
         } catch (\Throwable $e) {
@@ -186,7 +186,7 @@ final class SupportTicketService
             if ($authorize($scope) !== true) {
                 throw new DomainException('FORBIDDEN');
             }
-            $prior = self::q($db, 'SELECT CAST(id AS CHAR) AS id,body_text FROM support_ticket_messages WHERE merchant_id=? AND ticket_id=? AND message_key=? FOR UPDATE', [$merchant, $ticketId, $messageKey])->fetch(PDO::FETCH_ASSOC);
+            $prior = self::q($db, 'SELECT CAST(id AS CHAR) AS id,body_text FROM support_ticket_posts WHERE merchant_id=? AND ticket_id=? AND message_key=? FOR UPDATE', [$merchant, $ticketId, $messageKey])->fetch(PDO::FETCH_ASSOC);
             if ($prior) {
                 if ($prior['body_text'] !== $body) {
                     throw new DomainException('IDEMPOTENCY_CONFLICT');
@@ -194,11 +194,11 @@ final class SupportTicketService
                 $db->commit();
                 return ['ticket_id' => $row['id'], 'message_id' => $prior['id'], 'state' => $row['state'], 'replayed' => true];
             }
-            self::q($db, "INSERT INTO support_ticket_messages(merchant_id,ticket_id,sender_user_id,message_key,message_kind,body_text) VALUES(?,?,?,?,'agent_reply',?)", [$merchant, $ticketId, $actor, $messageKey, $body]);
+            self::q($db, "INSERT INTO support_ticket_posts(merchant_id,ticket_id,sender_user_id,message_key,message_kind,body_text) VALUES(?,?,?,?,'agent_reply',?)", [$merchant, $ticketId, $actor, $messageKey, $body]);
             $mid = (string)$db->lastInsertId();
             if ($row['state'] !== 'replied') {
                 self::q($db, "UPDATE support_tickets SET state='replied',updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND id=CAST(? AS UNSIGNED)", [$merchant, $ticketId]);
-                self::q($db, "INSERT INTO support_ticket_events(merchant_id,ticket_id,actor_user_id,event_key,event_kind,from_state,to_state) VALUES(?,?,?,?,'reply',?,'replied')", [$merchant, $ticketId, $actor, 'reply-'.$messageKey, $row['state']]);
+                self::q($db, "INSERT INTO support_ticket_transitions(merchant_id,ticket_id,actor_user_id,event_key,event_kind,from_state,to_state) VALUES(?,?,?,?,'reply',?,'replied')", [$merchant, $ticketId, $actor, 'reply-'.$messageKey, $row['state']]);
             }
             $db->commit();
             return ['ticket_id' => $row['id'], 'message_id' => $mid, 'state' => 'replied', 'replayed' => false];

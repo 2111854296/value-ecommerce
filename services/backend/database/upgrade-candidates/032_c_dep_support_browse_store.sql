@@ -1,5 +1,5 @@
 -- A-C-DEP-02/03/04 formal consumer-capable tables for C sync.
--- Independent of 019 draft-only ENUM('draft') support_ticket_* candidates.
+-- Names avoid 019 draft tables (support_ticket_drafts / support_ticket_messages / support_ticket_events).
 -- Does not invent tax channel evidence, rewards, or settlement.
 
 CREATE TABLE support_tickets (
@@ -25,7 +25,7 @@ CREATE TABLE support_tickets (
  CONSTRAINT fk_v232_support_ticket_buyer FOREIGN KEY(merchant_id,order_id,buyer_id) REFERENCES orders(merchant_id,id,buyer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE support_ticket_messages (
+CREATE TABLE support_ticket_posts (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  merchant_id BIGINT UNSIGNED NOT NULL,
  ticket_id BIGINT UNSIGNED NOT NULL,
@@ -35,13 +35,13 @@ CREATE TABLE support_ticket_messages (
  body_text TEXT NOT NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(id),
- UNIQUE KEY uq_v232_support_message(merchant_id,ticket_id,message_key),
- UNIQUE KEY uq_v232_support_message_scope(merchant_id,ticket_id,id),
- CONSTRAINT fk_v232_support_msg_ticket FOREIGN KEY(merchant_id,ticket_id) REFERENCES support_tickets(merchant_id,id),
- CONSTRAINT fk_v232_support_msg_sender FOREIGN KEY(sender_user_id) REFERENCES users(id)
+ UNIQUE KEY uq_v232_support_post(merchant_id,ticket_id,message_key),
+ UNIQUE KEY uq_v232_support_post_scope(merchant_id,ticket_id,id),
+ CONSTRAINT fk_v232_support_post_ticket FOREIGN KEY(merchant_id,ticket_id) REFERENCES support_tickets(merchant_id,id),
+ CONSTRAINT fk_v232_support_post_sender FOREIGN KEY(sender_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE support_ticket_events (
+CREATE TABLE support_ticket_transitions (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  merchant_id BIGINT UNSIGNED NOT NULL,
  ticket_id BIGINT UNSIGNED NOT NULL,
@@ -53,9 +53,9 @@ CREATE TABLE support_ticket_events (
  reason_code VARCHAR(64) NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(id),
- UNIQUE KEY uq_v232_support_event(merchant_id,ticket_id,event_key),
- CONSTRAINT fk_v232_support_event_ticket FOREIGN KEY(merchant_id,ticket_id) REFERENCES support_tickets(merchant_id,id),
- CONSTRAINT fk_v232_support_event_actor FOREIGN KEY(actor_user_id) REFERENCES users(id)
+ UNIQUE KEY uq_v232_support_transition(merchant_id,ticket_id,event_key),
+ CONSTRAINT fk_v232_support_transition_ticket FOREIGN KEY(merchant_id,ticket_id) REFERENCES support_tickets(merchant_id,id),
+ CONSTRAINT fk_v232_support_transition_actor FOREIGN KEY(actor_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE consumer_notification_preferences (
