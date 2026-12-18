@@ -674,45 +674,85 @@ echo "R1-06E internal refund dispatch claim real MySQL: $n checks passed\n";
 
 $n=0;
 $outRefundNo='RFD'.substr($dispatchPublic,0,16);
+// Refund channel identity must reuse the durable payment appid/mchid commitment.
 $resolveRefundBinding=static fn(array $s):array=>[
-    'appid'=>'wx_ci_app',
-    'mchid'=>'1900009191',
+    'appid'=>'wx-ci-test',
+    'mchid'=>'1234567890',
     'out_refund_no'=>$outRefundNo,
     'transaction_id'=>$reference,
 ];
+$resolvePaymentBinding=$resolveBinding;
+$credPolicy=static fn(array $s):bool=>$s['action']==='refund_sign_credential'&&$s['merchant_id']==='995301'&&$s['mchid']==='1234567890'&&$s['serial']==='AB12'&&$s['refund_id']===$refundId;
 $bindPolicy=static fn(array $s):bool=>$s['action']==='refund_commit_dispatch_binding'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302'&&$s['refund_id']===$refundId&&$s['provider_reference']===$reference;
 $preparePolicy=static fn(array $s):bool=>$s['action']==='refund_prepare_wechat_request'&&$s['merchant_id']==='995301'&&$s['refund_id']===$refundId&&$s['provider_reference']===$reference;
-$bindRefund=static fn(?callable $a,?callable $p,?callable $resolver)=>\app\OrderRefundIntake::commitDispatchBinding($db,$merchant,995302,$dispatchPublic,$refundId,$a,$p,$resolver);
-reject(fn()=>$bindRefund(null,$bindPolicy,$resolveRefundBinding),'REFUND_DISABLED');
-reject(fn()=>$bindRefund($auth,$bindPolicy,$resolveRefundBinding),'FORBIDDEN');
-reject(fn()=>$bindRefund($merchantAuth,$reviewPolicy,$resolveRefundBinding),'FORBIDDEN');
-reject(fn()=>$bindRefund($merchantAuth,$bindPolicy,static fn(array $s):array=>['appid'=>'wx_ci_app','mchid'=>'1900009191','out_refund_no'=>$outRefundNo,'transaction_id'=>'999']),'INVALID_REFUND_BINDING');
+$bindRefund=static fn(?callable $a,?callable $p,?callable $resolver=null,?callable $payResolver=null)=>\app\OrderRefundIntake::commitDispatchBinding($db,$merchant,995302,$dispatchPublic,$refundId,$a,$p,$resolver,$payResolver);
+reject(fn()=>$bindRefund(null,$bindPolicy,$resolveRefundBinding,$resolvePaymentBinding),'REFUND_DISABLED');
+reject(fn()=>$bindRefund($auth,$bindPolicy,$resolveRefundBinding,$resolvePaymentBinding),'FORBIDDEN');
+reject(fn()=>$bindRefund($merchantAuth,$reviewPolicy,$resolveRefundBinding,$resolvePaymentBinding),'FORBIDDEN');
+reject(fn()=>$bindRefund($merchantAuth,$bindPolicy,static fn(array $s):array=>['appid'=>'wx-ci-test','mchid'=>'1234567890','out_refund_no'=>$outRefundNo,'transaction_id'=>'999'],$resolvePaymentBinding),'INVALID_REFUND_BINDING');
+reject(fn()=>$bindRefund($merchantAuth,$bindPolicy,static fn(array $s):array=>['appid'=>'wx_ci_app','mchid'=>'1900009191','out_refund_no'=>$outRefundNo,'transaction_id'=>$reference],$resolvePaymentBinding),'REFUND_PAYMENT_CHANNEL_MISMATCH');
 $beforeRefundBind=$snapshot();
-$bound=$bindRefund($merchantAuth,$bindPolicy,$resolveRefundBinding);
+$bound=$bindRefund($merchantAuth,$bindPolicy,$resolveRefundBinding,$resolvePaymentBinding);
 check($bound['binding_committed']&&!$bound['may_resend']&&preg_match('/^[a-f0-9]{64}$/D',$bound['binding_digest']),'durable refund binding commitment');
-reject(fn()=>$bindRefund($merchantAuth,$bindPolicy,$resolveRefundBinding),'REFUND_REQUIRES_RECONCILIATION');
+reject(fn()=>$bindRefund($merchantAuth,$bindPolicy,$resolveRefundBinding,$resolvePaymentBinding),'REFUND_REQUIRES_RECONCILIATION');
 $bindEvent=$db->prepare("SELECT reason_code FROM refund_request_events WHERE merchant_id=? AND refund_request_id=? AND event_key='dispatch-binding-v1' AND event_kind='dispatch_binding'");
 $bindEvent->execute([$merchant,$refundId]);
 $storedDigest=$bindEvent->fetchColumn();
 check(is_string($storedDigest)&&hash_equals($storedDigest,$bound['binding_digest']),'binding digest persisted once');
-$prepareRefund=static fn(?callable $a,?callable $p,?callable $resolver)=>\app\OrderRefundIntake::prepareWechatRefundRequest($db,$merchant,995302,$dispatchPublic,$refundId,1700000000,'RefundNonce1','AB12',$key,$a,$p,$resolver);
-reject(fn()=>$prepareRefund(null,$preparePolicy,$resolveRefundBinding),'REFUND_DISABLED');
-reject(fn()=>$prepareRefund($auth,$preparePolicy,$resolveRefundBinding),'FORBIDDEN');
-reject(fn()=>$prepareRefund($merchantAuth,$bindPolicy,$resolveRefundBinding),'FORBIDDEN');
-$prepared=$prepareRefund($merchantAuth,$preparePolicy,$resolveRefundBinding);
-check($prepared['method']==='POST'&&$prepared['target']==='/v3/refund/domestic/refunds'&&!$prepared['funds_moved']&&!$prepared['may_resend'],'offline refund request prepared');
+$claimRow=$db->prepare('SELECT refund_request_id FROM refund_out_refund_claims WHERE payment_channel=? AND out_refund_no=?');
+$claimRow->execute(['wechat',$outRefundNo]);check((string)$claimRow->fetchColumn()===$refundId,'global out_refund_no claimed once');
+$prepareRefund=static fn(?callable $a,?callable $p,?callable $resolver=null,?callable $payResolver=null,?callable $cred=null,string $nonce='RefundNonce1',string $serial='AB12',int $actor=995302)=>\app\OrderRefundIntake::prepareWechatRefundRequest($db,$merchant,$actor,$dispatchPublic,$refundId,1700000000,$nonce,$serial,$key,$a,$p,$resolver,$payResolver,$cred);
+reject(fn()=>$prepareRefund(null,$preparePolicy,$resolveRefundBinding,$resolvePaymentBinding,$credPolicy),'REFUND_DISABLED');
+reject(fn()=>$prepareRefund($auth,$preparePolicy,$resolveRefundBinding,$resolvePaymentBinding,$credPolicy),'FORBIDDEN');
+reject(fn()=>$prepareRefund($merchantAuth,$bindPolicy,$resolveRefundBinding,$resolvePaymentBinding,$credPolicy),'FORBIDDEN');
+reject(fn()=>$prepareRefund($merchantAuth,$preparePolicy,$resolveRefundBinding,$resolvePaymentBinding,static fn(array $s):bool=>false),'INVALID_SIGNING_CREDENTIAL');
+$prepared=$prepareRefund($merchantAuth,$preparePolicy,$resolveRefundBinding,$resolvePaymentBinding,$credPolicy);
+check($prepared['method']==='POST'&&$prepared['target']==='/v3/refund/domestic/refunds'&&!$prepared['funds_moved']&&!$prepared['may_resend']&&$prepared['offline_resign'],'offline refund request prepared');
 $payload=json_decode($prepared['body'],true,512,JSON_THROW_ON_ERROR);
 check($payload['transaction_id']===$reference&&$payload['out_refund_no']===$outRefundNo&&$payload['amount']['refund']===(int)str_replace('.','',$dispatchQuote['merchandise_subtotal']),'refund body matches verified payment');
 check(str_starts_with($prepared['authorization'],'WECHATPAY2-SHA256-RSA2048 '),'authorization uses API v3 signer');
+$preparedAgain=$prepareRefund($merchantAuth,$preparePolicy,$resolveRefundBinding,$resolvePaymentBinding,$credPolicy,'RefundNonce2');
+check($preparedAgain['body']===$prepared['body']&&$preparedAgain['authorization']!==$prepared['authorization']&&!$preparedAgain['may_resend'],'offline resign allowed; HTTP resend still denied');
 check($snapshot()===$beforeRefundBind,'binding and prepare leave stock and order unchanged');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','no channel refund executed');
 echo "R1-06F refund channel binding and offline request signing real MySQL: $n checks passed\n";
 
 
+$n=0;
+$dispatchOidStmt=$db->prepare('SELECT id FROM orders WHERE merchant_id=? AND public_id=?');
+$dispatchOidStmt->execute([$merchant,$dispatchPublic]);
+$dispatchOid=(string)$dispatchOidStmt->fetchColumn();
+check(!\app\OrderRefundIntake::claimGlobalOutRefundNo($db,['payment_channel'=>'wechat','out_refund_no'=>$outRefundNo,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>$refundId]),'global out_refund claim requires transaction');
+$db->beginTransaction();
+check(\app\OrderRefundIntake::claimGlobalOutRefundNo($db,['payment_channel'=>'wechat','out_refund_no'=>$outRefundNo,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>$refundId]),'same refund reclaims out_refund_no');
+check(!\app\OrderRefundIntake::claimGlobalOutRefundNo($db,['payment_channel'=>'wechat','out_refund_no'=>$outRefundNo,'merchant_id'=>(string)$merchant,'order_id'=>$dispatchOid,'refund_id'=>'1']),'different refund denied globally');
+$db->rollBack();
+try {
+    $db->prepare('INSERT INTO refund_out_refund_claims(payment_channel,out_refund_no,merchant_id,order_id,refund_request_id) VALUES(?,?,?,?,?)')->execute(['wechat',$outRefundNo,101,101,1]);
+    check(false,'duplicate out_refund_no must fail');
+} catch (PDOException $e) {check((string)$e->getCode()==='23000'&&(int)$e->errorInfo[1]===1062,'database unique key rejects duplicate out_refund_no');}
+$db->exec("INSERT INTO users(id,public_id,status) VALUES(995304,'ci-refund-recovery',1)");
+$db->exec("INSERT INTO merchant_members(merchant_id,user_id,role_id) SELECT 995301,995304,id FROM roles WHERE code='merchant-owner' AND scope='merchant'");
+$recoveryAuth=static fn(PDO $d):string=>'995304';
+$recoveryPreparePolicy=static fn(array $s):bool=>$s['action']==='refund_prepare_wechat_request'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995304'&&$s['refund_id']===$refundId;
+$recoveryCred=static fn(array $s):bool=>$s['action']==='refund_sign_credential'&&$s['merchant_id']==='995301'&&$s['serial']==='AB12'&&$s['refund_id']===$refundId;
+$recovered=$prepareRefund($recoveryAuth,$recoveryPreparePolicy,$resolveRefundBinding,$resolvePaymentBinding,$recoveryCred,'RefundNonce3','AB12',995304);
+check($recovered['body']===$prepared['body']&&$recovered['offline_resign']&&!$recovered['may_resend'],'authorized recovery actor may offline resign without rebinding');
+$badLine=$db->prepare('UPDATE order_refund_items SET requested_quantity=requested_quantity+? WHERE merchant_id=? AND refund_request_id=?');
+$badLine->execute([1,$merchant,$refundId]);
+reject(fn()=>$prepareRefund($merchantAuth,$preparePolicy,$resolveRefundBinding,$resolvePaymentBinding,$credPolicy),'REFUND_ITEMS_MISMATCH');
+$badLine->execute([-1,$merchant,$refundId]);
+$amt=$db->prepare('UPDATE order_refund_requests SET requested_amount=? WHERE merchant_id=? AND id=?');
+$amt->execute(['0.01',$merchant,$refundId]);
+reject(fn()=>$prepareRefund($merchantAuth,$preparePolicy,$resolveRefundBinding,$resolvePaymentBinding,$credPolicy),'INVALID_STATE');
+$amt->execute([$dispatchQuote['merchandise_subtotal'],$merchant,$refundId]);
+echo "R1-06F-FIX global uniqueness payment-channel bind credential and recovery real MySQL: $n checks passed\n";
+
+
 require dirname(__DIR__).'/src/app/WechatRefundCallbackMatcher.php';
 $n=0;
 $refundAmountMinor=(int)str_replace('.','',$dispatchQuote['merchandise_subtotal']);
-$refundBinding=['appid'=>'wx_ci_app','mchid'=>'1900009191','out_refund_no'=>$outRefundNo,'transaction_id'=>$reference,'requested_amount'=>$dispatchQuote['merchandise_subtotal'],'currency_code'=>'CNY','payment_channel'=>'wechat','state'=>'dispatch_pending'];
+$refundBinding=['appid'=>'wx-ci-test','mchid'=>'1234567890','out_refund_no'=>$outRefundNo,'transaction_id'=>$reference,'requested_amount'=>$dispatchQuote['merchandise_subtotal'],'currency_code'=>'CNY','payment_channel'=>'wechat','state'=>'dispatch_pending'];
 $refundResource=['appid'=>$refundBinding['appid'],'mchid'=>$refundBinding['mchid'],'out_refund_no'=>$refundBinding['out_refund_no'],'transaction_id'=>$refundBinding['transaction_id'],'refund_id'=>'4200001234567890123456789','refund_status'=>'SUCCESS','amount'=>['total'=>$refundAmountMinor,'refund'=>$refundAmountMinor,'currency'=>'CNY']];
 $refundAad='refund';
 $makeRefundCallback=static function(array $resource,array $patch=[])use($aesKey,$refundAad):string{
@@ -750,11 +790,11 @@ $n=0;
 $observeRefundPolicy=static fn(array $s):bool=>$s['action']==='refund_observe_wechat'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302'&&$s['refund_id']===$refundId&&$s['provider_reference']===$reference;
 $queryRefundPolicy=static fn(array $s):bool=>$s['action']==='refund_inspect_wechat_query'&&$s['merchant_id']==='995301'&&$s['refund_id']===$refundId;
 $boundRefundRaw=$makeRefundCallback($refundResource);
-$observeRefund=static fn(string $raw,?callable $a=null,?callable $p=null,?callable $resolver=null)=>\app\OrderRefundIntake::observeWechatRefund($db,$merchant,995302,$dispatchPublic,$refundId,$callbackSerial,$callbackTime,$callbackNonce,$raw,$resign($raw),$trusted,1700000000,300,$aesKey,func_num_args()>=2?$a:$merchantAuth,func_num_args()>=3?$p:$observeRefundPolicy,$resolver??$resolveRefundBinding);
-reject(fn()=>$observeRefund($boundRefundRaw,null,$observeRefundPolicy,$resolveRefundBinding),'REFUND_DISABLED');
-reject(fn()=>$observeRefund($boundRefundRaw,$auth,$observeRefundPolicy,$resolveRefundBinding),'FORBIDDEN');
-reject(fn()=>$observeRefund($boundRefundRaw,$merchantAuth,static fn(array $s):bool=>false,$resolveRefundBinding),'FORBIDDEN');
-reject(fn()=>$observeRefund($boundRefundRaw,$merchantAuth,$observeRefundPolicy,static fn(array $s):array=>['appid'=>'wrong','mchid'=>'1900009191','out_refund_no'=>$outRefundNo,'transaction_id'=>$reference]),'REFUND_BINDING_MISMATCH');
+$observeRefund=static fn(string $raw,?callable $a=null,?callable $p=null,?callable $resolver=null,?callable $payResolver=null)=>\app\OrderRefundIntake::observeWechatRefund($db,$merchant,995302,$dispatchPublic,$refundId,$callbackSerial,$callbackTime,$callbackNonce,$raw,$resign($raw),$trusted,1700000000,300,$aesKey,func_num_args()>=2?$a:$merchantAuth,func_num_args()>=3?$p:$observeRefundPolicy,$resolver??$resolveRefundBinding,$payResolver??$resolvePaymentBinding);
+reject(fn()=>$observeRefund($boundRefundRaw,null,$observeRefundPolicy,$resolveRefundBinding,$resolvePaymentBinding),'REFUND_DISABLED');
+reject(fn()=>$observeRefund($boundRefundRaw,$auth,$observeRefundPolicy,$resolveRefundBinding,$resolvePaymentBinding),'FORBIDDEN');
+reject(fn()=>$observeRefund($boundRefundRaw,$merchantAuth,static fn(array $s):bool=>false,$resolveRefundBinding,$resolvePaymentBinding),'FORBIDDEN');
+reject(fn()=>$observeRefund($boundRefundRaw,$merchantAuth,$observeRefundPolicy,static fn(array $s):array=>['appid'=>'wrong','mchid'=>'1234567890','out_refund_no'=>$outRefundNo,'transaction_id'=>$reference],$resolvePaymentBinding),'REFUND_BINDING_MISMATCH');
 reject(fn()=>$observeRefund($makeRefundCallback(array_replace($refundResource,['amount'=>['total'=>$refundAmountMinor+1,'refund'=>$refundAmountMinor+1,'currency'=>'CNY']]))),'REFUND_CALLBACK_AMOUNT_MISMATCH');
 $beforeRefundObserve=$snapshot();
 $observedRefund=$observeRefund($boundRefundRaw);
@@ -762,15 +802,16 @@ check($observedRefund['observation']==='refund_success_observed'&&$observedRefun
 check($observeRefund($boundRefundRaw)['replayed']===true,'identical refund callback replay');
 reject(fn()=>$observeRefund($makeRefundCallback($refundResource)),'REFUND_CALLBACK_EVENT_CONFLICT');
 reject(fn()=>$observeRefund($makeRefundCallback($refundResource,['id'=>'ci-other-refund-event'])),'REFUND_REQUIRES_RECONCILIATION');
+reject(fn()=>$prepareRefund($merchantAuth,$preparePolicy,$resolveRefundBinding,$resolvePaymentBinding,$credPolicy),'REFUND_REQUIRES_RECONCILIATION');
 $obsRows=$db->prepare("SELECT COUNT(*) FROM refund_request_events WHERE merchant_id=? AND refund_request_id=? AND event_kind='wechat_refund_callback'");
 $obsRows->execute([$merchant,$refundId]);check((int)$obsRows->fetchColumn()===2,'two durable refund observation commitments');
 $refundState=$db->prepare('SELECT state FROM order_refund_requests WHERE merchant_id=? AND id=?');
 $refundState->execute([$merchant,$refundId]);check($refundState->fetchColumn()==='dispatch_pending','observation does not mark refunded');
 check($snapshot()===$beforeRefundObserve,'observation preserves stock order and audit');
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','no payment reversal on observation');
-$inspectQuery=static fn(object $body,?callable $a=null,?callable $p=null,?callable $resolver=null)=>\app\OrderRefundIntake::inspectWechatRefundQuery($db,$merchant,995302,$dispatchPublic,$refundId,$body,func_num_args()>=2?$a:$merchantAuth,func_num_args()>=3?$p:$queryRefundPolicy,$resolver??$resolveRefundBinding);
-reject(fn()=>$inspectQuery($queryOk,null,$queryRefundPolicy,$resolveRefundBinding),'REFUND_DISABLED');
-reject(fn()=>$inspectQuery($queryOk,$auth,$queryRefundPolicy,$resolveRefundBinding),'FORBIDDEN');
+$inspectQuery=static fn(object $body,?callable $a=null,?callable $p=null,?callable $resolver=null,?callable $payResolver=null)=>\app\OrderRefundIntake::inspectWechatRefundQuery($db,$merchant,995302,$dispatchPublic,$refundId,$body,func_num_args()>=2?$a:$merchantAuth,func_num_args()>=3?$p:$queryRefundPolicy,$resolver??$resolveRefundBinding,$payResolver??$resolvePaymentBinding);
+reject(fn()=>$inspectQuery($queryOk,null,$queryRefundPolicy,$resolveRefundBinding,$resolvePaymentBinding),'REFUND_DISABLED');
+reject(fn()=>$inspectQuery($queryOk,$auth,$queryRefundPolicy,$resolveRefundBinding,$resolvePaymentBinding),'FORBIDDEN');
 $inspected=$inspectQuery($queryOk);
 check($inspected['query']==='refund_success_observed'&&$inspected['evidence_consistent']&&!$inspected['funds_moved']&&$inspected['state']==='dispatch_pending','offline query verifies against binding without funds movement');
 $queryMismatch=clone $queryOk;$queryMismatch->transaction_id='999';

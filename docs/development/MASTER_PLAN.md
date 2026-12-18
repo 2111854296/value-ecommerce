@@ -1294,3 +1294,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 R1-06G 已验 / R1-06H 观察证据内部应用（待CI）
 实际受测 006d7c650530be2c4346f74cff895f74c8823ff2，[Run 50205038248](https://github.com/2111854296/value-ecommerce/actions/runs/50205038248) 9成功1条件跳过；R1-06G 专项通过。R1-06H：已观察退款证据内部应用为 `verified_refunded`（无库存/订单/支付变更）；待本轮 CI。
+
+## 2026-12-18 R1-06F-FIX（待CI）
+前置 6730881 / Run 50082036129。补强退款 out_refund_no 全局唯一、支付渠道绑定核对、签名凭据门禁与操作员分离；保留 06G/06H。
