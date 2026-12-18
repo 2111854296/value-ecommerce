@@ -23,5 +23,21 @@ export async function executeOrderAction(orderId, actionId) {
     }
   }
 
+  if ((action === 'apply_invoice' || action === 'invoice') && hasRealConsumerApi()) {
+    const data = await consumerApi.orders.submitInvoiceRequest(id, {
+      idempotency_key: `ui-invoice-${Date.now()}`,
+      invoice_kind: 'electronic',
+      header_kind: 'personal',
+      header_name: '本人',
+    })
+    const record = data?.record || data
+    return {
+      confirmed: true,
+      invoice_id: record?.id,
+      state: record?.state,
+      message: record?.state === 'draft' ? '发票申请已提交（草稿）' : '发票申请已受理',
+    }
+  }
+
   return consumerApi.orders.action(id, action)
 }

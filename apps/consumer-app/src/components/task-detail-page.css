@@ -30,6 +30,18 @@
 .td-reward-row { display: flex; justify-content: space-between; gap: calc(var(--or) * 16); margin-top: calc(var(--or) * 16); }
 .td-value { font-size: calc(var(--or) * 28); color: var(--td-ink); text-align: right; }
 .td-hint { margin-top: calc(var(--or) * 8); font-size: calc(var(--or) * 24); }
+.td-hash-input {
+  margin-top: calc(var(--or) * 16);
+  width: 100%;
+  min-height: calc(var(--or) * 72);
+  padding: calc(var(--or) * 16) calc(var(--or) * 20);
+  box-sizing: border-box;
+  border-radius: calc(var(--or) * 12);
+  background: #f7f7f7;
+  font-size: calc(var(--or) * 28);
+  color: var(--td-ink, #202020);
+}
+.td-placeholder { color: #9a9a9a; }
 .td-link { display: flex; align-items: center; justify-content: space-between; min-height: 48px; text-align: left; }
 .td-link-title { font-size: calc(var(--or) * 30); font-weight: 600; }
 .td-chevron { width: calc(var(--or) * 28); height: calc(var(--or) * 28); }

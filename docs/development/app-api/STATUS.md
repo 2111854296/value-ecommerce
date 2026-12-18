@@ -1,5 +1,11 @@
 # C 线路实际状态
 
+## C 线收尾：034 同步 + 本地生活/任务证据/工单创建 FE
+
+- 同步 A `012be12`：`034_video_draft_assets.sql`、`VideoDraftAssetService`、`VideoPrivateWriter`（商家草稿；不挂消费者路由）。
+- FE：本地生活进服务详情并映射正式投影；任务详情可提交 evidence_hash（门禁开时）；客服中心可创建工单；订单动作支持申请发票。
+- 专项：`c_dep_wrapup_http.py`；迁移清单 [MIGRATION_DEPLOY_CHECKLIST.md](MIGRATION_DEPLOY_CHECKLIST.md)。
+
 ## C-DEP batch2 CI 通过（`f4d3a494`）
 
 - 受测 `f4d3a494f9ce3c8d0b0945600f06ae9c00053abb`，[Run 50277282980](https://github.com/2111854296/value-ecommerce/actions/runs/50277282980) consumer-api Job 155074307566 / consumer-app Job 155074307922 success。

@@ -197,15 +197,40 @@ async function fetchPage(nextPage, { append = false } = {}) {
       throw new Error('本地服务响应格式无法识别。')
     }
     if (Array.isArray(data.categories) && data.categories.length) {
-      categories.value = data.categories
+      categories.value = data.categories.map((cat) => ({
+        id: cat.id || cat.category_code,
+        label: cat.label || cat.id || cat.category_code,
+        icon: cat.icon || cat.icon_code || 'life',
+      }))
     }
     if (data.location && typeof data.location === 'object') {
-      location.value = data.location
+      location.value = {
+        ...location.value,
+        ...data.location,
+        capability: false,
+        blocked_reason: data.location.note
+          || '定位规则未确认；不计算距离、不伪造公里数。',
+      }
+    } else if (data.distance_policy_confirmed === false) {
+      location.value = {
+        ...location.value,
+        authorized: false,
+        capability: false,
+        blocked_reason: '定位规则未确认；不计算距离、不伪造公里数。',
+      }
     }
-    services.value = append ? services.value.concat(data.items) : data.items
+    const mapped = (data.items || []).map((row) => ({
+      ...row,
+      title: row.title || row.title_display,
+      distance_m: row.distance_m ?? null,
+      distance_label: row.distance_m == null ? '距离未计算' : undefined,
+    }))
+    services.value = append ? services.value.concat(mapped) : mapped
     page.value = Number(data.page) || nextPage
     truncated.value = Boolean(data.truncated) || (Number(data.total) || 0) > services.value.length
-    previewNote.value = data.preview ? (data.note || '') : ''
+    previewNote.value = data.preview
+      ? (data.note || '')
+      : (data.distance_policy_confirmed === false ? '定位规则未确认；距离保持为空。' : '')
     mediaPending.value = data.media_pending || null
   } catch (err) {
     if (seq !== requestSeq) return
@@ -269,19 +294,19 @@ function requestLocation() {
 function openService(item) {
   const id = item?.public_id
   if (!id) {
-    toast('商家标识缺失')
+    toast('服务标识缺失')
     return
   }
   const action = item?.action
-  // B16：默认进入商家详情；预约/核销仍由详情页禁用
-  const path = action?.path || `/pages/local-merchant/index?id=${encodeURIComponent(id)}`
+  // 公开投影为服务 public_id；交易/预约仍禁用，不伪造距离
+  const path = action?.path || `/pages/local-service/index?id=${encodeURIComponent(id)}`
   if (action && action.available === false && action.path) {
     toast(action.blocked_reason || '本地服务尚未接入')
     return
   }
   uni.navigateTo({
     url: path,
-    fail: () => toast('商家详情尚未接通'),
+    fail: () => toast('服务详情尚未接通'),
   })
 }
 

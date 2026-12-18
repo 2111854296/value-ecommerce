@@ -50,6 +50,16 @@
         </HomeButton>
 
         <view v-if="useRealTickets" class="su-ticket-block">
+          <text class="su-ticket-heading">提交工单</text>
+          <input class="su-input" :value="ticketForm.order_public_id" placeholder="订单号（public_id）" @input="e => ticketForm.order_public_id = e.detail.value.trim()" />
+          <input class="su-input" :value="ticketForm.subject" placeholder="主题（必填）" @input="e => ticketForm.subject = e.detail.value" />
+          <input class="su-input" :value="ticketForm.category_code" placeholder="分类码（如 order_issue）" @input="e => ticketForm.category_code = e.detail.value.trim()" />
+          <HomeButton class="su-card su-ticket-card" :disabled="ticketSubmitting" @click="createTicket">
+            <text class="su-title">{{ ticketSubmitting ? '提交中…' : '创建客服工单' }}</text>
+            <text class="su-sub">需关联本人订单；幂等键自动生成</text>
+          </HomeButton>
+          <text v-if="ticketFormError" class="su-ticket-meta">{{ ticketFormError }}</text>
+
           <text class="su-ticket-heading">我的工单</text>
           <text v-if="ticketError" class="su-ticket-meta">{{ ticketError }}</text>
           <text v-else-if="ticketLoading" class="su-ticket-meta">工单加载中…</text>
@@ -97,6 +107,13 @@ const useRealTickets = computed(() => hasRealConsumerApi() && Boolean(getConsume
 const tickets = ref([])
 const ticketLoading = ref(false)
 const ticketError = ref('')
+const ticketSubmitting = ref(false)
+const ticketFormError = ref('')
+const ticketForm = ref({
+  order_public_id: '',
+  subject: '',
+  category_code: 'order_issue',
+})
 
 const supportItems = computed(() => [
   {
@@ -164,6 +181,37 @@ async function loadTickets() {
     }
   } finally {
     ticketLoading.value = false
+  }
+}
+
+async function createTicket() {
+  if (!useRealTickets.value || ticketSubmitting.value) return
+  const order = String(ticketForm.value.order_public_id || '').trim().toLowerCase()
+  const subject = String(ticketForm.value.subject || '').trim()
+  const category = String(ticketForm.value.category_code || '').trim() || 'order_issue'
+  if (!order || !subject) {
+    ticketFormError.value = '请填写订单号与主题'
+    return
+  }
+  ticketSubmitting.value = true
+  ticketFormError.value = ''
+  try {
+    const data = await consumerApi.support.createTicket({
+      order_public_id: order,
+      ticket_key: `ui-${Date.now()}`,
+      category_code: category,
+      subject,
+    })
+    uni.showToast({
+      title: data?.replayed ? '工单已存在（幂等）' : '工单已提交',
+      icon: 'none',
+    })
+    ticketForm.value.subject = ''
+    await loadTickets()
+  } catch (error) {
+    ticketFormError.value = error?.message || error?.code || '提交失败'
+  } finally {
+    ticketSubmitting.value = false
   }
 }
 

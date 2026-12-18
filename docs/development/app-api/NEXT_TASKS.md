@@ -6,11 +6,11 @@
 - [ ] batch2+：支付观测写、奖励、本地生活、播放等（见 A_LINE_DEPENDENCIES）；生产部署与四态单独确认。
 - [ ] 设置页通知偏好独立子页（当前设置页单条 PATCH 探测，非完整 UI）。
 
-## C-DEP Batch2 CI 绿 → Batch3 收尾
+## C 线收尾进行中（对照 A `012be12`）
 
-- Batch1+2 已过 CI（`d897a40` / `f4d3a494`）。任务详情已映射 `evidence_accepted|evidence_rejected`（无奖励文案）；公开评价仍仅 approved+published。
-- 继续：发票/会员等剩余页夹具清理、任务采集 UI 待客户确认后再开提交 CTA、CDN signed_url 联调。
-- 仍门禁：真实支付/退款/奖励公式。见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
+- 已同步 034；本地生活服务详情/任务 hash 提交/工单创建 FE 已补。
+- 下一步：A/C 联合验收（售后/发票/任务审核/评价公开）、夹具清理、门禁按授权开放、最终矩阵。
+- 仍门禁：支付/退款/奖励/CDN 签名/距离/多媒体采集。见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
 
 ## C-05/C-FE 对照 A 99c35fcd + 撤回 16 项恢复 + 确认收货页联调
 

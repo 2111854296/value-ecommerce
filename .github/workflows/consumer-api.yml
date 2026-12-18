@@ -14,6 +14,7 @@ on:
       - 'services/backend/database/upgrade-candidates/031_c_wechat_callback_evidence.sql'
       - 'services/backend/database/upgrade-candidates/032_c_dep_support_browse_store.sql'
       - 'services/backend/database/upgrade-candidates/033_c_dep_video_local_life_review.sql'
+      - 'services/backend/database/upgrade-candidates/034_video_draft_assets.sql'
       - 'services/backend/contracts/consumer-app.openapi.json'
       - 'services/backend/tests/consumer/**'
       - 'docs/development/app-api/**'
@@ -164,6 +165,7 @@ jobs:
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/031_c_wechat_callback_evidence.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/032_c_dep_support_browse_store.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/033_c_dep_video_local_life_review.sql
+          docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/034_video_draft_assets.sql
           db_password="$(openssl rand -hex 24)"
           echo "::add-mask::$db_password"
           docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.user_address_defaults TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.product_favorites TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.browsing_history TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.store_favorites TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"

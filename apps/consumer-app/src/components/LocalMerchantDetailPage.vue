@@ -56,6 +56,7 @@ import AppNavBar from './AppNavBar.vue'
 import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { assetUrl } from '../utils/assets.js'
 
 const merchantId = ref('')
@@ -85,11 +86,28 @@ function icon(name) {
 async function reload() {
   bootLoading.value = true
   try {
-    const data = await consumerApi.localLife.merchant(merchantId.value, {
-      query_failed: forceFail.value ? 1 : undefined,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-    })
-    payload.value = data
+    if (hasRealConsumerApi()) {
+      // 正式投影以服务 public_id 为准；无独立商家公开详情时复用服务详情字段。
+      const data = await consumerApi.localLife.serviceDetail(merchantId.value)
+      payload.value = {
+        query_ok: true,
+        preview: false,
+        note: '本地生活公开投影；距离未计算，交易未授权。',
+        item: {
+          title_display: data?.title || '本地服务',
+          intro_note: data?.description || '',
+          book_label: data?.action?.label || '暂不可预约',
+          book_blocked_reason: data?.action?.blocked_reason || '交易未授权',
+          distance_m: data?.distance_m ?? null,
+        },
+      }
+    } else {
+      const data = await consumerApi.localLife.merchant(merchantId.value, {
+        query_failed: forceFail.value ? 1 : undefined,
+        unavailable: forceUnavailable.value ? 1 : undefined,
+      })
+      payload.value = data
+    }
   } catch (err) {
     payload.value = {
       query_ok: false,

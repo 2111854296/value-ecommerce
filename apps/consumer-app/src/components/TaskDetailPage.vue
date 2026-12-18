@@ -52,6 +52,20 @@
           <text v-for="(line, i) in item.instructions || []" :key="'i'+i" class="td-line">{{ line }}</text>
         </view>
 
+        <view v-if="submitSupported" class="td-card">
+          <text class="td-heading">证据摘要提交</text>
+          <text class="td-line">仅提交已确认的 64 位十六进制 evidence_hash；不上传媒体、不发放奖励。</text>
+          <input
+            class="td-hash-input"
+            :value="evidenceHash"
+            maxlength="64"
+            placeholder="粘贴 64 位 hex 证据摘要"
+            placeholder-class="td-placeholder"
+            @input="onHashInput"
+          />
+          <text v-if="hashError" class="td-hint" style="color:#c62828">{{ hashError }}</text>
+        </view>
+
         <HomeButton class="td-card td-link" @click="openRecords">
           <text class="td-link-title">{{ recordsLabel }}</text>
           <image class="td-chevron" :src="icon('chevron')" mode="aspectFit" aria-hidden="true" />
@@ -92,12 +106,14 @@ const bootLoading = ref(true)
 const payload = ref(null)
 const submitting = ref(false)
 const submitSupported = ref(false)
+const evidenceHash = ref('')
+const hashError = ref('')
 
 const item = computed(() => payload.value?.item || null)
 const previewNote = computed(() => (payload.value?.preview ? (payload.value.note || '') : ''))
 const recordsLabel = computed(() => payload.value?.records_label || '完成记录')
-const actionEnabled = computed(() => item.value?.action?.enabled === true && submitSupported.value)
-const actionLabel = computed(() => item.value?.action?.label || '暂不可用')
+const actionEnabled = computed(() => submitSupported.value === true)
+const actionLabel = computed(() => (submitSupported.value ? '提交证据摘要' : (item.value?.action?.label || '暂不可用')))
 const fatalError = computed(() => {
   if (payload.value?.query_ok === true && item.value) return null
   const err = payload.value?.error
@@ -145,15 +161,19 @@ function mapFormalDetail(data) {
             '证据哈希与奖励字段不在详情中返回。',
           ].filter(Boolean)
         : ['可查看已发布任务；证据采集通道确认前不伪造成功提交。'],
-      // Evidence capture UI is not confirmed; keep CTA off even when API gate may be on.
       action: {
-        enabled: false,
-        label: '证据提交待确认',
-        message: '正式证据采集入口未确认前不开放提交；后端提交接口默认关闭且不含奖励。',
+        enabled: true,
+        label: '提交证据摘要',
+        message: '仅接受已确认 evidence_hash；多媒体采集入口未确认前不开放。',
       },
       own_submission: own,
     },
   }
+}
+
+function onHashInput(event) {
+  evidenceHash.value = String(event?.detail?.value || '').trim().toLowerCase()
+  hashError.value = ''
 }
 
 async function probeSubmitCapability() {
@@ -222,13 +242,32 @@ async function reload() {
 }
 
 async function doAction() {
-  const action = item.value?.action
-  if (!action?.enabled || !submitSupported.value) {
-    toast(action?.message || '任务通道尚未开放')
+  if (!submitSupported.value) {
+    toast(item.value?.action?.message || '任务通道尚未开放')
     return
   }
-  // Formal submit requires confirmed evidence capture; never invent a success hash here.
-  toast('证据采集入口尚未确认')
+  const hash = evidenceHash.value.trim().toLowerCase()
+  if (!/^[a-f0-9]{64}$/.test(hash)) {
+    hashError.value = '请输入 64 位十六进制 evidence_hash'
+    toast(hashError.value)
+    return
+  }
+  submitting.value = true
+  hashError.value = ''
+  try {
+    const data = await consumerApi.tasks.submit(taskId.value, {
+      idempotency_key: `ui-${Date.now()}`,
+      evidence_hash: hash,
+    })
+    toast(data?.replayed ? '已提交（幂等重放）' : '证据已提交（未核验）')
+    evidenceHash.value = ''
+    await reload()
+  } catch (err) {
+    const code = err?.code || err?.message || ''
+    toast(code === 'CAPABILITY_DISABLED' ? '提交能力暂未开放' : (err?.message || '提交失败'))
+  } finally {
+    submitting.value = false
+  }
 }
 
 function openRecords() {

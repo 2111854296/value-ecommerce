@@ -221,6 +221,18 @@
   color: #202020;
 }
 
+.su-input {
+  display: block;
+  width: 100%;
+  margin: 0 0 calc(var(--or) * 12);
+  padding: calc(var(--or) * 18) calc(var(--or) * 22);
+  box-sizing: border-box;
+  border-radius: calc(var(--or) * 16);
+  background: #fff;
+  font-size: calc(var(--or) * 28);
+  color: #202020;
+}
+
 .su-ticket-meta {
   display: block;
   margin: 0 calc(var(--or) * 8) calc(var(--or) * 16);

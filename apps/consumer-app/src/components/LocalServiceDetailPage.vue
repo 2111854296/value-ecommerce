@@ -51,6 +51,7 @@ import AppNavBar from './AppNavBar.vue'
 import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { assetUrl } from '../utils/assets.js'
 
 const serviceId = ref('')
@@ -60,7 +61,7 @@ const forceFail = ref(false)
 const forceUnavailable = ref(false)
 
 const item = computed(() => payload.value?.item || null)
-const previewNote = computed(() => (payload.value?.preview ? (payload.value.note || '') : ''))
+const previewNote = computed(() => (payload.value?.preview ? (payload.value.note || '') : (payload.value?.note || '')))
 const fatalError = computed(() => {
   if (payload.value?.query_ok === true && item.value) return null
   const err = payload.value?.error
@@ -77,18 +78,55 @@ function icon(name) {
   return assetUrl(`static/local-service/${String(name || 'back').replace(/[^a-z0-9_-]/gi, '') || 'back'}.svg`)
 }
 
+function mapFormalService(data) {
+  if (!data || typeof data !== 'object') return null
+  if (data.query_ok === true && data.item) return data
+  if (!data.public_id && !data.title) return data
+  return {
+    query_ok: true,
+    preview: false,
+    note: data.distance_policy_confirmed === false
+      ? '定位规则未确认；不计算距离、不伪造公里数。'
+      : '',
+    item: {
+      title: data.title,
+      title_display: data.title,
+      intro_note: data.description || '本地生活公开投影',
+      price_display: '',
+      price_note: '交易未授权；仅展示公开资料。',
+      conditions: [
+        data.has_coordinates ? '门店坐标已登记（距离不计算）' : '门店坐标未登记',
+        `分类：${data.category_id || '—'}`,
+        data.action?.blocked_reason || '本地生活仅公开投影；交易未授权。',
+      ],
+      purchase_label: data.action?.label || '服务暂未开放',
+      purchase_blocked_reason: data.action?.blocked_reason || '交易未授权',
+      distance_m: data.distance_m,
+      raw: data,
+    },
+  }
+}
+
 async function reload() {
   bootLoading.value = true
   try {
-    const data = await consumerApi.localLife.serviceDetail(serviceId.value, {
-      query_failed: forceFail.value ? 1 : undefined,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-    })
-    payload.value = data
+    const data = await consumerApi.localLife.serviceDetail(serviceId.value, hasRealConsumerApi()
+      ? {}
+      : {
+        query_failed: forceFail.value ? 1 : undefined,
+        unavailable: forceUnavailable.value ? 1 : undefined,
+      })
+    payload.value = hasRealConsumerApi() ? mapFormalService(data) : data
   } catch (err) {
+    const code = err?.code || ''
     payload.value = {
       query_ok: false,
-      error: { title: '服务详情加载失败', description: err?.message || '请稍后重试', retryable: true },
+      error: {
+        title: code === 'CAPABILITY_DISABLED' ? '本地生活尚未开放' : '服务详情加载失败',
+        description: err?.message || '请稍后重试',
+        retryable: true,
+        code,
+      },
     }
   } finally {
     bootLoading.value = false
