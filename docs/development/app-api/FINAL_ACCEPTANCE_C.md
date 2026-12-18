@@ -1,9 +1,8 @@
 # C 线无阻塞收尾验收报告
 
 日期：2026-12-18  
-C HEAD（本报告代码批）：见推送后最新 `dev/c-app-api`  
-已验成功 Commit：`32934f5fa8dc1d5b4aa53e5ae5a92270339c694a`  
-CI：[Run 50280562524](https://github.com/2111854296/value-ecommerce/actions/runs/50280562524) consumer-api / consumer-app **success**  
+C HEAD：`12b876e4474ae8f6fdb47f01ea4ec816ade14bc1`  
+CI：[Run 50281010690](https://github.com/2111854296/value-ecommerce/actions/runs/50281010690) consumer-api / consumer-app **success**（前序功能批 `32934f5` / [50280562524](https://github.com/2111854296/value-ecommerce/actions/runs/50280562524)）  
 A 对照：`012be12acc44e78c051f6a482a55a4dfb8a48330`（034 视频草稿资产已同步；消费者无新路由）
 
 ## 结论

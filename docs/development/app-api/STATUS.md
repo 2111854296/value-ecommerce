@@ -1,8 +1,8 @@
 # C 线路实际状态
 
-## C 线 Vite 真实 API 放行（`32934f5`）
+## C 线 Vite 真实 API 放行（`12b876e`）
 
-- 受测 `32934f5fa8dc1d5b4aa53e5ae5a92270339c694a`，[Run 50280562524](https://github.com/2111854296/value-ecommerce/actions/runs/50280562524) consumer-api Job 155085497915 / consumer-app Job 155085497460 **success**。
+- 受测 `12b876e4474ae8f6fdb47f01ea4ec816ade14bc1`，[Run 50281010690](https://github.com/2111854296/value-ecommerce/actions/runs/50281010690) **success**；功能批 `32934f5` / [50280562524](https://github.com/2111854296/value-ecommerce/actions/runs/50280562524) consumer-api 155085497915 / consumer-app 155085497460 **success**。
 - H5 在 `CONSUMER_API_ORIGIN` 下对 local-life/videos/tasks/support/notification-preferences（及 food/faqs/feedback/gifts/reward-videos）`next()`+proxy，不再夹具伪造成功。
 - FE：通知偏好明细开关、发票详情刷新、视频正式元数据+products、本地商家投影复用服务详情。
 - 无阻塞 C 研发已收口；支付/退款/CDN/距离/奖励/生产部署仍门禁。见 [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md)、[FINAL_ACCEPTANCE_C.md](FINAL_ACCEPTANCE_C.md)。

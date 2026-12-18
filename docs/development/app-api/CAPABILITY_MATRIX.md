@@ -1,6 +1,6 @@
 # 消费者能力矩阵（真正可用 / 门禁 / 待确认）
 
-对照 C HEAD `32934f5`（续批 fixture 放行一并纳入）、A `012be12`；CI [Run 50280562524](https://github.com/2111854296/value-ecommerce/actions/runs/50280562524) success。
+对照 C HEAD `12b876e`、A `012be12`；CI [Run 50281010690](https://github.com/2111854296/value-ecommerce/actions/runs/50281010690) success。
 
 ## 真正可用（门禁默认关，CI 开闸验证）
 

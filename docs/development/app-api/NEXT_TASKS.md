@@ -9,7 +9,7 @@
 
 ## C 线无阻塞收尾（Vite 真实 API 放行续批）
 
-- `32934f5` [Run 50280562524](https://github.com/2111854296/value-ecommerce/actions/runs/50280562524) success；续批清理 food/faqs/feedback/gifts/reward-videos 正式路径夹具成功。
+- `12b876e` [Run 50281010690](https://github.com/2111854296/value-ecommerce/actions/runs/50281010690) success（功能 `32934f5` / 50280562524）；续批清理 food/faqs/feedback/gifts/reward-videos 正式路径夹具成功。
 - 验收报告：[FINAL_ACCEPTANCE_C.md](FINAL_ACCEPTANCE_C.md)。
 - 残余门禁：CDN signed_url、距离政策、多媒体采集、生产 032–034 执行窗口。见 [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md)。
 - **无阻塞 C 研发任务已完成**；后续仅客户确认项与生产授权。
