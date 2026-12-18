@@ -12,6 +12,13 @@ Route::get('api/v1/admin/users', function (\think\Request $request) { return \ap
 Route::get('api/v1/admin/merchants', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-merchants'); });
 Route::get('api/v1/admin/users/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-users',true); });
 Route::get('api/v1/admin/merchants/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-merchants',true); });
+require_once dirname(__DIR__) . '/app/MerchantOnboardingOps.php';
+Route::get('api/v1/admin/merchant-onboarding-requests/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-merchant-onboarding-requests',true); });
+Route::get('api/v1/admin/merchant-onboarding-requests', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-merchant-onboarding-requests'); });
+Route::post('api/v1/admin/merchant-onboarding-requests/review', function (\think\Request $request) { return \app\AuthApi::reviewMerchantOnboarding($request); });
+Route::get('api/v1/merchant/onboarding-requests/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-onboarding-requests',true); });
+Route::get('api/v1/merchant/onboarding-requests', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-onboarding-requests'); });
+Route::post('api/v1/merchant/onboarding-requests/submit', function (\think\Request $request) { return \app\AuthApi::submitMerchantOnboarding($request); });
 Route::get('api/v1/admin/stores', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-stores'); });
 Route::get('api/v1/admin/stores/detail', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-stores',true); });
 Route::get('api/v1/admin/products', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-products'); });
@@ -152,6 +159,8 @@ Route::get('api/v1/merchant/products/v2/review-candidates/detail', function (\th
 Route::post('api/v1/merchant/products/v2/review-candidates/submit', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'merchant','submit'); });
 Route::get('api/v1/admin/products/v2/review-candidates', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'admin','list'); });
 Route::get('api/v1/admin/products/v2/review-candidates/detail', function (\think\Request $request) { return \app\AuthApi::merchantCatalogReview($request,'admin','detail'); });
+require_once dirname(__DIR__) . '/app/MerchantCatalogReviewDecision.php';
+Route::post('api/v1/admin/products/v2/review-candidates/decide', function (\think\Request $request) { return \app\AuthApi::decideMerchantCatalogReview($request); });
 
 require_once dirname(__DIR__) . '/app/AdminNotificationRead.php';
 Route::get('api/v1/admin/notifications', function (\think\Request $request) { return \app\AuthApi::readNotifications($request); });

@@ -31,6 +31,7 @@ if os.environ.get('VALUE_CI_MERCHANT_REVIEWS')!='1':
     assert req(root,503,a)['code']=='MERCHANT_REVIEWS_DISABLED'
     assert req(root+'/submit',503,a,{})['code']=='MERCHANT_REVIEWS_DISABLED'
     assert req(platform,503,admin)['code']=='MERCHANT_REVIEWS_DISABLED'
+    assert req(platform+'/decide',503,admin,{'merchant_id':'101','candidate_id':'1','revision':'1','decision':'accept_candidate','idempotency_key':'a'*32})['code']=='MERCHANT_REVIEWS_DISABLED'
     print('Merchant review intake default disabled: passed')
     raise SystemExit(0)
 b=login('merchant-b','merchant','ci-shop-b')
@@ -54,6 +55,12 @@ assert req(root+'/submit',200,a,body)==dict(s,replayed=True)
 assert req(root+'/submit',409,a,dict(body,revision='1'))['code']=='IDEMPOTENCY_CONFLICT'
 assert req(root+'/submit',409,a,dict(body,idempotency_key='merchant-review-ci-0002'))['code']=='REVIEW_CANDIDATE_EXISTS'
 cid=s['candidate_id']
+decide={'merchant_id':'101','candidate_id':cid,'revision':'2','decision':'accept_candidate','idempotency_key':'a'*32}
+assert req(platform+'/decide',403,a,decide)['code']=='FORBIDDEN'
+dec=req(platform+'/decide',200,admin,decide)
+assert dec['publication_allowed'] is False and dec['replayed'] is False and dec['decision']=='accept_candidate'
+assert req(platform+'/decide',200,admin,decide)['replayed'] is True
+assert req(platform+'/decide',409,admin,dict(decide,decision='reject_candidate'))['code']=='REVIEW_DECISION_CONFLICT'
 q='/detail?candidate_id='+cid
 req(root+q,404,b)
 req(root+'?merchant_id=102',422,a)

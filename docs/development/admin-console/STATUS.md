@@ -656,3 +656,6 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 贡献值/代金券账户与对账草稿：详情 API、独立路由工作区、主体/状态筛选；恒否定资金可执行与结算就绪。未开放奖励公式与结算打款。C 交接见 C_LEDGER_SETTLEMENT_HANDOFF.md。
 ### A-LEDGER-OPS-01 CI 核验（2026-12-18）
 实际受测 `2f1d75505de107101fff57436a787bb04648fb2b`，[Run 50233777722](https://github.com/2111854296/value-ecommerce/actions/runs/50233777722) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含贡献值/代金券/对账截图；**不等于人工视觉通过**。未部署生产；未改 B/C。奖励比例与结算打款继续隔离。
+
+## 2026-12-18 A-MERCHANT-OPS-01 入驻审核工作区（待 CI）
+`merchants-1` 接通正式入驻列表/独立详情/通过拒绝；私有材料仅元数据；结算恒关。待确认规则见 `docs/development/V1.1_PENDING_RULES_CHECKLIST.md`。人工视觉待验。

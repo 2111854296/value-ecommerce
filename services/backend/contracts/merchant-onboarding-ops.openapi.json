@@ -1,0 +1,66 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Merchant Onboarding Ops",
+    "version": "1.0.0",
+    "description": "Platform merchant onboarding review. Approve enables merchant status/review_status only; settlement and private document bytes stay closed."
+  },
+  "paths": {
+    "/api/v1/admin/merchant-onboarding-requests": {
+      "get": {
+        "summary": "List onboarding requests",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 10000}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}},
+          {"name": "review_status", "in": "query", "schema": {"type": "string", "enum": ["draft", "submitted", "approved", "rejected"]}}
+        ],
+        "responses": {"200": {"description": "Paged list"}, "401": {"description": "Unauthenticated"}, "403": {"description": "Forbidden"}, "422": {"description": "Invalid"}, "503": {"description": "Unavailable"}}
+      }
+    },
+    "/api/v1/admin/merchant-onboarding-requests/detail": {
+      "get": {
+        "summary": "Onboarding detail with document metadata",
+        "parameters": [{"name": "request_id", "in": "query", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Detail; settlement_ready/funds_moved/private_documents_readable false"}, "404": {"description": "Not found"}}
+      }
+    },
+    "/api/v1/admin/merchant-onboarding-requests/review": {
+      "post": {
+        "summary": "Approve or reject submitted onboarding",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["request_id", "decision", "reason_code"],
+                "properties": {
+                  "request_id": {"type": "string"},
+                  "decision": {"type": "string", "enum": ["approved", "rejected"]},
+                  "reason_code": {"type": "string"},
+                  "review_reason": {"type": "string", "maxLength": 500}
+                }
+              }
+            }
+          }
+        },
+        "responses": {"200": {"description": "Decision recorded"}, "409": {"description": "Conflict"}, "422": {"description": "Invalid"}}
+      }
+    },
+    "/api/v1/merchant/onboarding-requests": {
+      "get": {"summary": "Merchant-scoped onboarding list", "responses": {"200": {"description": "Paged list"}}}
+    },
+    "/api/v1/merchant/onboarding-requests/submit": {
+      "post": {
+        "summary": "Submit draft onboarding for platform review",
+        "responses": {"200": {"description": "Submitted or replayed"}}
+      }
+    },
+    "/api/v1/admin/products/v2/review-candidates/decide": {
+      "post": {
+        "summary": "Audit-only catalog candidate decision (CI-gated); publication_allowed false",
+        "responses": {"200": {"description": "Decision recorded"}, "503": {"description": "Disabled outside CI gate"}}
+      }
+    }
+  }
+}

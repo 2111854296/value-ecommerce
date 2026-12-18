@@ -11,9 +11,9 @@
 - [数据库设计](docs/development/DATABASE_DESIGN.md) · [API 设计](docs/development/API_DESIGN.md) · [CI/CD 计划](docs/development/CI_CD_PLAN.md)
 - [平台后台](docs/development/admin-console/STATUS.md) · [商家工作台](docs/development/merchant-workbench/STATUS.md) · [后端](docs/development/backend/STATUS.md) · [服务商](docs/development/provider-workbench/STATUS.md) · [消费者 APP](docs/development/consumer-app/STATUS.md)
 
-## 当前优先任务：A-LEDGER-OPS-01 权益账本 / 对账运营
+## 当前优先任务：A-MERCHANT-OPS-01 商家入驻审核
 
-在 A-FULFILL-OPS-01（`58551f8` / Run 50230372311）与 A-ORDER-OPS-01（`462e347` / Run 50232307277）已验基础上，推进贡献值、代金券、商家对账草稿的完整只读运营模块；不假定未确认奖励/结算规则；R1-06I 隔离；C 交接文档已更新。历史 A-CATALOG 条目保留备查。
+在 A-LEDGER-OPS-01（`2f1d755` / Run 50233777722）已验基础上，推进商家入驻正式审核与商品提审决策 HTTP；待确认规则见 `docs/development/V1.1_PENDING_RULES_CHECKLIST.md`；不假定分佣/结算/会员权益/R1-06I；不重做订单售后物流账本。历史 A-CATALOG 条目保留备查。
 
 ## 历史优先任务记录：A-CATALOG-03B 购物车交付及 R1-02 正式商品库存（Issue #1）
 

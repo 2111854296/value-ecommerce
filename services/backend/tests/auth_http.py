@@ -34,7 +34,7 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
-assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-orders','merchant-products','merchant-reconciliation-drafts','merchant-refund-events','merchant-refund-requests','merchant-shipment-events','merchant-shipments','merchant-stores','merchant-supply-audit-events','merchant-supply-mappings','merchant-supply-suppliers','merchant-supply-sync-drafts','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
+assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-onboarding-requests','merchant-orders','merchant-products','merchant-reconciliation-drafts','merchant-refund-events','merchant-refund-requests','merchant-shipment-events','merchant-shipments','merchant-stores','merchant-supply-audit-events','merchant-supply-mappings','merchant-supply-suppliers','merchant-supply-sync-drafts','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
 assert len(request('admin/merchants',200,token=admin)['items'])==2
@@ -440,6 +440,52 @@ if v2:
     shipped_only=request('admin/shipments?state=shipped',200,token=admin)
     assert shipped_only['total']>=1 and all(r['state']=='shipped' for r in shipped_only['items'])
     request('admin/shipments?state=bogus',422,token=admin)
+    onboard=request('admin/merchant-onboarding-requests',200,token=admin)
+    assert onboard['total']==4 and len(onboard['items'])==4
+    assert [r['legal_name'] for r in onboard['items']].count('CI Legal A')==1
+    assert [r['review_status'] for r in onboard['items']].count('submitted')==2
+    assert [r['review_status'] for r in onboard['items']].count('approved')==1
+    assert [r['review_status'] for r in onboard['items']].count('draft')==1
+    for row in onboard['items']:
+        assert set(row)=={'id','merchant_public_id','merchant_name','legal_name','merchant_kind','review_status','submitted_at','reviewed_at','created_at','document_count'}
+        assert 'private_object_key' not in row and 'contact_phone' not in row
+    a_onboard=request('merchant/onboarding-requests',200,token=a)
+    b_onboard=request('merchant/onboarding-requests',200,token=b)
+    assert a_onboard['total']==3 and b_onboard['total']==1
+    assert all(r['merchant_public_id']=='ci-shop-a' for r in a_onboard['items'])
+    assert all(r['merchant_public_id']=='ci-shop-b' for r in b_onboard['items'])
+    request('merchant/onboarding-requests?merchant_id=101',422,token=a)
+    request('admin/merchant-onboarding-requests?review_status=bogus',422,token=admin)
+    submitted=request('admin/merchant-onboarding-requests?review_status=submitted',200,token=admin)
+    assert submitted['total']==2 and all(r['review_status']=='submitted' for r in submitted['items'])
+    review_row=next(r for r in submitted['items'] if r['legal_name']=='CI Legal Review')
+    detail=request('admin/merchant-onboarding-requests/detail?request_id='+review_row['id'],200,token=admin)
+    assert detail['request']['id']==review_row['id'] and detail['settlement_ready'] is False and detail['funds_moved'] is False
+    assert detail['private_documents_readable'] is False
+    assert detail['request']['contact_phone_masked']=='*******7003'
+    assert 'contact_phone' not in detail['request']
+    assert len(detail['documents'])==1 and detail['documents'][0]['has_object'] is True and 'private_object_key' not in detail['documents'][0]
+    assert request('merchant/onboarding-requests/detail?request_id='+review_row['id'],200,token=a)['request']['id']==review_row['id']
+    request('merchant/onboarding-requests/detail?request_id='+review_row['id'],404,token=b)
+    for bad in ['0','','18446744073709551616']:
+        request('admin/merchant-onboarding-requests/detail?request_id='+bad,422,token=admin)
+    review_body={'request_id':review_row['id'],'decision':'approved','reason_code':'platform_approve','review_reason':'docs_ok'}
+    request('admin/merchant-onboarding-requests/review',401,data=review_body)
+    request('admin/merchant-onboarding-requests/review',403,token=a,data=review_body)
+    request('admin/merchant-onboarding-requests/review',422,token=admin,data={**review_body,'decision':'maybe'})
+    approved=request('admin/merchant-onboarding-requests/review',200,token=admin,data=review_body)
+    assert approved['review_status']=='approved' and approved['replayed'] is False and approved['settlement_ready'] is False and approved['funds_moved'] is False
+    assert request('admin/merchant-onboarding-requests/review',200,token=admin,data=review_body)['replayed'] is True
+    assert request('admin/merchant-onboarding-requests/detail?request_id='+review_row['id'],200,token=admin)['request']['review_status']=='approved'
+    draft_row=next(r for r in a_onboard['items'] if r['review_status']=='draft')
+    submit_body={'request_id':draft_row['id'],'idempotency_key':'ci-onboard-submit-0001'}
+    request('merchant/onboarding-requests/submit',401,data=submit_body)
+    request('merchant/onboarding-requests/submit',403,token=admin,data=submit_body)
+    request('merchant/onboarding-requests/submit',404,token=b,data=submit_body)
+    submitted_draft=request('merchant/onboarding-requests/submit',200,token=a,data=submit_body)
+    assert submitted_draft['review_status']=='submitted' and submitted_draft['replayed'] is False
+    assert request('merchant/onboarding-requests/submit',200,token=a,data=submit_body)['replayed'] is True
+    assert request('merchant/onboarding-requests/detail?request_id='+draft_row['id'],200,token=a)['request']['review_status']=='submitted'
     paid=request('admin/orders?status=paid',200,token=admin)
     assert all(r['status']=='paid' for r in paid['items'])
     request('admin/orders?status=bogus',422,token=admin)
@@ -507,6 +553,8 @@ if v2:
     request('merchant/shipments',403,token=staff)
     request('merchant/shipment-events',403,token=staff)
     request('merchant/shipments/ship',403,token=staff,data={'order_public_id':'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee','shipment_key':'x','carrier_code':'SF','tracking_number':'1'})
+    request('merchant/onboarding-requests',403,token=staff)
+    request('merchant/onboarding-requests/submit',403,token=staff,data={'request_id':'1','idempotency_key':'ci-onboard-key-0001'})
 request('merchant/inventory',403,token=staff)
 request('merchant/'+recon,403,token=staff)
 request('admin/'+recon,403,token=staff)

@@ -22,6 +22,7 @@ Object.assign(livePages,{"orders-2":["admin/refund-requests","退款审核"]});
 Object.assign(livePages,{"orders-3":["admin/shipments","发货物流"]});
 
 Object.assign(livePages,{"merchants-3":["admin/stores","门店管理"],"products-1":["admin/products","商品管理"]});
+Object.assign(livePages,{"merchants-1":["admin/merchant-onboarding-requests","入驻审核"]});
 
 Object.assign(livePages,{"users-2":["admin/users/v2/tiers","会员等级"],"users-3":["admin/users/v2","账户详情"]});
 export const pagePermission=key=>['users-2','users-3'].includes(key)?'admin-users':livePages[key]?.[0].replace('/','-');

@@ -1306,3 +1306,8 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - 人工视觉验收仍待；Artifact 截图不等于视觉通过；未改 B/C/生产。
 ### A-LEDGER-OPS-01 CI 核验（2026-12-18）
 实际受测 `2f1d75505de107101fff57436a787bb04648fb2b`，[Run 50233777722](https://github.com/2111854296/value-ecommerce/actions/runs/50233777722) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含贡献值/代金券/对账截图；**不等于人工视觉通过**。未部署生产；未改 B/C。奖励比例与结算打款继续隔离。
+
+## 2026-12-18 A-MERCHANT-OPS-01（待 CI）
+- 商家入驻正式审核（提交/通过/拒绝）+ 平台独立工作区；商品提审 decide HTTP（不发布）。
+- 待确认规则清单：`docs/development/V1.1_PENDING_RULES_CHECKLIST.md`；C 交接 `C_MERCHANT_ONBOARDING_HANDOFF.md`。
+- 不重做订单/售后/物流/账本；服务商分佣/会员权益/结算打款/R1-06I 继续隔离；不改 B/C/生产。

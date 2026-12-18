@@ -47,8 +47,8 @@ final class AuthApi
 
     // Default deny; current role assignments are loaded for every request.
     private const GRANTS = [
-        'platform-admin' => ['admin-users','admin-merchants','admin-stores','admin-products','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events','admin-refund-requests','admin-refund-events','admin-shipments','admin-shipment-events','admin-supply-suppliers','admin-supply-mappings','admin-supply-sync-drafts','admin-supply-audit-events','admin-reconciliation-drafts'],
-        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory','merchant-contribution-accounts','merchant-contribution-entries','merchant-voucher-accounts','merchant-voucher-intents','merchant-concession-drafts','merchant-tip-intents','merchant-ad-content','merchant-ad-view-reports','merchant-video-content','merchant-video-versions','merchant-video-products','merchant-video-reviews','merchant-refund-requests','merchant-refund-events','merchant-shipments','merchant-shipment-events','merchant-supply-suppliers','merchant-supply-mappings','merchant-supply-sync-drafts','merchant-supply-audit-events','merchant-reconciliation-drafts'],
+        'platform-admin' => ['admin-users','admin-merchants','admin-merchant-onboarding-requests','admin-stores','admin-products','admin-orders','admin-inventory','admin-contribution-accounts','admin-contribution-entries','admin-voucher-accounts','admin-voucher-intents','admin-voucher-batches','admin-providers','admin-regions','admin-teams','admin-rank-definitions','admin-rank-reviews','admin-tasks','admin-task-submissions','admin-ad-placements','admin-ad-reviews','admin-ad-view-reports','admin-video-content','admin-video-versions','admin-video-products','admin-video-reviews','admin-risk-cases','admin-risk-events','admin-refund-requests','admin-refund-events','admin-shipments','admin-shipment-events','admin-supply-suppliers','admin-supply-mappings','admin-supply-sync-drafts','admin-supply-audit-events','admin-reconciliation-drafts'],
+        'merchant-owner' => ['merchant-stores','merchant-products','merchant-orders','merchant-inventory','merchant-contribution-accounts','merchant-contribution-entries','merchant-voucher-accounts','merchant-voucher-intents','merchant-concession-drafts','merchant-tip-intents','merchant-ad-content','merchant-ad-view-reports','merchant-video-content','merchant-video-versions','merchant-video-products','merchant-video-reviews','merchant-refund-requests','merchant-refund-events','merchant-shipments','merchant-shipment-events','merchant-supply-suppliers','merchant-supply-mappings','merchant-supply-sync-drafts','merchant-supply-audit-events','merchant-reconciliation-drafts','merchant-onboarding-requests'],
         'merchant-staff' => ['merchant-stores','merchant-products'],
         'provider-owner' => ['provider-overview','provider-regions','provider-teams'],
     ];
@@ -322,6 +322,23 @@ final class AuthApi
                     return self::error('SERVICE_UNAVAILABLE',503);
                 }
             }
+            if ($detail && in_array($kind,['admin-merchant-onboarding-requests','merchant-onboarding-requests'],true)) {
+                $id=$request->get('request_id');
+                if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
+                if ($kind==='merchant-onboarding-requests' && $merchant===null) return self::error('FORBIDDEN',403);
+                $db->beginTransaction();
+                try {
+                    require_once __DIR__.'/MerchantOnboardingOps.php';
+                    if (!MerchantOnboardingOps::available($db)) {$db->commit();return self::error('SERVICE_UNAVAILABLE',503);}
+                    $data=MerchantOnboardingOps::detail($db,$id,$kind==='merchant-onboarding-requests'?$merchant:null);
+                    if(!$data){$db->commit();return self::error('NOT_FOUND',404);}
+                    $db->commit();
+                    return self::ok($data);
+                } catch (PDOException $e) {
+                    if ($db->inTransaction()) $db->rollBack();
+                    return self::error('SERVICE_UNAVAILABLE',503);
+                }
+            }
             if ($detail && in_array($kind,['admin-contribution-accounts','merchant-contribution-accounts','admin-voucher-accounts','merchant-voucher-accounts','admin-reconciliation-drafts','merchant-reconciliation-drafts'],true)) {
                 $idKey=str_contains($kind,'reconciliation')?'draft_id':'account_id';
                 $id=$request->get($idKey);
@@ -379,10 +396,11 @@ final class AuthApi
                 !preg_match('/^[1-9][0-9]{0,4}$/D',(string)$rawPage)||!preg_match('/^[1-9][0-9]{0,2}$/D',(string)$rawSize)) return self::error('INVALID_REQUEST',422);
             $page=(int)$rawPage;$size=(int)$rawSize;
             if ($page>10000||$size>100) return self::error('INVALID_REQUEST',422);
-            if (in_array($kind,['merchant-refund-requests','merchant-refund-events','merchant-shipments','merchant-shipment-events'],true) && $merchant===null) return self::error('FORBIDDEN',403);
+            if (in_array($kind,['merchant-refund-requests','merchant-refund-events','merchant-shipments','merchant-shipment-events','merchant-onboarding-requests'],true) && $merchant===null) return self::error('FORBIDDEN',403);
             if (str_contains($kind,'refund-')) require_once __DIR__.'/RefundOpsRead.php';
             if (str_contains($kind,'shipment')) require_once __DIR__.'/FulfillmentOpsRead.php';
-            $refundState=null;$shipState=null;$orderStatus=null;$ledgerOwnerType=null;$ledgerAccountId=null;$reconState=null;
+            if (str_contains($kind,'onboarding')) require_once __DIR__.'/MerchantOnboardingOps.php';
+            $refundState=null;$shipState=null;$orderStatus=null;$ledgerOwnerType=null;$ledgerAccountId=null;$reconState=null;$onboardStatus=null;
             if (in_array($kind,['admin-refund-requests','merchant-refund-requests'],true)) {
                 $rawState=$request->get('state');
                 if ($rawState!==null) {
@@ -423,6 +441,14 @@ final class AuthApi
                 if ($rawState!==null) {
                     if (!is_string($rawState)||$rawState!=='draft') return self::error('INVALID_REQUEST',422);
                     $reconState=$rawState;
+                }
+            }
+            if (in_array($kind,['admin-merchant-onboarding-requests','merchant-onboarding-requests'],true)) {
+                if (!MerchantOnboardingOps::available($db)) return self::error('SERVICE_UNAVAILABLE',503);
+                $rawState=$request->get('review_status');
+                if ($rawState!==null) {
+                    if (!is_string($rawState)||!in_array($rawState,['draft','submitted','approved','rejected'],true)) return self::error('INVALID_REQUEST',422);
+                    $onboardStatus=$rawState;
                 }
             }
             if (str_contains($kind,'contribution-')||str_contains($kind,'voucher-accounts')||str_contains($kind,'reconciliation-')) require_once __DIR__.'/LedgerOpsRead.php';
@@ -498,6 +524,8 @@ final class AuthApi
                 'merchant-shipments'=>FulfillmentOpsRead::listSql($merchant,$shipState),
                 'admin-shipment-events'=>FulfillmentOpsRead::eventsSql(null),
                 'merchant-shipment-events'=>FulfillmentOpsRead::eventsSql($merchant),
+                'admin-merchant-onboarding-requests'=>MerchantOnboardingOps::listSql(null,$onboardStatus),
+                'merchant-onboarding-requests'=>MerchantOnboardingOps::listSql($merchant,$onboardStatus),
                 default=>null,
             };
             if ($query===null) return self::error('NOT_FOUND',404);
@@ -986,6 +1014,157 @@ final class AuthApi
                 default=>self::error('SERVICE_UNAVAILABLE',503)
             };
         } catch (PDOException|\RuntimeException $e) {
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
+    /** Platform admin review of merchant onboarding. No settlement or fund movement. */
+    public static function reviewMerchantOnboarding(Request $request): Response
+    {
+        try {
+            $db=self::db();
+            $s=self::session($db,$request);
+            if (!$s) return self::error('UNAUTHENTICATED',401);
+            if ($s['portal']!=='admin' || $s['merchant_id']!==null) return self::error('FORBIDDEN',403);
+            $permissions=self::permissions($db,(int)$s['user_id'],'admin',null);
+            if (!in_array('admin-merchant-onboarding-requests',$permissions,true)) return self::error('FORBIDDEN',403);
+            if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            $body=json_decode($request->getContent(),true);
+            if (!is_array($body)
+                || !is_string($body['request_id']??null) || !preg_match('/^[1-9][0-9]{0,19}$/D',$body['request_id'])
+                || !is_string($body['decision']??null) || !in_array($body['decision'],['approved','rejected'],true)
+                || !is_string($body['reason_code']??null) || !preg_match('/^[a-z0-9_-]{1,64}$/D',$body['reason_code'])) {
+                return self::error('INVALID_REQUEST',422);
+            }
+            $reasonText=$body['review_reason']??null;
+            if ($reasonText!==null && (!is_string($reasonText) || strlen($reasonText)<1 || strlen($reasonText)>500)) {
+                return self::error('INVALID_REQUEST',422);
+            }
+            require_once __DIR__.'/MerchantOnboardingOps.php';
+            if (!MerchantOnboardingOps::available($db)) return self::error('SERVICE_UNAVAILABLE',503);
+            $actor=(int)$s['user_id'];
+            $tokenHash=$s['token_hash'];
+            $auth=static function(PDO $d) use ($tokenHash,$actor): string {
+                $stmt=$d->prepare('SELECT user_id FROM auth_sessions WHERE token_hash=? AND portal=? AND merchant_id IS NULL AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+                $stmt->execute([$tokenHash,'admin']);
+                $ok=$stmt->fetchColumn();
+                return $ok!==false&&(int)$ok===$actor?(string)$actor:'';
+            };
+            $authorize=static function(array $scope) use ($actor,$body): bool {
+                return ($scope['action']??null)==='merchant_onboarding_review'
+                    && ($scope['actor_user_id']??null)===(string)$actor
+                    && ($scope['request_id']??null)===$body['request_id']
+                    && ($scope['decision']??null)===$body['decision']
+                    && ($scope['reason_code']??null)===$body['reason_code'];
+            };
+            $result=MerchantOnboardingOps::review($db,$actor,$body['request_id'],$body['decision'],$body['reason_code'],$reasonText,$auth,$authorize);
+            return self::ok($result);
+        } catch (\DomainException $e) {
+            $code=$e->getMessage();
+            return match($code) {
+                'FORBIDDEN'=>self::error('FORBIDDEN',403),
+                'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'ONBOARDING_DISABLED'=>self::error('SERVICE_UNAVAILABLE',503),
+                'INVALID_REVIEW','INVALID_ACCOUNT','REVIEW_CONFLICT'=>self::error($code,422),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
+        } catch (PDOException|\RuntimeException $e) {
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
+    /** Merchant-owner submits a draft onboarding request. */
+    public static function submitMerchantOnboarding(Request $request): Response
+    {
+        try {
+            $db=self::db();
+            $s=self::session($db,$request);
+            if (!$s) return self::error('UNAUTHENTICATED',401);
+            if ($s['portal']!=='merchant' || $s['merchant_id']===null) return self::error('FORBIDDEN',403);
+            $merchant=(int)$s['merchant_id'];
+            $permissions=self::permissions($db,(int)$s['user_id'],'merchant',$merchant);
+            if (!in_array('merchant-onboarding-requests',$permissions,true)) return self::error('FORBIDDEN',403);
+            if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            $body=json_decode($request->getContent(),true);
+            if (!is_array($body)
+                || !is_string($body['request_id']??null) || !preg_match('/^[1-9][0-9]{0,19}$/D',$body['request_id'])
+                || !is_string($body['idempotency_key']??null) || !preg_match('/^[A-Za-z0-9_-]{16,64}$/D',$body['idempotency_key'])) {
+                return self::error('INVALID_REQUEST',422);
+            }
+            require_once __DIR__.'/MerchantOnboardingOps.php';
+            if (!MerchantOnboardingOps::available($db)) return self::error('SERVICE_UNAVAILABLE',503);
+            $actor=(int)$s['user_id'];
+            $tokenHash=$s['token_hash'];
+            $auth=static function(PDO $d) use ($tokenHash,$merchant,$actor): string {
+                $stmt=$d->prepare('SELECT user_id FROM auth_sessions WHERE token_hash=? AND portal=? AND merchant_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+                $stmt->execute([$tokenHash,'merchant',$merchant]);
+                $ok=$stmt->fetchColumn();
+                return $ok!==false&&(int)$ok===$actor?(string)$actor:'';
+            };
+            $authorize=static function(array $scope) use ($merchant,$actor,$body): bool {
+                return ($scope['action']??null)==='merchant_onboarding_submit'
+                    && ($scope['merchant_id']??null)===(string)$merchant
+                    && ($scope['actor_user_id']??null)===(string)$actor
+                    && ($scope['request_id']??null)===$body['request_id']
+                    && ($scope['idempotency_key']??null)===$body['idempotency_key'];
+            };
+            $result=MerchantOnboardingOps::submit($db,$merchant,$actor,$body['request_id'],$body['idempotency_key'],$auth,$authorize);
+            return self::ok($result);
+        } catch (\DomainException $e) {
+            $code=$e->getMessage();
+            return match($code) {
+                'FORBIDDEN'=>self::error('FORBIDDEN',403),
+                'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'ONBOARDING_DISABLED'=>self::error('SERVICE_UNAVAILABLE',503),
+                'INVALID_SUBMIT','INVALID_STATE','INVALID_ACCOUNT','INVALID_MERCHANT','ALREADY_SUBMITTED','IDEMPOTENCY_CONFLICT'=>self::error($code,422),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
+        } catch (PDOException|\RuntimeException $e) {
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
+    /** Platform audit-only catalog review decision. publication_allowed always false. */
+    public static function decideMerchantCatalogReview(Request $request): Response
+    {
+        try {
+            $db=self::db();$db->beginTransaction();
+            $s=self::session($db,$request);
+            if (!$s) {$db->rollBack();return self::error('UNAUTHENTICATED',401);}
+            if ($s['portal']!=='admin'||$s['merchant_id']!==null) {$db->rollBack();return self::error('FORBIDDEN',403);}
+            $actor=self::query($db,"SELECT CAST(u.id AS CHAR) FROM auth_sessions s JOIN users u ON u.id=s.user_id AND u.status=1 JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id AND r.scope='platform' AND r.code='platform-admin' WHERE s.token_hash=? AND s.portal='admin' AND s.merchant_id IS NULL AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",[$s['token_hash']])->fetchColumn();
+            if ($actor===false) {$db->rollBack();return self::error('FORBIDDEN',403);}
+            if (getenv('VALUE_CI_MERCHANT_REVIEWS')!=='1'||getenv('VALUE_CI_MERCHANT_DRAFTS')!=='1'||getenv('RUNNER_ENVIRONMENT')!=='github-hosted'||getenv('VALUE_DB_NAME')!=='value_ecommerce_ci'||getenv('VALUE_CI_USE_V2')!=='1') {$db->rollBack();return self::error('MERCHANT_REVIEWS_DISABLED',503);}
+            $body=json_decode($request->getContent(),true);
+            if (!is_array($body)
+                || !is_string($body['merchant_id']??null)
+                || !is_string($body['candidate_id']??null)
+                || !is_string($body['revision']??null)
+                || !is_string($body['decision']??null) || !in_array($body['decision'],['accept_candidate','reject_candidate'],true)
+                || !is_string($body['idempotency_key']??null) || !preg_match('/\A[0-9a-f]{32}\z/D',$body['idempotency_key'])) {
+                $db->rollBack();return self::error('INVALID_REQUEST',422);
+            }
+            require_once __DIR__.'/MerchantCatalogReviewDecision.php';
+            $policy=static fn(array $v):bool=>$v['actor_user_id']===(string)$actor
+                && $v['merchant_id']===$body['merchant_id']
+                && $v['candidate_id']===$body['candidate_id']
+                && $v['decision']===$body['decision'];
+            $data=MerchantCatalogReviewDecision::record($db,$s['token_hash'],$body['merchant_id'],$body['candidate_id'],$body['revision'],$body['decision'],$body['idempotency_key'],$policy);
+            $db->commit();
+            return self::ok($data);
+        } catch (\InvalidArgumentException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return self::error('INVALID_REQUEST',422);
+        } catch (\DomainException $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
+            return match($e->getMessage()) {
+                'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                'FORBIDDEN'=>self::error('FORBIDDEN',403),
+                'VERSION_CONFLICT','REVIEW_DECISION_CONFLICT','REVIEW_DISABLED'=>self::error($e->getMessage(),$e->getMessage()==='REVIEW_DISABLED'?503:409),
+                default=>self::error('SERVICE_UNAVAILABLE',503)
+            };
+        } catch (\Throwable $e) {
+            if (isset($db)&&$db->inTransaction()) $db->rollBack();
             return self::error('SERVICE_UNAVAILABLE',503);
         }
     }

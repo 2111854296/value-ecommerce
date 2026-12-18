@@ -1084,3 +1084,10 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 贡献值/代金券账户与对账草稿：详情 API、独立路由工作区、主体/状态筛选；恒否定资金可执行与结算就绪。未开放奖励公式与结算打款。C 交接见 C_LEDGER_SETTLEMENT_HANDOFF.md。
 ### A-LEDGER-OPS-01 CI 核验（2026-12-18）
 实际受测 `2f1d75505de107101fff57436a787bb04648fb2b`，[Run 50233777722](https://github.com/2111854296/value-ecommerce/actions/runs/50233777722) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含贡献值/代金券/对账截图；**不等于人工视觉通过**。未部署生产；未改 B/C。奖励比例与结算打款继续隔离。
+
+## 2026-12-18 A-MERCHANT-OPS-01 商家入驻审核 + 提审决策 HTTP（待 CI）
+交付：
+- 正式入驻：`admin|merchant /merchant-onboarding-requests` 列表/详情；商家 `POST …/submit`；平台 `POST …/review`（通过启用商家 status/review_status；拒绝只写审核态；结算/私有材料原文恒关）。
+- 商品提审：`POST admin/products/v2/review-candidates/decide`（沿用 CI 门禁；`publication_allowed=false`）。
+- 平台独立入驻工作区；OpenAPI `merchant-onboarding-ops.openapi.json`；待确认规则清单 `V1.1_PENDING_RULES_CHECKLIST.md`；C 交接 `C_MERCHANT_ONBOARDING_HANDOFF.md`。
+- 不重做订单/售后/物流/账本；不假定分佣/结算公式；R1-06I 继续隔离；不改 B/C/生产。受测 SHA / Run 以 CI 回填。

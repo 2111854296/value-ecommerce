@@ -109,6 +109,22 @@ try{
   if(process.env.VALUE_UI_EVIDENCE_DIR)await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-user-list-1280.png'),animations:'disabled',fullPage:true});
  }
  console.log('Admin user browser: independent detail, list restoration, schema fallback or expanded profile, and scoped filter checks passed');
+ if(process.env.VALUE_CI_USE_V2==='1'){
+  await list(admin,'商家管理','入驻审核','merchants','merchants-1','CI Legal A');
+  await admin.getByLabel('入驻审核状态筛选',{exact:true}).waitFor();
+  await admin.getByRole('button',{name:/查看入驻详情 /}).first().click();
+  const onboardEarly=admin.getByTestId('onboarding-detail');
+  await onboardEarly.getByText('资质材料元数据',{exact:true}).waitFor();
+  if(process.env.VALUE_UI_EVIDENCE_DIR){
+   for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+    await admin.setViewportSize({width,height});
+    await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-onboarding-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+   }
+   await admin.setViewportSize({width:1280,height:800});
+  }
+  await admin.getByRole('button',{name:'返回入驻列表',exact:true}).click();
+  await onboardEarly.waitFor({state:'detached'});checks++;
+ }
  await list(admin,'商家管理','商家列表','merchants','merchants-2','Shop A');
  await admin.getByRole('button',{name:'查看商家详情 ci-shop-a',exact:true}).click();
  await admin.getByTestId('master-detail').getByText('门店记录数',{exact:true}).waitFor();

@@ -55,9 +55,13 @@ DELETE FROM order_payment_intents WHERE order_id IN (301,302,303);
 DELETE FROM order_items WHERE order_id IN (301,302,303);
 DELETE FROM order_status_events WHERE order_id IN (301,302,303);
 DELETE FROM orders WHERE id IN (301,302,303);
+DELETE d FROM merchant_onboarding_documents d JOIN merchant_onboarding_requests r ON r.merchant_id=d.merchant_id AND r.id=d.request_id WHERE r.request_key IN ('ci-onboard-read-a','ci-onboard-read-b','ci-onboard-review-a','ci-onboard-draft-a');
+DELETE a FROM platform_audit_event_records a JOIN merchant_onboarding_requests r ON a.resource_reference=CAST(r.id AS CHAR) WHERE r.request_key IN ('ci-onboard-read-a','ci-onboard-read-b','ci-onboard-review-a','ci-onboard-draft-a') AND a.resource_kind IN ('merchant_onboarding_review','merchant_onboarding_submit');
+DELETE FROM merchant_onboarding_requests WHERE request_key IN ('ci-onboard-read-a','ci-onboard-read-b','ci-onboard-review-a','ci-onboard-draft-a');
 SQL
   php services/backend/tests/seed_refund_reads.php
   php services/backend/tests/seed_fulfillment_reads.php
+  php services/backend/tests/seed_onboarding_reads.php
 fi
 php services/backend/tests/seed_reconciliation_reads.php
 work=$(mktemp -d)
