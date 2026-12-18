@@ -1,8 +1,12 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-05 消费者订单评价提交
+
+`POST /orders/{id}/reviews` 候选：默认关闭；已发货订单行；pending 非公开。待 CI。
+
 ## C-05 消费者售后申请
 
-`POST /orders/{id}/refund-requests` 候选：默认关闭；申请金额=商品行快照合计；非资金退款；幂等与明细冲突防护。确认收货仍关闭。待 CI。
+`POST /orders/{id}/refund-requests`：默认关闭；申请金额=商品行快照合计；非资金退款。`63ac9dd` CI 已通过。确认收货仍关闭。
 
 ## C-05 发票记录详情
 

@@ -99,6 +99,7 @@ Route::post('api/app/v1/favorites/:product_id', static fn (\think\Request $r) =>
 Route::delete('api/app/v1/favorites/:merchant_id/:product_id', static fn (\think\Request $r) => \app\consumer\ConsumerProfileController::removeFavorite($r))->pattern(['merchant_id'=>'[0-9]{1,20}','product_id'=>'[0-9]{1,20}']);
 
 Route::get('api/app/v1/orders/:id/reviews', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::reviewRecords($request))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
+Route::post('api/app/v1/orders/:id/reviews', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::submitReview($request))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
 Route::get('api/app/v1/orders/:id/after-sales/:refund_id', static fn (\think\Request $request) => \app\consumer\ConsumerOrderHistoryController::refundDetail($request))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})','refund_id'=>'[0-9]{1,20}']);
 
 Route::post('api/app/v1/account/sessions/revoke-others', static fn (\think\Request $r) => \app\consumer\ConsumerAuthService::revokeOtherSessions($r));

@@ -229,6 +229,7 @@ assert expect(favorites, 200, token=other_token)["data"]["total"] == 1
 expect(favorites+"/901/18446744073709551616", 404, "NOT_FOUND", method="DELETE", token=owner_token)
 reviews = orders + "/70000000-0000-4000-8000-000000000001/reviews"
 expect(reviews, 401, "UNAUTHENTICATED")
+expect(reviews, 503, "CAPABILITY_DISABLED", method="POST", body={"order_item_id": "1", "product_rating": 5, "service_rating": None, "review_text": None, "anonymous_flag": False}, token=owner_token)
 expect(reviews, 404, "NOT_FOUND", token=other_token)
 own_reviews = expect(reviews+"?page_size=1", 200, token=owner_token)["data"]
 assert own_reviews["total"] == 1 and own_reviews["items"][0]["review_text"] == "CI own review", own_reviews

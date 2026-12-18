@@ -484,4 +484,142 @@ final class ConsumerOrderHistoryController
             return self::error('SERVICE_UNAVAILABLE', 503);
         }
     }
+
+    /**
+     * Buyer product review for an owned shipped order line. Pending only; not public publication.
+     */
+    public static function submitReview(Request $request): Response
+    {
+        if (getenv('CONSUMER_REVIEW_SUBMIT_ENABLED') !== '1') {
+            return self::error('CAPABILITY_DISABLED', 503);
+        }
+        $ctx = ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) {
+            return $ctx;
+        }
+        $public = $request->route('id');
+        if (!is_string($public) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $public)) {
+            return self::error('NOT_FOUND', 404);
+        }
+        $public = strtolower($public);
+        try {
+            $type = strtolower(trim(explode(';', (string) $request->header('content-type', ''))[0]));
+            $raw = $request->getContent();
+            if ($request->get(false) !== [] || $type !== 'application/json' || strlen($raw) > 8192) {
+                throw new \InvalidArgumentException();
+            }
+            $body = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+            $fields = ['order_item_id', 'product_rating', 'service_rating', 'review_text', 'anonymous_flag'];
+            if (!is_array($body) || array_is_list($body) || array_diff(array_keys($body), $fields) || array_diff($fields, array_keys($body))) {
+                throw new \InvalidArgumentException();
+            }
+            if (!self::validId($body['order_item_id'])) {
+                throw new \InvalidArgumentException();
+            }
+            $itemId = (string) $body['order_item_id'];
+            if (!is_int($body['product_rating']) || $body['product_rating'] < 1 || $body['product_rating'] > 5) {
+                throw new \InvalidArgumentException();
+            }
+            $service = $body['service_rating'];
+            if ($service !== null && (!is_int($service) || $service < 1 || $service > 5)) {
+                throw new \InvalidArgumentException();
+            }
+            $text = $body['review_text'];
+            if ($text !== null) {
+                if (!is_string($text) || !mb_check_encoding($text, 'UTF-8') || preg_match('/[\p{Cc}\p{Cf}]/u', $text)) {
+                    throw new \InvalidArgumentException();
+                }
+                $text = trim($text);
+                if ($text === '' || mb_strlen($text, 'UTF-8') > 2000) {
+                    throw new \InvalidArgumentException();
+                }
+            }
+            if (!is_bool($body['anonymous_flag'])) {
+                throw new \InvalidArgumentException();
+            }
+            $anonymous = $body['anonymous_flag'] ? 1 : 0;
+
+            $db = $ctx['db'];
+            $buyer = (string) $ctx['session']['user_id'];
+            $db->beginTransaction();
+            if (!ConsumerAuthService::recheckConsumerSession($db, $request, $buyer)) {
+                $db->rollBack();
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            $lock = $db->prepare('SELECT id,merchant_id FROM orders WHERE public_id=? AND buyer_id=CAST(? AS UNSIGNED) FOR UPDATE');
+            $lock->execute([$public, $buyer]);
+            $order = $lock->fetch(\PDO::FETCH_ASSOC);
+            if ($order === false) {
+                $db->rollBack();
+                return self::error('NOT_FOUND', 404);
+            }
+            $merchant = (string) $order['merchant_id'];
+            $orderId = (string) $order['id'];
+            $ship = $db->prepare('SELECT 1 FROM order_shipments WHERE merchant_id=? AND order_id=? AND shipped_at IS NOT NULL LIMIT 1');
+            $ship->execute([$merchant, $orderId]);
+            if ($ship->fetchColumn() === false) {
+                throw new \DomainException('INVALID_STATE');
+            }
+            $line = $db->prepare('SELECT CAST(i.id AS CHAR) AS id,CAST(i.sku_id AS CHAR) AS sku_id,CAST(s.product_id AS CHAR) AS product_id FROM order_items i JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id WHERE i.merchant_id=? AND i.order_id=? AND i.id=CAST(? AS UNSIGNED) FOR UPDATE');
+            $line->execute([$merchant, $orderId, $itemId]);
+            $item = $line->fetch(\PDO::FETCH_ASSOC);
+            if ($item === false) {
+                throw new \DomainException('INVALID_REQUEST');
+            }
+
+            $existing = $db->prepare('SELECT CAST(id AS CHAR) AS id,CAST(order_item_id AS CHAR) AS order_item_id,CAST(product_id AS CHAR) AS product_id,CAST(sku_id AS CHAR) AS sku_id,CAST(product_rating AS CHAR) AS product_rating,CAST(service_rating AS CHAR) AS service_rating,review_text,CAST(anonymous_flag AS CHAR) AS anonymous_flag,moderation_status,created_at,updated_at,published_at FROM product_reviews WHERE merchant_id=? AND order_id=? AND order_item_id=CAST(? AS UNSIGNED) AND archived_at IS NULL FOR UPDATE');
+            $existing->execute([$merchant, $orderId, $itemId]);
+            $prior = $existing->fetch(\PDO::FETCH_ASSOC);
+            if ($prior !== false) {
+                $sameService = ($prior['service_rating'] === null && $service === null) || ((string) $prior['service_rating'] === (string) $service);
+                $sameText = ($prior['review_text'] === null && $text === null) || ((string) $prior['review_text'] === (string) $text);
+                if ((int) $prior['product_rating'] !== $body['product_rating'] || !$sameService || !$sameText || (int) $prior['anonymous_flag'] !== $anonymous) {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                $db->commit();
+                return json(['data' => ['record' => $prior]])->header(['Cache-Control' => 'no-store']);
+            }
+
+            $insert = $db->prepare('INSERT INTO product_reviews(merchant_id,order_id,order_item_id,buyer_id,product_id,sku_id,product_rating,service_rating,review_text,anonymous_flag,moderation_status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,"pending",UTC_TIMESTAMP(),UTC_TIMESTAMP())');
+            try {
+                $insert->execute([$merchant, $orderId, $itemId, $buyer, $item['product_id'], $item['sku_id'], $body['product_rating'], $service, $text, $anonymous]);
+            } catch (\PDOException $e) {
+                if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                throw $e;
+            }
+            $reviewId = (string) $db->lastInsertId();
+            $event = $db->prepare('INSERT INTO product_review_events(merchant_id,product_id,actor_user_id,event_key,event_kind,from_status,to_status) VALUES(?,?,?,?,"submit",NULL,"pending")');
+            $event->execute([$merchant, $item['product_id'], $buyer, 'review-submit-'.$reviewId]);
+
+            $q = $db->prepare('SELECT CAST(id AS CHAR) AS id,CAST(order_item_id AS CHAR) AS order_item_id,CAST(product_id AS CHAR) AS product_id,CAST(sku_id AS CHAR) AS sku_id,CAST(product_rating AS CHAR) AS product_rating,CAST(service_rating AS CHAR) AS service_rating,review_text,CAST(anonymous_flag AS CHAR) AS anonymous_flag,moderation_status,created_at,updated_at,published_at FROM product_reviews WHERE merchant_id=? AND id=CAST(? AS UNSIGNED) AND archived_at IS NULL');
+            $q->execute([$merchant, $reviewId]);
+            $row = $q->fetch(\PDO::FETCH_ASSOC);
+            if ($row === false) {
+                throw new \RuntimeException('Missing review projection');
+            }
+            $db->commit();
+            return json(['data' => ['record' => $row]])->header(['Cache-Control' => 'no-store']);
+        } catch (\InvalidArgumentException|\JsonException) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('INVALID_REQUEST', 422);
+        } catch (\DomainException $e) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return match ($e->getMessage()) {
+                'INVALID_REQUEST' => self::error('INVALID_REQUEST', 422),
+                'INVALID_STATE', 'IDEMPOTENCY_CONFLICT' => self::error($e->getMessage(), 409),
+                default => self::error('SERVICE_UNAVAILABLE', 503),
+            };
+        } catch (\Throwable) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
 }

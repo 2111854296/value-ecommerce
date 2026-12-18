@@ -1,5 +1,9 @@
 # C 线路开发任务清单（Codex 执行）
 
+## C-05 消费者订单评价提交
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/reviews`。已发货本人订单行、pending 审核态、幂等与冲突防护；不公开、不改订单。待 CI。
+
 ## C-05 消费者售后申请
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`。本人订单归属、已发货条件、币种校验、快照金额申请、幂等与明细冲突防护；不执行真实退款。`63ac9dd` Run 50224453497 consumer-api/app 均成功。确认收货仍无订单生命周期写入点，保持关闭。

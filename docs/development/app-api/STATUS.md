@@ -1,5 +1,9 @@
 # C 线路实际状态
 
+## C-05 消费者订单评价提交
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/reviews`（`CONSUMER_REVIEW_SUBMIT_ENABLED`）。本人已发货订单行；写入 `pending` 评价，不设 `published_at`，不改订单状态。同订单行幂等重放；载荷冲突 409。待 CI。
+
 ## C-05 消费者售后申请
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`（`CONSUMER_AFTER_SALES_APPLY_ENABLED`）。本人订单、已发货包裹、已知币种；申请金额仅订单商品快照行合计，不改订单状态、库存或支付，不表示退款到账。幂等键写入 `request_key`；同键重放；冲突与已占用明细行返回 409。合成 HTTP 覆盖关闭态、跨用户、未发货、缺币种、幂等与详情可读。

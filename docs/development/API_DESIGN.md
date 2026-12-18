@@ -1,8 +1,12 @@
 # API 设计 V0.1（草案）
 
+## C-05 消费者订单评价提交
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/reviews`。请求体：`order_item_id`、`product_rating`、`service_rating`、`review_text`、`anonymous_flag`。写入 `product_reviews`（pending）及 `product_review_events`；不设 `published_at`。待 CI。
+
 ## C-05 消费者售后申请
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`。请求体：`idempotency_key`、`reason_code`、`buyer_explanation`、`items[].order_item_id`。服务端按订单商品快照数量与单价合计 `requested_amount`；写入 `order_refund_requests`/`order_refund_items`/`refund_request_events`；不改订单状态、库存或支付。响应字段与售后详情只读投影一致。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/refund-requests`。请求体：`idempotency_key`、`reason_code`、`buyer_explanation`、`items[].order_item_id`。服务端按订单商品快照数量与单价合计 `requested_amount`；写入 `order_refund_requests`/`order_refund_items`/`refund_request_events`；不改订单状态、库存或支付。响应字段与售后详情只读投影一致。`63ac9dd` CI 已通过。
 
 ## C-05 发票记录详情
 
