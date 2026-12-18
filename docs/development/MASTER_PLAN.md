@@ -1,5 +1,9 @@
 # 价值电商研发总计划
 
+## 2026-12-18 C 线对照 A `99c35fcd` / 确认收货联调
+
+C 线 A 依赖基准改为 `99c35fcdc2562e821fbc1f6dbabc7c96a86a7551`（Foundation CI 50245065552）。履约 `receive` 与售后 `reviewed_at` 互斥可复用；发票开具/019/浏览/店铺收藏/播放/本地生活仍阻塞。售后撤回专项恢复 16 项 HTTP。前端订单确认收货接正式契约。矩阵：103 路由中 11 固定 503 不计正式可用。详见 `docs/development/app-api/`。
+
 ## C-05 消费者评价归档
 
 C 线新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`：pending 未公开评价软隐藏；同订单行唯一键仍占用。前端客户端同步已交付写接口。`34a057f` CI 已通过。
