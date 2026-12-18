@@ -505,6 +505,7 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   )
   php ../tests/video_private_storage.php
   php ../tests/video_stream_response.php
+  php ../tests/video_private_writer.php
 fi
 
 # R1-02C review decision evidence, no publication grant.

@@ -1175,3 +1175,25 @@ tamper rejection, logout revocation and publication-state checks.
 New HTTP checks remain pending CI verification.
 Production deployment and browser playback acceptance are pending.
 No consumer branch changes, reward grants or real funds execution.
+### A-line private video ingestion
+Verified baseline: 1ed3b79
+CI run: 50274781301
+Backend API V2 job: 155065832777
+Verified:
+- Private storage: 25 checks passed.
+- Stream response: 12 checks passed.
+- Real video HTTP: 29 checks passed.
+- Unpublished and republished HTTP checks passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch:
+- Internal bounded streaming video writer.
+- SHA256 verification and server-side MIME detection.
+- Content-addressed private objects without overwrite.
+- Temporary file cleanup and public-root rejection.
+- Writer acceptance tests registered in CI.
+Pending:
+- Writer CI verification.
+- Merchant upload authorization and ownership binding.
+- Configured upload size and production storage policy.
+- Management UI and actual browser playback acceptance.
+No public upload route, automatic publication or reward execution.
