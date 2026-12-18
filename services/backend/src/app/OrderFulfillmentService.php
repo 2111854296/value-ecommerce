@@ -100,7 +100,8 @@ final class OrderFulfillmentService
     private static function buyerOrder(PDO $db,int $merchant,int $buyer,string $public,string $action,?callable $authenticate,?callable $authorize):array
     {
         if ($authenticate===null||$authorize===null) throw new DomainException('FULFILLMENT_DISABLED');
-        if (min($merchant,$buyer)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)) throw new DomainException('INVALID_ORDER');
+        // C fixtures may use UUID; A drafts use 32-hex. Accept both without changing ownership rules.
+        if (min($merchant,$buyer)<1||!preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/D',$public)) throw new DomainException('INVALID_ORDER');
         if (!self::q($db,'SELECT id FROM merchants WHERE id=? FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
         if (!self::q($db,'SELECT id FROM users WHERE id=? AND status=1 FOR UPDATE',[$buyer])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
         if ($authenticate($db)!==(string)$buyer||$authorize(['action'=>$action,'merchant_id'=>(string)$merchant,'buyer_id'=>(string)$buyer,'order_public_id'=>$public])!==true) throw new DomainException('FORBIDDEN');

@@ -46,7 +46,7 @@ $pdo->exec("INSERT INTO products (id,merchant_id,category_id,name) VALUES (901,9
 $pdo->exec("INSERT INTO product_skus (id,merchant_id,product_id,sku_code,price) VALUES (901,901,901,'CI-ORDER-SKU',12.50)");
 $pdo->exec("INSERT INTO orders (id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) SELECT 901,901,901,id,'70000000-0000-4000-8000-000000000001','ci-order-owner','reserved',25.00 FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO orders (id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) SELECT 902,901,901,id,'70000000-0000-4000-8000-000000000002','ci-order-other','draft',12.50 FROM users WHERE public_id='ci-order-other'");
-$pdo->exec("INSERT INTO orders (id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) SELECT 903,901,901,id,'70000000-0000-4000-8000-000000000003','ci-order-shipped','shipped',12.50 FROM users WHERE public_id='ci-order-owner'");
+$pdo->exec("INSERT INTO orders (id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) SELECT 903,901,901,id,'70000000000040008000000000000003','ci-order-shipped','shipped',12.50 FROM users WHERE public_id='ci-order-owner'");
 $pdo->exec("INSERT INTO order_items (merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price) VALUES (901,901,901,'CI Snapshot Item',2,12.50)");
 $pdo->exec("INSERT INTO order_items (merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price) VALUES (901,903,901,'CI Receipt Item',1,12.50)");
 echo "Seeded isolated portal-token fixtures\n";

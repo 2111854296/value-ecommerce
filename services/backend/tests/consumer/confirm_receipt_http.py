@@ -1,5 +1,5 @@
 """Buyer confirm-receipt HTTP checks. Requires CONSUMER_CONFIRM_RECEIPT_ENABLED=1.
-Uses seed order 70000000-0000-4000-8000-000000000003 (shipped, single shipment).
+Uses seed order 70000000000040008000000000000003 (shipped, single shipment, 32-hex).
 """
 import json
 import os
@@ -12,8 +12,8 @@ work = sys.argv[1]
 known = "KnownPassword!42"
 http_requests = 0
 
-ORDER = "70000000-0000-4000-8000-000000000003"
-OTHER = "70000000-0000-4000-8000-000000000002"
+ORDER = "70000000000040008000000000000003"
+OTHER = "0123456789abcdef0123456789abcdef"
 PATH = f"/api/app/v1/orders/{ORDER}/confirm-receipt"
 
 

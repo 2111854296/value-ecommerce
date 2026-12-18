@@ -654,16 +654,17 @@ final class ConsumerOrderHistoryController
             }
             $db = $ctx['db'];
             $buyer = (string) $ctx['session']['user_id'];
-            if (!ConsumerAuthService::recheckConsumerSession($db, $request, $buyer)) {
-                return self::error('UNAUTHENTICATED', 401);
-            }
+            // OrderFulfillmentService::receive owns its transaction; do not open one here.
+            // Session recheck runs inside receive via $authenticate (requires in-transaction).
             $lookup = $db->prepare('SELECT CAST(merchant_id AS CHAR) AS merchant_id FROM orders WHERE public_id=? AND buyer_id=CAST(? AS UNSIGNED)');
             $lookup->execute([$public, $buyer]);
             $merchant = $lookup->fetchColumn();
             if ($merchant === false) {
                 return self::error('NOT_FOUND', 404);
             }
-            $authenticate = static fn (\PDO $unused) => $buyer;
+            $authenticate = static function (\PDO $pdo) use ($request, $buyer): ?string {
+                return ConsumerAuthService::recheckConsumerSession($pdo, $request, $buyer) ? $buyer : null;
+            };
             $authorize = static function (array $scope) use ($buyer, $public, $merchant): bool {
                 return ($scope['action'] ?? null) === 'receive'
                     && ($scope['buyer_id'] ?? null) === $buyer
