@@ -5,7 +5,7 @@
 - `POST /invoices/{id}/cancel`：默认关闭；draft→cancelled；取消后可再申请。
 - `POST /tasks/{id}/submissions`：默认关闭；unverified 证据哈希；非完成非奖励。
 - `POST /orders/{id}/confirm-receipt`：固定不可用（依赖 A 履约状态机）。
-- 前端 `consumer.js` 已挂 cancel / confirmReceipt / tasks.submit。
+- 前端 `consumer.js` 已挂 cancel / confirmReceipt / tasks.submit。`4144b57` CI 已通过。
 
 ## C-05 消费者评价归档
 
