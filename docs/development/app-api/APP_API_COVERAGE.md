@@ -2,7 +2,7 @@
 
 ## C-05 消费者评价归档
 
-`POST /orders/{id}/reviews/{review_id}/archive` 候选：默认关闭；pending 软隐藏；同明细不可再插。前端客户端已挂契约路径。待 CI。
+`POST /orders/{id}/reviews/{review_id}/archive`：默认关闭；pending 软隐藏；同明细不可再插。前端客户端已挂契约路径。`34a057f` CI 已通过。
 
 ## C-05 消费者售后撤回
 

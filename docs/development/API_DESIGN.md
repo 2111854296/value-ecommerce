@@ -2,7 +2,7 @@
 
 ## C-05 消费者评价归档
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`。空请求体；仅 pending 且 `published_at` 为空；写 `archived_at`；响应含 `archived=true`。同明细唯一键仍占用。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`。空请求体；仅 pending 且 `published_at` 为空；写 `archived_at`；响应含 `archived=true`。同明细唯一键仍占用。`34a057f` CI 已通过。
 
 ## C-05 消费者售后撤回
 

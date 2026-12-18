@@ -2,7 +2,9 @@
 
 ## C-05 消费者评价归档
 
-新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`（`CONSUMER_REVIEW_ARCHIVE_ENABLED`）。仅本人 pending 且未公开评价；软隐藏（`archived_at`），列表不再返回；同订单行唯一键仍占用，不可再插新评价。空请求体。前端 `consumer.js` 同步评价/售后撤回/发票申请/发票详情客户端。待 CI。
+新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`（`CONSUMER_REVIEW_ARCHIVE_ENABLED`）。仅本人 pending 且未公开评价；软隐藏（`archived_at`），列表不再返回；同订单行唯一键仍占用，不可再插新评价。空请求体。前端 `consumer.js` 同步评价/售后撤回/发票申请/发票详情客户端。
+
+实际受测 `34a057feb8a267d7310ff3857e9a852de84cf4a4`，[Run 50230510789](https://github.com/2111854296/value-ecommerce/actions/runs/50230510789) / consumer-api Job 154919148872 成功；consumer-app Job 154919148491 成功。
 
 ## C-05 消费者售后撤回
 

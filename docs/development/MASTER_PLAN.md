@@ -2,7 +2,7 @@
 
 ## C-05 消费者评价归档
 
-C 线新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`：pending 未公开评价软隐藏；同订单行唯一键仍占用。前端客户端同步已交付写接口。待 CI。
+C 线新增默认关闭 `POST /api/app/v1/orders/{id}/reviews/{review_id}/archive`：pending 未公开评价软隐藏；同订单行唯一键仍占用。前端客户端同步已交付写接口。`34a057f` CI 已通过。
 
 ## C-05 消费者售后撤回
 
