@@ -32,7 +32,9 @@ assert routes == set(operations), (
     "Unimplemented operations", sorted(set(operations) - routes))
 ids = set()
 schemes = set(spec.get("components", {}).get("securitySchemes", {}))
-protected = re.compile(r"^/api/app/v1/(addresses|orders|account|contribution|chat|messages|profile|tasks|favorites|cart|invoices|membership|after-sales-records|payment-observations)(/|$)")
+protected = re.compile(
+    r"^/api/app/v1/(addresses|orders|account|contribution|chat|messages|profile|tasks|favorites|cart|invoices|membership|after-sales-records|payment-observations|browsing-history|store-favorites|support)(/|$)"
+)
 for (method, path), op in operations.items():
     operation_id = op.get("operationId")
     assert operation_id and operation_id not in ids, ("Duplicate or missing operationId", method, path)

@@ -1,11 +1,20 @@
 # C 线路开发任务清单（Codex 执行）
 
+## C-DEP batch1 后续
+
+- [x] 浏览记录/店铺收藏/买家工单创建·只读/通知偏好 wiring + OpenAPI + CI 032 + batch1 HTTP。
+- [ ] batch2+：支付观测写、奖励、本地生活、播放等（见 A_LINE_DEPENDENCIES）；生产部署与四态单独确认。
+- [ ] 设置页通知偏好独立子页（当前设置页单条 PATCH 探测，非完整 UI）。
+
+## C-DEP Batch1 完成 → Batch2 发票/视频/本地生活
+
+- Batch1：工单/浏览/店铺收藏/通知偏好已接 A `9ae8a54` 共享服务 + 032。
+- 下一批：`OrderInvoiceService` 开票互斥联调、`VideoPlayback*`、`LocalLifePublicRead` + 033；前端页面真实 API。
+- 仍门禁：真实支付/退款/奖励公式。见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
+
 ## C-05/C-FE 对照 A 99c35fcd + 撤回 16 项恢复 + 确认收货页联调
 
-- A HEAD 刷新为 `99c35fcd`；依赖清单已重写。履约副本仅 UUID 扩展。
-- 撤回专项恢复 16 请求（含确认收货状态 422）。
-- 前端订单确认收货接正式契约；真实 API 不再 demo 回落。
-- 下一批仍依赖 A/客户：发票开具、019、浏览、店铺收藏、播放、本地生活、证据 UI；支付/奖励关闭。见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
+- A HEAD 曾刷新为 `99c35fcd`；现以 `9ae8a54` 为准。
 
 ## C-05 确认收货 + 页面联调续批
 

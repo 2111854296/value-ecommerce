@@ -358,7 +358,10 @@ C 线不改公共库存服务。系统过期释放也需同等保护，提请 A 
 | B9-08/09 售后记录/进度；申请售后 | GET /after-sales-records；GET /orders/{id}/after-sales/{refund_id}；GET /orders/{id}/after-sales/{refund_id}/events；POST /orders/{id}/refund-requests | 只读已交付；申请写入默认关闭，快照金额非到账，CI 待验；真实退款/确认收货仍关闭 | D/B |
 | B10-01 商品收藏 | 无 | 本人收藏、真实商品公开契约、唯一键与分页 | M/B |
 | B10-02 店铺收藏 | 无 | 本人收藏、店铺公开契约、分页 | M/B |
-| B10-03 浏览记录 | 无 | 本人记录、保留政策、真实日期分页 | M/B |
+| B10-03 浏览记录 | `GET/POST /browsing-history`、`POST …/remove`（`CONSUMER_BROWSING_HISTORY_ENABLED`） | 保留政策待客户；CI 032 + batch1 HTTP | M/B |
+| B10-02 店铺收藏 | `GET /store-favorites`、`POST …/toggle`、`POST …/remove`（`CONSUMER_STORE_FAVORITES_ENABLED`） | 与 product_favorites 分离；CI batch1 | M/B |
+| 设置/通知偏好 | `GET/PATCH /account/notification-preferences` | 门禁默认关；设置页为轻量探测 | B8 |
+| 买家工单 | `GET/POST /support/tickets`、`GET …/{id}`、`GET …/posts` | 创建绑定本人订单；无假回复 | B7 |
 | B11-01/02 消息/通知 | GET /messages、/messages/unread-count、/messages/{id}；PATCH /messages/{id}/read | 029本人收件箱、真实分页、逐条幂等已读已验；PATCH /messages/read-all 待CI | D/B |
 | B11-03/04 私信 | GET /chat/sessions、/chat/sessions/{id}/messages；PATCH /chat/sessions/{id}/messages/{message_id}/read | 029成员权限、历史游标、逐条已读已验；PATCH /chat/sessions/{id}/read-all 待CI；发送503 | D/B |
 | B12-01/02/03/04 店铺首页/商品/分类/详情 | 无 | 公开店铺与商品投影、真实分页 | M/B |

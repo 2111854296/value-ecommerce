@@ -69,6 +69,7 @@ import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { clearConsumerToken, getConsumerToken } from '../api/client.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
 
@@ -80,7 +81,9 @@ const authenticated = ref(false)
 const authChecking = ref(false)
 const loggingOut = ref(false)
 
-const settingItems = [
+const notificationStatus = ref('设置项待配置')
+
+const settingItems = computed(() => [
   {
     id: 'security',
     title: '账号与安全',
@@ -91,7 +94,7 @@ const settingItems = [
   {
     id: 'notifications',
     title: '通知偏好',
-    status: '设置项待配置',
+    status: notificationStatus.value,
     icon: 'static/settings/bell.svg',
   },
   {
@@ -108,7 +111,7 @@ const settingItems = [
     icon: 'static/settings/info.svg',
     path: '/pages/about/index',
   },
-]
+])
 
 const canLogout = computed(() => authenticated.value && !authChecking.value && !loggingOut.value)
 const logoutSubtitle = computed(() => {
@@ -127,7 +130,25 @@ function toast(title) {
   uni.showToast({ title, icon: 'none' })
 }
 
-function onSettingClick(item) {
+async function onSettingClick(item) {
+  if (item?.id === 'notifications' && hasRealConsumerApi() && authenticated.value) {
+    try {
+      await consumerApi.notificationPreferences.update({
+        channel_kind: 'in_app',
+        topic_code: 'order',
+        enabled: true,
+      })
+      notificationStatus.value = '订单通知已开启（in_app/order）'
+      toast('已保存通知偏好')
+    } catch (err) {
+      if (err?.status === 503 || err?.code === 'CAPABILITY_DISABLED') {
+        toast('通知偏好接口未启用')
+      } else {
+        toast(err?.message || '保存失败')
+      }
+    }
+    return
+  }
   if (item?.path) {
     uni.navigateTo({
       url: item.path,
@@ -138,16 +159,35 @@ function onSettingClick(item) {
   toast(item.status)
 }
 
+async function refreshNotificationHint() {
+  notificationStatus.value = '设置项待配置'
+  if (!hasRealConsumerApi() || !getConsumerToken()) return
+  try {
+    const data = await consumerApi.notificationPreferences.list()
+    const items = Array.isArray(data?.items) ? data.items : []
+    const enabled = items.filter((row) => row.enabled === true).length
+    notificationStatus.value = items.length
+      ? `已配置 ${items.length} 项（${enabled} 项开启）`
+      : '暂无偏好记录，点击开启订单通知'
+  } catch (err) {
+    if (err?.status === 503 || err?.code === 'CAPABILITY_DISABLED') {
+      notificationStatus.value = '接口未启用'
+    }
+  }
+}
+
 async function refreshAuth() {
   authChecking.value = true
   authenticated.value = false
   if (!getConsumerToken()) {
     authChecking.value = false
+    await refreshNotificationHint()
     return
   }
   try {
     await consumerApi.auth.me()
     authenticated.value = true
+    await refreshNotificationHint()
   } catch {
     authenticated.value = false
   } finally {

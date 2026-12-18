@@ -125,3 +125,11 @@ $pdo->exec("INSERT INTO order_delivery_snapshots (merchant_id,order_id,recipient
 
 // A service creates 32-hex IDs; retain UUID owner fixture and exercise hex other fixture.
 $pdo->exec("UPDATE orders SET public_id='0123456789abcdef0123456789abcdef' WHERE id=902");
+
+// C-DEP batch1 fixtures when upgrade-candidates 032 tables are present.
+$batch1Tables = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('browsing_history','store_favorites','consumer_notification_preferences','support_tickets')")->fetchColumn();
+if ($batch1Tables === 4) {
+    $pdo->exec("INSERT INTO browsing_history (user_id,merchant_id,product_id,viewed_at) SELECT id,901,901,'2026-01-05 12:00:00' FROM users WHERE public_id='ci-order-owner'");
+    $pdo->exec("INSERT INTO store_favorites (user_id,merchant_id,store_id) SELECT id,901,901 FROM users WHERE public_id='ci-order-owner'");
+    $pdo->exec("INSERT INTO consumer_notification_preferences (user_id,channel_kind,topic_code,enabled_preference) SELECT id,'in_app','order',1 FROM users WHERE public_id='ci-order-owner'");
+}

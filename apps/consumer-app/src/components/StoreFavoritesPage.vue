@@ -175,6 +175,7 @@ import AppNavBar from './AppNavBar.vue'
 import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
 
@@ -274,13 +275,17 @@ async function fetchPage(nextPage, { append = false } = {}) {
   if (append) loadingMore.value = true
   else bootLoading.value = true
   try {
-    const data = await consumerApi.storeFavorites.list({
-      page: nextPage,
-      page_size: 20,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-      empty: forceEmpty.value ? 1 : undefined,
-      reset: nextPage === 1 ? 1 : undefined,
-    })
+    const data = await consumerApi.storeFavorites.list(
+      hasRealConsumerApi()
+        ? { page: nextPage, page_size: 20 }
+        : {
+          page: nextPage,
+          page_size: 20,
+          unavailable: forceUnavailable.value ? 1 : undefined,
+          empty: forceEmpty.value ? 1 : undefined,
+          reset: nextPage === 1 ? 1 : undefined,
+        },
+    )
     if (!data || typeof data !== 'object') throw new Error('店铺收藏响应格式无法识别。')
     payload.value = data
     const list = Array.isArray(data.items) ? data.items : []

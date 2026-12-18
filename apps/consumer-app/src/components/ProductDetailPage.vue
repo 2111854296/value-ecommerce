@@ -334,6 +334,13 @@ async function loadProduct() {
     const record = result?.record && typeof result.record === 'object' ? result.record : result
     if (!applyProduct(record)) throw new Error('商品详情响应格式待确认。')
     await syncFavoriteState()
+    const merchantId = record?.merchant_id ?? record?.merchantId
+    if (merchantId != null && getConsumerToken()) {
+      consumerApi.browsingHistory.record({
+        merchant_id: String(merchantId),
+        product_id: String(productId.value),
+      }).catch(() => { /* browse record is best-effort when gate off */ })
+    }
   } catch (err) {
     product.value = null
     error.value = catalogErrorMessage(err)

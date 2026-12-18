@@ -338,7 +338,18 @@ export const consumerApi = {
   },
   browsingHistory: {
     list: (params = {}) => consumerRequest(`/browsing-history${queryString(params)}`),
+    record: (data) => consumerRequest('/browsing-history', { method: 'POST', data }),
     remove: (data) => consumerRequest('/browsing-history/remove', { method: 'POST', data }),
+  },
+  support: {
+    listTickets: (params = {}) => consumerRequest(`/support/tickets${queryString(params)}`),
+    createTicket: (data) => consumerRequest('/support/tickets', { method: 'POST', data }),
+    ticketDetail: (id) => consumerRequest(`/support/tickets/${encodeURIComponent(String(id))}`),
+    ticketPosts: (id) => consumerRequest(`/support/tickets/${encodeURIComponent(String(id))}/posts`),
+  },
+  notificationPreferences: {
+    list: () => consumerRequest('/account/notification-preferences'),
+    update: (data) => consumerRequest('/account/notification-preferences', { method: 'PATCH', data }),
   },
   /** C07-1/C07-2：本人通知 / 未读计数 / 单条与全部已读（OpenAPI；生产 029 未确认） */
   messages: {

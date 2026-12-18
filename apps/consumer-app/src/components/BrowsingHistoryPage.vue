@@ -171,6 +171,7 @@ import AppNavBar from './AppNavBar.vue'
 import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
 
@@ -288,20 +289,71 @@ function mergeGroups(existing, incoming) {
   return order.map((key) => map.get(key))
 }
 
+async function enrichHistoryItems(list) {
+  if (!hasRealConsumerApi() || !list.length) return list
+  return Promise.all(list.map(async (item) => {
+    const base = {
+      ...item,
+      history_id: item.history_id || item.id,
+      name: item.name || item.product_name || '',
+      browsed_at: item.browsed_at || item.viewed_at || '',
+      accessible: true,
+      preview: false,
+    }
+    if (!item.product_id) return base
+    try {
+      const result = await consumerApi.products.detail(item.product_id)
+      const record = result?.record && typeof result.record === 'object' ? result.record : result
+      if (!record || typeof record !== 'object') return base
+      const cover = record.cover_url
+        || (Array.isArray(record.gallery_images) ? record.gallery_images[0] : '')
+      return {
+        ...base,
+        name: typeof record.name === 'string' ? record.name : base.name,
+        summary: typeof record.summary === 'string' ? record.summary : (record.subtitle || ''),
+        display_price: typeof record.display_price === 'string'
+          ? record.display_price
+          : (record.price != null ? `¥ ${record.price}` : ''),
+        cover_url: typeof cover === 'string' ? cover : '',
+      }
+    } catch {
+      return { ...base, accessible: false, accessibility_label: '暂不可访问' }
+    }
+  }))
+}
+
 async function fetchPage(nextPage, { append = false } = {}) {
   if (append) loadingMore.value = true
   else bootLoading.value = true
   try {
-    const data = await consumerApi.browsingHistory.list({
-      page: nextPage,
-      page_size: 20,
-      unavailable: forceUnavailable.value ? 1 : undefined,
-      empty: forceEmpty.value ? 1 : undefined,
-      reset: nextPage === 1 ? 1 : undefined,
-    })
+    const query = hasRealConsumerApi()
+      ? { page: nextPage, page_size: 20 }
+      : {
+        page: nextPage,
+        page_size: 20,
+        unavailable: forceUnavailable.value ? 1 : undefined,
+        empty: forceEmpty.value ? 1 : undefined,
+        reset: nextPage === 1 ? 1 : undefined,
+      }
+    const data = await consumerApi.browsingHistory.list(query)
     if (!data || typeof data !== 'object') throw new Error('浏览记录响应格式无法识别。')
     payload.value = data
-    const nextGroups = Array.isArray(data.groups) ? data.groups : []
+    let nextGroups = Array.isArray(data.groups) ? data.groups : []
+    if (hasRealConsumerApi() && !nextGroups.length && Array.isArray(data.items) && data.items.length) {
+      const enriched = await enrichHistoryItems(data.items)
+      nextGroups = [{
+        group_key: 'recent',
+        label: data.summary_label || '最近浏览',
+        items: enriched,
+        count: enriched.length,
+        count_label: `${enriched.length}件`,
+      }]
+    } else if (hasRealConsumerApi() && nextGroups.length) {
+      nextGroups = await Promise.all(nextGroups.map(async (group) => ({
+        ...group,
+        items: await enrichHistoryItems(group.items || []),
+      })))
+    }
     groups.value = append ? mergeGroups(groups.value, nextGroups) : nextGroups
     page.value = Number(data.page) || nextPage
     if (!append) selectedIds.value = []

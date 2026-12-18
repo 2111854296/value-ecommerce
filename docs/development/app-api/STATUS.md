@@ -1,8 +1,15 @@
 # C 线路实际状态
 
+## C-DEP batch1 浏览/店铺收藏/工单/通知偏好（默认关）
+
+- 复用 A 副本服务：`BrowsingHistoryService`、`StoreFavoriteService`、`SupportTicketService::create/listForBuyer/setNotificationPreference`；路由见 OpenAPI `consumerBrowsingHistory*`、`consumerStoreFavorites*`、`consumerSupport*`、`consumerNotificationPreferences*`。
+- 门禁（默认关）：`CONSUMER_BROWSING_HISTORY_ENABLED`、`CONSUMER_STORE_FAVORITES_ENABLED`、`CONSUMER_SUPPORT_ENABLED`、`CONSUMER_NOTIFICATION_PREFERENCES_ENABLED`。CI 应用 `032_c_dep_support_browse_store.sql`（+033 前向）并对 `browsing_history`/`store_favorites` 授 DELETE。
+- 前端：`BrowsingHistoryPage`/`StoreFavoritesPage`/`SettingsPage` 通知项在 `hasRealConsumerApi()` 时接真实契约；商品详情浏览记录 best-effort `POST /browsing-history`。
+- 专项 HTTP：`c_dep_batch1_http.py`（`auth_http.sh` 末段独立进程启门禁）。契约审计 110 routes。
+
 ## C-05/C-FE 对照 A `99c35fcd` + 撤回覆盖恢复 + 确认收货联调
 
-- A 基准改为 `99c35fcdc2562e821fbc1f6dbabc7c96a86a7551`（CI 50245065552）；履约/售后互斥结论不变；发票开具/019/浏览/店铺收藏/播放/本地生活仍阻塞。
+- A 基准曾为 `99c35fcd`；现以 `9ae8a54` 为准。履约/售后互斥结论不变；浏览/店铺收藏/工单/通知偏好已于 Batch1 解除；发票开具互斥/播放/本地生活转入 Batch2。
 - C `OrderFulfillmentService` 相对 A 仅 UUID+hex；`receive` 事务/归属/幂等与 A 一致；会话复核在 receive 事务内。
 - 售后撤回：恢复第 16 项——已审核 409、跨用户 404、幂等、再申请保留；并对 apply 订单确认收货断言 422（门禁开+状态拒绝，非 CAPABILITY_DISABLED）。
 - 前端：订单列表/详情 `POST …/confirm-receipt`；真实 API 禁用 demo fallback 与 preview 横幅；Vite 代理补齐。
