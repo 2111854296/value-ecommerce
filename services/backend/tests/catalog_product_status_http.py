@@ -33,7 +33,8 @@ assert os.environ.get('VALUE_CI_USE_V2') == '1'
 public_id = os.environ['VALUE_CI_PUBLIC_PRODUCT']
 hidden_id = os.environ['VALUE_CI_HIDDEN_PRODUCT']
 admin = login('admin', 'admin')
-merchant = login('merchant-a', 'merchant', 'ci-shop-a')
+# merchant-a may remain lockout from earlier auth_http.py; use the dedicated catalog merchant.
+merchant = login('provider-test-merchant', 'merchant', 'ci-shop-a')
 
 request('admin/products/status?product_id=' + public_id, 401)
 request('admin/products/status?product_id=' + public_id, 403, token=merchant)
