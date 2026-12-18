@@ -36,6 +36,11 @@ $dir = sys_get_temp_dir().'/invoice-race-'.bin2hex(random_bytes(8));
 if (!mkdir($dir, 0700)) {
     throw new RuntimeException('race dir');
 }
+$host = getenv('VALUE_DB_HOST');
+$port = getenv('VALUE_DB_PORT');
+$name = getenv('VALUE_DB_NAME');
+$user = getenv('VALUE_DB_USER');
+$pass = getenv('VALUE_DB_PASSWORD');
 try {
     $db->beginTransaction();
     $db->query('SELECT id FROM order_invoice_requests WHERE id=997201 FOR UPDATE')->fetchColumn();
@@ -43,19 +48,26 @@ try {
     check($before['state'] === 'draft' && (int)$before['open_slot'] === 1, 'starts draft');
     $workers = [];
     foreach ([['issue', '997201'], ['cancel', '997202']] as $i => [$mode, $actor]) {
-        $cmd = [PHP_BINARY, __DIR__.'/order_invoice_concurrency_worker.php', $mode, $actor, '997201', $dir.'/ready'.$i];
-        $proc = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $dir.'/out'.$i, 'w'], 2 => ['file', $dir.'/err'.$i, 'w']], $pipes);
+        $cmd = [PHP_BINARY, __DIR__.'/order_invoice_concurrency_worker.php', $mode, $actor, '997201', $dir.'/ready'.$i, $host, $port, $name, $user, $pass];
+        $proc = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $dir.'/out'.$i, 'w'], 2 => ['file', $dir.'/err'.$i, 'w']], $pipes, null, null);
         if (!is_resource($proc)) {
             throw new RuntimeException('worker');
         }
         fclose($pipes[0]);
         $workers[$i] = $proc;
     }
-    $deadline = microtime(true) + 8;
+    $deadline = microtime(true) + 10;
     while ((!is_file($dir.'/ready0') || !is_file($dir.'/ready1')) && microtime(true) < $deadline) {
         usleep(10000);
     }
-    check(is_file($dir.'/ready0') && is_file($dir.'/ready1'), 'workers ready');
+    if (!is_file($dir.'/ready0') || !is_file($dir.'/ready1')) {
+        $err = '';
+        foreach ([0, 1] as $i) {
+            $err .= 'err'.$i.':'.@file_get_contents($dir.'/err'.$i)."\n";
+        }
+        throw new RuntimeException('workers ready: '.$err);
+    }
+    check(true, 'workers ready');
     $mid = $observer->query("SELECT state,issued_at FROM order_invoice_requests WHERE id=997201")->fetch(PDO::FETCH_ASSOC);
     check($mid['state'] === 'draft' && $mid['issued_at'] === null, 'no write before lock release');
     $db->commit();
@@ -63,7 +75,7 @@ try {
     foreach ($workers as $i => $proc) {
         $status = proc_close($proc);
         if ($status !== 0) {
-            throw new RuntimeException('worker status '.$status.' '.file_get_contents($dir.'/err'.$i));
+            throw new RuntimeException('worker status '.$status.' '.@file_get_contents($dir.'/err'.$i).' '.@file_get_contents($dir.'/out'.$i));
         }
         $outputs[] = json_decode(file_get_contents($dir.'/out'.$i), true, 16, JSON_THROW_ON_ERROR);
     }
