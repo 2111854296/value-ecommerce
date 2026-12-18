@@ -20,7 +20,7 @@ def request(path, expected, data=None, token=None):
     return body.get('data',body)
 # Private video content must never bypass authentication.
 request(
-    "/api/v1/admin/video-playback/content?video_id=1",
+    "admin/video-playback/content?video_id=1",
     401
 )
 def login(user, portal, merchant=None, expected=200, pw=None):
@@ -39,6 +39,10 @@ admin=login('admin','admin')
 a=login('merchant-a','merchant','ci-shop-a')
 b=login('merchant-b','merchant','ci-shop-b')
 assert len(admin)==len(a)==len(b)==64
+# Merchant sessions cannot access platform video playback.
+request('admin/video-playback/content?video_id=1',403,token=a)
+request('admin/video-playback/content?video_id=1',403,token=b)
+request('admin/video-playback/content?video_id=invalid',422,token=admin)
 assert request('auth/me',200,token=a)=={'user':'ci-merchant-user','portal':'merchant','permissions':['merchant-ad-content','merchant-ad-view-reports','merchant-concession-drafts','merchant-contribution-accounts','merchant-contribution-entries','merchant-inventory','merchant-onboarding-requests','merchant-orders','merchant-products','merchant-reconciliation-drafts','merchant-refund-events','merchant-refund-requests','merchant-shipment-events','merchant-shipments','merchant-stores','merchant-supply-audit-events','merchant-supply-mappings','merchant-supply-suppliers','merchant-supply-sync-drafts','merchant-tip-intents','merchant-video-content','merchant-video-products','merchant-video-reviews','merchant-video-versions','merchant-voucher-accounts','merchant-voucher-intents']}
 users=request('admin/users',200,token=admin)['items']
 assert len(users)==5 and all(set(x)=={'public_id','status','created_at'} for x in users)
