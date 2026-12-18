@@ -923,6 +923,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly === '/api/app/v1/faqs' && method === 'GET') {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             try {
               const url = new URL(raw, 'http://localhost')
               const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
@@ -952,6 +956,10 @@ function consumerCatalogFixturePlugin() {
           {
             const faqDetailMatch = pathOnly.match(/^\/api\/app\/v1\/faqs\/([^/]+)$/)
             if (faqDetailMatch && method === 'GET') {
+              if (hasRealConsumerApi()) {
+                next()
+                return
+              }
               try {
                 const url = new URL(raw, 'http://localhost')
                 const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
@@ -976,6 +984,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly === '/api/app/v1/feedback/meta' && method === 'GET') {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             try {
               const url = new URL(raw, 'http://localhost')
               const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
@@ -991,6 +1003,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly === '/api/app/v1/feedback' && method === 'GET') {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             try {
               const url = new URL(raw, 'http://localhost')
               const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
@@ -1017,6 +1033,11 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly === '/api/app/v1/feedback' && method === 'POST') {
+            if (hasRealConsumerApi()) {
+              // No formal feedback write contract; never fake submit success on real API path.
+              next()
+              return
+            }
             try {
               const body = await readJsonBody(req)
               sendJson(res, 200, { data: submitFeedbackPreview(body || {}) })
@@ -1033,6 +1054,10 @@ function consumerCatalogFixturePlugin() {
           {
             const feedbackDetailMatch = pathOnly.match(/^\/api\/app\/v1\/feedback\/([^/]+)$/)
             if (feedbackDetailMatch && method === 'GET') {
+              if (hasRealConsumerApi()) {
+                next()
+                return
+              }
               try {
                 const url = new URL(raw, 'http://localhost')
                 const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
@@ -1315,6 +1340,11 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/food')) {
+            if (hasRealConsumerApi()) {
+              // Formal food routes are fixed 503; do not serve success fixtures on the real path.
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/food/stores') {
               const url = new URL(raw, 'http://localhost')
               if (url.searchParams.get('reset') === '1') resetFoodFixtureState()
@@ -1358,6 +1388,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly === '/api/app/v1/reward-videos/records' && method === 'GET') {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             const url = new URL(raw, 'http://localhost')
             const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
             const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
@@ -1376,6 +1410,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/gifts')) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/gifts/records') {
               const url = new URL(raw, 'http://localhost')
               const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
@@ -1714,6 +1752,10 @@ export default defineConfig({
             changeOrigin: true,
           },
           '/api/app/v1/videos': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/food': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },

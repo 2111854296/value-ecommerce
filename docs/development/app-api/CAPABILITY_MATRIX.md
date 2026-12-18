@@ -1,6 +1,6 @@
 # 消费者能力矩阵（真正可用 / 门禁 / 待确认）
 
-对照 C HEAD `794f9c0`、A `012be12`；CI [Run 50279536049](https://github.com/2111854296/value-ecommerce/actions/runs/50279536049) success。
+对照 C HEAD `32934f5`（续批 fixture 放行一并纳入）、A `012be12`；CI [Run 50280562524](https://github.com/2111854296/value-ecommerce/actions/runs/50280562524) success。
 
 ## 真正可用（门禁默认关，CI 开闸验证）
 
@@ -10,19 +10,20 @@
 | 目录/购物车/quote/draft | CATALOG/CART/CHECKOUT | 无真实支付 |
 | 订单读/物流/售后申请撤回 | AFTER_SALES* | 非资金退款 |
 | 评价提交/归档 | REVIEW* | 公开仅 approved |
-| 发票申请/取消 | INVOICE* | 取消与开具互斥 |
+| 发票申请/取消/详情刷新 | INVOICE* | 取消与开具互斥 |
 | 确认收货 | CONFIRM_RECEIPT | shipped→received |
 | 私信发送/代金券只读 | CHAT_SEND/VOUCHERS | draft≠余额 |
-| 工单/浏览/店铺收藏/通知偏好 | SUPPORT/BROWSING/STORE_FAV/NOTIF | Batch1 |
-| 视频 playback 解析 | VIDEO_PLAYBACK | signed_url=null |
-| 本地生活只读 | LOCAL_LIFE | distance_m=null |
+| 工单/浏览/店铺收藏/通知偏好 | SUPPORT/BROWSING/STORE_FAV/NOTIF | 偏好明细可开关 |
+| 视频列表/详情/playback 解析 | VIDEO*/VIDEO_PLAYBACK | signed_url=null |
+| 本地生活分类/列表/服务详情 | LOCAL_LIFE | distance_m=null |
 | 任务列表/详情/hash 提交 | TASKS/TASK_SUBMIT | 无奖励 |
 
 ## 固定关闭 / 待联调
 
 | 能力 | 状态 |
 |---|---|
-| food/* | 固定 503 |
+| food/* | 固定 503；真实 API 路径不再夹具成功 |
+| faqs/feedback/gifts/reward-videos | 无正式契约或未交付；真实路径不伪造成功 |
 | 真实支付/资金退款 | 关闭 |
 | CDN signed_url 播放 | 待媒体环境 |
 | 距离/定位计算 | 待规则 |
