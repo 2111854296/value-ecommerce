@@ -138,25 +138,30 @@ assert expect(invoices+"?page=2&page_size=1",200,token=owner_token)["data"]["ite
 assert expect(invoices+"?date_to=2000-01-01",200,token=owner_token)["data"]["total"] == 0
 
 owner_orders = expect(orders, 200, token=owner_token)["data"]
-assert len(owner_orders["items"]) == 1 and owner_orders["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000001", owner_orders
-assert owner_orders["items"][0]["item_count"] == "1" and owner_orders["items"][0]["total_amount"] == "25.00", owner_orders
+# Owner has reserved …0001 plus shipped confirm-receipt fixture …0003 (default sort newest-first).
+assert owner_orders["total"] == 2 and len(owner_orders["items"]) == 2 and owner_orders["page"] == 1 and owner_orders["page_size"] == 100, owner_orders
+assert owner_orders["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000003", owner_orders
+assert owner_orders["items"][0]["status"] == "shipped" and owner_orders["items"][0]["total_amount"] == "12.50" and owner_orders["items"][0]["item_count"] == "1", owner_orders
+assert owner_orders["items"][1]["public_id"] == "70000000-0000-4000-8000-000000000001", owner_orders
+assert owner_orders["items"][1]["status"] == "reserved" and owner_orders["items"][1]["total_amount"] == "25.00" and owner_orders["items"][1]["item_count"] == "1", owner_orders
 expect(orders + "?user_id=2", 422, "INVALID_REQUEST", token=owner_token)
-assert owner_orders["total"] == 1 and owner_orders["page"] == 1 and owner_orders["page_size"] == 100, owner_orders
 first_page = expect(orders + "?page=1&page_size=1", 200, token=owner_token)["data"]
-assert first_page["total"] == 1 and len(first_page["items"]) == 1 and not first_page["truncated"], first_page
+assert first_page["total"] == 2 and len(first_page["items"]) == 1 and first_page["truncated"] and first_page["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000003", first_page
 second_page = expect(orders + "?page=2&page_size=1", 200, token=owner_token)["data"]
-assert second_page["total"] == 1 and second_page["page"] == 2 and second_page["items"] == [], second_page
+assert second_page["total"] == 2 and second_page["page"] == 2 and len(second_page["items"]) == 1 and second_page["items"][0]["public_id"] == "70000000-0000-4000-8000-000000000001", second_page
 for invalid in ("page=0", "page=-1", "page=1000001", "page_size=101", "page_size=0", "page%5B%5D=1", "page=1.5"):
     expect(orders + "?" + invalid, 422, "INVALID_REQUEST", token=owner_token)
 assert expect(orders + "?page=1&page_size=1", 200, token=other_token)["data"]["total"] == 1
 assert expect(orders + "?status=reserved", 200, token=owner_token)["data"]["total"] == 1
+assert expect(orders + "?status=shipped", 200, token=owner_token)["data"]["total"] == 1
 assert expect(orders + "?status=draft", 200, token=owner_token)["data"]["total"] == 0
 assert expect(orders + "?status=reserved", 200, token=other_token)["data"]["total"] == 0
 assert expect(orders + "?status=draft", 200, token=other_token)["data"]["total"] == 1
 order_day = owner_orders["items"][0]["created_at"][:10]
-assert expect(orders + "?date_from=" + order_day + "&date_to=" + order_day, 200, token=owner_token)["data"]["total"] == 1
+assert expect(orders + "?date_from=" + order_day + "&date_to=" + order_day, 200, token=owner_token)["data"]["total"] == 2
 assert expect(orders + "?date_to=2000-01-01", 200, token=owner_token)["data"]["total"] == 0
-assert expect(orders + "?sort=oldest", 200, token=owner_token)["data"]["items"] == owner_orders["items"]
+oldest_orders = expect(orders + "?sort=oldest", 200, token=owner_token)["data"]["items"]
+assert [i["public_id"] for i in oldest_orders] == ["70000000-0000-4000-8000-000000000001", "70000000-0000-4000-8000-000000000003"], oldest_orders
 for invalid in ("sort=random", "status=reserved%27", "status%5B%5D=draft", "date_from=2026-02-30", "date_from=2026-12-02&date_to=2026-12-01", "date_to%5B%5D=2026-12-10"):
     expect(orders + "?" + invalid, 422, "INVALID_REQUEST", token=owner_token)
 
