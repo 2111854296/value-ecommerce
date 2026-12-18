@@ -3,6 +3,9 @@
 -- Local life distance stays null while location policy is unconfirmed.
 -- No rewards, settlement, or tax channel claims.
 
+-- Widen for evidence_accepted / evidence_rejected (016/010 used VARCHAR(16)=unverified only).
+ALTER TABLE task_submissions MODIFY COLUMN state VARCHAR(24) NOT NULL DEFAULT 'unverified';
+
 CREATE TABLE video_playback_assets (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  merchant_id BIGINT UNSIGNED NOT NULL,
