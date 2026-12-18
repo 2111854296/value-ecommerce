@@ -781,7 +781,7 @@ echo "R1-06G refund callback observation and offline query inspect real MySQL: $
 
 $n=0;
 $providerRefundId=$refundResource['refund_id'];
-$applyRefundPolicy=static fn(array $s):bool=>$s['action']==='refund_apply_observed'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302'&&$s['refund_id']===$refundId&&$s['provider_refund_id']===$providerRefundId;
+$applyRefundPolicy=static fn(array $s):bool=>$s['action']==='refund_apply_observed'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302'&&$s['refund_id']===$refundId;
 $claimRefundRef=static fn(PDO $d,array $s):bool=>$d->inTransaction()&&$s['provider_refund_id']===$providerRefundId&&$s['refund_id']===$refundId;
 $applyRefund=static fn(?callable $a,?callable $p,?callable $claim,string $ref)=>\app\OrderRefundIntake::applyObservedWechatRefund($db,$merchant,995302,$dispatchPublic,$refundId,$ref,$a,$p,$claim);
 reject(fn()=>$applyRefund(null,$applyRefundPolicy,$claimRefundRef,$providerRefundId),'REFUND_DISABLED');
