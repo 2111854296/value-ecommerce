@@ -457,7 +457,11 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/032_c_dep_support_browse_store.sql
   php ../tests/order_invoice_service.php
   php ../tests/order_invoice_concurrency.php
-  php ../tests/c_dep_support_browse_store.php
+  (
+    docker exec -i "$DB_CONTAINER" mysql -uroot -e "GRANT DELETE ON value_ecommerce_ci.browsing_history TO 'ci_app'@'%'; GRANT DELETE ON value_ecommerce_ci.store_favorites TO 'ci_app'@'%'"
+    trap 'docker exec -i "$DB_CONTAINER" mysql -uroot -e "REVOKE DELETE ON value_ecommerce_ci.browsing_history FROM '\''ci_app'\''@'\''%'\''; REVOKE DELETE ON value_ecommerce_ci.store_favorites FROM '\''ci_app'\''@'\''%'\''"' EXIT
+    php ../tests/c_dep_support_browse_store.php
+  )
 fi
 
 # R1-02C review decision evidence, no publication grant.
