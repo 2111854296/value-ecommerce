@@ -345,6 +345,7 @@ if v2:
     assert a_rows['total']==2 and b_rows['total']==1
     assert all(r['merchant_public_id']=='ci-shop-a' for r in a_rows['items'])
     assert all(r['merchant_public_id']=='ci-shop-b' for r in b_rows['items'])
+    assert {x['public_id'] for x in request('merchant/orders',200,token=a)['items']}=={'CI-ORDER-A','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1'}
     assert request('merchant/refund-requests?page=3&page_size=1',200,token=a)['items']==[]
     request('merchant/refund-requests?merchant_id=101',422,token=a)
     request('admin/refund-requests?page_size=101',422,token=admin)
@@ -453,8 +454,6 @@ if v2: expected_admin_orders.add('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1')
 assert {x['public_id'] for x in orders}==expected_admin_orders
 assert all(isinstance(x['total_amount'],str) for x in orders)
 assert [x['public_id'] for x in request('merchant/orders',200,token=b)['items']]==['CI-ORDER-B']
-if v2:
-    assert {x['public_id'] for x in request('merchant/orders',200,token=a)['items']}=={'CI-ORDER-A','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1'}
 request('admin/orders',403,token=b)
 request('merchant/orders?merchant_id=101',422,token=b)
 request('auth/me',401,token='e'*64)
