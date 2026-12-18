@@ -114,6 +114,13 @@ reviewed_path = (
 )
 expect(reviewed_path, 409, "INVALID_STATE", method="POST", body={"idempotency_key": "ci-withdraw-reviewed"}, token=token_a)
 
-# Confirm-receipt enabled in this suite (OrderFulfillmentService::receive); covered by confirm_receipt_http.py.
+# Confirm-receipt gate is ON in this suite: non-shipped apply order must not receive (state guard, not CAPABILITY_DISABLED).
+expect(
+    "/api/app/v1/orders/" + fixture["apply_order"] + "/confirm-receipt",
+    422,
+    "INVALID_REQUEST",
+    method="POST",
+    token=token_a,
+)
 
 print(f"C-05 after-sales withdraw HTTP assertions passed ({http_requests} requests)")

@@ -1,5 +1,13 @@
 # C 线路实际状态
 
+## C-05/C-FE 对照 A `99c35fcd` + 撤回覆盖恢复 + 确认收货联调
+
+- A 基准改为 `99c35fcdc2562e821fbc1f6dbabc7c96a86a7551`（CI 50245065552）；履约/售后互斥结论不变；发票开具/019/浏览/店铺收藏/播放/本地生活仍阻塞。
+- C `OrderFulfillmentService` 相对 A 仅 UUID+hex；`receive` 事务/归属/幂等与 A 一致；会话复核在 receive 事务内。
+- 售后撤回：恢复第 16 项——已审核 409、跨用户 404、幂等、再申请保留；并对 apply 订单确认收货断言 422（门禁开+状态拒绝，非 CAPABILITY_DISABLED）。
+- 前端：订单列表/详情 `POST …/confirm-receipt`；真实 API 禁用 demo fallback 与 preview 横幅；Vite 代理补齐。
+- 矩阵口径：103 路由中 11 为固定 503 占位，不计正式可用。依赖见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
+
 ## C-05 确认收货 CI 通过 + 前端结算/详情联调
 
 - 复用 A `OrderFulfillmentService::receive`：`POST /orders/{id}/confirm-receipt`（`CONSUMER_CONFIRM_RECEIPT_ENABLED` 默认关）；会话复核在 receive 事务内；UUID+32-hex；shipped→received；非结算/奖励。

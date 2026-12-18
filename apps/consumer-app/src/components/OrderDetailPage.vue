@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <AppPageLayout class="od-page" :show-tab-bar="false">
     <template #nav>
       <AppNavBar
@@ -262,6 +262,8 @@ import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { executeOrderAction } from '../utils/order-actions.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { classifyApiError } from '../utils/global-state.js'
 import { formatDisplayTime, friendlyRef } from '../utils/display-labels.js'
 
@@ -691,7 +693,7 @@ async function fetchDetailPage(nextPage, { append = false } = {}) {
         ? Number(data.record.items_total)
         : pageItems.length
       itemsTruncated.value = Boolean(data.record.items_truncated)
-      previewNote.value = data.preview ? (data.note || '') : ''
+      previewNote.value = (!hasRealConsumerApi() && data.preview) ? (data.note || '') : ''
       await Promise.all([
         loadOwnReviews(data.record.public_id || orderId.value),
         fetchStatusEvents(1, { append: false }),
@@ -796,7 +798,7 @@ async function runAction(action) {
 
   busy.value = true
   try {
-    const result = await consumerApi.orders.action(record.value.public_id, action.id)
+    const result = await executeOrderAction(record.value.public_id, action.id)
     if (result?.navigate) {
       uni.navigateTo({
         url: result.navigate,
@@ -811,7 +813,11 @@ async function runAction(action) {
     }
     toast(result?.message || '操作未完成')
   } catch (err) {
-    toast(err?.message || '操作失败')
+    if (err?.status === 503 || err?.code === 'CAPABILITY_DISABLED') {
+      toast(err?.message || '确认收货能力尚未开放')
+    } else {
+      toast(err?.message || '操作失败')
+    }
   } finally {
     busy.value = false
   }

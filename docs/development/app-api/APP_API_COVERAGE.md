@@ -2,9 +2,9 @@
 
 ## C-05 确认收货 / 浏览店铺收藏门禁 / 任务列表联调
 
-- `POST /orders/{id}/confirm-receipt`：默认关闭；复用 A `OrderFulfillmentService::receive`；会话复核在 receive 事务内；`5d10d4e` [Run 50244225370](https://github.com/2111854296/value-ecommerce/actions/runs/50244225370) 通过（confirm-receipt 10）。
-- `GET/POST browsing-history*`、`store-favorites*`：固定 503。
-- 前端：任务列表/提交记录/售后撤回；商品详情/收藏；确认订单 quote→draft（不支付）；Vite 真实 API 时不再用浏览/店铺收藏夹具冒充成功。
+- `POST /orders/{id}/confirm-receipt`：默认关闭；复用 A `OrderFulfillmentService::receive`（对照 A `99c35fcd`）；会话复核在 receive 事务内；`5d10d4e` [Run 50244225370](https://github.com/2111854296/value-ecommerce/actions/runs/50244225370) 通过（confirm-receipt 10）。
+- `GET/POST browsing-history*`、`store-favorites*`、food/local-life、videos/*/playback：固定 503（矩阵中计占位，不计正式可用）。
+- 前端：订单确认收货真接口；任务/售后/发票/会员/私信/资产；商品详情/收藏；结算 quote→draft；真实 API 禁用 demo 回落。
 
 ## C-08/C-06 消息发送 / 代金券只读 / 视频播放门禁
 

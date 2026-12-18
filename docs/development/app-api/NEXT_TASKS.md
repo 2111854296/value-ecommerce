@@ -1,10 +1,16 @@
 # C 线路开发任务清单（Codex 执行）
 
+## C-05/C-FE 对照 A 99c35fcd + 撤回 16 项恢复 + 确认收货页联调
+
+- A HEAD 刷新为 `99c35fcd`；依赖清单已重写。履约副本仅 UUID 扩展。
+- 撤回专项恢复 16 请求（含确认收货状态 422）。
+- 前端订单确认收货接正式契约；真实 API 不再 demo 回落。
+- 下一批仍依赖 A/客户：发票开具、019、浏览、店铺收藏、播放、本地生活、证据 UI；支付/奖励关闭。见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
+
 ## C-05 确认收货 + 页面联调续批
 
 - 已接 A `receive` 门禁确认收货；CI `5d10d4e` [Run 50244225370](https://github.com/2111854296/value-ecommerce/actions/runs/50244225370) api 154963862503 / app 154963862800。
 - 前端续批：商品详情/收藏、确认订单 quote/draft（无支付成功）、购物车进结算。
-- 详见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。下一批：发票开具写锁、019/工单、证据采集 UI（客户确认后）；支付/奖励仍关。
 
 ## C-08/C-06 消息发送与代金券只读
 

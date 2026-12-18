@@ -3,6 +3,7 @@ import {
   isApiUnavailableError,
   resolveDemoFallback,
 } from './demo-client-fallback.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 
 const TOKEN_KEY = 'consumer_app_session_token'
 const APP_ENV = import.meta.env || {}
@@ -103,6 +104,7 @@ async function fetchResponse(options) {
 
 function tryDemoFallback(path, method, data, cause) {
   try {
+    if (hasRealConsumerApi()) return undefined
     if (cause && !isApiUnavailableError(cause, cause.__response, method)) return undefined
     const payload = resolveDemoFallback(path, method, data)
     if (payload === undefined) return undefined

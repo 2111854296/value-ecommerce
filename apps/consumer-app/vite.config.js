@@ -283,6 +283,10 @@ function consumerCatalogFixturePlugin() {
               return
             }
             if (method === 'GET' && pathOnly === '/api/app/v1/orders') {
+              if (hasRealConsumerApi()) {
+                next()
+                return
+              }
               const url = new URL(raw, 'http://localhost')
               if (url.searchParams.get('reset') === '1') resetOrderFixtureState()
               sendJson(res, 200, {
@@ -293,6 +297,16 @@ function consumerCatalogFixturePlugin() {
                   pageSize: Number(url.searchParams.get('page_size') || 20),
                 }),
               })
+              return
+            }
+
+            const confirmReceiptMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/confirm-receipt$/)
+            if (method === 'POST' && confirmReceiptMatch) {
+              if (hasRealConsumerApi()) {
+                next()
+                return
+              }
+              sendJson(res, 503, { code: 'CAPABILITY_DISABLED', message: '确认收货正式接口未开放' })
               return
             }
 
@@ -309,6 +323,10 @@ function consumerCatalogFixturePlugin() {
 
             const afterSalesMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/after-sales$/)
             if (method === 'GET' && afterSalesMatch) {
+              if (hasRealConsumerApi()) {
+                next()
+                return
+              }
               try {
                 sendJson(res, 200, {
                   data: buildAfterSalesPreview(decodeURIComponent(afterSalesMatch[1])),
@@ -325,6 +343,10 @@ function consumerCatalogFixturePlugin() {
 
             const evidenceMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/after-sales\/evidence$/)
             if (method === 'POST' && evidenceMatch) {
+              if (hasRealConsumerApi()) {
+                next()
+                return
+              }
               try {
                 const body = await readJsonBody(req)
                 sendJson(res, 200, {
@@ -342,6 +364,10 @@ function consumerCatalogFixturePlugin() {
 
             const refundMatch = pathOnly.match(/^\/api\/app\/v1\/orders\/([^/]+)\/refund-requests$/)
             if (method === 'POST' && refundMatch) {
+              if (hasRealConsumerApi()) {
+                next()
+                return
+              }
               try {
                 const body = await readJsonBody(req)
                 sendJson(res, 200, {
@@ -412,14 +438,15 @@ function consumerCatalogFixturePlugin() {
               return
             }
 
-            // 订单详情 / 物流 / 售后子资源 / 评价 / 状态历史：有真实后端则 proxy，否则本地预览
+            // 订单详情 / 物流 / 售后子资源 / 评价 / 状态历史 / 配送快照：有真实后端则 proxy，否则本地预览
             if (
               method === 'GET'
               && (
                 /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/status-events$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/delivery-snapshot$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/(?:events|items))?$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/(?:events|items))?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales(?:\/[^/]+(?:\/(?:events|items))?)?$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
               )
             ) {
@@ -1635,16 +1662,51 @@ export default defineConfig({
               const url = String(req.url || '')
               const pathOnly = url.split('?')[0]
               const real = (
-                pathOnly === '/api/app/v1/orders/quote'
+                pathOnly === '/api/app/v1/orders'
+                || pathOnly === '/api/app/v1/orders/quote'
                 || pathOnly === '/api/app/v1/orders/drafts'
                 || /^\/api\/app\/v1\/orders\/[^/]+$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/status-events$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/delivery-snapshot$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/confirm-receipt$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/cancel$/.test(pathOnly)
                 || /^\/api\/app\/v1\/orders\/[^/]+\/logistics(?:\/[^/]+\/(?:events|items))?$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales\/[^/]+(?:\/(?:events|items))?$/.test(pathOnly)
-                || /^\/api\/app\/v1\/orders\/[^/]+\/reviews$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/after-sales(?:\/[^/]+(?:\/(?:events|items|withdraw))?|\/evidence)?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/refund-requests$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/invoice-requests$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/reviews(?:\/[^/]+\/archive)?$/.test(pathOnly)
+                || /^\/api\/app\/v1\/orders\/[^/]+\/write-review(?:\/(?:media|submit))?$/.test(pathOnly)
               )
               return real ? undefined : req.url
             },
+          },
+          '/api/app/v1/invoices': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/membership': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/payment-observations': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/tasks': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/browsing-history': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/store-favorites': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/vouchers': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
           },
           '/api/app/v1/after-sales-records': {
             target: consumerApiOrigin,

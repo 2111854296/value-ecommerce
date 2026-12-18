@@ -137,6 +137,8 @@ import AppListState from './AppListState.vue'
 import HomeButton from './HomeButton.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { executeOrderAction } from '../utils/order-actions.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 
 const DEFAULT_TABS = [
   { id: 'all', label: '全部' },
@@ -238,7 +240,8 @@ async function fetchPage(nextPage, { append = false } = {}) {
     orders.value = append ? orders.value.concat(data.items) : data.items
     page.value = Number(data.page) || nextPage
     truncated.value = Boolean(data.truncated) || (Number(data.total) || 0) > orders.value.length
-    previewNote.value = data.preview ? (data.note || '') : ''
+    // Real API must not show demo preview banners even if a field is present.
+    previewNote.value = (!hasRealConsumerApi() && data.preview) ? (data.note || '') : ''
   } catch (err) {
     if (!append) {
       orders.value = []
@@ -297,9 +300,13 @@ function openDetail(order) {
 
 async function runAction(order, action) {
   if (!order?.public_id || !action?.id || busyId.value) return
+  if (action.id === 'confirm_receipt') {
+    const ok = await confirmReceiptDialog()
+    if (!ok) return
+  }
   busyId.value = order.public_id
   try {
-    const result = await consumerApi.orders.action(order.public_id, action.id)
+    const result = await executeOrderAction(order.public_id, action.id)
     if (result?.navigate) {
       uni.navigateTo({
         url: result.navigate,
@@ -315,10 +322,27 @@ async function runAction(order, action) {
     }
     toast(result?.message || '操作未完成')
   } catch (err) {
-    toast(err?.message || '操作失败')
+    if (err?.status === 503 || err?.code === 'CAPABILITY_DISABLED') {
+      toast(err?.message || '确认收货能力尚未开放')
+    } else {
+      toast(err?.message || '操作失败')
+    }
   } finally {
     busyId.value = ''
   }
+}
+
+function confirmReceiptDialog() {
+  return new Promise((resolve) => {
+    uni.showModal({
+      title: '确认收货',
+      content: '确认已收到商品？确认后不可撤销。',
+      confirmText: '确认收货',
+      cancelText: '再想想',
+      success: (res) => resolve(Boolean(res?.confirm)),
+      fail: () => resolve(false),
+    })
+  })
 }
 
 function toast(title) {
