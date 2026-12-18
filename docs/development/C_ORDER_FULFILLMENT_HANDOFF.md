@@ -1,6 +1,6 @@
 # C 线订单 / 履约 / 售后交接契约（A-ORDER-OPS-01）
 
-基线 A `58551f8e73564360eb037de0a8ba5786b410d443`（履约运营 CI 绿）及后续 `A-ORDER-OPS-01` 受测 SHA 以 STATUS 为准。未合并、未部署生产。A 不直接修改 C 分支。
+基线 A 履约 `58551f8e73564360eb037de0a8ba5786b410d443`（Run 50230372311）与订单运营 `462e3475ed2448a97bfce4fe9815e80c562c4fb3`（Run 50232307277）已绿；后续 SHA 以 STATUS 为准。未合并、未部署生产。A 不直接修改 C 分支。权益/对账另见 [C_LEDGER_SETTLEMENT_HANDOFF.md](C_LEDGER_SETTLEMENT_HANDOFF.md)。
 
 ## 复用与门禁
 

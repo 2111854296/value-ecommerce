@@ -1272,3 +1272,10 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 R1-06F-FIX（待CI）
 前置 6730881 / Run 50082036129 / Job 154405121743。退款绑定签名安全补强（全局 out_refund_no、支付渠道核对、凭据门禁、操作员分离）。
+
+## 2026-12-18 进度同步（A-FULFILL 已验 → A-ORDER 已验 → A-LEDGER 进行中）
+- A-FULFILL-OPS-01：受测 `58551f8` / Run 50230372311，认可交付，不重复开发。
+- A-ORDER-OPS-01：受测 `462e347` / Run 50232307277，订单/物流/售后运营闭环与 C 交接已交付。
+- A-LEDGER-OPS-01（本批）：贡献值/代金券/未验证对账独立工作区与详情 API；不假定奖励比例、结算打款、权益执行；R1-06I 继续隔离。
+- C 交接：`C_ORDER_FULFILLMENT_HANDOFF.md`、`C_LEDGER_SETTLEMENT_HANDOFF.md`（不改 C 分支）。
+- 人工视觉验收仍待；Artifact 截图不等于视觉通过；未改 B/C/生产。

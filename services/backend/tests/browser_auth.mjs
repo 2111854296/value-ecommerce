@@ -509,8 +509,35 @@ try{
  await list(admin,'商品与供应链','供应链操作审计','products','products-7','停用供应商');
  await list(admin,'贡献值管理','账户列表','contribution','contribution-1','ci-shop-a');
  assert.equal(await admin.getByRole('cell',{name:'ci-no-role',exact:true}).count(),1);
+ await admin.getByLabel('贡献值主体筛选',{exact:true}).waitFor();
+ await admin.getByRole('button',{name:/查看贡献值账户 /}).first().click();
+ const contrib=admin.getByTestId('contribution-detail');
+ await contrib.getByText('最近流水',{exact:true}).waitFor();
+ await contrib.getByText('可执行资金',{exact:true}).waitFor();
+ if(process.env.VALUE_UI_EVIDENCE_DIR){
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await admin.setViewportSize({width,height});
+   await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-contribution-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await admin.setViewportSize({width:1280,height:800});
+ }
+ await admin.getByRole('button',{name:'返回账户列表',exact:true}).click();
+ await contrib.waitFor({state:'detached'});checks++;
  await list(admin,'贡献值管理','流水记录','contribution','contribution-2','ci-shop-b');
  await list(admin,'代金券管理','代金券账户','vouchers','vouchers-1','ci-shop-a');
+ await admin.getByLabel('代金券主体筛选',{exact:true}).waitFor();
+ await admin.getByRole('button',{name:/查看代金券账户 /}).first().click();
+ const voucher=admin.getByTestId('voucher-detail');
+ await voucher.getByText('生命周期草稿',{exact:true}).waitFor();
+ if(process.env.VALUE_UI_EVIDENCE_DIR){
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await admin.setViewportSize({width,height});
+   await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-voucher-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await admin.setViewportSize({width:1280,height:800});
+ }
+ await admin.getByRole('button',{name:'返回代金券列表',exact:true}).click();
+ await voucher.waitFor({state:'detached'});checks++;
  await list(admin,'代金券管理','派发计划草稿','vouchers','vouchers-2','ci-read-batch');
  await list(admin,'代金券管理','生命周期草稿','vouchers','vouchers-3','ci-no-role');
  await list(admin,'服务商与职级','服务商列表','providers','providers-1','ci-merchant-user');
@@ -571,6 +598,19 @@ try{
  await list(admin,'结算与对账','未验证对账草稿','finance','finance-2','31.49');
  assert.equal(await admin.getByRole('cell',{name:'CI-ORDER-A',exact:true}).count(),2);
  assert.equal(await admin.getByRole('cell',{name:'草稿（未执行）',exact:true}).count(),3);
+ await admin.getByLabel('对账状态筛选',{exact:true}).waitFor();
+ await admin.getByRole('button',{name:/查看对账详情 /}).first().click();
+ const recon=admin.getByTestId('reconciliation-detail');
+ await recon.getByText('可结算',{exact:true}).waitFor();
+ if(process.env.VALUE_UI_EVIDENCE_DIR){
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){
+   await admin.setViewportSize({width,height});
+   await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-reconciliation-detail-'+width+'.png'),animations:'disabled',fullPage:true});
+  }
+  await admin.setViewportSize({width:1280,height:800});
+ }
+ await admin.getByRole('button',{name:'返回对账列表',exact:true}).click();
+ await recon.waitFor({state:'detached'});checks++;
  await admin.getByRole('button',{name:'退出登录',exact:true}).click();
  await admin.getByRole('button',{name:'登录',exact:true}).waitFor();
  checks++;

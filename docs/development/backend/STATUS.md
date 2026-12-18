@@ -1080,3 +1080,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 交付：订单详情附带 shipments 投影与 carrier_verified=false；admin/merchant 订单列表可选 status；售后/发货列表可选 state；平台订单独立路由工作区；商家订单详情可跳转发货并预填。C 交接：docs/development/C_ORDER_FULFILLMENT_HANDOFF.md + order-ops-read.openapi.json。买家 receive/tracking HTTP 仍归 C。R1-06I 继续隔离；不改 B/C/生产。受测 SHA / Run 以 CI 结果回填。
 ### A-ORDER-OPS-01 CI 核验（2026-12-18）
 实际受测 `462e3475ed2448a97bfce4fe9815e80c562c4fb3`，[Run 50232307277](https://github.com/2111854296/value-ecommerce/actions/runs/50232307277) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含订单/售后/发货截图；**不等于人工视觉通过**。未部署生产；未改 B/C。
+## 2026-12-18 A-LEDGER-OPS-01 权益账本/对账运营（待 CI）
+贡献值/代金券账户与对账草稿：详情 API、独立路由工作区、主体/状态筛选；恒否定资金可执行与结算就绪。未开放奖励公式与结算打款。C 交接见 C_LEDGER_SETTLEMENT_HANDOFF.md。

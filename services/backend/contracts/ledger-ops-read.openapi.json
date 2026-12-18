@@ -1,0 +1,68 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Ledger and reconciliation draft operations read",
+    "version": "0.1.0",
+    "description": "Admin/merchant contribution accounts, voucher accounts, and reconciliation draft detail. Internal units and unverified observations only. No reward formulas, cash conversion, redeem, or settlement execution."
+  },
+  "paths": {
+    "/api/v1/admin/contribution-accounts": {
+      "get": {
+        "summary": "Platform contribution account list",
+        "parameters": [
+          {"name": "owner_type", "in": "query", "schema": {"type": "string", "enum": ["user", "merchant"]}},
+          {"name": "page", "in": "query", "schema": {"type": "integer"}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {"200": {"description": "Paged accounts"}, "422": {"description": "Invalid filter"}}
+      }
+    },
+    "/api/v1/admin/contribution-accounts/detail": {
+      "get": {
+        "summary": "Contribution account detail with recent entries",
+        "parameters": [{"name": "account_id", "in": "query", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"description": "account, entries[], funds_executable=false, cash_convertible=false"},
+          "404": {"description": "Not found"}
+        }
+      }
+    },
+    "/api/v1/merchant/contribution-accounts/detail": {
+      "get": {
+        "summary": "Merchant-scoped contribution account detail",
+        "parameters": [{"name": "account_id", "in": "query", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Same shape, tenant-scoped"}, "404": {"description": "Not found or cross-merchant"}}
+      }
+    },
+    "/api/v1/admin/voucher-accounts/detail": {
+      "get": {
+        "summary": "Voucher account detail with draft intents",
+        "parameters": [{"name": "account_id", "in": "query", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "account, intents[], redeemable=false, funds_executable=false"}}
+      }
+    },
+    "/api/v1/merchant/voucher-accounts/detail": {
+      "get": {
+        "summary": "Merchant-scoped voucher account detail",
+        "parameters": [{"name": "account_id", "in": "query", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Tenant-scoped"}, "404": {"description": "Cross-merchant"}}
+      }
+    },
+    "/api/v1/admin/reconciliation-drafts/detail": {
+      "get": {
+        "summary": "Unverified reconciliation draft detail",
+        "parameters": [{"name": "draft_id", "in": "query", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"description": "draft without evidence_hash/actor; settlement_ready=false; funds_moved=false; channel_verified=false"}
+        }
+      }
+    },
+    "/api/v1/merchant/reconciliation-drafts/detail": {
+      "get": {
+        "summary": "Merchant-scoped reconciliation draft detail",
+        "parameters": [{"name": "draft_id", "in": "query", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Tenant-scoped"}, "404": {"description": "Cross-merchant"}}
+      }
+    }
+  }
+}

@@ -322,6 +322,28 @@ final class AuthApi
                     return self::error('SERVICE_UNAVAILABLE',503);
                 }
             }
+            if ($detail && in_array($kind,['admin-contribution-accounts','merchant-contribution-accounts','admin-voucher-accounts','merchant-voucher-accounts','admin-reconciliation-drafts','merchant-reconciliation-drafts'],true)) {
+                $idKey=str_contains($kind,'reconciliation')?'draft_id':'account_id';
+                $id=$request->get($idKey);
+                if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))return self::error('INVALID_REQUEST',422);
+                if (str_starts_with($kind,'merchant-') && $merchant===null) return self::error('FORBIDDEN',403);
+                $db->beginTransaction();
+                try {
+                    require_once __DIR__.'/LedgerOpsRead.php';
+                    $scope=$merchant;
+                    $data=match($kind){
+                        'admin-contribution-accounts','merchant-contribution-accounts'=>LedgerOpsRead::contributionAccountDetail($db,$id,str_starts_with($kind,'merchant-')?$scope:null),
+                        'admin-voucher-accounts','merchant-voucher-accounts'=>LedgerOpsRead::voucherAccountDetail($db,$id,str_starts_with($kind,'merchant-')?$scope:null),
+                        default=>LedgerOpsRead::reconciliationDraftDetail($db,$id,str_starts_with($kind,'merchant-')?$scope:null),
+                    };
+                    if(!$data){$db->commit();return self::error('NOT_FOUND',404);}
+                    $db->commit();
+                    return self::ok($data);
+                } catch (PDOException $e) {
+                    if ($db->inTransaction()) $db->rollBack();
+                    return self::error('SERVICE_UNAVAILABLE',503);
+                }
+            }
             if ($detail) {
                 $public=$request->get('public_id');
                 if (!is_string($public)||!preg_match('/^[A-Za-z0-9_-]{1,36}$/D',$public)) return self::error('INVALID_REQUEST',422);
@@ -360,7 +382,7 @@ final class AuthApi
             if (in_array($kind,['merchant-refund-requests','merchant-refund-events','merchant-shipments','merchant-shipment-events'],true) && $merchant===null) return self::error('FORBIDDEN',403);
             if (str_contains($kind,'refund-')) require_once __DIR__.'/RefundOpsRead.php';
             if (str_contains($kind,'shipment')) require_once __DIR__.'/FulfillmentOpsRead.php';
-            $refundState=null;$shipState=null;$orderStatus=null;
+            $refundState=null;$shipState=null;$orderStatus=null;$ledgerOwnerType=null;$ledgerAccountId=null;$reconState=null;
             if (in_array($kind,['admin-refund-requests','merchant-refund-requests'],true)) {
                 $rawState=$request->get('state');
                 if ($rawState!==null) {
@@ -382,6 +404,28 @@ final class AuthApi
                     $orderStatus=$rawStatus;
                 }
             }
+            if (in_array($kind,['admin-contribution-accounts','admin-voucher-accounts'],true)) {
+                $rawOwner=$request->get('owner_type');
+                if ($rawOwner!==null) {
+                    if (!is_string($rawOwner)||!in_array($rawOwner,['user','merchant'],true)) return self::error('INVALID_REQUEST',422);
+                    $ledgerOwnerType=$rawOwner;
+                }
+            }
+            if (in_array($kind,['admin-contribution-entries','merchant-contribution-entries'],true)) {
+                $rawAccount=$request->get('account_id');
+                if ($rawAccount!==null) {
+                    if (!is_string($rawAccount)||!preg_match('/^[1-9][0-9]{0,19}$/D',$rawAccount)||(strlen($rawAccount)===20&&strcmp($rawAccount,'18446744073709551615')>0)) return self::error('INVALID_REQUEST',422);
+                    $ledgerAccountId=$rawAccount;
+                }
+            }
+            if (in_array($kind,['admin-reconciliation-drafts','merchant-reconciliation-drafts'],true)) {
+                $rawState=$request->get('state');
+                if ($rawState!==null) {
+                    if (!is_string($rawState)||$rawState!=='draft') return self::error('INVALID_REQUEST',422);
+                    $reconState=$rawState;
+                }
+            }
+            if (str_contains($kind,'contribution-')||str_contains($kind,'voucher-accounts')||str_contains($kind,'reconciliation-')) require_once __DIR__.'/LedgerOpsRead.php';
             $adminOrdersSql='SELECT o.public_id,m.name AS merchant_name,o.status,o.total_amount,o.created_at FROM orders o JOIN merchants m ON m.id=o.merchant_id';
             $adminOrdersArgs=[];
             if ($orderStatus!==null) {$adminOrdersSql.=' WHERE o.status=?';$adminOrdersArgs[]=$orderStatus;}
@@ -399,8 +443,8 @@ final class AuthApi
                 'merchant-supply-mappings'=>["SELECT CAST(x.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,s.state AS supplier_state,x.external_sku_key,k.sku_code,p.name AS product_name,x.created_at FROM supply_sku_mappings x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id JOIN merchants m ON m.id=x.merchant_id JOIN product_skus k ON k.merchant_id=x.merchant_id AND k.id=x.sku_id JOIN products p ON p.merchant_id=k.merchant_id AND p.id=k.product_id WHERE x.merchant_id=? ORDER BY x.id",[$merchant]],
                 'merchant-supply-sync-drafts'=>["SELECT CAST(x.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,s.state AS supplier_state,x.state,x.created_at FROM supply_sync_drafts x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id JOIN merchants m ON m.id=x.merchant_id WHERE x.merchant_id=? ORDER BY x.id",[$merchant]],
                 'merchant-supply-audit-events'=>["SELECT CAST(x.id AS CHAR) AS id,m.public_id AS merchant_public_id,s.name AS supplier_name,x.operation,x.created_at FROM supply_audit_events x JOIN supply_suppliers s ON s.merchant_id=x.merchant_id AND s.id=x.supplier_id JOIN merchants m ON m.id=x.merchant_id WHERE x.merchant_id=? ORDER BY x.id",[$merchant]],
-                'admin-reconciliation-drafts'=>["SELECT CAST(r.id AS CHAR) AS id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,CAST(r.order_amount_snapshot AS CHAR) AS order_amount_snapshot,CAST(r.reported_amount AS CHAR) AS reported_amount,r.state,r.created_at FROM reconciliation_drafts r JOIN merchants m ON m.id=r.merchant_id JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id ORDER BY r.id",[]],
-                'merchant-reconciliation-drafts'=>["SELECT CAST(r.id AS CHAR) AS id,m.public_id AS merchant_public_id,o.public_id AS order_public_id,CAST(r.order_amount_snapshot AS CHAR) AS order_amount_snapshot,CAST(r.reported_amount AS CHAR) AS reported_amount,r.state,r.created_at FROM reconciliation_drafts r JOIN merchants m ON m.id=r.merchant_id JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id WHERE r.merchant_id=? ORDER BY r.id",[$merchant]],
+                'admin-reconciliation-drafts'=>LedgerOpsRead::reconciliationDraftsSql(null,$reconState),
+                'merchant-reconciliation-drafts'=>LedgerOpsRead::reconciliationDraftsSql($merchant,$reconState),
                 'provider-regions'=>["SELECT CAST(r.id AS CHAR) AS id,r.code,r.name,r.level FROM provider_regions pr JOIN service_providers sp ON sp.id=pr.provider_id JOIN regions r ON r.id=pr.region_id JOIN user_roles ur ON ur.user_id=sp.user_id JOIN roles ro ON ro.id=ur.role_id AND ro.scope='provider' AND ro.code='provider-owner' JOIN users u ON u.id=sp.user_id AND u.status=1 WHERE sp.user_id=? AND sp.status=1 ORDER BY r.id",[(int)$s['user_id']]],
                 'provider-teams'=>["SELECT CAST(t.id AS CHAR) AS id,t.name,p.name AS parent_name,CAST((SELECT COUNT(*) FROM team_members tm WHERE tm.provider_id=t.provider_id AND tm.team_id=t.id) AS CHAR) AS membership_count FROM teams t JOIN service_providers sp ON sp.id=t.provider_id LEFT JOIN teams p ON p.provider_id=t.provider_id AND p.id=t.parent_id JOIN user_roles ur ON ur.user_id=sp.user_id JOIN roles ro ON ro.id=ur.role_id AND ro.scope='provider' AND ro.code='provider-owner' JOIN users u ON u.id=sp.user_id AND u.status=1 WHERE sp.user_id=? AND sp.status=1 ORDER BY t.id",[(int)$s['user_id']]],
                 'admin-users'=>['SELECT public_id,status,created_at FROM users ORDER BY id',[]],
@@ -413,13 +457,13 @@ final class AuthApi
                 'merchant-orders'=>[$merchantOrdersSql,$merchantOrdersArgs],
                 'admin-inventory'=>["SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id ORDER BY i.merchant_id,i.store_id,i.sku_id",[]],
                 'merchant-inventory'=>["SELECT CONCAT(i.store_id,':',i.sku_id) AS id,m.name AS merchant_name,st.name AS store_name,p.name AS product_name,s.sku_code,i.quantity,i.reserved_quantity,CAST(i.quantity AS SIGNED)-CAST(i.reserved_quantity AS SIGNED) AS available_quantity FROM inventory i JOIN merchants m ON m.id=i.merchant_id JOIN stores st ON st.merchant_id=i.merchant_id AND st.id=i.store_id JOIN product_skus s ON s.merchant_id=i.merchant_id AND s.id=i.sku_id JOIN products p ON p.merchant_id=s.merchant_id AND p.id=s.product_id WHERE i.merchant_id=? ORDER BY i.store_id,i.sku_id",[$merchant]],
-                'admin-contribution-accounts'=>["SELECT CAST(a.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,CAST(a.balance_units AS CHAR) AS balance_units,CAST(a.revision AS CHAR) AS revision,a.created_at FROM contribution_accounts a LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE ((a.user_id IS NOT NULL AND a.merchant_id IS NULL) OR (a.user_id IS NULL AND a.merchant_id IS NOT NULL)) ORDER BY a.id",[]],
-                'admin-contribution-entries'=>["SELECT CAST(e.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,CAST(e.revision AS CHAR) AS revision,CAST(e.delta_units AS CHAR) AS delta_units,CAST(e.before_units AS CHAR) AS before_units,CAST(e.after_units AS CHAR) AS after_units,e.created_at FROM contribution_entries e JOIN contribution_accounts a ON a.id=e.account_id LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE ((a.user_id IS NOT NULL AND a.merchant_id IS NULL) OR (a.user_id IS NULL AND a.merchant_id IS NOT NULL)) ORDER BY e.id",[]],
-                'admin-voucher-accounts'=>["SELECT CAST(a.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,CAST(a.balance_units AS CHAR) AS balance_units,a.created_at FROM voucher_accounts a LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE ((a.user_id IS NOT NULL AND a.merchant_id IS NULL) OR (a.user_id IS NULL AND a.merchant_id IS NOT NULL)) ORDER BY a.id",[]],
+                'admin-contribution-accounts'=>LedgerOpsRead::contributionAccountsSql(null,$ledgerOwnerType),
+                'admin-contribution-entries'=>LedgerOpsRead::contributionEntriesSql(null,$ledgerAccountId),
+                'admin-voucher-accounts'=>LedgerOpsRead::voucherAccountsSql(null,$ledgerOwnerType),
                 'admin-voucher-intents'=>["SELECT CAST(e.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,e.event_kind,CAST(e.planned_units AS CHAR) AS planned_units,e.state,e.created_at FROM voucher_lifecycle_intents e JOIN voucher_accounts a ON a.id=e.account_id LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE ((a.user_id IS NOT NULL AND a.merchant_id IS NULL) OR (a.user_id IS NULL AND a.merchant_id IS NOT NULL)) AND e.state='draft' ORDER BY e.id",[]],
-                'merchant-contribution-accounts'=>["SELECT CAST(a.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,CAST(a.balance_units AS CHAR) AS balance_units,CAST(a.revision AS CHAR) AS revision,a.created_at FROM contribution_accounts a LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE a.user_id IS NULL AND a.merchant_id=? ORDER BY a.id",[$merchant]],
-                'merchant-contribution-entries'=>["SELECT CAST(e.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,CAST(e.revision AS CHAR) AS revision,CAST(e.delta_units AS CHAR) AS delta_units,CAST(e.before_units AS CHAR) AS before_units,CAST(e.after_units AS CHAR) AS after_units,e.created_at FROM contribution_entries e JOIN contribution_accounts a ON a.id=e.account_id LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE a.user_id IS NULL AND a.merchant_id=? ORDER BY e.id",[$merchant]],
-                'merchant-voucher-accounts'=>["SELECT CAST(a.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,CAST(a.balance_units AS CHAR) AS balance_units,a.created_at FROM voucher_accounts a LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE a.user_id IS NULL AND a.merchant_id=? ORDER BY a.id",[$merchant]],
+                'merchant-contribution-accounts'=>LedgerOpsRead::contributionAccountsSql($merchant,null),
+                'merchant-contribution-entries'=>LedgerOpsRead::contributionEntriesSql($merchant,$ledgerAccountId),
+                'merchant-voucher-accounts'=>LedgerOpsRead::voucherAccountsSql($merchant,null),
                 'merchant-voucher-intents'=>["SELECT CAST(e.id AS CHAR) AS id,CAST(a.id AS CHAR) AS account_id,CASE WHEN a.user_id IS NOT NULL THEN 'user' ELSE 'merchant' END AS owner_type,COALESCE(u.public_id,m.public_id) AS owner_public_id,e.event_kind,CAST(e.planned_units AS CHAR) AS planned_units,e.state,e.created_at FROM voucher_lifecycle_intents e JOIN voucher_accounts a ON a.id=e.account_id LEFT JOIN users u ON u.id=a.user_id LEFT JOIN merchants m ON m.id=a.merchant_id WHERE a.user_id IS NULL AND a.merchant_id=? AND e.state='draft' ORDER BY e.id",[$merchant]],
                 'admin-voucher-batches'=>["SELECT CAST(id AS CHAR) AS id,batch_key,CAST(planned_units AS CHAR) AS planned_units,CAST(allocated_units AS CHAR) AS allocated_units,state,created_at FROM voucher_dispatch_batches WHERE state='draft' ORDER BY id",[]],
                 'admin-providers'=>["SELECT CAST(p.id AS CHAR) AS id,u.public_id AS user_public_id,p.status,(SELECT COUNT(*) FROM provider_regions pr WHERE pr.provider_id=p.id) AS region_count,(SELECT COUNT(*) FROM teams t WHERE t.provider_id=p.id) AS team_count FROM service_providers p JOIN users u ON u.id=p.user_id ORDER BY p.id",[]],

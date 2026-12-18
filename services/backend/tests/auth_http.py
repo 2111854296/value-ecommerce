@@ -319,6 +319,27 @@ for token,suffix,expected in [(a,'a',2),(b,'b',1)]:
 for portal,token in [('admin',admin),('merchant',a)]:
     request(portal+'/'+recon+'?page=0',422,token=token)
     request(portal+'/'+recon+'?page_size=101',422,token=token)
+# Ledger ops detail + filters (no settlement / cash execution).
+merchant_accounts=request('admin/contribution-accounts?owner_type=merchant',200,token=admin)
+assert merchant_accounts['total']>=1 and all(r['owner_type']=='merchant' for r in merchant_accounts['items'])
+request('admin/contribution-accounts?owner_type=bogus',422,token=admin)
+ca_id=next(r['account_id'] for r in request('merchant/contribution-accounts',200,token=a)['items'])
+ca_detail=request('merchant/contribution-accounts/detail?account_id='+ca_id,200,token=a)
+assert ca_detail['account']['account_id']==ca_id and ca_detail['funds_executable'] is False and ca_detail['cash_convertible'] is False
+assert isinstance(ca_detail['entries'],list)
+request('merchant/contribution-accounts/detail?account_id='+ca_id,404,token=b)
+request('admin/contribution-accounts/detail?account_id=0',422,token=admin)
+va_id=next(r['account_id'] for r in request('merchant/voucher-accounts',200,token=a)['items'])
+va_detail=request('admin/voucher-accounts/detail?account_id='+va_id,200,token=admin)
+assert va_detail['account']['account_id']==va_id and va_detail['redeemable'] is False and va_detail['funds_executable'] is False
+request('merchant/voucher-accounts/detail?account_id='+va_id,404,token=b)
+recon_id=rows[0]['id']
+recon_detail=request('admin/reconciliation-drafts/detail?draft_id='+recon_id,200,token=admin)
+assert recon_detail['draft']['id']==recon_id and recon_detail['settlement_ready'] is False and recon_detail['funds_moved'] is False and recon_detail['channel_verified'] is False
+assert recon_detail['amount_snapshot_matches_report'] is (rows[0]['order_amount_snapshot']==rows[0]['reported_amount'])
+request('merchant/reconciliation-drafts/detail?draft_id='+recon_id,404,token=b)
+assert request('admin/reconciliation-drafts?state=draft',200,token=admin)['total']==3
+request('admin/reconciliation-drafts?state=settled',422,token=admin)
 # Additive V2 reads: legacy routes keep their original projections.
 v2 = os.environ.get('VALUE_CI_USE_V2') == '1'
 for route in ['refund-requests','refund-events','shipments','shipment-events']:
