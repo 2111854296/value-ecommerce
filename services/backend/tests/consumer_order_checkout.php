@@ -821,6 +821,23 @@ echo "R1-06G refund callback observation and offline query inspect real MySQL: $
 
 
 $n=0;
+$recoveryRefundPolicy=static fn(array $s):bool=>$s['action']==='refund_recovery_status'&&$s['merchant_id']==='995301'&&$s['refund_id']===$refundId;
+$recoverRefund=static fn(?callable $a,?callable $p)=>\app\OrderRefundIntake::recoveryStatus($db,$merchant,995302,$dispatchPublic,$refundId,$a,$p);
+reject(fn()=>$recoverRefund(null,$recoveryRefundPolicy),'REFUND_DISABLED');
+reject(fn()=>$recoverRefund($auth,$recoveryRefundPolicy),'FORBIDDEN');
+reject(fn()=>$recoverRefund($merchantAuth,static fn(array $s):bool=>false),'FORBIDDEN');
+$pending=$recoverRefund($merchantAuth,$recoveryRefundPolicy);
+check($pending['recovery_status']==='verified_observation_pending_application'&&$pending['refund_state']==='dispatch_pending'&&!$pending['may_resend']&&!$pending['funds_moved'],'verified refund observation awaits application');
+$alterRefundObs=$db->prepare("UPDATE refund_request_events SET reason_code=? WHERE merchant_id=? AND refund_request_id=? AND event_key LIKE 'wx_rf_id_%'");
+$alterRefundObs->execute([str_repeat('0',64),$merchant,$refundId]);
+check($recoverRefund($merchantAuth,$recoveryRefundPolicy)['recovery_status']==='manual_reconciliation','inconsistent refund evidence blocks automatic recovery');
+$alterRefundObs->execute([hash('sha256',$boundRefundRaw),$merchant,$refundId]);
+check($recoverRefund($merchantAuth,$recoveryRefundPolicy)['recovery_status']==='verified_observation_pending_application','restored refund evidence recovery');
+check($snapshot()===$beforeRefundObserve,'refund recovery leaves stock and order unchanged');
+echo "R1-06J refund recovery classification real MySQL: $n checks passed\n";
+
+
+$n=0;
 $providerRefundId=$refundResource['refund_id'];
 $applyRefundPolicy=static fn(array $s):bool=>$s['action']==='refund_apply_observed'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302'&&$s['refund_id']===$refundId;
 $claimRefundRef=static fn(PDO $d,array $s):bool=>$d->inTransaction()&&$s['provider_refund_id']===$providerRefundId&&$s['refund_id']===$refundId;
@@ -842,4 +859,6 @@ check($snapshot()===$beforeRefundApply,'apply leaves stock and order unchanged')
 $dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','payment intent unchanged by refund apply');
 $orderStatus=$db->prepare('SELECT status FROM orders WHERE merchant_id=? AND public_id=?');
 $orderStatus->execute([$merchant,$dispatchPublic]);check($orderStatus->fetchColumn()==='received','order status unchanged by refund apply');
+$appliedRecovery=$recoverRefund($merchantAuth,$recoveryRefundPolicy);
+check($appliedRecovery['recovery_status']==='verified_refund_applied'&&$appliedRecovery['refund_state']==='verified_refunded'&&!$appliedRecovery['may_resend']&&!$appliedRecovery['funds_moved'],'applied refund evidence recovery without resend');
 echo "R1-06H apply observed WeChat refund real MySQL: $n checks passed\n";

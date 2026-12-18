@@ -356,6 +356,80 @@ final class OrderRefundIntake
     }
 
     /**
+     * Read-only recovery classification of durable refund evidence.
+     * Never implies channel timeout failure, HTTP resend, funds movement, or inventory change.
+     */
+    public static function recoveryStatus(PDO $db,int $merchant,int $actor,string $public,string $refundId,?callable $authenticate=null,?callable $authorize=null):array
+    {
+        if ($db->inTransaction()) throw new \LogicException('Service owns its transaction');
+        if ($authenticate===null||$authorize===null) throw new DomainException('REFUND_DISABLED');
+        if (min($merchant,$actor)<1||!preg_match('/^[a-f0-9]{32}$/D',$public)||!preg_match('/^[1-9][0-9]{0,19}$/D',$refundId)) throw new DomainException('INVALID_REFUND');
+        $db->beginTransaction();
+        try {
+            if (!self::q($db,'SELECT id FROM merchants WHERE id=? FOR UPDATE',[$merchant])->fetchColumn()) throw new DomainException('INVALID_MERCHANT');
+            if (!self::q($db,'SELECT id FROM users WHERE id=? FOR UPDATE',[$actor])->fetchColumn()) throw new DomainException('INVALID_ACCOUNT');
+            if ($authenticate($db)!==(string)$actor) throw new DomainException('FORBIDDEN');
+            $o=self::q($db,'SELECT id,buyer_id,status,total_amount FROM orders WHERE merchant_id=? AND public_id=? FOR UPDATE',[$merchant,$public])->fetch(PDO::FETCH_ASSOC);
+            if (!$o) throw new DomainException('ORDER_NOT_FOUND');
+            $oid=$o['id'];
+            $r=self::q($db,'SELECT buyer_id,payment_intent_id,request_kind,requested_amount,currency_code,state FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND id=? FOR UPDATE',[$merchant,$oid,$refundId])->fetch(PDO::FETCH_ASSOC);
+            if (!$r) throw new DomainException('REFUND_NOT_FOUND');
+            $p=self::q($db,"SELECT id,requested_amount,currency_code,payment_channel,provider_reference,state FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND id=? AND payer_user_id=? FOR UPDATE",[$merchant,$oid,$r['payment_intent_id'],$o['buyer_id']])->fetch(PDO::FETCH_ASSOC);
+            if (!$p) throw new DomainException('PAYMENT_NOT_VERIFIED');
+            $business=self::businessScope($merchant,$public,$refundId,(string)$p['id'],is_string($p['provider_reference'])?$p['provider_reference']:'', $r['requested_amount'],$r['currency_code'],(string)$p['payment_channel']);
+            if ($authorize(['action'=>'refund_recovery_status','actor_user_id'=>(string)$actor]+$business)!==true) throw new DomainException('FORBIDDEN');
+            $events=self::q($db,'SELECT event_key,event_kind,from_state,to_state,reason_code FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? ORDER BY event_key FOR UPDATE',[$merchant,$oid,$refundId])->fetchAll(PDO::FETCH_ASSOC);
+            $byKey=[];
+            foreach ($events as $e) $byKey[$e['event_key']]=$e;
+            $result='manual_reconciliation';
+            $paymentOk=$p['state']==='verified_paid'&&is_string($p['provider_reference'])&&$p['requested_amount']===$r['requested_amount']&&$p['currency_code']===$r['currency_code']&&$p['payment_channel']==='wechat'
+                &&(string)$r['buyer_id']===(string)$o['buyer_id']&&$r['request_kind']==='full_order'&&$r['requested_amount']===$o['total_amount']&&$r['currency_code']==='CNY'
+                &&in_array($o['status'],['paid','shipped','received'],true);
+            if ($paymentOk) {
+                $claimed=isset($byKey['dispatch-claim'])&&$byKey['dispatch-claim']['event_kind']==='dispatch_claim'&&$byKey['dispatch-claim']['from_state']==='approved'&&$byKey['dispatch-claim']['to_state']==='dispatch_pending';
+                $binding=isset($byKey['dispatch-binding-v1'])&&$byKey['dispatch-binding-v1']['event_kind']==='dispatch_binding'&&is_string($byKey['dispatch-binding-v1']['reason_code']??null)&&strlen((string)$byKey['dispatch-binding-v1']['reason_code'])===64;
+                $obs=[];
+                foreach ($events as $e) {
+                    if ($e['event_kind']==='wechat_refund_callback') $obs[]=$e;
+                }
+                $applied=isset($byKey['apply-observed'])&&$byKey['apply-observed']['event_kind']==='apply_observed'&&$byKey['apply-observed']['from_state']==='dispatch_pending'&&$byKey['apply-observed']['to_state']==='verified_refunded';
+                if ($r['state']==='dispatch_pending'&&$claimed&&$binding) {
+                    if (!$obs&&!$applied) $result='provider_query_required';
+                    elseif (count($obs)===2&&!$applied) {
+                        $evt=null;$rid=null;$evidence=null;$valid=true;
+                        foreach ($obs as $row) {
+                            if ($row['from_state']!=='dispatch_pending'||$row['to_state']!=='refund_success_observed'||!is_string($row['reason_code'])||strlen($row['reason_code'])!==64) {$valid=false;break;}
+                            if (str_starts_with((string)$row['event_key'],'wx_rf_evt_')&&strlen((string)$row['event_key'])===42) $evt=$row;
+                            elseif (str_starts_with((string)$row['event_key'],'wx_rf_id_')&&strlen((string)$row['event_key'])===41) $rid=$row;
+                            else {$valid=false;break;}
+                            if ($evidence===null) $evidence=$row['reason_code'];
+                            elseif (!hash_equals($evidence,$row['reason_code'])) {$valid=false;break;}
+                        }
+                        if ($valid&&$evt&&$rid) $result='verified_observation_pending_application';
+                    }
+                } elseif ($r['state']==='verified_refunded'&&$claimed&&$binding&&$applied&&count($obs)===2) {
+                    $evidence=$byKey['apply-observed']['reason_code']??null;
+                    $valid=is_string($evidence)&&strlen($evidence)===64;
+                    foreach ($obs as $row) {
+                        if ($row['to_state']!=='refund_success_observed'||!is_string($row['reason_code'])||!hash_equals((string)$evidence,$row['reason_code'])) {$valid=false;break;}
+                    }
+                    if ($valid) $result='verified_refund_applied';
+                }
+            }
+            $db->commit();
+            return [
+                'refund_id'=>$refundId,
+                'refund_state'=>$r['state'],
+                'order_status'=>$o['status'],
+                'payment_state'=>$p['state'],
+                'recovery_status'=>$result,
+                'may_resend'=>false,
+                'funds_moved'=>false,
+            ];
+        } catch (\Throwable $e) {if ($db->inTransaction()) $db->rollBack();throw $e;}
+    }
+
+    /**
      * Apply authenticated refund-success observations to the refund request only.
      * Does not restock, change order/payment state, open sockets, or move funds.
      */
