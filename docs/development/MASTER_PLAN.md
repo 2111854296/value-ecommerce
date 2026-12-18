@@ -1388,3 +1388,30 @@ Pending:
 - Review, publication and management UI acceptance.
 No public upload route, production migration, automatic
 publication, consumer branch changes or reward execution.
+### A-line authenticated merchant video upload HTTP
+Verified baseline: 012be12
+CI run: 50278365545
+Backend API V2 job: 155078011908
+Verified:
+- Private storage: 25 checks passed.
+- Stream response: 12 checks passed.
+- Real playback HTTP: 29 checks passed.
+- Private writer: 21 checks passed.
+- Draft asset binding real MySQL: 21 checks passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch:
+- POST /api/v1/merchant/video-assets/upload.
+- Multipart video ingestion using PHP upload temporary files.
+- Session-derived actor and merchant identity.
+- Merchant-owner authorization and transaction rechecks.
+- Explicit feature gate disabled by default.
+- Real HTTP acceptance for upload, replay, scope,
+  integrity, disabled state and logout.
+Pending:
+- New HTTP CI verification.
+- Confirmed production upload policy and quotas.
+- Request size limits and server-side rate controls.
+- Review and publication integration.
+- Browser UI acceptance and production deployment.
+No production migration, public playback grant,
+automatic publication or reward execution.

@@ -644,6 +644,155 @@ final class AuthApi
         }
     }
 
+    public static function uploadVideoDraftAsset(
+        Request $request
+    ): Response {
+        $source = null;
+        try {
+            $db = self::db();
+            $session = self::session($db, $request);
+            if (!$session) {
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            if ($session['portal'] !== 'merchant'
+                || $session['merchant_id'] === null) {
+                return self::error('FORBIDDEN', 403);
+            }
+            $actor = (string)$session['user_id'];
+            $merchant = (string)$session['merchant_id'];
+            $authenticate = static function (
+                PDO $d
+            ) use ($session, $merchant): string {
+                $id = self::query(
+                    $d,
+                    "SELECT CAST(u.id AS CHAR)
+                     FROM auth_sessions s
+                     JOIN users u ON u.id=s.user_id
+                     JOIN merchant_members mm
+                       ON mm.user_id=u.id
+                      AND mm.merchant_id=s.merchant_id
+                     JOIN roles r ON r.id=mm.role_id
+                     WHERE s.token_hash=?
+                       AND s.portal='merchant'
+                       AND s.merchant_id=?
+                       AND s.revoked_at IS NULL
+                       AND s.expires_at>UTC_TIMESTAMP()
+                       AND u.status=1
+                       AND r.scope='merchant'
+                       AND r.code='merchant-owner'
+                     FOR UPDATE",
+                    [$session['token_hash'], $merchant]
+                )->fetchColumn();
+                return $id === false ? '' : (string)$id;
+            };
+            $db->beginTransaction();
+            $authorized = $authenticate($db) === $actor;
+            $db->commit();
+            if (!$authorized) {
+                return self::error('FORBIDDEN', 403);
+            }
+            if (getenv('VALUE_VIDEO_UPLOAD_ENABLED') !== '1') {
+                return self::error('MEDIA_UPLOAD_DISABLED', 503);
+            }
+            $limit = getenv('VALUE_VIDEO_MAX_UPLOAD_BYTES');
+            if (!is_string($limit)
+                || !preg_match('/\A[1-9][0-9]{0,9}\z/D', $limit)) {
+                return self::error('MEDIA_UPLOAD_DISABLED', 503);
+            }
+            if ($request->get() !== []) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $type = $request->header('content-type', '');
+            if (!is_string($type)
+                || !preg_match(
+                    '~\Amultipart/form-data\s*;~i',
+                    $type
+                )) {
+                return self::error('INVALID_MEDIA', 422);
+            }
+            $fields = $_POST;
+            $keys = array_keys($fields);
+            sort($keys);
+            if ($keys !== ['content_sha256', 'version_id']) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $version = $fields['version_id'];
+            $sha = $fields['content_sha256'];
+            if (!is_string($version)
+                || !preg_match('/\A[1-9][0-9]{0,19}\z/D', $version)
+                || !is_string($sha)
+                || !preg_match('/\A[a-f0-9]{64}\z/D', $sha)) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            if (array_keys($_FILES) !== ['video']) {
+                return self::error('INVALID_MEDIA', 422);
+            }
+            $file = $_FILES['video'];
+            if (!is_array($file)
+                || !isset($file['error'], $file['tmp_name'], $file['size'])
+                || !is_int($file['error'])
+                || !is_string($file['tmp_name'])
+                || !is_int($file['size'])) {
+                return self::error('INVALID_MEDIA', 422);
+            }
+            if (in_array(
+                $file['error'],
+                [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE],
+                true
+            )) {
+                return self::error('MEDIA_TOO_LARGE', 413);
+            }
+            if ($file['error'] !== UPLOAD_ERR_OK
+                || $file['size'] < 1
+                || !is_uploaded_file($file['tmp_name'])) {
+                return self::error('INVALID_MEDIA', 422);
+            }
+            if ($file['size'] > (int)$limit) {
+                return self::error('MEDIA_TOO_LARGE', 413);
+            }
+            $source = @fopen($file['tmp_name'], 'rb');
+            if ($source === false) {
+                return self::error('MEDIA_UNAVAILABLE', 503);
+            }
+            require_once __DIR__ . '/VideoDraftAssetService.php';
+            $result = VideoDraftAssetService::ingest(
+                $db,
+                $actor,
+                $merchant,
+                $version,
+                $source,
+                $sha,
+                $authenticate
+            );
+            return self::ok($result);
+        } catch (\DomainException $e) {
+            return match ($e->getMessage()) {
+                'FORBIDDEN' => self::error('FORBIDDEN', 403),
+                'VERSION_NOT_FOUND' => self::error('NOT_FOUND', 404),
+                'INVALID_REQUEST' => self::error('INVALID_REQUEST', 422),
+                'INVALID_MEDIA' => self::error('INVALID_MEDIA', 422),
+                'MEDIA_TOO_LARGE' => self::error('MEDIA_TOO_LARGE', 413),
+                'CONTENT_HASH_MISMATCH' =>
+                    self::error('CONTENT_HASH_MISMATCH', 409),
+                'MEDIA_INTEGRITY_FAILED' =>
+                    self::error('MEDIA_INTEGRITY_FAILED', 409),
+                'IDEMPOTENCY_CONFLICT' =>
+                    self::error('IDEMPOTENCY_CONFLICT', 409),
+                'MEDIA_UPLOAD_DISABLED' =>
+                    self::error('MEDIA_UPLOAD_DISABLED', 503),
+                default => self::error('MEDIA_UNAVAILABLE', 503),
+            };
+        } catch (\Throwable $e) {
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        } finally {
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            if (is_resource($source)) {
+                fclose($source);
+            }
+        }
+    }
     public static function previewVideo(Request $request): Response
     {
         try {

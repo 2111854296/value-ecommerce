@@ -508,6 +508,38 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/video_private_writer.php
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/034_video_draft_assets.sql
   php ../tests/video_draft_assets.php
+  export VALUE_CI_VIDEO_UPLOAD_VERSION="$(php ../tests/seed_video_upload_http.php)"
+  export VALUE_CI_OTHER_VIDEO_VERSION="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT id FROM video_versions WHERE merchant_id=997401 AND version_key='asset-v2' LIMIT 1")"
+  test -n "$VALUE_CI_VIDEO_UPLOAD_VERSION"
+  test -n "$VALUE_CI_OTHER_VIDEO_VERSION"
+  export VALUE_VIDEO_MAX_UPLOAD_BYTES="$(( $(stat -c%s "$VALUE_CI_VIDEO_FIXTURE") + 1024 ))"
+  (
+    run_upload_server() {
+      php -d upload_max_filesize=64M -d post_max_size=65M \
+        -S 127.0.0.1:18763 -t public ../tests/router.php \
+        >"$work/video-upload-http.log" 2>&1 &
+      upload_pid=$!
+      ready=0
+      for attempt in $(seq 1 30); do
+        if curl -fsS http://127.0.0.1:18763/api/v1/health >/dev/null; then
+          ready=1
+          break
+        fi
+        sleep 1
+      done
+      test "$ready" = 1
+    }
+    trap 'if [[ -n "${upload_pid:-}" ]]; then kill "$upload_pid" 2>/dev/null || true; fi' EXIT
+    export VALUE_VIDEO_UPLOAD_ENABLED=0
+    run_upload_server
+    VIDEO_UPLOAD_TEST_DISABLED=1 python3 ../tests/video_upload_http.py
+    kill "$upload_pid"
+    wait "$upload_pid" 2>/dev/null || true
+    export VALUE_VIDEO_UPLOAD_ENABLED=1
+    run_upload_server
+    python3 ../tests/video_upload_http.py
+  )
+  unset VALUE_VIDEO_MAX_UPLOAD_BYTES
 fi
 
 # R1-02C review decision evidence, no publication grant.
