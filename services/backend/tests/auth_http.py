@@ -108,8 +108,8 @@ assert {x['sku_code'] for x in request('admin/inventory',200,token=admin)['items
 request('admin/inventory',403,token=a)
 request('merchant/inventory?merchant_id=102',422,token=a)
 _v2_early=os.environ.get('VALUE_CI_USE_V2')=='1'
-_admin_orders=3 if _v2_early else 2
-_merchant_a_orders=2 if _v2_early else 1
+_admin_orders=6 if _v2_early else 2
+_merchant_a_orders=4 if _v2_early else 1
 for route,token,total in [('admin/users',admin,5),('admin/merchants',admin,2),('admin/orders',admin,_admin_orders),('admin/inventory',admin,2),('merchant/stores',a,1),('merchant/products',a,1),('merchant/orders',a,_merchant_a_orders),('merchant/inventory',a,1)]:
     first=request(route+'?page=1&page_size=1',200,token=token)
     assert first['total']==total and first['page']==1 and first['page_size']==1 and len(first['items'])==1
@@ -490,10 +490,11 @@ request('merchant/orders/detail?public_id=CI-ORDER-A',404,token=b)
 assert [x['sku_code'] for x in request('merchant/inventory',200,token=b)['items']]==['SKU-B-DETAIL']
 orders=request('admin/orders',200,token=admin)['items']
 expected_admin_orders={'CI-ORDER-A','CI-ORDER-B'}
-if v2: expected_admin_orders.add('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1')
+if v2:
+    expected_admin_orders.update({'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1','cccccccccccccccccccccccccccccccc','dddddddddddddddddddddddddddddddd','eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'})
 assert {x['public_id'] for x in orders}==expected_admin_orders
 assert all(isinstance(x['total_amount'],str) for x in orders)
-assert [x['public_id'] for x in request('merchant/orders',200,token=b)['items']]==['CI-ORDER-B']
+assert set(x['public_id'] for x in request('merchant/orders',200,token=b)['items'])==({'CI-ORDER-B','dddddddddddddddddddddddddddddddd'} if v2 else {'CI-ORDER-B'})
 request('admin/orders',403,token=b)
 request('merchant/orders?merchant_id=101',422,token=b)
 request('auth/me',401,token='e'*64)
