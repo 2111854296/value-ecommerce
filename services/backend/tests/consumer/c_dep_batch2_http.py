@@ -70,14 +70,13 @@ expect("/api/app/v1/videos/902/playback", 409, "PLAYBACK_UNAVAILABLE")
 expect("/api/app/v1/videos/999999/playback", 404, "NOT_FOUND")
 expect("/api/app/v1/videos/901/playback?x=1", 422, "INVALID_REQUEST")
 
-# invoice cancel mutex with issued invoice
+# invoice cancel mutex with issued invoice (separate seed row) + draft cancel via OrderInvoiceService
 listed = expect("/api/app/v1/invoices?page=1&page_size=50", 200, token=owner)["data"]
 issued = [item for item in listed["items"] if item.get("state") == "issued"]
 assert issued, listed
 issued_id = issued[0]["id"]
 expect("/api/app/v1/invoices/" + issued_id + "/cancel", 409, "INVALID_STATE", method="POST", token=owner)
 
-# draft cancel still works via OrderInvoiceService
 drafts = [item for item in listed["items"] if item.get("state") == "draft"]
 assert drafts, listed
 draft_id = drafts[0]["id"]

@@ -151,5 +151,3 @@ if ($batch2Video === 4) {
     $pdo->exec("INSERT INTO video_versions (id,merchant_id,video_id,actor_user_id,version_key,title,content_hash,state) SELECT 902,901,902,id,'ci-video-v2','CI No Asset Video',REPEAT('c',64),'published' FROM users WHERE public_id='ci-order-owner'");
     $pdo->exec("INSERT INTO video_review_requests (merchant_id,version_id,actor_user_id,request_key,state) SELECT 901,902,id,'ci-video-review-2','approved' FROM users WHERE public_id='ci-order-owner'");
 }
-// Issued invoice for cancel mutex (draft AND issued_at IS NULL fails).
-$pdo->exec("INSERT INTO order_invoice_requests (merchant_id,order_id,buyer_id,request_key,invoice_kind,header_kind,header_name,requested_amount,currency_code,state,issued_at) SELECT merchant_id,id,buyer_id,'ci-invoice-issued','electronic','personal','CI Issued',12.50,'CNY','issued',UTC_TIMESTAMP() FROM orders WHERE id=903");

@@ -1,9 +1,15 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-DEP batch1/batch2（对照 A `9ae8a54`）
+
+- Batch1：工单/浏览/店铺收藏/通知偏好（032 + 门禁默认关）。
+- Batch2：发票取消走 `OrderInvoiceService`；`videos/{id}/playback` resolve；`local-life/*` 只读投影（033）；`signed_url`/`distance_m` 不伪造。
+- food 仍固定 503；支付/奖励仍关闭。
+
 ## C-05 确认收货 / 浏览店铺收藏门禁 / 任务列表联调
 
-- `POST /orders/{id}/confirm-receipt`：默认关闭；复用 A `OrderFulfillmentService::receive`（对照 A `99c35fcd`）；会话复核在 receive 事务内；`5d10d4e` [Run 50244225370](https://github.com/2111854296/value-ecommerce/actions/runs/50244225370) 通过（confirm-receipt 10）。
-- `GET/POST browsing-history*`、`store-favorites*`、food/local-life、videos/*/playback：固定 503（矩阵中计占位，不计正式可用）。
+- `POST /orders/{id}/confirm-receipt`：默认关闭；复用 A `OrderFulfillmentService::receive`；会话复核在 receive 事务内；`5d10d4e` [Run 50244225370](https://github.com/2111854296/value-ecommerce/actions/runs/50244225370) 通过（confirm-receipt 10）。
+- 浏览/店铺收藏/工单/通知/播放/本地生活已转入门禁业务路由（见上）；food 仍固定 503。
 - 前端：订单确认收货真接口；任务/售后/发票/会员/私信/资产；商品详情/收藏；结算 quote→draft；真实 API 禁用 demo 回落。
 
 ## C-08/C-06 消息发送 / 代金券只读 / 视频播放门禁
