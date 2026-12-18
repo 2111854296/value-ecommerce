@@ -1326,3 +1326,17 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 A-C-DEP-05/06 + 审核（CI 通过）
 视频播放、本地生活公开投影、任务证据/评价审核已交付。受测 `9045b7f` / [Run 50264053743](https://github.com/2111854296/value-ecommerce/actions/runs/50264053743)；backend-api-v2 155029536916（video/local/review 19）。交接 `C_DEP_VIDEO_LOCAL_LIFE_REVIEW_HANDOFF.md`。无 signed URL / 距离 / 奖励。不改 B/C/生产。A-C-DEP-07/08 仍门禁。
+### A-line private video HTTP acceptance
+Verified baseline: 9ae8a54
+CI run: 50270948503
+Backend API V2 job: 155052877175
+Verified results:
+- Private video storage: 25 checks passed.
+- Stream response: 12 checks passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch adds generated MP4 HTTP acceptance, full and
+partial byte comparison, invalid ranges, merchant isolation,
+tamper rejection, logout revocation and publication-state checks.
+New HTTP checks remain pending CI verification.
+Production deployment and browser playback acceptance are pending.
+No consumer branch changes, reward grants or real funds execution.

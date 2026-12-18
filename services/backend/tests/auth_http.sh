@@ -467,7 +467,42 @@ fi
 # A-C-DEP-05/06 + task evidence / product review moderation for C sync.
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/033_c_dep_video_local_life_review.sql
+  # Private video HTTP acceptance, disposable CI storage.
+  if ! command -v ffmpeg >/dev/null; then
+    sudo apt-get update -qq
+    sudo apt-get install -y ffmpeg
+  fi
+  export VALUE_VIDEO_STORAGE_ROOT="$work/private-video"
+  mkdir -p "$VALUE_VIDEO_STORAGE_ROOT/videos"
+  export VALUE_CI_VIDEO_FIXTURE="$VALUE_VIDEO_STORAGE_ROOT/videos/ci-cdep2.mp4"
+  ffmpeg -hide_banner -loglevel error -y \
+    -f lavfi -i "testsrc2=size=640x360:rate=25" \
+    -t 30 -c:v mpeg4 -q:v 1 -pix_fmt yuv420p \
+    -movflags +faststart "$VALUE_CI_VIDEO_FIXTURE"
   php ../tests/c_dep_video_local_life_review.php
+  (
+    php -S 127.0.0.1:18762 -t public ../tests/router.php \
+      >"$work/video-http.log" 2>&1 &
+    video_pid=$!
+    trap 'kill "$video_pid" 2>/dev/null || true' EXIT
+    ready=0
+    for attempt in $(seq 1 30); do
+      if curl -fsS http://127.0.0.1:18762/api/v1/health >/dev/null; then
+        ready=1
+        break
+      fi
+      sleep 1
+    done
+    test "$ready" = 1
+    python3 ../tests/video_playback_http.py
+    # Verify that unpublishing prevents subsequent media requests.
+    docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci \
+      -e "UPDATE video_content SET state='draft' WHERE id=997401"
+    VIDEO_EXPECT_UNPUBLISHED=1 python3 ../tests/video_playback_http.py
+    docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci \
+      -e "UPDATE video_content SET state='published' WHERE id=997401"
+    VIDEO_EXPECT_RESTORED=1 python3 ../tests/video_playback_http.py
+  )
   php ../tests/video_private_storage.php
   php ../tests/video_stream_response.php
 fi

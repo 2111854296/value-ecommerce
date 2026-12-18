@@ -36,6 +36,14 @@ function reject(callable $fn, string $code): void
 }
 $hash = str_repeat('a', 64);
 $sha = str_repeat('b', 64);
+$videoFixture = getenv('VALUE_CI_VIDEO_FIXTURE');
+$videoSha = $sha;
+if (is_string($videoFixture) && $videoFixture !== '') {
+    if (!is_file($videoFixture)) {
+        throw new RuntimeException('Video fixture missing');
+    }
+    $videoSha = hash_file('sha256', $videoFixture);
+}
 $db->beginTransaction();
 try {
     $db->exec("INSERT INTO users(id,public_id,status) VALUES(997401,'ci-cdep2-buyer',1),(997402,'ci-cdep2-agent',1),(997403,'ci-cdep2-other',1)");
@@ -70,9 +78,9 @@ $deny = static fn(array $s): bool => false;
 check(Playback::available($db) && LocalLife::available($db) && TaskEvidence::available($db) && ReviewMod::available($db), '033 tables available');
 
 reject(static fn() => Playback::resolve($db, '997401'), 'PLAYBACK_UNAVAILABLE');
-$reg = Playback::register($db, 997402, '997401', 'videos/ci-cdep2.mp4', $sha, 'video/mp4', 15000, $authAgent, $allow);
+$reg = Playback::register($db, 997402, '997401', 'videos/ci-cdep2.mp4', $videoSha, 'video/mp4', 15000, $authAgent, $allow);
 check($reg['signed_url'] === null && $reg['reward_eligible'] === false, 'register no signed url or reward');
-check(Playback::register($db, 997402, '997401', 'videos/ci-cdep2.mp4', $sha, 'video/mp4', 15000, $authAgent, $allow)['asset_id'] === $reg['asset_id'], 'register replay');
+check(Playback::register($db, 997402, '997401', 'videos/ci-cdep2.mp4', $videoSha, 'video/mp4', 15000, $authAgent, $allow)['asset_id'] === $reg['asset_id'], 'register replay');
 reject(static fn() => Playback::register($db, 997402, '997401', 'videos/other.mp4', $sha, 'video/mp4', 15000, $authAgent, $allow), 'IDEMPOTENCY_CONFLICT');
 $play = Playback::resolve($db, '997401');
 check($play['available'] === true && $play['object_key'] === 'videos/ci-cdep2.mp4' && $play['reward_eligible'] === false && $play['signed_url'] === null && $play['media_channel_verified'] === false, 'playback resolve');

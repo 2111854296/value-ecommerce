@@ -1282,3 +1282,17 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - 人工视觉验收仍待；Artifact 截图不等于视觉通过；未改 B/C/生产。
 ### A-LEDGER-OPS-01 CI 核验（2026-12-18）
 实际受测 `2f1d75505de107101fff57436a787bb04648fb2b`，[Run 50233777722](https://github.com/2111854296/value-ecommerce/actions/runs/50233777722) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含贡献值/代金券/对账截图；**不等于人工视觉通过**。未部署生产；未改 B/C。奖励比例与结算打款继续隔离。
+### A-line private video HTTP acceptance
+Verified baseline: 9ae8a54
+CI run: 50270948503
+Backend API V2 job: 155052877175
+Verified results:
+- Private video storage: 25 checks passed.
+- Stream response: 12 checks passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch adds generated MP4 HTTP acceptance, full and
+partial byte comparison, invalid ranges, merchant isolation,
+tamper rejection, logout revocation and publication-state checks.
+New HTTP checks remain pending CI verification.
+Production deployment and browser playback acceptance are pending.
+No consumer branch changes, reward grants or real funds execution.

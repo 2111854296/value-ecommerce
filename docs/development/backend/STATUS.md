@@ -1125,3 +1125,17 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - **任务证据**：`TaskEvidenceReviewService` unverified→evidence_accepted|rejected；不发奖励。
 - **评价审核**：`ProductReviewModerationService` pending→approved(写 published_at)|rejected；`public_ranking_ready=false`。
 - 实际受测 `9045b7ff6b3959719f273898b2b0d3ba2128b6f9`，[Run 50264053743](https://github.com/2111854296/value-ecommerce/actions/runs/50264053743) 9成功1条件跳过；backend-api-v2 [155029536916](https://github.com/2111854296/value-ecommerce/actions/runs/50264053743/job/155029536916)：video/local/review 19；browser-integration-v2 [155029537075](https://github.com/2111854296/value-ecommerce/actions/runs/50264053743/job/155029537075)。迁移 033；交接 `C_DEP_VIDEO_LOCAL_LIFE_REVIEW_HANDOFF.md`。不改 B/C/生产。
+### A-line private video HTTP acceptance
+Verified baseline: 9ae8a54
+CI run: 50270948503
+Backend API V2 job: 155052877175
+Verified results:
+- Private video storage: 25 checks passed.
+- Stream response: 12 checks passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch adds generated MP4 HTTP acceptance, full and
+partial byte comparison, invalid ranges, merchant isolation,
+tamper rejection, logout revocation and publication-state checks.
+New HTTP checks remain pending CI verification.
+Production deployment and browser playback acceptance are pending.
+No consumer branch changes, reward grants or real funds execution.

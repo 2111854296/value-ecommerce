@@ -1161,3 +1161,17 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 3. [x] 任务证据审核 / 评价审核状态机 — 同上（19 项）
 4. [x] 交接回填 `C_DEP_VIDEO_LOCAL_LIFE_REVIEW_HANDOFF.md`
 5. A-C-DEP-07 采集产品规则仍待确认；A-C-DEP-08 支付/退款/奖励继续门禁
+### A-line private video HTTP acceptance
+Verified baseline: 9ae8a54
+CI run: 50270948503
+Backend API V2 job: 155052877175
+Verified results:
+- Private video storage: 25 checks passed.
+- Stream response: 12 checks passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch adds generated MP4 HTTP acceptance, full and
+partial byte comparison, invalid ranges, merchant isolation,
+tamper rejection, logout revocation and publication-state checks.
+New HTTP checks remain pending CI verification.
+Production deployment and browser playback acceptance are pending.
+No consumer branch changes, reward grants or real funds execution.
