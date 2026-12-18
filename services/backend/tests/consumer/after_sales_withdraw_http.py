@@ -114,13 +114,6 @@ reviewed_path = (
 )
 expect(reviewed_path, 409, "INVALID_STATE", method="POST", body={"idempotency_key": "ci-withdraw-reviewed"}, token=token_a)
 
-# Confirm-receipt remains fail-closed until A delivers a formal lifecycle transition.
-expect(
-    "/api/app/v1/orders/" + fixture["apply_order"] + "/confirm-receipt",
-    503,
-    "CAPABILITY_DISABLED",
-    method="POST",
-    token=token_a,
-)
+# Confirm-receipt enabled in this suite (OrderFulfillmentService::receive); covered by confirm_receipt_http.py.
 
 print(f"C-05 after-sales withdraw HTTP assertions passed ({http_requests} requests)")

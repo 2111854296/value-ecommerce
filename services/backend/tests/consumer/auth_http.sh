@@ -69,6 +69,8 @@ export CONSUMER_INVOICE_APPLY_ENABLED=1
 export CONSUMER_INVOICE_CANCEL_ENABLED=1
 export CONSUMER_TASKS_ENABLED=1
 export CONSUMER_TASK_SUBMIT_ENABLED=1
+# Must be set before php -S: getenv is process-start only for built-in server workers.
+export CONSUMER_CONFIRM_RECEIPT_ENABLED=1
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-after-sales.log" 2>&1 &
 pid=$!
 for _ in $(seq 1 20); do
@@ -95,7 +97,6 @@ python3 ../tests/consumer/invoice_cancel_http.py "$work" || { cat "$work/server-
 clear_rate
 python3 ../tests/consumer/task_submit_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
 clear_rate
-export CONSUMER_CONFIRM_RECEIPT_ENABLED=1
 python3 ../tests/consumer/confirm_receipt_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
 # Messaging send + voucher reads use a fresh rate bucket and dedicated gates.
 stop_server
