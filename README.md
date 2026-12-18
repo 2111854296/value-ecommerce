@@ -1225,3 +1225,29 @@ Pending:
 - Configured upload size and production storage policy.
 - Management UI and actual browser playback acceptance.
 No public upload route, automatic publication or reward execution.
+### A-line merchant video draft asset binding
+Verified baseline: 4d1c373
+CI run: 50276046767
+Backend API V2 job: 155070118571
+Verified:
+- Private video storage: 25 checks passed.
+- Stream response: 12 checks passed.
+- Real video HTTP: 29 checks passed.
+- Private video writer: 21 checks passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch:
+- Migration candidate 034 for private draft asset ownership.
+- Merchant-owner authorization before and after file ingestion.
+- Merchant and draft-version isolation.
+- Content hash binding and idempotent asset registration.
+- Rejection after review submission.
+- Real MySQL acceptance tests registered in CI.
+Pending:
+- Migration and asset binding CI verification.
+- HTTP session authorization and upload route.
+- Confirmation of version content_hash semantics.
+- Confirmed upload policy and role permissions.
+- Safe orphan object reconciliation.
+- Review, publication and management UI acceptance.
+No public upload route, production migration, automatic
+publication, consumer branch changes or reward execution.

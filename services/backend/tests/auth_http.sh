@@ -506,6 +506,8 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/video_private_storage.php
   php ../tests/video_stream_response.php
   php ../tests/video_private_writer.php
+  docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/034_video_draft_assets.sql
+  php ../tests/video_draft_assets.php
 fi
 
 # R1-02C review decision evidence, no publication grant.
