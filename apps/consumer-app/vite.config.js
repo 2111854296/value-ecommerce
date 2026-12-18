@@ -1266,6 +1266,11 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/local-life')) {
+            if (hasRealConsumerApi()) {
+              // Formal: categories / services / services/{id}. No merchants/{id} contract — let proxy 404.
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/local-life/services') {
               const url = new URL(raw, 'http://localhost')
               if (url.searchParams.get('reset') === '1') resetLocalLifeFixtureState()
@@ -1404,6 +1409,10 @@ function consumerCatalogFixturePlugin() {
           }
 
           if (pathOnly.startsWith('/api/app/v1/videos')) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             if (method === 'GET' && pathOnly === '/api/app/v1/videos') {
               const url = new URL(raw, 'http://localhost')
               if (url.searchParams.get('reset') === '1') resetVideoFixtureState()
@@ -1440,9 +1449,13 @@ function consumerCatalogFixturePlugin() {
             return
           }
 
-          {
+          if (pathOnly.startsWith('/api/app/v1/tasks')) {
+            if (hasRealConsumerApi()) {
+              next()
+              return
+            }
             const taskDetailMatch = pathOnly.match(/^\/api\/app\/v1\/tasks\/([^/]+)$/)
-            if (taskDetailMatch && method === 'GET') {
+            if (taskDetailMatch && method === 'GET' && taskDetailMatch[1] !== 'submissions') {
               const url = new URL(raw, 'http://localhost')
               const unavailable = ['1', 'true', 'yes'].includes(String(url.searchParams.get('unavailable') || '').toLowerCase())
               const queryFailed = ['1', 'true', 'yes'].includes(String(url.searchParams.get('query_failed') || '').toLowerCase())
@@ -1693,6 +1706,22 @@ export default defineConfig({
             changeOrigin: true,
           },
           '/api/app/v1/tasks': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/local-life': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/videos': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/support': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1/account/notification-preferences': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },

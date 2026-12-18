@@ -87,18 +87,29 @@ async function reload() {
   bootLoading.value = true
   try {
     if (hasRealConsumerApi()) {
-      // 正式投影以服务 public_id 为准；无独立商家公开详情时复用服务详情字段。
+      // 正式契约无 merchants/{id}；以服务详情投影，不伪造距离与可预约交易。
       const data = await consumerApi.localLife.serviceDetail(merchantId.value)
+      const title = data?.title || data?.title_display || '本地服务'
+      const distanceNull = data?.distance_m == null
       payload.value = {
         query_ok: true,
         preview: false,
         note: '本地生活公开投影；距离未计算，交易未授权。',
         item: {
-          title_display: data?.title || '本地服务',
-          intro_note: data?.description || '',
+          name_display: title,
+          name: title,
+          status_label: distanceNull ? '距离未计算' : '服务可浏览',
+          status_tone: 'unknown',
+          intro_note: data?.description || data?.intro_note || '服务介绍以公开投影为准。',
+          missing_note: '商家独立详情未交付；当前复用服务 public_id。',
           book_label: data?.action?.label || '暂不可预约',
           book_blocked_reason: data?.action?.blocked_reason || '交易未授权',
-          distance_m: data?.distance_m ?? null,
+          distance_m: null,
+          services: [{
+            id: data?.public_id || data?.id || merchantId.value,
+            title,
+            note: data?.category_label || data?.category || '已发布服务',
+          }],
         },
       }
     } else {
@@ -118,9 +129,10 @@ async function reload() {
   }
 }
 
-function openService() {
+function openService(svc) {
+  const id = svc?.id || merchantId.value
   uni.navigateTo({
-    url: `/pages/local-service/index?id=${encodeURIComponent(merchantId.value)}`,
+    url: `/pages/local-service/index?id=${encodeURIComponent(id)}`,
     fail: () => uni.showToast({ title: '服务详情尚未接通', icon: 'none' }),
   })
 }

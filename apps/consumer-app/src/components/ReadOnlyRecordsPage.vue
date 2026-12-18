@@ -45,6 +45,7 @@
             v-for="item in items"
             :key="item._key"
             class="rr-card"
+            @click="onRecordClick(item)"
           >
             <view class="rr-record-head">
               <view class="rr-head-copy">
@@ -77,7 +78,7 @@
               class="rr-cancel"
               :class="{ 'is-disabled': cancellingId === item.rawId }"
               :disabled="cancellingId === item.rawId"
-              @click="cancelInvoice(item)"
+              @click.stop="cancelInvoice(item)"
             >
               {{ cancellingId === item.rawId ? '取消中…' : '取消申请' }}
             </HomeButton>
@@ -131,6 +132,7 @@ const items = ref([])
 const page = ref(1)
 const totalCount = ref(0)
 const cancellingId = ref('')
+const refreshingId = ref('')
 let requestSeq = 0
 
 const meta = computed(() => {
@@ -316,6 +318,40 @@ async function cancelInvoice(item) {
     }
   } finally {
     cancellingId.value = ''
+  }
+}
+
+async function refreshInvoiceDetail(item) {
+  if (props.kind !== 'invoices' || !item?.rawId || refreshingId.value) return
+  refreshingId.value = item.rawId
+  try {
+    const data = await consumerApi.invoices.detail(item.rawId)
+    const record = data?.record || data
+    if (!record?.id) {
+      uni.showToast({ title: '详情未返回', icon: 'none' })
+      return
+    }
+    const mapped = mapInvoice(record)
+    items.value = items.value.map((row) => (row.rawId === item.rawId ? mapped : row))
+    uni.showToast({ title: `状态：${mapped.status}`, icon: 'none' })
+  } catch (err) {
+    const status = Number(err?.status || 0)
+    const code = err?.code || err?.data?.code || ''
+    if (status === 503 || code === 'CAPABILITY_DISABLED') {
+      uni.showToast({ title: '发票详情能力尚未开放', icon: 'none' })
+    } else if (status === 404) {
+      uni.showToast({ title: '申请不存在或无权查看', icon: 'none' })
+    } else {
+      uni.showToast({ title: err?.message || '详情加载失败', icon: 'none' })
+    }
+  } finally {
+    refreshingId.value = ''
+  }
+}
+
+function onRecordClick(item) {
+  if (props.kind === 'invoices') {
+    refreshInvoiceDetail(item)
   }
 }
 

@@ -149,19 +149,42 @@ async function reload() {
     })
     let next = data && typeof data === 'object' ? { ...data } : null
     if (next && hasRealConsumerApi()) {
+      const base = next.item && typeof next.item === 'object' ? { ...next.item } : { ...next }
+      const seconds = Number(base.duration_seconds ?? base.duration)
+      if (!base.duration_text && Number.isFinite(seconds) && seconds >= 0) {
+        const m = Math.floor(seconds / 60)
+        const s = Math.floor(seconds % 60)
+        base.duration_text = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+      }
+      if (!base.source) base.source = base.channel || '已发布视频'
+      base.reward_note = '观看不等于奖励；激励公式未确认。'
+      base.reward_claimable = false
+      try {
+        const products = await consumerApi.videos.products(videoId.value)
+        const first = Array.isArray(products?.items) ? products.items[0] : (Array.isArray(products) ? products[0] : null)
+        if (first && (first.id || first.public_id)) {
+          base.product = {
+            id: String(first.id || first.public_id),
+            name: first.title || first.name || '关联商品',
+            shop_name: first.shop_name || first.store_name || '',
+            cover_url: first.cover_url || first.thumb || '',
+          }
+        }
+      } catch {
+        /* 关联商品可选；目录门禁关闭时不阻断详情 */
+      }
       try {
         const playback = await consumerApi.videos.playback(videoId.value)
         const playAvailable = playback?.available === true && playback?.signed_url == null
           ? Boolean(playback?.object_key)
           : Boolean(playback?.signed_url)
         next = {
-          ...next,
-          query_ok: next.query_ok !== false,
+          query_ok: true,
+          preview: false,
           item: {
-            ...(next.item || next),
+            ...base,
             play_available: playAvailable && playback?.media_channel_verified === true,
             playback,
-            reward_claimable: false,
           },
           note: playback?.signed_url
             ? undefined
@@ -170,12 +193,11 @@ async function reload() {
       } catch (playErr) {
         const code = playErr?.code || playErr?.message || ''
         next = {
-          ...next,
-          query_ok: next.query_ok !== false,
+          query_ok: true,
+          preview: false,
           item: {
-            ...(next.item || next),
+            ...base,
             play_available: false,
-            reward_claimable: false,
             playback_error: code,
           },
           note: code === 'PLAYBACK_UNAVAILABLE'

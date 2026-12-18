@@ -3,13 +3,14 @@
 ## C-DEP batch1 后续
 
 - [x] 浏览记录/店铺收藏/买家工单创建·只读/通知偏好 wiring + OpenAPI + CI 032 + batch1 HTTP。
-- [ ] batch2+：支付观测写、奖励、本地生活、播放等（见 A_LINE_DEPENDENCIES）；生产部署与四态单独确认。
-- [ ] 设置页通知偏好独立子页（当前设置页单条 PATCH 探测，非完整 UI）。
+- [x] Batch2/3/收尾：发票互斥、视频 playback、本地生活、任务 hash、迁移/联合验收文档。
+- [x] 设置页通知偏好：真实 list + 明细开关；Vite 真实 API 下放行 local-life/videos/tasks/support/notification-preferences。
+- [ ] 生产部署与支付/奖励/CDN/距离等仍待客户确认（见 CAPABILITY_MATRIX）。
 
-## C 线无阻塞收尾已完成（`794f9c0`）
+## C 线无阻塞收尾（Vite 真实 API 放行续批）
 
-- CI 绿；矩阵/迁移/联合验收文档已落。生产部署与支付/奖励仍需客户授权。
-- 残余：CDN signed_url 联调、距离政策、多媒体采集、生产 032–034 执行窗口。见 [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md)。
+- 前序 `794f9c0` / `54ebca3`；本批修复 H5 在 `CONSUMER_API_ORIGIN` 下仍被 Vite 夹具拦截的问题，并补齐通知偏好/发票详情/视频元数据/本地商家投影。
+- 残余门禁：CDN signed_url、距离政策、多媒体采集、生产 032–034 执行窗口。见 [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md)。
 
 ## C-05/C-FE 对照 A 99c35fcd + 撤回 16 项恢复 + 确认收货页联调
 
