@@ -413,6 +413,10 @@ SQL
 fi
 python3 ../tests/consumer_catalog_http.py enabled
 python3 ../tests/consumer_directory_http.py enabled
+# A-CATALOG-STATUS-01: formal approve/publish/unpublish HTTP while public product is on shelf.
+if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
+  python3 ../tests/catalog_product_status_http.py
+fi
 if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci -e "UPDATE products SET status=0 WHERE id=$VALUE_CI_PUBLIC_PRODUCT"
   python3 ../tests/consumer_catalog_http.py revoked

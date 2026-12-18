@@ -1198,6 +1198,119 @@ final class AuthApi
         }
     }
 
+    /** Read formal product status gates. Does not lift SALE_NOT_READY or invent stock. */
+    public static function inspectCatalogProductStatus(Request $request): Response
+    {
+        try {
+            $db=self::db();
+            $s=self::session($db,$request);
+            if (!$s) return self::error('UNAUTHENTICATED',401);
+            if ($s['portal']!=='admin' || $s['merchant_id']!==null) return self::error('FORBIDDEN',403);
+            $permissions=self::permissions($db,(int)$s['user_id'],'admin',null);
+            if (!in_array('admin-products',$permissions,true)) return self::error('FORBIDDEN',403);
+            if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            $productId=$request->get('product_id');
+            if (!is_string($productId) || !preg_match('/^[1-9][0-9]{0,19}$/D',$productId) || (strlen($productId)===20 && strcmp($productId,'18446744073709551615')>0)) {
+                return self::error('INVALID_REQUEST',422);
+            }
+            require_once __DIR__.'/CatalogProductStatus.php';
+            $db->beginTransaction();
+            try {
+                $merchant=self::query($db,'SELECT CAST(merchant_id AS CHAR) FROM products WHERE id=CAST(? AS UNSIGNED) FOR UPDATE',[$productId])->fetchColumn();
+                if ($merchant===false) {
+                    $db->rollBack();
+                    return self::error('NOT_FOUND',404);
+                }
+                $state=CatalogProductStatus::inspect($db,(string)$merchant,$productId);
+                $db->commit();
+                return self::ok(CatalogProductStatus::project($state,(string)$merchant,$productId));
+            } catch (\DomainException $e) {
+                if ($db->inTransaction()) $db->rollBack();
+                $code=$e->getMessage();
+                return match($code) {
+                    'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                    'INVALID_REQUEST','PREFILL_INCOMPLETE','INVALID_CATEGORY'=>self::error($code,422),
+                    default=>self::error('SERVICE_UNAVAILABLE',503)
+                };
+            } catch (\Throwable $e) {
+                if ($db->inTransaction()) $db->rollBack();
+                throw $e;
+            }
+        } catch (PDOException|\RuntimeException $e) {
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
+    /**
+     * Platform formal approve / publish / unpublish.
+     * Keeps CatalogProductStatus gates: approve does not publish; publish requires stock.
+     */
+    public static function transitionCatalogProductStatus(Request $request): Response
+    {
+        try {
+            $db=self::db();
+            $s=self::session($db,$request);
+            if (!$s) return self::error('UNAUTHENTICATED',401);
+            if ($s['portal']!=='admin' || $s['merchant_id']!==null) return self::error('FORBIDDEN',403);
+            $permissions=self::permissions($db,(int)$s['user_id'],'admin',null);
+            if (!in_array('admin-products',$permissions,true)) return self::error('FORBIDDEN',403);
+            if ($request->get('merchant_id')!==null || $request->get('role')!==null) return self::error('INVALID_REQUEST',422);
+            $body=json_decode($request->getContent(),true);
+            if (!is_array($body)
+                || !is_string($body['product_id']??null) || !preg_match('/^[1-9][0-9]{0,19}$/D',$body['product_id']) || (strlen($body['product_id'])===20 && strcmp($body['product_id'],'18446744073709551615')>0)
+                || !is_string($body['action']??null) || !in_array($body['action'],['approve','publish','unpublish'],true)
+                || !is_string($body['expected_fingerprint']??null) || !preg_match('/\A[0-9a-f]{64}\z/D',$body['expected_fingerprint'])
+                || !is_string($body['request_key']??null) || !preg_match('/\A[0-9a-f]{32}\z/D',$body['request_key'])) {
+                return self::error('INVALID_REQUEST',422);
+            }
+            require_once __DIR__.'/CatalogProductStatus.php';
+            $productId=$body['product_id'];
+            $action=$body['action'];
+            $expected=$body['expected_fingerprint'];
+            $key=$body['request_key'];
+            $db->beginTransaction();
+            try {
+                $merchant=self::query($db,'SELECT CAST(merchant_id AS CHAR) FROM products WHERE id=CAST(? AS UNSIGNED) FOR UPDATE',[$productId])->fetchColumn();
+                if ($merchant===false) {
+                    $db->rollBack();
+                    return self::error('NOT_FOUND',404);
+                }
+                $merchant=(string)$merchant;
+                $authorize=static function(array $context) use ($s,$merchant,$productId,$action,$expected,$key): bool {
+                    return ($context['actor_user_id']??null)===(string)$s['user_id']
+                        && ($context['merchant_id']??null)===$merchant
+                        && ($context['product_id']??null)===$productId
+                        && ($context['action']??null)===$action
+                        && ($context['fingerprint']??null)===$expected
+                        && ($context['request_key']??null)===$key;
+                };
+                $result=CatalogProductStatus::transition($db,$s['token_hash'],$merchant,$productId,$action,$expected,$key,$authorize);
+                $db->commit();
+                return self::ok([
+                    'action'=>$result['action'],
+                    'before'=>CatalogProductStatus::project($result['before'],$merchant,$productId),
+                    'after'=>CatalogProductStatus::project($result['after'],$merchant,$productId),
+                ]);
+            } catch (\DomainException $e) {
+                if ($db->inTransaction()) $db->rollBack();
+                $code=$e->getMessage();
+                return match($code) {
+                    'FORBIDDEN'=>self::error('FORBIDDEN',403),
+                    'NOT_FOUND'=>self::error('NOT_FOUND',404),
+                    'STATUS_TRANSITION_DISABLED'=>self::error('SERVICE_UNAVAILABLE',503),
+                    'VERSION_CONFLICT','IDEMPOTENCY_CONFLICT'=>self::error($code,409),
+                    'INVALID_REQUEST','STATUS_CONFLICT','SALE_NOT_READY','PREFILL_INCOMPLETE','INVALID_CATEGORY'=>self::error($code,422),
+                    default=>self::error('SERVICE_UNAVAILABLE',503)
+                };
+            } catch (\Throwable $e) {
+                if ($db->inTransaction()) $db->rollBack();
+                throw $e;
+            }
+        } catch (PDOException|\RuntimeException $e) {
+            return self::error('SERVICE_UNAVAILABLE',503);
+        }
+    }
+
     /** Platform audit-only catalog review decision. publication_allowed always false. */
     public static function decideMerchantCatalogReview(Request $request): Response
     {

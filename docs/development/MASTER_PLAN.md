@@ -1314,4 +1314,7 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 ### A-MERCHANT-OPS-01 CI 核验（2026-12-18）
 实际受测 `644f752c221d5bb5ce64b94152b7dd86115957e6`，[Run 50236881436](https://github.com/2111854296/value-ecommerce/actions/runs/50236881436) 9成功1条件跳过；Auth HTTP 597、Chromium 166、服务商 HTTP 174/Chromium 68。Artifact 截图不等于人工视觉通过；未改 B/C/生产。
 ### A-PROVIDER-OPS-01 CI 核验（2026-12-18）
-实际受测 `8a3147ad7ac569f445b4293bdc3c2b1d6f9cd746`，[Run 50238198176](https://github.com/2111854296/value-ecommerce/actions/runs/50238198176) 9成功1条件跳过；Auth HTTP 611、Chromium 167。服务商启用/停用已交付；分佣/结算仍隔离。
+实际受测 `8a3147ad7ac569f445b4293bdc3c2b1d6f9cd746`，[Run 50238198176](https://github.com/2111854296/value-ecommerce/actions/runs/50238198176) 9成功1条件跳过；Auth HTTP 611、Chromium 167。服务商启用/停用已交付；分佣/结算仍隔离。证据 `8073e7d` 已同步；用户确认阶段性交付。
+
+## 2026-12-18 A-CATALOG-STATUS-01（待 CI）
+正式商品审核/上架/下架 HTTP + 详情状态面板；保留 SALE_NOT_READY；上线前技术准备清单（不部署）。会员权益写入、库存调整 HTTP、角色权限写、未确认资金公式继续阻塞/候选。不改 B/C/生产。

@@ -1,0 +1,93 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Catalog Product Status",
+    "version": "1.0.0",
+    "description": "Platform formal approve / publish / unpublish for catalog products. Approve does not publish. Publish keeps SALE_NOT_READY when stock or merchant admission gates fail. Does not execute draft publication or invent inventory."
+  },
+  "paths": {
+    "/api/v1/admin/products/status": {
+      "get": {
+        "summary": "Inspect formal status gates and allowed actions",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[1-9][0-9]{0,19}$"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status projection with fingerprint and allowed_actions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["merchant_id", "product_id", "fingerprint", "status", "allowed_actions", "stock_available", "merchant_admitted", "category_visible", "publication_execute_required"],
+                      "properties": {
+                        "merchant_id": {"type": "string"},
+                        "product_id": {"type": "string"},
+                        "fingerprint": {"type": "string"},
+                        "status": {"type": "integer"},
+                        "review_status": {"type": ["string", "null"]},
+                        "published_at": {"type": ["string", "null"]},
+                        "archived": {"type": "boolean"},
+                        "ordinary_sale": {"type": "boolean"},
+                        "merchant_admitted": {"type": "boolean"},
+                        "category_visible": {"type": "boolean"},
+                        "stock_available": {"type": "boolean"},
+                        "allowed_actions": {
+                          "type": "array",
+                          "items": {"type": "string", "enum": ["approve", "publish", "unpublish"]}
+                        },
+                        "publication_execute_required": {"type": "boolean", "enum": [false]}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "Not found"},
+          "422": {"description": "Invalid request"},
+          "503": {"description": "Unavailable"}
+        }
+      },
+      "post": {
+        "summary": "Transition formal product status",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["product_id", "action", "expected_fingerprint", "request_key"],
+                "properties": {
+                  "product_id": {"type": "string"},
+                  "action": {"type": "string", "enum": ["approve", "publish", "unpublish"]},
+                  "expected_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                  "request_key": {"type": "string", "pattern": "^[0-9a-f]{32}$"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Transition recorded with before/after projections"},
+          "401": {"description": "Unauthenticated"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "Not found"},
+          "409": {"description": "VERSION_CONFLICT or IDEMPOTENCY_CONFLICT"},
+          "422": {"description": "STATUS_CONFLICT, SALE_NOT_READY, or invalid body"},
+          "503": {"description": "Unavailable"}
+        }
+      }
+    }
+  }
+}

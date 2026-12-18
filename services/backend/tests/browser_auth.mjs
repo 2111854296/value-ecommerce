@@ -188,6 +188,8 @@ try{
   await stock.getByRole('cell',{name:'Store A',exact:true}).waitFor();
   await stock.getByRole('cell',{name:'201',exact:true}).waitFor();
   await admin.getByTestId('product-detail-shipping').getByText('Browser Shipping Template',{exact:true}).waitFor();
+  await admin.getByTestId('product-status-panel').getByText('正式审核与上下架',{exact:true}).waitFor();
+  if(process.env.VALUE_UI_EVIDENCE_DIR)await admin.screenshot({path:join(process.env.VALUE_UI_EVIDENCE_DIR,'admin-product-status-panel.png'),animations:'disabled',fullPage:true});
   const checkImage=async(button,kind)=>{
    const response=admin.waitForResponse(r=>r.url().includes('/api/v1/admin/products/v2/expanded/image?')&&new URL(r.url()).searchParams.get('kind')===kind);
    await button.click();

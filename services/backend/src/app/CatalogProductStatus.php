@@ -93,4 +93,42 @@ final class CatalogProductStatus
         self::q($db,"INSERT INTO platform_audit_event_records(actor_user_id,event_key,resource_kind,resource_reference,action_code,outcome_code,detail_hash,correlation_key) VALUES(?,?,'catalog_product_status',?,?, 'recorded',?,?)",[$actor,$event,$merchant.':'.$product,$action,hash('sha256',json_encode([$context,$after['fingerprint']],JSON_THROW_ON_ERROR)),$key]);
         return ['before'=>$state,'after'=>$after,'action'=>$action];
     }
+
+    /** HTTP-safe projection. Does not expose locked content rows. */
+    public static function allowedActions(array $state): array
+    {
+        if (!empty($state['archived'])) {
+            return [];
+        }
+        $actions = [];
+        if ((int)$state['status'] === 0 && ($state['review_status'] ?? null) === null && !empty($state['merchant_admitted']) && !empty($state['category_visible'])) {
+            $actions[] = 'approve';
+        }
+        if ((int)$state['status'] === 0 && ($state['review_status'] ?? null) === 'approved' && !empty($state['merchant_admitted']) && !empty($state['category_visible']) && !empty($state['ordinary_sale']) && !empty($state['stock_available'])) {
+            $actions[] = 'publish';
+        }
+        if ((int)$state['status'] === 1) {
+            $actions[] = 'unpublish';
+        }
+        return $actions;
+    }
+
+    public static function project(array $state, string $merchant, string $product): array
+    {
+        return [
+            'merchant_id' => $merchant,
+            'product_id' => $product,
+            'fingerprint' => $state['fingerprint'],
+            'status' => (int)$state['status'],
+            'review_status' => $state['review_status'],
+            'published_at' => $state['published_at'],
+            'archived' => (bool)$state['archived'],
+            'ordinary_sale' => (bool)$state['ordinary_sale'],
+            'merchant_admitted' => (bool)$state['merchant_admitted'],
+            'category_visible' => (bool)$state['category_visible'],
+            'stock_available' => (bool)$state['stock_available'],
+            'allowed_actions' => self::allowedActions($state),
+            'publication_execute_required' => false,
+        ];
+    }
 }

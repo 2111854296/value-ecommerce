@@ -1097,4 +1097,13 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 ## 2026-12-18 A-PROVIDER-OPS-01 服务商详情与启用/停用（待 CI）
 交付：`GET admin/providers/detail`、列表 `status` 筛选、`POST admin/providers/status`（仅 status 0/1）；独立工作区；`commission_executable`/`settlement_ready`/`funds_moved` 恒否；不分佣、不结算。OpenAPI `provider-ops.openapi.json`。不改 B/C/生产。
 ### A-PROVIDER-OPS-01 CI 核验（2026-12-18）
-实际受测 `8a3147ad7ac569f445b4293bdc3c2b1d6f9cd746`，[Run 50238198176](https://github.com/2111854296/value-ecommerce/actions/runs/50238198176) 9成功1条件跳过；backend-api-v2 Job 154944160204：Auth HTTP 611、贡献值26、服务商HTTP 174；browser-integration-v2 Job 154944159962：Chromium 167、服务商 Chromium 68。Artifact 含服务商详情截图；**不等于人工视觉通过**。未部署生产；未改 B/C。
+实际受测 `8a3147ad7ac569f445b4293bdc3c2b1d6f9cd746`，[Run 50238198176](https://github.com/2111854296/value-ecommerce/actions/runs/50238198176) 9成功1条件跳过；backend-api-v2 Job 154944160204：Auth HTTP 611、贡献值26、服务商HTTP 174；browser-integration-v2 Job 154944159962：Chromium 167、服务商 Chromium 68。Artifact 含服务商详情截图；**不等于人工视觉通过**。未部署生产；未改 B/C。证据提交 `8073e7d` 已与远端同步。用户确认阶段性交付，不重复扩展只读管理工作区。
+
+## 2026-12-18 A-CATALOG-STATUS-01 商品正式审核/上下架 HTTP（待 CI）
+交付：
+- 复用已验 `CatalogProductStatus`：`GET|POST /api/v1/admin/products/status`；投影门禁与 `allowed_actions`。
+- 正式审核通过不自动上架；上架保留 `SALE_NOT_READY`（商家准入、分类可见、可售库存等）；不解除草稿执行隔离、不伪造库存。
+- 商品详情嵌入真实状态面板（禁用空按钮/假成功）；OpenAPI `catalog-product-status.openapi.json`；HTTP 专项 `catalog_product_status_http.py`。
+- 一期上线前技术准备清单 `docs/development/PRE_LAUNCH_TECH_PREP.md`（不部署生产）。
+- 明确阻塞：会员权益写入、库存调整 HTTP、系统角色权限写、未确认资金公式；`V1.1_PENDING_RULES_CHECKLIST.md` 仍为候选核对清单。
+- 不改 B/C/生产；不重复优化已验收入驻/服务商只读台。受测 SHA / Run 以 CI 回填。

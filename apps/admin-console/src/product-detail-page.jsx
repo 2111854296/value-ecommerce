@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Button,Card,Descriptions,Empty,Space,Spin,Table,Tag} from 'antd';
 import {api} from './api.mjs';
 import {LinkedImagePreview} from './linked-image-preview.jsx';
+import {ProductStatusPanel} from './product-status-panel.jsx';
 const text=v=>String(v??'—');
 const item=(label,key,row)=>({key,label,children:text(row[key])});
 export function ProductDetailPage({id,page,size,token,onExpired,onBack,onEdit}){
@@ -49,7 +50,7 @@ export function ProductDetailPage({id,page,size,token,onExpired,onBack,onEdit}){
  const warning=keys=>expanded&&keys.some(k=>data.truncated[k])?<Alert type="warning" showIcon message="部分关联记录未显示，当前列表不完整。"/>:null;
  const skuColumns=[{title:'SKU编号',dataIndex:'sku_code'},{title:'目录价格',dataIndex:'price',render:text},...(!data?.legacy?[{title:'规格',dataIndex:'spec_label',render:text},{title:'标价',dataIndex:'list_price',render:text},{title:'重量（克）',dataIndex:'weight_grams',render:text},{title:'图片关联',dataIndex:expanded?'has_image':'image_key',render:(v,row)=>v?(expanded?<Button htmlType="button" aria-label={'预览SKU图片 '+row.sku_code} onClick={()=>setSelection({kind:'sku',target:row.id,label:'SKU '+row.sku_code+' 图片'})}>预览SKU图</Button>:'已关联（待资源发布）'):'未关联'}]:[]),...(expanded?[...columns([['SKU条码','barcode'],['长度（毫米）','length_mm'],['宽度（毫米）','width_mm'],['高度（毫米）','height_mm'],['销售原状态','sale_status']]),{title:'规格组合',render:(_,row)=>combinations.get(row.id)?.join(' / ')??'未记录'}]:[])];
  return <section className="product-detail-page" data-testid="master-detail" aria-labelledby="product-detail-title">
-  <div className="head"><div><h1 id="product-detail-title" ref={heading} tabIndex={-1}>商品详情</h1><p>商品管理 / 商品详情 / {id}</p></div><Space wrap><Tag>真实 API · 只读</Tag>{r&&onEdit&&<Button onClick={()=>onEdit(id,r.merchant_public_id)}>编辑商品</Button>}<Button htmlType="button" onClick={onBack}>返回商品列表</Button></Space></div>
+  <div className="head"><div><h1 id="product-detail-title" ref={heading} tabIndex={-1}>商品详情</h1><p>商品管理 / 商品详情 / {id}</p></div><Space wrap><Tag>真实 API</Tag>{r&&onEdit&&<Button onClick={()=>onEdit(id,r.merchant_public_id)}>编辑商品</Button>}<Button htmlType="button" onClick={onBack}>返回商品列表</Button></Space></div>
   {error?<Alert type="error" showIcon message={error} action={<Button onClick={()=>retry(n=>n+1)}>重试</Button>}/>:!data?<Card><div role="status"><Spin/> 正在读取详情</div></Card>:<>
    {data.legacy&&<Alert type="warning" showIcon message="V2扩展资料暂不可用，当前显示旧版基础资料。"/>}{!data.legacy&&!expanded&&<Alert type="warning" showIcon message="完整详情扩展暂不可用，当前仅显示基础V2资料。"/>}
    <Card title="基础资料">
@@ -70,7 +71,8 @@ export function ProductDetailPage({id,page,size,token,onExpired,onBack,onEdit}){
    </>}
    {!data.legacy&&<Card title="商品图片与媒体">{warning(['media'])}<Alert type="info" showIcon message={expanded?'按需授权读取正式关联图片，不开放公共图片路径；登记不等于资源可读。':'仅显示数据库关联记录；图片访问路径尚未发布，不显示假图或外链。'}/><Space wrap><span>主图：{(expanded?r.has_cover:r.cover_key)?(expanded?'已登记关联':'已关联（待资源发布）'):'未关联'}</span>{expanded&&!!r.has_cover&&<Button htmlType="button" onClick={()=>setSelection({kind:'cover',label:'商品主图'})}>预览主图</Button>}</Space>{data.media.length?<Table size="small" scroll={{x:'max-content'}} rowKey="id" pagination={false} dataSource={data.media} columns={[{title:'图片说明',dataIndex:'alt_text',render:text},...(expanded?columns([['媒体类型','media_kind']]):[]),{title:'关联状态',render:(_,row)=>!expanded?'已关联（待资源发布）':!row.has_resource?'未登记资源':row.media_kind!=='image'?'非图片资源':<Button htmlType="button" aria-label={'预览关联图片 '+row.id} onClick={()=>setSelection({kind:'media',target:row.id,label:row.alt_text||'关联图片 '+row.id})}>预览图片</Button>},{title:'排序',dataIndex:'sort_order'}]}/>:<Empty description="暂无媒体关联"/>}</Card>}
    {expanded&&selection&&<LinkedImagePreview key={id+':'+selection.kind+':'+(selection.target??'')} recordId={id} selection={selection} token={token} onExpired={onExpired} onClose={()=>setSelection(null)}/>}
-   <p className="product-detail-note">编辑仅保存独立草稿；旧数据库未应用候选迁移时草稿服务不可用。</p>
+   <ProductStatusPanel productId={id} token={token} onExpired={onExpired} onChanged={()=>retry(n=>n+1)}/>
+   <p className="product-detail-note">编辑仅保存独立草稿；正式审核与上下架走独立门禁，不解除隔离执行或伪造库存。</p>
   </>}
  </section>;
 }
