@@ -63,6 +63,7 @@ export CONSUMER_AUTH_RATE_DIR="$work/rate-after-sales"
 mkdir -p "$CONSUMER_AUTH_RATE_DIR"
 export CONSUMER_AFTER_SALES_APPLY_ENABLED=1
 export CONSUMER_REVIEW_SUBMIT_ENABLED=1
+export CONSUMER_INVOICE_APPLY_ENABLED=1
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-after-sales.log" 2>&1 &
 pid=$!
 for _ in $(seq 1 20); do
@@ -71,3 +72,4 @@ for _ in $(seq 1 20); do
 done
 python3 ../tests/consumer/after_sales_apply_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
 python3 ../tests/consumer/review_submit_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }
+python3 ../tests/consumer/invoice_apply_http.py "$work" || { cat "$work/server-after-sales.log"; exit 1; }

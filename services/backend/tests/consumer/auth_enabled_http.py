@@ -398,6 +398,15 @@ apply_body = {
     "items": [{"order_item_id": apply_fixture["apply_item_id"]}],
 }
 expect(apply_path, 503, "CAPABILITY_DISABLED", method="POST", body=apply_body, token=token_a)
+invoice_apply_path = "/api/app/v1/orders/" + apply_fixture["apply_order"] + "/invoice-requests"
+expect(
+    invoice_apply_path,
+    503,
+    "CAPABILITY_DISABLED",
+    method="POST",
+    body={"idempotency_key": "ci-invoice-off", "invoice_kind": "electronic", "header_kind": "personal", "header_name": "CI"},
+    token=token_a,
+)
 invoice_a = expect("/api/app/v1/invoices", 200, token=token_a)["data"]["items"][0]
 invoice_b = expect("/api/app/v1/invoices", 200, token=token_b)["data"]["items"][0]
 invoice_path_a = "/api/app/v1/invoices/" + invoice_a["id"]

@@ -9429,6 +9429,89 @@
         }
       }
     },
+    "/api/app/v1/orders/{id}/invoice-requests": {
+      "post": {
+        "operationId": "consumerInvoiceApply",
+        "summary": "Submit own personal electronic invoice application",
+        "description": "Default off CONSUMER_INVOICE_APPLY_ENABLED. Authenticated buyer only. Amount copied from order merchandise total and known currency. Stores draft application only; not issued. Tax identifier, delivery email and document keys are rejected in request and omitted from response. One application per order except exact idempotent replay.",
+        "security": [
+          {
+            "consumerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[a-fA-F0-9]{32}|[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[1-8][a-fA-F0-9]{3}-[89abAB][a-fA-F0-9]{3}-[a-fA-F0-9]{12})$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "idempotency_key",
+                  "invoice_kind",
+                  "header_kind",
+                  "header_name"
+                ],
+                "properties": {
+                  "idempotency_key": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,80}$"
+                  },
+                  "invoice_kind": {
+                    "type": "string",
+                    "enum": [
+                      "electronic"
+                    ]
+                  },
+                  "header_kind": {
+                    "type": "string",
+                    "enum": [
+                      "personal"
+                    ]
+                  },
+                  "header_name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Draft invoice application; not issued"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "description": "Order not found for buyer"
+          },
+          "409": {
+            "description": "Idempotency conflict or order already has an application"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
     "/api/app/v1/orders/{id}/refund-requests": {
       "post": {
         "operationId": "consumerAfterSalesApply",

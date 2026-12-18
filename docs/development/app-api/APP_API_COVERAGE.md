@@ -1,5 +1,9 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## C-05 消费者发票申请
+
+`POST /orders/{id}/invoice-requests` 候选：默认关闭；个人电子发票 draft；非已开票。待 CI。
+
 ## C-05 消费者订单评价提交
 
 `POST /orders/{id}/reviews`：默认关闭；已发货订单行；pending 非公开。`27db96a` CI 已通过。

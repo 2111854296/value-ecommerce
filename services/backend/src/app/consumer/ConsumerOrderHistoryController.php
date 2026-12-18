@@ -265,6 +265,150 @@ final class ConsumerOrderHistoryController
 
     public static function paymentObservations(Request $request): Response { return self::read($request, 'payment_observations'); }
     public static function invoices(Request $request): Response { return self::read($request, 'invoices'); }
+
+    /**
+     * Buyer invoice application only. Stores draft request; never marks issued or returns tax/email/document keys.
+     */
+    public static function applyInvoice(Request $request): Response
+    {
+        if (getenv('CONSUMER_INVOICE_APPLY_ENABLED') !== '1') {
+            return self::error('CAPABILITY_DISABLED', 503);
+        }
+        $ctx = ConsumerAuthService::consumerContext($request);
+        if ($ctx instanceof Response) {
+            return $ctx;
+        }
+        $public = $request->route('id');
+        if (!is_string($public) || !preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/Di', $public)) {
+            return self::error('NOT_FOUND', 404);
+        }
+        $public = strtolower($public);
+        try {
+            $type = strtolower(trim(explode(';', (string) $request->header('content-type', ''))[0]));
+            $raw = $request->getContent();
+            if ($request->get(false) !== [] || $type !== 'application/json' || strlen($raw) > 8192) {
+                throw new \InvalidArgumentException();
+            }
+            $body = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+            $fields = ['idempotency_key', 'invoice_kind', 'header_kind', 'header_name'];
+            if (!is_array($body) || array_is_list($body) || array_diff(array_keys($body), $fields) || array_diff($fields, array_keys($body))) {
+                throw new \InvalidArgumentException();
+            }
+            if (!is_string($body['idempotency_key']) || !preg_match('/^[a-z0-9_-]{1,80}$/D', $body['idempotency_key'])) {
+                throw new \InvalidArgumentException();
+            }
+            // Conservative personal electronic application only; company/tax fields stay closed.
+            if ($body['invoice_kind'] !== 'electronic' || $body['header_kind'] !== 'personal') {
+                throw new \InvalidArgumentException();
+            }
+            if (!is_string($body['header_name']) || !mb_check_encoding($body['header_name'], 'UTF-8') || preg_match('/[\p{Cc}\p{Cf}]/u', $body['header_name'])) {
+                throw new \InvalidArgumentException();
+            }
+            $headerName = trim($body['header_name']);
+            if ($headerName === '' || mb_strlen($headerName, 'UTF-8') > 200) {
+                throw new \InvalidArgumentException();
+            }
+
+            $db = $ctx['db'];
+            $buyer = (string) $ctx['session']['user_id'];
+            $db->beginTransaction();
+            if (!ConsumerAuthService::recheckConsumerSession($db, $request, $buyer)) {
+                $db->rollBack();
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            $lock = $db->prepare('SELECT id,merchant_id,status,total_amount,currency_code FROM orders WHERE public_id=? AND buyer_id=CAST(? AS UNSIGNED) FOR UPDATE');
+            $lock->execute([$public, $buyer]);
+            $order = $lock->fetch(\PDO::FETCH_ASSOC);
+            if ($order === false) {
+                $db->rollBack();
+                return self::error('NOT_FOUND', 404);
+            }
+            $merchant = (string) $order['merchant_id'];
+            $orderId = (string) $order['id'];
+            if (in_array((string) $order['status'], ['cancelled', 'expired'], true)) {
+                throw new \DomainException('INVALID_STATE');
+            }
+            $currency = $order['currency_code'];
+            if (!is_string($currency) || !preg_match('/^[A-Z]{3}$/D', $currency)) {
+                throw new \DomainException('INVALID_REQUEST');
+            }
+            $amount = (string) $order['total_amount'];
+            if (!preg_match('/^([0-9]{1,12})\.([0-9]{2})$/D', $amount)) {
+                throw new \DomainException('INVALID_REQUEST');
+            }
+
+            $existing = $db->prepare('SELECT CAST(id AS CHAR) AS id,invoice_kind,header_kind,header_name,CAST(requested_amount AS CHAR) AS requested_amount,currency_code,state,created_at,updated_at,request_key FROM order_invoice_requests WHERE merchant_id=? AND order_id=? AND request_key=? FOR UPDATE');
+            $existing->execute([$merchant, $orderId, $body['idempotency_key']]);
+            $prior = $existing->fetch(\PDO::FETCH_ASSOC);
+            if ($prior !== false) {
+                $text = static fn(mixed $value): string => trim((string) ($value ?? ''));
+                $priorAmount = number_format((float) $prior['requested_amount'], 2, '.', '');
+                if ($text($prior['invoice_kind']) !== 'electronic' || $text($prior['header_kind']) !== 'personal'
+                    || $text($prior['header_name']) !== $headerName || $priorAmount !== $amount
+                    || $text($prior['currency_code']) !== $text($currency) || $text($prior['state']) !== 'draft') {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                $db->commit();
+                return json(['data' => ['record' => [
+                    'id' => (string) $prior['id'],
+                    'order_id' => $public,
+                    'invoice_kind' => $prior['invoice_kind'],
+                    'header_kind' => $prior['header_kind'],
+                    'header_name' => $prior['header_name'],
+                    'requested_amount' => (string) $prior['requested_amount'],
+                    'currency_code' => $prior['currency_code'],
+                    'state' => $prior['state'],
+                    'created_at' => $prior['created_at'],
+                    'updated_at' => $prior['updated_at'],
+                ]]])->header(['Cache-Control' => 'no-store']);
+            }
+
+            $other = $db->prepare('SELECT 1 FROM order_invoice_requests WHERE merchant_id=? AND order_id=? LIMIT 1');
+            $other->execute([$merchant, $orderId]);
+            if ($other->fetchColumn() !== false) {
+                throw new \DomainException('INVALID_STATE');
+            }
+
+            $insert = $db->prepare('INSERT INTO order_invoice_requests(merchant_id,order_id,buyer_id,request_key,invoice_kind,header_kind,header_name,requested_amount,currency_code,state,created_at,updated_at) VALUES(?,?,?,?,"electronic","personal",?,?,?,"draft",UTC_TIMESTAMP(),UTC_TIMESTAMP())');
+            try {
+                $insert->execute([$merchant, $orderId, $buyer, $body['idempotency_key'], $headerName, $amount, $currency]);
+            } catch (\PDOException $e) {
+                if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                    throw new \DomainException('IDEMPOTENCY_CONFLICT');
+                }
+                throw $e;
+            }
+            $invoiceId = (string) $db->lastInsertId();
+            $q = $db->prepare('SELECT CAST(r.id AS CHAR) AS id,o.public_id AS order_id,r.invoice_kind,r.header_kind,r.header_name,CAST(r.requested_amount AS CHAR) AS requested_amount,r.currency_code,r.state,r.created_at,r.updated_at FROM order_invoice_requests r JOIN orders o ON o.merchant_id=r.merchant_id AND o.id=r.order_id AND o.buyer_id=r.buyer_id WHERE o.buyer_id=CAST(? AS UNSIGNED) AND r.id=CAST(? AS UNSIGNED)');
+            $q->execute([$buyer, $invoiceId]);
+            $row = $q->fetch(\PDO::FETCH_ASSOC);
+            if ($row === false) {
+                throw new \RuntimeException('Missing invoice projection');
+            }
+            $db->commit();
+            return json(['data' => ['record' => $row]])->header(['Cache-Control' => 'no-store']);
+        } catch (\InvalidArgumentException|\JsonException) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('INVALID_REQUEST', 422);
+        } catch (\DomainException $e) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return match ($e->getMessage()) {
+                'INVALID_REQUEST' => self::error('INVALID_REQUEST', 422),
+                'INVALID_STATE', 'IDEMPOTENCY_CONFLICT' => self::error($e->getMessage(), 409),
+                default => self::error('SERVICE_UNAVAILABLE', 503),
+            };
+        } catch (\Throwable) {
+            if (isset($db) && $db instanceof \PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
+
     public static function shipments(Request $request): Response { return self::read($request, 'shipments'); }
     public static function tracking(Request $request): Response { return self::read($request, 'tracking'); }
     public static function orderRefunds(Request $request): Response { return self::read($request, 'order_refunds'); }

@@ -1,5 +1,9 @@
 # C 线路实际状态
 
+## C-05 消费者发票申请
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`（`CONSUMER_INVOICE_APPLY_ENABLED`）。仅个人电子发票；金额取订单 `total_amount` 与已知币种；写入 draft，不表示已开票；拒绝税号/邮箱入参且响应不回传。同单仅一条申请（幂等键重放除外）。待 CI。
+
 ## C-05 消费者订单评价提交
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/reviews`（`CONSUMER_REVIEW_SUBMIT_ENABLED`）。本人已发货订单行；写入 `pending` 评价，不设 `published_at`，不改订单状态。同订单行幂等重放；载荷冲突 409。

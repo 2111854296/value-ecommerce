@@ -1,5 +1,9 @@
 # C 线路开发任务清单（Codex 执行）
 
+## C-05 消费者发票申请
+
+新增默认关闭 `POST /api/app/v1/orders/{id}/invoice-requests`。个人电子发票 draft 申请；金额=订单总额快照；拒税号/邮箱；一单一申请+幂等。待 CI。
+
 ## C-05 消费者订单评价提交
 
 新增默认关闭 `POST /api/app/v1/orders/{id}/reviews`。已发货本人订单行、pending 审核态、幂等与冲突防护；不公开、不改订单。`27db96a` Run 50225149890 consumer-api/app 均成功。

@@ -142,6 +142,7 @@ Route::get('api/app/v1/merchant-onboarding/me', static fn (\think\Request $r) =>
 
 Route::get('api/app/v1/invoices/:id', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::invoiceDetail($r))->pattern(['id'=>'[0-9]{1,20}']);
 Route::get('api/app/v1/invoices', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::invoices($r));
+Route::post('api/app/v1/orders/:id/invoice-requests', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::applyInvoice($r))->pattern(['id'=>'(?:[a-fA-F0-9]{32}|[a-fA-F0-9-]{36})']);
 
 Route::get('api/app/v1/payment-observations', static fn (\think\Request $r) => \app\consumer\ConsumerOrderHistoryController::paymentObservations($r));
 
