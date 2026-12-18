@@ -40,7 +40,7 @@ try {
     $db->exec("INSERT INTO stores(id,merchant_id,name,status) VALUES(997301,997301,'CI CDEP Store',1),(997302,997301,'CI CDEP Store B',1)");
     $db->exec("INSERT INTO product_categories(id,merchant_id,name,visibility) VALUES(997301,997301,'CI CDEP Cat',1)");
     $db->exec("INSERT INTO products(id,merchant_id,category_id,name,status,review_status,published_at) VALUES(997301,997301,997301,'CI CDEP Product',1,'approved','2020-01-01')");
-    $db->exec("INSERT INTO orders(id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) VALUES(997301,997301,997301,997301,'cccccccccccccccccccccccccccccccc','ci-cdep-order','paid',9.90)");
+    $db->exec("INSERT INTO orders(id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) VALUES(997301,997301,997301,997301,'cdep0000000000000000000000000001','ci-cdep-order','paid',9.90)");
     $db->commit();
 } catch (Throwable $e) {
     if ($db->inTransaction()) {
@@ -54,10 +54,10 @@ $authOther = static fn(PDO $d): string => '997303';
 $allow = static fn(array $s): bool => true;
 check(Support::available($db) && Browse::available($db) && StoreFav::available($db), '032 tables available');
 
-$ticket = Support::create($db, 997301, 997301, 'cccccccccccccccccccccccccccccccc', 'ticket-1', 'order_issue', 'Need help', $authBuyer, $allow);
+$ticket = Support::create($db, 997301, 997301, 'cdep0000000000000000000000000001', 'ticket-1', 'order_issue', 'Need help', $authBuyer, $allow);
 check($ticket['state'] === 'submitted' && $ticket['replayed'] === false, 'ticket created');
-check(Support::create($db, 997301, 997301, 'cccccccccccccccccccccccccccccccc', 'ticket-1', 'order_issue', 'Need help', $authBuyer, $allow)['replayed'] === true, 'ticket replay');
-reject(static fn() => Support::create($db, 997301, 997303, 'cccccccccccccccccccccccccccccccc', 'ticket-x', 'order_issue', 'Nope', $authOther, $allow), 'ORDER_NOT_FOUND');
+check(Support::create($db, 997301, 997301, 'cdep0000000000000000000000000001', 'ticket-1', 'order_issue', 'Need help', $authBuyer, $allow)['replayed'] === true, 'ticket replay');
+reject(static fn() => Support::create($db, 997301, 997303, 'cdep0000000000000000000000000001', 'ticket-x', 'order_issue', 'Nope', $authOther, $allow), 'ORDER_NOT_FOUND');
 $accepted = Support::accept($db, 997301, 997302, $ticket['ticket_id'], 'accept', $authAgent, $allow);
 check($accepted['state'] === 'accepted', 'ticket accepted');
 $replied = Support::reply($db, 997301, 997302, $ticket['ticket_id'], 'msg-1', 'We received your request.', $authAgent, $allow);
