@@ -777,3 +777,28 @@ $queryMismatch=clone $queryOk;$queryMismatch->transaction_id='999';
 reject(fn()=>$inspectQuery($queryMismatch),'REFUND_QUERY_IDENTITY_MISMATCH');
 check($snapshot()===$beforeRefundObserve,'query inspect leaves stock and order unchanged');
 echo "R1-06G refund callback observation and offline query inspect real MySQL: $n checks passed\n";
+
+
+$n=0;
+$providerRefundId=$refundResource['refund_id'];
+$applyRefundPolicy=static fn(array $s):bool=>$s['action']==='refund_apply_observed'&&$s['merchant_id']==='995301'&&$s['actor_user_id']==='995302'&&$s['refund_id']===$refundId&&$s['provider_refund_id']===$providerRefundId;
+$claimRefundRef=static fn(PDO $d,array $s):bool=>$d->inTransaction()&&$s['provider_refund_id']===$providerRefundId&&$s['refund_id']===$refundId;
+$applyRefund=static fn(?callable $a,?callable $p,?callable $claim,string $ref)=>\app\OrderRefundIntake::applyObservedWechatRefund($db,$merchant,995302,$dispatchPublic,$refundId,$ref,$a,$p,$claim);
+reject(fn()=>$applyRefund(null,$applyRefundPolicy,$claimRefundRef,$providerRefundId),'REFUND_DISABLED');
+reject(fn()=>$applyRefund($merchantAuth,$applyRefundPolicy,null,$providerRefundId),'REFUND_DISABLED');
+reject(fn()=>$applyRefund($auth,$applyRefundPolicy,$claimRefundRef,$providerRefundId),'FORBIDDEN');
+reject(fn()=>$applyRefund($merchantAuth,static fn(array $s):bool=>false,$claimRefundRef,$providerRefundId),'FORBIDDEN');
+reject(fn()=>$applyRefund($merchantAuth,$applyRefundPolicy,static fn(PDO $d,array $s):bool=>false,$providerRefundId),'REFUND_REQUIRES_RECONCILIATION');
+reject(fn()=>$applyRefund($merchantAuth,$applyRefundPolicy,$claimRefundRef,'999'),'REFUND_REQUIRES_RECONCILIATION');
+$beforeRefundApply=$snapshot();
+$appliedRefund=$applyRefund($merchantAuth,$applyRefundPolicy,$claimRefundRef,$providerRefundId);
+check($appliedRefund['state']==='verified_refunded'&&!$appliedRefund['replayed']&&!$appliedRefund['funds_moved']&&!$appliedRefund['inventory_changed']&&!$appliedRefund['order_status_changed'],'observation applied to refund request only');
+check($applyRefund($merchantAuth,$applyRefundPolicy,$claimRefundRef,$providerRefundId)['replayed']===true,'refund apply replay');
+$applyEvent=$db->prepare("SELECT COUNT(*) FROM refund_request_events WHERE merchant_id=? AND refund_request_id=? AND event_key='apply-observed' AND to_state='verified_refunded'");
+$applyEvent->execute([$merchant,$refundId]);check((int)$applyEvent->fetchColumn()===1,'one durable apply event');
+$refundState->execute([$merchant,$refundId]);check($refundState->fetchColumn()==='verified_refunded','durable verified_refunded state');
+check($snapshot()===$beforeRefundApply,'apply leaves stock and order unchanged');
+$dispatchState->execute([$merchant,$dispatchPay['intent_id']]);check($dispatchState->fetchColumn()==='verified_paid','payment intent unchanged by refund apply');
+$orderStatus=$db->prepare('SELECT status FROM orders WHERE merchant_id=? AND public_id=?');
+$orderStatus->execute([$merchant,$dispatchPublic]);check($orderStatus->fetchColumn()==='received','order status unchanged by refund apply');
+echo "R1-06H apply observed WeChat refund real MySQL: $n checks passed\n";

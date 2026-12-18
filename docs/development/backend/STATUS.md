@@ -1041,3 +1041,6 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 
 ## 2026-12-18 R1-06F 已验 / R1-06G 退款回调与查询核验（待CI）
 实际受测 67308810c1c7397f71a22d207cc7a8ec79335536，[Run 50082036129](https://github.com/2111854296/value-ecommerce/actions/runs/50082036129)，Foundation 成功；R1-06F 绑定与离线签名专项通过。本批新增 `WechatRefundCallbackMatcher`（`REFUND.SUCCESS` 解密匹配 + 离线 query body 核验）与 `OrderRefundIntake::observeWechatRefund` / `inspectWechatRefundQuery`：对照锁定绑定校验 appid/mchid/out_refund_no/transaction_id/金额，观察证据写入 `wechat_refund_callback` 事件（幂等重放、冲突对账），状态仍为 `dispatch_pending`；不调用渠道、不改支付/库存/订单、不宣称到账。真实 MySQL 专项待本轮 CI；正式授权、退款应用与公开 API 仍待。不改 B/C/生产。
+
+## 2026-12-18 R1-06G 已验 / R1-06H 观察证据内部应用（待CI）
+实际受测 006d7c650530be2c4346f74cff895f74c8823ff2，[Run 50205038248](https://github.com/2111854296/value-ecommerce/actions/runs/50205038248) 9成功1条件跳过；backend-api-v2 154835332274：R1-06G1 18项、R1-06G 观察/查询 18项通过。本批在已观察退款证据上新增内部应用候选：校验双观察承诺与 `provider_refund_id`、事务内将退款申请置为 `verified_refunded` 并写幂等 apply 事件；明确不回补库存、不改订单/支付意图、不调用渠道。库存回补与订单退款态另批确认。不改 B/C/生产。
