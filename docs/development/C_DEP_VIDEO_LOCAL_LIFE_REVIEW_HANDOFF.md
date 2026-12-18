@@ -2,13 +2,14 @@
 
 不修改 C/B 分支。C 线自行接入本交接后的共享服务与迁移。
 
-## 受测定位（CI 回填）
+## 受测定位（CI 已通过）
 
 | 项 | 值 |
 | --- | --- |
-| 功能 Commit | （推送后回填） |
-| Foundation Run | （CI 回填） |
-| backend-api-v2 Job | （CI 回填） |
+| 功能 Commit | `9045b7ff6b3959719f273898b2b0d3ba2128b6f9` |
+| Foundation Run | [50264053743](https://github.com/2111854296/value-ecommerce/actions/runs/50264053743) completed/success（9 成功 1 条件跳过） |
+| backend-api-v2 Job | [155029536916](https://github.com/2111854296/value-ecommerce/actions/runs/50264053743/job/155029536916)：C-dep video/local/review 19 项通过（另含发票 9+并发 5+C-dep23） |
+| browser-integration-v2 Job | [155029537075](https://github.com/2111854296/value-ecommerce/actions/runs/50264053743/job/155029537075) success |
 | 迁移 | `services/backend/database/upgrade-candidates/033_c_dep_video_local_life_review.sql` |
 | 契约 | `services/backend/contracts/c-dep-video-local-life-review.openapi.json` |
 

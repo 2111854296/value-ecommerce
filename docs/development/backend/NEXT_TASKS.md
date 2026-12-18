@@ -1156,8 +1156,8 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 - [x] C 交接文档与契约
 - [x] CI 绿：`f99c0ef` / Run 50259908059 / backend-api-v2 155015705802（发票9+并发5+C-dep23）
 ### 当前优先（第二批 C 依赖）
-1. [x] A-C-DEP-05 视频播放地址（无奖励字段）— 待 CI
-2. [x] A-C-DEP-06 本地生活公开投影（定位规则未确认前不算距离）— 待 CI
-3. [x] 任务证据审核 / 评价审核状态机 — 待 CI
-4. A-C-DEP-07 采集产品规则仍待确认；A-C-DEP-08 支付/退款/奖励继续门禁
-5. CI 绿后回填 `C_DEP_VIDEO_LOCAL_LIFE_REVIEW_HANDOFF.md` SHA/Run/Job
+1. [x] A-C-DEP-05 视频播放地址 — CI 绿 `9045b7f` / Run 50264053743
+2. [x] A-C-DEP-06 本地生活公开投影 — 同上
+3. [x] 任务证据审核 / 评价审核状态机 — 同上（19 项）
+4. [x] 交接回填 `C_DEP_VIDEO_LOCAL_LIFE_REVIEW_HANDOFF.md`
+5. A-C-DEP-07 采集产品规则仍待确认；A-C-DEP-08 支付/退款/奖励继续门禁

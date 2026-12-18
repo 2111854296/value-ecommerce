@@ -1324,5 +1324,5 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 ## 2026-12-18 A-C-DEP-01..04（CI 通过）
 发票 issue/cancel 互斥、正式工单 032、浏览记录、店铺收藏已交付。受测 `f99c0ef` / [Run 50259908059](https://github.com/2111854296/value-ecommerce/actions/runs/50259908059)；backend-api-v2 155015705802（发票9+并发5+C-dep23）。交接 `C_DEP_INVOICE_SUPPORT_BROWSE_STORE_HANDOFF.md`。不改 B/C/生产。
 
-## 2026-12-18 A-C-DEP-05/06 + 审核（待 CI）
-视频播放注册对象、本地生活公开投影、任务证据审核、评价审核已提交；迁移 033；交接 `C_DEP_VIDEO_LOCAL_LIFE_REVIEW_HANDOFF.md`。无 signed URL / 距离 / 奖励。不改 B/C/生产。
+## 2026-12-18 A-C-DEP-05/06 + 审核（CI 通过）
+视频播放、本地生活公开投影、任务证据/评价审核已交付。受测 `9045b7f` / [Run 50264053743](https://github.com/2111854296/value-ecommerce/actions/runs/50264053743)；backend-api-v2 155029536916（video/local/review 19）。交接 `C_DEP_VIDEO_LOCAL_LIFE_REVIEW_HANDOFF.md`。无 signed URL / 距离 / 奖励。不改 B/C/生产。A-C-DEP-07/08 仍门禁。
