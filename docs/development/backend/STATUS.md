@@ -1069,5 +1069,9 @@ R1-02F6A 实际受测 23f8df3b130d97e459be2bc8fcfebe47df646f24，Foundation [493
 仍隔离：库存回补、订单 `refunded`、支付/权益冲正、结算调账、真实微信退款 I/O。
 后续安全补强（不单独阻塞）：provider_refund_id 独立连接并发、完整唯一索引检查、退款门禁正式迁移。
 
-## 2026-12-18 A-FULFILL-OPS-01 后台/商家履约发货运营（待CI）
-交付候选：`admin|merchant /shipments` 列表/详情、`/shipment-events`、商家 `POST /shipments/ship`；平台菜单「发货物流」、商家「发货物流」+登记发货表单；契约 `fulfillment-ops-read.openapi.json`。不调用承运商、不伪造签收/结算；R1-06I 继续隔离；不改 B/C/生产。CI 通过后更新本条为已验。
+## 2026-12-18 A-FULFILL-OPS-01 后台/商家履约发货运营（已验）
+实际受测 `58551f8e73564360eb037de0a8ba5786b410d443`，[Run 50230372311](https://github.com/2111854296/value-ecommerce/actions/runs/50230372311) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。交付：
+- 真实 API：`admin|merchant /shipments` 列表与详情、`/shipment-events`、商家 `POST /shipments/ship`（`OrderFulfillmentService::ship`）。
+- 平台/商家独立路由工作区；跨商家隔离；店员拒绝；跨商家发货 404。
+- OpenAPI：`services/backend/contracts/fulfillment-ops-read.openapi.json`。
+- `carrier_verified` 恒 false；不调用承运商、不伪造签收/结算；不改 B/C/生产。
