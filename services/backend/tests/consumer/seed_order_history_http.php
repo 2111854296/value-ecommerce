@@ -28,6 +28,8 @@ try {
     $orderNoCurrency=$db->prepare("INSERT INTO orders(merchant_id,store_id,buyer_id,public_id,idempotency_key,request_hash,status,total_amount)
         VALUES(993001,993001,?,?,?,?,'reserved',12.34)");
     $orderNoCurrency->execute([$a,str_repeat('e',32),'ci-history-nocurrency',str_repeat('e',64)]);$oe=$db->lastInsertId();
+    // Reviewed mutex fixture — separate order so /after-sales on order a stays total=1.
+    $order->execute([$a,str_repeat('f',32),'ci-history-reviewed',str_repeat('f',64),'CNY']);$of=$db->lastInsertId();
 
     $item=$db->prepare("INSERT INTO order_items(merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price,line_amount,currency_code)
         VALUES(993001,?,993001,'CI History Item',1,12.34,12.34,'CNY')");
@@ -43,7 +45,7 @@ try {
     // Merchant/platform already reviewed — buyer withdraw must stay closed (mutex with review).
     $reviewed=$db->prepare("INSERT INTO order_refund_requests(merchant_id,order_id,buyer_id,request_key,request_kind,requested_amount,currency_code,state,submitted_at,reviewed_at)
         VALUES(993001,?,?,?,'refund',12.34,'CNY','submitted','2020-01-01 00:00:00','2020-01-02 00:00:00')");
-    $reviewed->execute([$oa,$a,'ci-reviewed']);
+    $reviewed->execute([$of,$a,'ci-reviewed']);
     $reviewedRefundId=(string)$db->lastInsertId();
     $ship=$db->prepare("INSERT INTO order_shipments(merchant_id,order_id,shipment_key,delivery_method,state,shipped_at,actor_user_id)
         VALUES(993001,?,?,'courier',?,?,?)");
@@ -64,7 +66,7 @@ try {
         'no_ship_item_id'=>$noShipItem,
         'no_currency_order'=>str_repeat('e',32),
         'no_currency_item_id'=>$noCurrencyItem,
-        'reviewed_order'=>str_repeat('a',32),
+        'reviewed_order'=>str_repeat('f',32),
         'reviewed_refund_id'=>$reviewedRefundId,
     ], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION), "\n";
 } catch (Throwable $e) {
