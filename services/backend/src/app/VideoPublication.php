@@ -174,6 +174,16 @@ final class VideoPublication
                         'CONTENT_HASH_MISMATCH'
                     );
                 }
+                require_once __DIR__ . '/VideoMediaInspection.php';
+                $inspection = VideoMediaInspection::inspect($asset);
+                if ($inspection['inspection_verified'] !== true
+                    || $inspection['duration_ms'] !== $durationMs
+                    || $inspection['content_sha256']
+                        !== $row['reviewed_sha']) {
+                    throw new DomainException(
+                        'MEDIA_METADATA_MISMATCH'
+                    );
+                }
                 $opened = VideoPrivateStorage::open($asset);
                 try {
                     if ((string)$opened['size']

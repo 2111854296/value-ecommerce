@@ -162,6 +162,36 @@ reject(
     fn() => Playback::resolve($db, $approved['video_id']),
     'NOT_FOUND'
 );
+reject(
+    fn() => Publication::execute(
+        $db, $admin, $approved['review_id'],
+        'publish', $duration + 1000, $auth,
+        static function (array $scope) use ($approved, $duration): bool {
+            if (($scope['duration_ms'] ?? null) !== $duration + 1000) {
+                return false;
+            }
+            $scope['duration_ms'] = $duration;
+            return policy($approved, 'publish')($scope);
+        }
+    ),
+    'MEDIA_METADATA_MISMATCH'
+);
+reject(
+    fn() => Playback::resolve($db, $approved['video_id']),
+    'NOT_FOUND'
+);
+$s = $db->prepare(
+    'SELECT COUNT(*) FROM video_playback_assets
+     WHERE merchant_id=? AND version_id=?'
+);
+$s->execute([
+    $approved['merchant_id'],
+    $approved['version_id'],
+]);
+check(
+    (int)$s->fetchColumn() === 0,
+    'Duration mismatch creates no playback asset'
+);
 $result = $publish();
 check($result['published'] === true, 'Published');
 check($result['state'] === 'published', 'Published state');

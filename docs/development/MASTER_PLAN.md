@@ -1495,3 +1495,30 @@ Pending:
 Unpublication blocks new playback resolution.
 Existing active streams are not forcibly terminated.
 No reward execution, production migration or B/C changes.
+### A-line trusted video media inspection
+Verified baseline: 41cb914
+CI run: 50461908394
+Backend API V2 job: 155703187717
+Verified:
+- MySQL 5.7 reserved SQL alias repaired.
+- Publication lifecycle: 37 real MySQL checks passed.
+- Cumulative video checks: 238 passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch:
+- Server-side FFprobe media metadata inspection.
+- Verified private file SHA256 and size.
+- Container, video stream, codec and resolution checks.
+- Server-measured duration verification before publication.
+- Bounded process output and inspection timeout.
+- Restricted input protocol and shell-free invocation.
+- Real FFprobe tests and publication regression tests.
+- Duration mismatch rejection without asset creation.
+Pending:
+- New CI verification.
+- Seek-dependent container compatibility.
+- Full decode and production process resource isolation.
+- Authenticated review and publication HTTP transport.
+- Production authorization and upload policy.
+- Management UI and visual acceptance.
+Metadata inspection is not full decode verification.
+No production migration, reward execution or B/C changes.
