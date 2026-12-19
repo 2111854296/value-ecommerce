@@ -1604,7 +1604,7 @@
             }
           }
         ],
-        "description": "仅返回已发布且审核通过的版本元数据。默认关闭，不提供播放地址或奖励承诺。关联商品需目录开关。",
+        "description": "仅返回已发布且审核通过的版本元数据。默认关闭，不提供播放地址或奖励承诺。关联商品需目录开关。已绑定播放资产时返回 duration_ms，否则为 null。",
         "responses": {
           "200": {
             "description": "Published metadata"
@@ -1668,7 +1668,7 @@
             }
           }
         ],
-        "description": "仅返回已发布且审核通过的版本元数据。默认关闭，不提供播放地址或奖励承诺。关联商品需目录开关。",
+        "description": "仅返回已发布且审核通过的版本元数据。默认关闭，不提供播放地址或奖励承诺。关联商品需目录开关。已绑定播放资产时返回 duration_ms，否则为 null。",
         "responses": {
           "200": {
             "description": "Published metadata"

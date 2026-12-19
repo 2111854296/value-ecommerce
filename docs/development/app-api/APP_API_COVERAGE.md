@@ -1,5 +1,12 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## 2026-12-19 视频发布可见性与 duration_ms
+
+- `GET /videos`、`GET /videos/{id}` 仍只返回已发布且审核通过版本。新增 `duration_ms`：已绑定 `video_playback_assets` 时为整数毫秒，否则 `null`。
+- 列表查询参数仍仅 `page`/`page_size`；`channel` 返回 422。不提供播放地址或奖励。
+- `GET /videos/{id}/playback` 在正式发布绑定资产后可解析私有对象；`signed_url` 仍为 null。
+- 商家上传/审核/发布 HTTP 不进入消费者契约。
+
 ## 2026-12-19 定向收尾
 
 - 真实 H5 联调发现并修复目录价、购物车 Bearer/快照、搜索、订单查询参数、详情加购、安全中心缺契约、底栏 slot、结算 `merchant_id`、应付金额展示、会话 UTC、收藏页目录价/`min_price` 与演示文案。

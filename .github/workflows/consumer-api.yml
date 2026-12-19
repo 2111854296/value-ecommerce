@@ -15,6 +15,8 @@ on:
       - 'services/backend/database/upgrade-candidates/032_c_dep_support_browse_store.sql'
       - 'services/backend/database/upgrade-candidates/033_c_dep_video_local_life_review.sql'
       - 'services/backend/database/upgrade-candidates/034_video_draft_assets.sql'
+      - 'services/backend/database/upgrade-candidates/035_video_review_decisions.sql'
+      - 'services/backend/database/upgrade-candidates/036_video_publication_events.sql'
       - 'services/backend/contracts/consumer-app.openapi.json'
       - 'services/backend/tests/consumer/**'
       - 'docs/development/app-api/**'
@@ -129,6 +131,11 @@ jobs:
           php -l services/backend/src/app/WechatPaymentCallbackDecoder.php
           php -l services/backend/src/app/WechatPaymentCallbackMatcher.php
           php -l services/backend/src/app/WechatPaymentEvidenceService.php
+          php -l services/backend/src/app/VideoReviewSubmission.php
+          php -l services/backend/src/app/VideoReviewDecision.php
+          php -l services/backend/src/app/VideoPublication.php
+          php -l services/backend/src/app/OrderRefundIntake.php
+          php -l services/backend/src/app/ConsumerVideoRead.php
           php -l services/backend/tests/consumer/wechat_offline.php
           php -l services/backend/tests/consumer/order_checkout_integration.php
           php -l services/backend/tests/consumer/wechat_callback_worker.php
@@ -166,6 +173,8 @@ jobs:
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/032_c_dep_support_browse_store.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/033_c_dep_video_local_life_review.sql
           docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/034_video_draft_assets.sql
+          docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/035_video_review_decisions.sql
+          docker exec -i "$db_container" mysql -uroot consumer_api_ci < services/backend/database/upgrade-candidates/036_video_publication_events.sql
           db_password="$(openssl rand -hex 24)"
           echo "::add-mask::$db_password"
           docker exec "$db_container" mysql -uroot -e "CREATE USER 'consumer_ci'@'%' IDENTIFIED BY '$db_password'; GRANT SELECT,INSERT,UPDATE ON consumer_api_ci.* TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.user_address_defaults TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.product_favorites TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.browsing_history TO 'consumer_ci'@'%'; GRANT DELETE ON consumer_api_ci.store_favorites TO 'consumer_ci'@'%'; FLUSH PRIVILEGES;"

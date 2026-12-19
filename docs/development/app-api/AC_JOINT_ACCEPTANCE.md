@@ -4,10 +4,11 @@
 
 | 场景 | A 侧 | C 消费者侧 | 验收要点 |
 |---|---|---|---|
-| 售后审核 vs 撤回 | `OrderRefundIntake::review` 写 `reviewed_at` | 撤回要求 `submitted AND reviewed_at IS NULL` | 审核后撤回 409；跨买家 404 |
+| 售后审核 vs 撤回 | `OrderRefundIntake::review` 写 `reviewed_at` | 撤回要求 `submitted AND reviewed_at IS NULL` | 审核后撤回 409；跨买家 404。A 审核 C 明细级 `refund` 当前 `INVALID_STATE` |
 | 发票开具 vs 取消 | `OrderInvoiceService::issue` 写 `issued_at` | `cancel` 要求 `draft AND issued_at IS NULL` | 已开票取消 409；draft 可取消 |
 | 任务证据审核 | `TaskEvidenceReviewService` → `evidence_accepted\|rejected` | 详情/提交列表展示 state；无 evidence_hash/奖励 | 状态可读；无奖励字段 |
 | 评价审核公开 | `ProductReviewModerationService` 写 `published_at` | 目录评价仅 `approved`+`published_at` | pending/archived 不公开 |
+| 视频发布可见性 | `VideoReviewSubmission` / `VideoReviewDecision` / `VideoPublication` | 列表/详情仅 `published`+审核通过 | 草稿、待审核、拒绝、未发布、已下架对消费者 404 |
 
 ## 端到端（门禁开、隔离库）
 
@@ -18,6 +19,7 @@
 5. 本地生活列表/详情 → `distance_m=null`；交易 action.available=false
 6. 视频 playback → 无 signed_url；无资产 409
 7. 浏览/店铺收藏/工单/通知偏好 → 本人隔离
+8. 商家草稿上传 → 提交审核 → 后台决定 → 正式发布 → 消费者列表/详情/关联商品/播放解析；下架后隐藏
 
 ## 2026-12-19 隔离执行记录
 
@@ -33,7 +35,20 @@
 | 6 playback 无 `signed_url`；无资产 409 | 通过；页面「播放源待接入 / 播放资产未绑定」 |
 | 7 浏览/店铺收藏/工单/通知偏好本人隔离 | HTTP 通过；客服页列出本人工单 |
 
+## 2026-12-19 视频发布与售后审核复跑
+
+A `41cb914` 服务副本 + C 消费者 HTTP。视频联合 15 次 HTTP 通过；售后审核联合 4 次 HTTP，记录 A `INVALID_STATE`。
+
+| 用例 | 结果 |
+|---|---|
+| 草稿 / 待审核 / 审核拒绝 / 已审核未发布 | 消费者列表不含该 ID；详情 404 |
+| 正式发布 | 列表/详情可见；`duration_ms=1000`；关联商品可读；playback `available=true` 且 `signed_url=null`，奖励标记 false |
+| 下架 | 消费者再次 404 |
+| `channel=goods` | 422 `INVALID_REQUEST`；H5 真实 API 不发送该参数 |
+| C 明细售后申请 → A `review` → 消费者查询 | 申请 `refund`/`submitted`/`12.34`，`payment_intent_id=null`；审核 `INVALID_STATE`；查询仍 `submitted`。资金退款未执行 |
+
 ## UI 视觉
 
 - 已读 UI Skill；保持已确认红色主题；H5 构建由 consumer-app Job 验证。
+- 本轮 H5 真实数据：视频列表已发布标题/时长、频道切换、详情门禁文案、待审核深链失败态。浏览器视口截图工具未稳定给出完整页渲染，不作为视觉验收。
 - 人工视觉/真机：标记待完成；Artifact 由既有 consumer-app 截图步骤保留。本轮浏览器操作不能替代人工视觉与真机验收。

@@ -1,5 +1,10 @@
 # APP 页面—API—数据—交付边界
 
+## 2026-12-19 视频发布可见性
+
+- 视频 Tab 只展示 A 正式发布且审核通过的元数据；`duration_ms` 来自播放资产，可空。
+- 频道筛选、封面 URL、CDN `signed_url`、激励奖励仍未交付。能力分层见 [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md)。
+
 ## 2026-12-18 C 收尾（A `012be12`）
 
 - 契约 **111**；`794f9c0` [Run 50279536049](https://github.com/2111854296/value-ecommerce/actions/runs/50279536049) success；batch1 17 + batch2 14 + wrapup 5。

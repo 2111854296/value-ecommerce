@@ -150,7 +150,9 @@ async function reload() {
     let next = data && typeof data === 'object' ? { ...data } : null
     if (next && hasRealConsumerApi()) {
       const base = next.item && typeof next.item === 'object' ? { ...next.item } : { ...next }
-      const seconds = Number(base.duration_seconds ?? base.duration)
+      const seconds = base.duration_ms != null && base.duration_ms !== ''
+        ? Number(base.duration_ms) / 1000
+        : Number(base.duration_seconds ?? base.duration)
       if (!base.duration_text && Number.isFinite(seconds) && seconds >= 0) {
         const m = Math.floor(seconds / 60)
         const s = Math.floor(seconds % 60)

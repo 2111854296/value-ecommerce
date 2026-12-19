@@ -70,7 +70,9 @@
         v-else-if="!videos.length"
         kind="empty"
         title="暂无已发布视频"
-        :description="`当前频道「${selectedLabel}」尚无正式媒资。封面、时长与商品关联将在发布接口开放后展示，不使用设计图样例冒充业务数据。`"
+        :description="hasRealConsumerApi()
+          ? `当前没有已发布且审核通过的视频。草稿、待审核与审核拒绝内容不会出现在正式列表。`
+          : `当前频道「${selectedLabel}」尚无正式媒资。封面、时长与商品关联将在发布接口开放后展示，不使用设计图样例冒充业务数据。`"
       />
 
       <template v-else>
@@ -153,6 +155,7 @@ import HomeButton from './HomeButton.vue'
 import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { usePagedList } from '../composables/usePagedList.js'
 
 const channels = [
@@ -250,7 +253,11 @@ function normalizeVideo(item) {
     title,
     source,
     coverUrl: item.cover_url || item.poster_url || item.thumbnail_url || '',
-    durationLabel: formatDuration(item.duration || item.duration_seconds || item.duration_text),
+    durationLabel: formatDuration(
+      item.duration_ms != null && item.duration_ms !== ''
+        ? Number(item.duration_ms) / 1000
+        : (item.duration || item.duration_seconds || item.duration_text),
+    ),
     playUrl: item.play_url || item.video_url || item.media_url || '',
     productId: product.id || (item.product_id == null ? '' : String(item.product_id).trim()),
     productThumb: product.thumb || item.product_cover_url || '',
@@ -261,14 +268,40 @@ function normalizeVideo(item) {
 
 function isUnavailable(err) {
   return err?.status === 404
+    || err?.status === 503
     || err?.code === 'HTTP_404'
+    || err?.code === 'HTTP_503'
     || err?.code === 'NOT_FOUND'
+    || err?.code === 'CAPABILITY_DISABLED'
     || err?.code === 'CATALOG_UNAVAILABLE'
+}
+
+async function attachPublishedProducts(item) {
+  if (!hasRealConsumerApi() || !item?.id) return item
+  try {
+    const products = await consumerApi.videos.products(item.id)
+    const first = Array.isArray(products?.items) ? products.items[0] : null
+    if (first && (first.id || first.public_id)) {
+      return {
+        ...item,
+        product: {
+          id: String(first.id || first.public_id),
+          name: first.name || first.title || '',
+          shop_name: first.shop_name || first.store_name || '',
+          cover_url: first.cover_url || first.thumb || '',
+        },
+      }
+    }
+  } catch {
+    /* 目录门禁关闭时列表仍展示已发布标题 */
+  }
+  return item
 }
 
 async function fetchPage({ page, pageSize }) {
   const params = { page, page_size: pageSize }
-  if (selected.value && selected.value !== 'recommend' && selected.value !== 'more') {
+  // 正式列表契约仅接受 page/page_size；频道筛选未交付，真实 API 下不发送 channel。
+  if (!hasRealConsumerApi() && selected.value && selected.value !== 'recommend' && selected.value !== 'more') {
     params.channel = selected.value
   }
   const result = await consumerApi.videos.list(params)
@@ -276,10 +309,17 @@ async function fetchPage({ page, pageSize }) {
     ? result.items
     : (Array.isArray(result?.data) ? result.data : (Array.isArray(result) ? result : null))
   if (!raw) throw new Error('视频列表返回格式尚未确认。')
-  previewNote.value = result?.preview ? (result.note || '') : ''
+  const hydrated = hasRealConsumerApi()
+    ? await Promise.all(raw.map((item) => attachPublishedProducts(item)))
+    : raw
+  previewNote.value = hasRealConsumerApi()
+    ? (selected.value !== 'recommend'
+      ? '频道筛选尚未交付，当前展示全部已发布视频。封面未提供时使用占位。播放仍待 CDN 签名。'
+      : '列表来自已发布审核视频。封面未提供时使用占位。播放仍待 CDN 签名。')
+    : (result?.preview ? (result.note || '') : '')
   return {
     ...result,
-    items: raw.map(normalizeVideo).filter(Boolean),
+    items: hydrated.map(normalizeVideo).filter(Boolean),
     has_more: result?.has_more ?? result?.truncated,
     page: result?.page ?? page,
     page_size: result?.page_size ?? pageSize,

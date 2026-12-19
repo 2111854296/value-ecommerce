@@ -1,5 +1,14 @@
 # C 线路实际状态
 
+## C 线视频发布联动与售后审核交接（本批，CI 待验）
+
+- A 对照 HEAD `41cb9143cb0935afb2e0d62d159612792c733f81`，Foundation [Run 50461908394](https://github.com/2111854296/value-ecommerce/actions/runs/50461908394) **success**（backend-api 155703187395 等必过 Job 成功；`origin-ai-photo-stage` skipped）。C 基线仍为 `1239bd64a44bdd02359d326c648593ee806ffb9d` / [Run 50454009439](https://github.com/2111854296/value-ecommerce/actions/runs/50454009439) success。未合并整个 A 分支。
+- 仅同步 A `035`/`036` 与 `VideoReviewSubmission` / `VideoReviewDecision` / `VideoPublication`（及联合审核所需 `OrderRefundIntake` 副本，未改写审核规则）。A 当前无商家提交审核 / 后台决定 / 正式发布 HTTP，联合测试在隔离库直接调用上述服务，再打 C 消费者 HTTP。
+- 隔离 MySQL 5.7.26 `:3307` + PHP `:18763`：草稿、待审核、审核拒绝、已审核未发布均不进入消费者列表/详情；正式发布后可查列表/详情/关联商品，并与 `VideoPlaybackService::resolve` 兼容。`signed_url` 仍为 null，`media_channel_verified=false`，奖励门禁关闭。下架后消费者不可见。本地联合：视频 15 次 HTTP，售后审核 4 次 HTTP。
+- 消费者视频页接真实已发布列表/详情/`duration_ms`；真实 API 下不发送未交付的 `channel`。H5 `390×844`：列表展示已发布标题与时长，频道切换不 422，详情无 `signed_url` 时保持「播放源待接入」，待审核深链 404。人工视觉/真机待验。
+- 售后：C 申请写入 `request_kind=refund`、明细快照、`payment_intent_id=null`。A `OrderRefundIntake::review` 要求 `full_order` 且 `verified_paid` 意向，返回 `INVALID_STATE`。属 A/C 契约不兼容，C 不改申请契约、不改 A 分支。资金退款门禁保持关闭。交接见 [A_LINE_DEPENDENCIES.md](A_LINE_DEPENDENCIES.md)。
+- 生产未部署。无其他可独立开发的阻塞解除项时等待 A 审核适配或客户确认 CDN/退款。
+
 ## C 线定向收尾 CI 通过（`70609bf`）
 
 - 受测 `70609bfdc186222c29665b477eb27be882d7f9b3`，[Run 50453702504](https://github.com/2111854296/value-ecommerce/actions/runs/50453702504) consumer-api Job 155677424975 / consumer-app Job 155677425321 **success**。契约审计 111 routes；consumer-app 单测 22/22；H5 布局断言 320–1440 通过。Artifact：[consumer-home-layout-50453702504](https://github.com/2111854296/value-ecommerce/actions/runs/50453702504)。

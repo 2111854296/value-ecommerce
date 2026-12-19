@@ -157,3 +157,23 @@ for _ in $(seq 1 20); do
   sleep 1
 done
 python3 ../tests/consumer/c_dep_wrapup_http.py "$work" || { cat "$work/server-wrapup.log"; exit 1; }
+stop_server
+export CONSUMER_AUTH_RATE_DIR="$work/rate-joint"
+mkdir -p "$CONSUMER_AUTH_RATE_DIR"
+export CONSUMER_AUTH_ENABLED=1
+export CONSUMER_VIDEO_ENABLED=1
+export CONSUMER_VIDEO_PLAYBACK_ENABLED=1
+export CONSUMER_CATALOG_ENABLED=1
+export CONSUMER_AFTER_SALES_APPLY_ENABLED=1
+export VALUE_VIDEO_STORAGE_ROOT="$work/private-video"
+mkdir -p "$VALUE_VIDEO_STORAGE_ROOT"
+unset CONSUMER_LOCAL_LIFE_ENABLED CONSUMER_TASKS_ENABLED CONSUMER_INVOICE_CANCEL_ENABLED CONSUMER_BROWSING_HISTORY_ENABLED CONSUMER_STORE_FAVORITES_ENABLED CONSUMER_SUPPORT_ENABLED CONSUMER_NOTIFICATION_PREFERENCES_ENABLED CONSUMER_CHAT_SEND_ENABLED CONSUMER_VOUCHERS_ENABLED CONSUMER_AFTER_SALES_WITHDRAW_ENABLED CONSUMER_REVIEW_SUBMIT_ENABLED CONSUMER_REVIEW_ARCHIVE_ENABLED CONSUMER_INVOICE_APPLY_ENABLED CONSUMER_TASK_SUBMIT_ENABLED CONSUMER_CONFIRM_RECEIPT_ENABLED
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:18763 -t public ../tests/router.php >"$work/server-joint.log" 2>&1 &
+pid=$!
+for _ in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:18763/api/app/v1/health >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+php ../tests/consumer/video_publication_joint.php || { cat "$work/server-joint.log"; exit 1; }
+php ../tests/consumer/refund_review_joint.php "$work" || { cat "$work/server-joint.log"; cat "$work/refund-review-joint.json"; exit 1; }
+stop_server
