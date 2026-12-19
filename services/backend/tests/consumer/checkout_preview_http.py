@@ -87,7 +87,7 @@ else:
     p=preview(own)
     assert p['goods_amount']=='1999999999999.98' and len(p['items'])==1
     assert p['items'][0]['unit_price']=='999999999999.99' and p['items'][0]['line_amount']==p['goods_amount']
-    assert p['address_id']==own and p['store_id']=='994001' and p['merchant_public_id']=='catalog-ci-merchant'
+    assert p['address_id']==own and p['store_id']=='994001' and p['merchant_id']=='994001' and p['merchant_public_id']=='catalog-ci-merchant'
     assert p['status']=='subtotal_only' and p['delivery_status']=='unverified' and p['can_create_order'] is False
     assert all(p[k] is None for k in ['shipping_amount','discount_amount','voucher_amount','payable_amount'])
     assert preview(foreign,token=other)['goods_amount']=='37.02'

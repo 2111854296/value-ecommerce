@@ -1,13 +1,13 @@
 # C 线无阻塞收尾验收报告
 
-日期：2026-12-18  
-C HEAD：`12b876e4474ae8f6fdb47f01ea4ec816ade14bc1`  
-CI：[Run 50281010690](https://github.com/2111854296/value-ecommerce/actions/runs/50281010690) consumer-api / consumer-app **success**（前序功能批 `32934f5` / [50280562524](https://github.com/2111854296/value-ecommerce/actions/runs/50280562524)）  
-A 对照：`012be12acc44e78c051f6a482a55a4dfb8a48330`（034 视频草稿资产已同步；消费者无新路由）
+日期：2026-12-19  
+基线 C HEAD：`72398a47b9d6c184158fa7690a705659f482c8db`  
+基线 CI：[Run 50281347052](https://github.com/2111854296/value-ecommerce/actions/runs/50281347052) **success**  
+A 对照：`9c8cbcb23e054374861c26396fd35b922ea758a9`（商家视频草稿上传；Foundation [Run 50279886990](https://github.com/2111854296/value-ecommerce/actions/runs/50279886990) success）
 
 ## 结论
 
-C 线**无阻塞**业务研发与前端真实 API 联调路径已收口。未部署生产；支付/退款/CDN 签名/距离/奖励公式保持门禁。
+定向收尾完成：未确认模块只记阻塞；联合验收已在隔离库执行；主要页面已做真实操作。本批缺陷修复待新 CI。未部署生产；支付/退款/CDN 签名/距离/奖励公式保持门禁。人工视觉/真机待验。
 
 ## 本阶段已完成（相对 Batch1–3）
 
@@ -19,10 +19,10 @@ C 线**无阻塞**业务研发与前端真实 API 联调路径已收口。未部
 
 | 态 | 状态 |
 |---|---|
-| 代码完成 | 是（已推送 `dev/c-app-api`） |
-| CI 通过 | 是（隔离 consumer-api/app） |
+| 代码完成 | 本批缺陷修复待提交；基线 `72398a4` 已推送 |
+| CI 通过 | 基线 [Run 50281347052](https://github.com/2111854296/value-ecommerce/actions/runs/50281347052) success；本批待新 CI |
 | 生产部署 | **否**（未授权） |
-| 前端联调 | 本地/CI H5 可对真实 origin；正式环境依赖发布 |
+| 前端联调 | 隔离 H5 已对本地 C API 做主要页面真实操作；人工视觉/真机待验；正式环境依赖发布 |
 
 ## 仍关闭 / 待客户确认
 
@@ -33,4 +33,4 @@ C 线**无阻塞**业务研发与前端真实 API 联调路径已收口。未部
 - [MIGRATION_DEPLOY_CHECKLIST.md](MIGRATION_DEPLOY_CHECKLIST.md)  
 - [AC_JOINT_ACCEPTANCE.md](AC_JOINT_ACCEPTANCE.md)  
 
-后台审核与消费者侧的跨线联测用例已落文档；完整生产联合验收须 A 部署与门禁授权后执行。
+隔离库已执行联合 HTTP（含 2026-12-19 复跑）。完整生产联合验收须 A 部署与门禁授权后执行。A 审核 C 明细级售后仍为 `INVALID_STATE`。

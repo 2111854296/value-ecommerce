@@ -1,6 +1,6 @@
-# A 线依赖清单（C 实时核对，2026-12-18）
+# A 线依赖清单（C 实时核对，2026-12-19）
 
-对照 A HEAD `012be12acc44e78c051f6a482a55a4dfb8a48330`（Foundation [Run 50278365545](https://github.com/2111854296/value-ecommerce/actions/runs/50278365545) success）。此前 Batch1/2 基线为 `9ae8a54`。
+对照 A HEAD `9c8cbcb23e054374861c26396fd35b922ea758a9`（Foundation [Run 50279886990](https://github.com/2111854296/value-ecommerce/actions/runs/50279886990) success）。`012be12` 的 034 草稿资产表仍为前序基线。
 
 ## 已解除并已接入 C
 
@@ -14,6 +14,7 @@
 | A-C-DEP-05 视频播放 | `VideoPlaybackService::resolve` + 033 | `/videos/{id}/playback` |
 | A-C-DEP-06 本地生活 | `LocalLifePublicRead` + 033 | `/local-life/*` + FE 服务详情 |
 | 视频草稿资产表 | `034` + `VideoDraftAssetService` | CI schema 同步；**无**消费者路由 |
+| 商家视频上传 HTTP | `9c8cbcb` `POST /api/v1/merchant/video-assets/upload` | 仅商家草稿入库；`published/playback_available/reward_eligible=false`；**不**提供消费者 `signed_url` |
 
 ## 仍保留门禁 / 待客户确认
 

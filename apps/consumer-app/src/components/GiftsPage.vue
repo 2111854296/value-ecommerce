@@ -38,7 +38,13 @@
           </HomeButton>
         </view>
 
-        <view v-if="visibleGifts.length" class="gf-list">
+        <AppListState
+          v-if="realApi"
+          kind="unavailable"
+          title="礼包目录尚未交付"
+          description="资格、领取与购买规则未确认；正式接口接入前不展示演示礼包。"
+        />
+        <view v-else-if="visibleGifts.length" class="gf-list">
           <HomeButton
             v-for="item in visibleGifts"
             :key="item.id"
@@ -58,12 +64,12 @@
             </view>
           </HomeButton>
         </view>
-        <view v-else class="gf-empty">当前分类暂无礼包</view>
+        <view v-else-if="!realApi" class="gf-empty">当前分类暂无礼包</view>
 
-        <text class="gf-demo-note">以上为界面演示样例，非正式可领活动；领取入口保持关闭。</text>
+        <text v-if="!realApi" class="gf-demo-note">以上为界面演示样例，非正式可领活动；领取入口保持关闭。</text>
 
         <HomeButton class="gf-claim" disabled aria-disabled="true">
-          演示预览 · 领取未开放
+          {{ realApi ? '领取未开放' : '演示预览 · 领取未开放' }}
         </HomeButton>
 
         <HomeButton class="gf-records" @click="openRecords">
@@ -75,10 +81,12 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import AppListState from './AppListState.vue'
 import AppNavBar from './AppNavBar.vue'
 import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 import { openTabPage } from '../utils/tab.js'
 
 /**
@@ -117,8 +125,10 @@ const demoGifts = [
 ]
 
 const activeTab = ref('all')
+const realApi = hasRealConsumerApi()
 
 const visibleGifts = computed(() => {
+  if (realApi) return []
   if (activeTab.value === 'all') return demoGifts
   return demoGifts.filter((item) => item.category === activeTab.value || item.category === 'all')
 })

@@ -151,8 +151,8 @@
       </template>
     </view>
 
-    <template #footer v-if="preview?.eligible">
-    <view class="wr-footer">
+    <template #footer>
+    <view v-if="preview?.eligible" class="wr-footer">
       <HomeButton
         class="wr-submit"
         :class="{ 'is-disabled': !canAttemptSubmit || submitting }"

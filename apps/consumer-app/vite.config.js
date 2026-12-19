@@ -168,6 +168,12 @@ function consumerCatalogFixturePlugin() {
           const pathOnly = raw.split('?')[0]
           const method = req.method || 'GET'
 
+          // 真实后端：全部 /api/app/v1 交给 proxy，禁止夹具伪造成功或漏代理
+          if (hasRealConsumerApi() && pathOnly.startsWith('/api/app/v1')) {
+            next()
+            return
+          }
+
           // 演示登录：无真实后端时允许任意账号进入，便于客户浏览
           if (pathOnly.startsWith('/api/app/v1/auth') && !hasRealConsumerApi()) {
             if (method === 'POST' && pathOnly === '/api/app/v1/auth/login') {
@@ -1833,6 +1839,10 @@ export default defineConfig({
             },
           },
           '/api/app/v1/merchant-onboarding': {
+            target: consumerApiOrigin,
+            changeOrigin: true,
+          },
+          '/api/app/v1': {
             target: consumerApiOrigin,
             changeOrigin: true,
           },

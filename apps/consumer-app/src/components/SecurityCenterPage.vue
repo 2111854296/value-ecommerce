@@ -173,6 +173,7 @@ import { consumerApi } from '../api/consumer.js'
 import { assetUrl } from '../utils/assets.js'
 import { classifyApiError } from '../utils/global-state.js'
 import { formatDisplayTime } from '../utils/display-labels.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 
 const SESSIONS_PAGE_SIZE = 20
 const EVENTS_PAGE_SIZE = 20
@@ -531,6 +532,20 @@ function goEventsNext() {
 async function reload() {
   bootLoading.value = true
   try {
+    if (hasRealConsumerApi()) {
+      payload.value = {
+        query_ok: true,
+        preview: false,
+        item: {
+          password: { label: '登录密码', status_label: '契约未交付', status_tone: 'unknown', available: false },
+          phone: { label: '绑定手机号', status_label: '契约未交付', status_tone: 'unknown', available: false },
+          delete_account: { label: '账号注销', status_label: '契约未交付', status_tone: 'blocked', available: false },
+        },
+      }
+      syncDebug()
+      await Promise.all([fetchSessions(1), fetchEvents(1)])
+      return
+    }
     const data = await consumerApi.accountSecurity.center({
       query_failed: forceQueryFailed.value ? 1 : undefined,
       unavailable: forceUnavailable.value ? 1 : undefined,

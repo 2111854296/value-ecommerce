@@ -202,6 +202,8 @@ import AppPageLayout from '../../components/AppPageLayout.vue'
 import { consumerApi } from '../../api/consumer.js'
 import { PRODUCT_UI_FIXTURES } from '../../api/product-fixtures.js'
 import { assetUrl } from '../../utils/assets.js'
+import { catalogDisplayPrice } from '../../utils/cart-snapshot-map.js'
+import { hasRealConsumerApi } from '../../utils/consumer-api-mode.js'
 import { openTabPage } from '../../utils/tab.js'
 
 const headerActions = [
@@ -257,7 +259,7 @@ function normalizeProduct(item) {
   if (!item || typeof item.name !== 'string') return null
   const id = item.id == null ? '' : String(item.id).trim()
   if (!id) return null
-  return { ...item, id }
+  return { ...item, id, display_price: catalogDisplayPrice(item) }
 }
 
 function isCatalogUnavailable(error) {
@@ -270,27 +272,47 @@ function isCatalogUnavailable(error) {
 async function loadProducts() {
   catalogLoading.value = true
   catalogError.value = ''
-  // 客户看样式：先出本地样例，不堵在未部署的目录 API
-  products.value = designPreviewProducts
-  usingDesignPreview.value = true
-  catalogLoading.value = false
+  const realApi = hasRealConsumerApi()
+  if (!realApi) {
+    products.value = designPreviewProducts
+    usingDesignPreview.value = true
+  } else {
+    products.value = []
+    usingDesignPreview.value = false
+  }
   try {
     const result = await consumerApi.products.list({ page: 1, page_size: 6 })
-    if (!Array.isArray(result?.items)) return
+    if (!Array.isArray(result?.items)) {
+      if (realApi) catalogError.value = '商品目录返回格式尚未确认。'
+      return
+    }
     const items = result.items.map(normalizeProduct).filter(Boolean)
-    if (!items.length) return
+    if (!items.length) {
+      if (realApi) {
+        products.value = []
+        usingDesignPreview.value = false
+      }
+      return
+    }
     const isPreview = result.source === 'ui_fixture'
       || result.preview === true
       || items.some((item) => item.preview === true)
     products.value = items
-    usingDesignPreview.value = isPreview
+    usingDesignPreview.value = realApi ? false : isPreview
     catalogError.value = ''
   } catch (error) {
     catalogError.value = isCatalogUnavailable(error)
       ? '正式商品目录接口尚未开放，等待 A 线确认公开规则。'
       : error?.message || '商品目录服务暂不可用。'
-    products.value = designPreviewProducts
-    usingDesignPreview.value = true
+    if (!realApi) {
+      products.value = designPreviewProducts
+      usingDesignPreview.value = true
+    } else {
+      products.value = []
+      usingDesignPreview.value = false
+    }
+  } finally {
+    catalogLoading.value = false
   }
 }
 

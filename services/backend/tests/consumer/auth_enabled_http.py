@@ -261,6 +261,7 @@ expect(sessions, 401, "UNAUTHENTICATED", token="a"*64)
 session_rows = expect(sessions+"?page_size=1", 200, token=owner_token)["data"]
 assert session_rows["total"] == 1 and session_rows["items"][0]["state"] == "active", session_rows
 assert set(session_rows["items"][0]) == {"created_at","expires_at","revoked_at","state"}
+assert session_rows["items"][0]["expires_at"] > session_rows["items"][0]["created_at"], session_rows
 assert expect(sessions+"?page=2&page_size=1", 200, token=owner_token)["data"]["items"] == []
 assert expect(sessions, 200, token=other_token)["data"]["total"] == 1
 for bad in ("page=0","page_size=101","user_id=2","portal=admin"):

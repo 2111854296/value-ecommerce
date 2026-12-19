@@ -151,6 +151,8 @@ import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'
 import { assetUrl } from '../utils/assets.js'
+import { catalogDisplayPrice } from '../utils/cart-snapshot-map.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 
 const categories = [
   { label: '全部分类', icon: 'cat-grid-white', tone: 'all', route: 'category' },
@@ -179,18 +181,13 @@ const visibleProducts = computed(() => {
 function normalizeProduct(item) {
   if (!item || typeof item.name !== 'string') return null
   const id = item.id == null ? '' : String(item.id).trim()
-  return id ? { ...item, id } : null
+  return id ? { ...item, id, display_price: catalogDisplayPrice(item) } : null
 }
 
 function formatPrice(product) {
-  if (typeof product?.display_price === 'string' && product.display_price.trim()) {
-    const price = product.display_price.trim()
-    // 三列卡宽度有限：长状态文案改为短标签，避免「价格待确认」折成单字
-    if (price === '价格待确认') return '待确认'
-    return price
-  }
-  if (product?.price == null || product.price === '') return '¥ —'
-  return `¥ ${product.price}`
+  const price = catalogDisplayPrice(product)
+  if (price === '价格待确认') return '待确认'
+  return price
 }
 
 function resolveCover(url) {
@@ -208,7 +205,8 @@ async function loadProducts() {
   try {
     // 商品列表响应没有 has_more，保持单页 page_size，不伪造触底分页。
     const params = { page: 1, page_size: 12 }
-    if (selectedCategory.value && selectedCategory.value !== '全部分类') {
+    // Real catalog accepts category_id, not UI labels. Keep client-side name filter.
+    if (!hasRealConsumerApi() && selectedCategory.value && selectedCategory.value !== '全部分类') {
       params.category = selectedCategory.value
     }
     const result = await consumerApi.products.list(params)

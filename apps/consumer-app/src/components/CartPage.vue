@@ -107,8 +107,8 @@
         </template>
     </view>
 
-    <template #footer v-if="groups.length">
-    <view class="cart-bar">
+    <template #footer>
+    <view v-if="groups.length" class="cart-bar">
       <view class="cart-bar-left">
         <HomeButton
           class="cart-check"
@@ -159,6 +159,7 @@ import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'
 import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
+import { adaptCartSnapshot } from '../utils/cart-snapshot-map.js'
 import { assetUrl } from '../utils/assets.js'
 import { openTabPage } from '../utils/tab.js'
 
@@ -196,7 +197,7 @@ function applySnapshot(data) {
       ? group.items.map((item) => ({
           id: String(item.id || ''),
           product_id: item.product_id == null ? '' : String(item.product_id),
-          name: String(item.name || ''),
+          name: String(item.name || '商品名称待确认'),
           spec_label: typeof item.spec_label === 'string' ? item.spec_label : '',
           cover_url: typeof item.cover_url === 'string' ? item.cover_url : '',
           display_price: typeof item.display_price === 'string' ? item.display_price : '',
@@ -212,14 +213,22 @@ function applySnapshot(data) {
   preview.value = Boolean(data?.preview || data?.source === 'ui_fixture')
 }
 
-async function loadCart() {
-  loading.value = true
+async function loadCart({ silent = false } = {}) {
+  if (!silent) loading.value = true
   error.value = ''
   try {
-    // 进入页面时重置 UI fixture 初始勾选态；页内变更仅走 mutation 返回快照。
-    const payload = await consumerApi.cart.get({ reset: 1 })
-    if (!payload || !Array.isArray(payload.groups)) throw new Error('购物车响应格式待确认。')
-    applySnapshot(payload)
+    if (hasRealConsumerApi() && !getConsumerToken()) {
+      groups.value = []
+      summary.value = null
+      error.value = '请先登录后再查看购物车。'
+      return
+    }
+    const payload = hasRealConsumerApi()
+      ? await consumerApi.cart.get({ page: 1, page_size: 100 })
+      : await consumerApi.cart.get({ reset: 1 })
+    const snapshot = adaptCartSnapshot(payload)
+    if (!snapshot || !Array.isArray(snapshot.groups)) throw new Error('购物车响应格式待确认。')
+    applySnapshot(snapshot)
   } catch (err) {
     groups.value = []
     summary.value = null
@@ -227,7 +236,7 @@ async function loadCart() {
       ? '购物车接口尚未开放。'
       : (err?.message || '购物车服务暂不可用。')
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
 }
 
@@ -236,6 +245,10 @@ async function mutate(task) {
   busy.value = true
   try {
     const data = await task()
+    if (hasRealConsumerApi()) {
+      await loadCart({ silent: true })
+      return
+    }
     applySnapshot(data)
   } catch (err) {
     toast(err?.message || '操作失败')

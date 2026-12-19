@@ -123,7 +123,7 @@
             title="没有更多收藏引用了"
           />
 
-          <text class="fav-note">收藏列表可点进演示详情看样式；新增收藏走正式接口，默认关闭时不伪造成功。</text>
+          <text class="fav-note">{{ hasRealConsumerApi() ? '收藏引用与目录展示字段来自正式接口；价格以商品详情实时目录为准。' : '收藏列表可点进演示详情看样式；新增收藏走正式接口，默认关闭时不伪造成功。' }}</text>
         </template>
       </template>
     </view>
@@ -163,6 +163,7 @@ import { consumerApi } from '../api/consumer.js'
 import { buildProductFixtureDetail } from '../api/product-fixtures.js'
 import { assetUrl } from '../utils/assets.js'
 import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
+import { catalogDisplayPrice } from '../utils/cart-snapshot-map.js'
 import { openTabPage, safeHideTabBar } from '../utils/tab.js'
 import { classifyApiError } from '../utils/global-state.js'
 
@@ -262,9 +263,7 @@ async function enrichCatalogFields(list) {
         summary: typeof record.summary === 'string'
           ? record.summary
           : (typeof record.subtitle === 'string' ? record.subtitle : item.summary),
-        display_price: typeof record.display_price === 'string'
-          ? record.display_price
-          : (record.price != null ? `¥ ${record.price}` : item.display_price),
+        display_price: catalogDisplayPrice(record) === '¥ —' ? item.display_price : catalogDisplayPrice(record),
         cover_url: typeof cover === 'string' ? cover : item.cover_url,
         preview: record.preview === true,
       }

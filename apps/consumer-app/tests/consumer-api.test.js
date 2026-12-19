@@ -669,3 +669,16 @@ test('C-05 new read/write clients use contract paths without extra bodies', asyn
   assert.equal(lastRequest.method, 'POST')
   assert.equal(lastRequest.data, undefined)
 })
+
+test('cart list and search clients send contract paths and bearer when present', async () => {
+  storedToken = TOKEN
+  setResponse(200, { data: { items: [], total: '0', page: 1, page_size: 20 } })
+  await consumerApi.cart.get({ page: 1, page_size: 20 })
+  assert.equal(lastRequest.url, '/api/app/v1/cart?page=1&page_size=20')
+  assert.equal(lastRequest.header.Authorization, `Bearer ${TOKEN}`)
+
+  setResponse(200, { data: { items: [], total: 0, page: 1, page_size: 10 } })
+  await consumerApi.search({ keyword: 'CI', page: 1, page_size: 10 })
+  assert.equal(lastRequest.url, '/api/app/v1/search?keyword=CI&page=1&page_size=10')
+  assert.equal(lastRequest.header.Authorization, undefined)
+})

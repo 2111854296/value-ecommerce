@@ -1,6 +1,6 @@
 # 消费者能力矩阵（真正可用 / 门禁 / 待确认）
 
-对照 C HEAD `12b876e`、A `012be12`；CI [Run 50281010690](https://github.com/2111854296/value-ecommerce/actions/runs/50281010690) success。
+对照 C 基线 `72398a4` / [Run 50281347052](https://github.com/2111854296/value-ecommerce/actions/runs/50281347052) success；A HEAD `9c8cbcb` / Foundation [Run 50279886990](https://github.com/2111854296/value-ecommerce/actions/runs/50279886990) success。本批代码待新 CI。
 
 ## 真正可用（门禁默认关，CI 开闸验证）
 
@@ -23,9 +23,10 @@
 | 能力 | 状态 |
 |---|---|
 | food/* | 固定 503；真实 API 路径不再夹具成功 |
-| faqs/feedback/gifts/reward-videos | 无正式契约或未交付；真实路径不伪造成功 |
+| faqs/feedback/gifts/reward-videos | 无正式契约或未交付；真实路径不伪造成功；礼包/激励页真实 API 下不展示演示卡片 |
 | 真实支付/资金退款 | 关闭 |
-| CDN signed_url 播放 | 待媒体环境 |
+| CDN signed_url 播放 | 待媒体环境；A `9c8cbcb` 商家上传不提供消费者签名地址 |
+| 订单 UI 分态 / 商城中文分类 | 契约仅精确 `status` / `category_id`；映射未确认 |
 | 距离/定位计算 | 待规则 |
 | 多媒体证据采集 | 待产品；hash 提交已可用 |
 | 贡献值规则/奖励公式 | 关闭 |

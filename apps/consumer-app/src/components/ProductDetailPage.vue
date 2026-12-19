@@ -113,8 +113,8 @@
       </template>
     </view>
 
-    <template v-if="product" #footer>
-    <view class="detail-footer">
+    <template #footer>
+    <view v-if="product" class="detail-footer">
       <HomeButton class="detail-foot-icon" aria-label="客服" @click="openSupport">
         <view class="detail-foot-glyph"><HomeIcon name="headset-ink" inherit-size /></view>
         <text class="detail-foot-label">客服</text>
@@ -162,6 +162,7 @@ import { getConsumerToken } from '../api/client.js'
 import { buildProductFixtureDetail } from '../api/product-fixtures.js'
 import { assetUrl } from '../utils/assets.js'
 import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
+import { catalogDisplayPrice } from '../utils/cart-snapshot-map.js'
 
 const productId = ref('')
 const product = ref(null)
@@ -183,13 +184,7 @@ const gallery = computed(() => {
   return []
 })
 
-const displayPrice = computed(() => {
-  if (typeof product.value?.display_price === 'string' && product.value.display_price.trim()) {
-    return product.value.display_price.trim()
-  }
-  if (product.value?.price == null || product.value.price === '') return '¥ —'
-  return `¥ ${product.value.price}`
-})
+const displayPrice = computed(() => catalogDisplayPrice(product.value))
 
 const priceParts = computed(() => {
   const raw = displayPrice.value || '¥ —'
@@ -276,7 +271,34 @@ function resolveCover(url) {
 function normalizeProduct(item) {
   if (!item || typeof item.name !== 'string') return null
   const id = item.id == null ? '' : String(item.id).trim()
-  return id ? { ...item, id } : null
+  if (!id) return null
+  const skus = Array.isArray(item.skus) ? item.skus : []
+  return { ...item, id, skus, display_price: catalogDisplayPrice(item) }
+}
+
+function realCartSku() {
+  const skus = Array.isArray(product.value?.skus) ? product.value.skus : []
+  if (selectedVariantId.value) {
+    return skus.find((sku) => String(sku.id) === String(selectedVariantId.value)) || null
+  }
+  return skus.length === 1 ? skus[0] : null
+}
+
+async function putRealCartItem() {
+  const sku = realCartSku()
+  if (!sku?.id || !sku.store_id) {
+    toast(Array.isArray(product.value?.skus) && product.value.skus.length > 1
+      ? '请先选择可售规格'
+      : '当前商品缺少可售规格或门店')
+    return false
+  }
+  await consumerApi.cart.putItem({
+    sku_id: String(sku.id),
+    store_id: String(sku.store_id),
+    quantity: 1,
+    selected: true,
+  })
+  return true
 }
 
 function applyProduct(record) {
@@ -446,6 +468,10 @@ function onSkuConfirm(payload) {
   if (!requireLogin()) return
 
   if (payload.intent === 'cart') {
+    if (hasRealConsumerApi()) {
+      putRealCartItem().then((ok) => { if (ok) toast('已加入购物车') }).catch((err) => toast(err?.message || '加入购物车失败'))
+      return
+    }
     toast('购物车写入接口尚未接入')
     return
   }
@@ -478,7 +504,21 @@ function requireLogin() {
   return false
 }
 
-function addCart() {
+async function addCart() {
+  if (hasRealConsumerApi()) {
+    if (product.value?.preview) {
+      toast('预览样例，不可加入购物车')
+      return
+    }
+    if (!requireLogin()) return
+    try {
+      const ok = await putRealCartItem()
+      if (ok) toast('已加入购物车')
+    } catch (err) {
+      toast(err?.message || '加入购物车失败')
+    }
+    return
+  }
   if (!hasSkuContract.value) {
     openSku('cart')
     return
@@ -495,7 +535,18 @@ function addCart() {
   toast('购物车写入接口尚未接入')
 }
 
-function buyNow() {
+async function buyNow() {
+  if (hasRealConsumerApi()) {
+    if (!requireLogin()) return
+    try {
+      const ok = await putRealCartItem()
+      if (!ok) return
+      uni.navigateTo({ url: '/pages/cart/index' })
+    } catch (err) {
+      toast(err?.message || '暂时无法进入结算')
+    }
+    return
+  }
   if (!hasSkuContract.value) {
     openSku('buy')
     return

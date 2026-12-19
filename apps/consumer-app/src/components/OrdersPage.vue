@@ -224,13 +224,20 @@ async function fetchPage(nextPage, { append = false } = {}) {
   else loading.value = true
   if (!append) error.value = ''
   try {
-    const data = await consumerApi.orders.list({
-      status: activeTab.value,
-      keyword: keyword.value.trim(),
+    const params = {
       page: nextPage,
       page_size: pageSize,
-      reset: nextPage === 1 ? 1 : undefined,
-    })
+    }
+    if (hasRealConsumerApi()) {
+      // Contract: exact stored status only. UI tab "all" omits status.
+      // pending_* buckets are not mapped; unknown well-formed status returns empty.
+      if (activeTab.value && activeTab.value !== 'all') params.status = activeTab.value
+    } else {
+      params.status = activeTab.value
+      params.keyword = keyword.value.trim()
+      params.reset = nextPage === 1 ? 1 : undefined
+    }
+    const data = await consumerApi.orders.list(params)
     if (!data || !Array.isArray(data.items)) {
       throw new Error('订单列表响应格式无法识别。')
     }
@@ -281,6 +288,10 @@ function toggleSearch() {
 
 function submitSearch() {
   savedScrollTop.value = 0
+  if (hasRealConsumerApi() && keyword.value.trim()) {
+    toast('订单关键词搜索尚未纳入正式契约')
+    return
+  }
   reload()
 }
 

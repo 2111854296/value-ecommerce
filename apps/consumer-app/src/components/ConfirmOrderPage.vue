@@ -118,8 +118,8 @@
         </template>
     </view>
 
-    <template #footer v-if="!loading && !error">
-    <view class="confirm-footer">
+    <template #footer>
+    <view v-if="!loading && !error" class="confirm-footer">
       <view class="confirm-payable">
         <text class="confirm-payable-label">应付：</text>
         <text class="confirm-payable-value">{{ payableLabel }}</text>
@@ -430,7 +430,7 @@ async function submitOrderReal() {
     quote_items: confirmed.quote_items,
   }
 
-  const merchantId = confirmed.merchant_id || checkoutContext.value.merchant_id || confirmed.store_id
+  const merchantId = confirmed.merchant_id || checkoutContext.value.merchant_id
   const storeId = confirmed.store_id || checkoutContext.value.store_id
   if (!merchantId || !storeId) throw new Error('结算商户信息不完整。')
 

@@ -27,7 +27,7 @@ export function adaptRealCheckoutPreview(data) {
       sku_id: item.sku_id == null ? '' : String(item.sku_id),
     })),
     summary: {
-      display_total: payableDisplay || goodsDisplay || '¥ —',
+      display_total: payableDisplay || '¥ —',
       display_shipping: formatAmountLabel(data.shipping_amount) || '待核验',
       display_voucher: data.voucher_amount ? formatAmountLabel(data.voucher_amount) : '请选择',
       voucher_amount: data.voucher_amount,

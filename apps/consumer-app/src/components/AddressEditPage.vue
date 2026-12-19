@@ -155,8 +155,8 @@
         </template>
     </view>
 
-    <template #footer v-if="!bootLoading && !bootError">
-    <view class="ae-footer">
+    <template #footer>
+    <view v-if="!bootLoading && !bootError" class="ae-footer">
       <HomeButton
         class="ae-save"
         :disabled="saving"

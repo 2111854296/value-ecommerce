@@ -16,7 +16,7 @@
             :src="assetUrl('static/reward-video/banner-art.svg')"
             mode="aspectFill"
           />
-          <text class="rv-banner-caption">演示预览 · 不播放真实激励广告</text>
+          <text class="rv-banner-caption">{{ realApi ? '正式激励视频尚未交付 · 不播放真实广告' : '演示预览 · 不播放真实激励广告' }}</text>
         </view>
 
         <view class="rv-rules">
@@ -44,7 +44,13 @@
           </view>
         </view>
 
-        <view class="rv-list">
+        <AppListState
+          v-if="realApi"
+          kind="unavailable"
+          title="激励视频尚未交付"
+          description="有效观看与贡献值规则未确认；正式接口接入前不展示演示片单。"
+        />
+        <view v-else class="rv-list">
           <view v-for="clip in demoClips" :key="clip.id" class="rv-card">
             <image class="rv-cover" :src="assetUrl(clip.cover_url)" mode="aspectFill" />
             <view class="rv-card-copy">
@@ -57,7 +63,7 @@
           </view>
         </view>
 
-        <text class="rv-demo-note">以上为界面演示样例；正式激励视频与奖励规则接入前不开放真实观看结算。</text>
+        <text v-if="!realApi" class="rv-demo-note">以上为界面演示样例；正式激励视频与奖励规则接入前不开放真实观看结算。</text>
 
         <HomeButton class="rv-records" @click="openRecords">
           观看记录 ›
@@ -67,15 +73,18 @@
 </template>
 
 <script setup>
+import AppListState from './AppListState.vue'
 import AppNavBar from './AppNavBar.vue'
 import AppPageLayout from './AppPageLayout.vue'
 import HomeButton from './HomeButton.vue'
 import { assetUrl } from '../utils/assets.js'
 import { buildVideoList } from '../api/video-fixtures.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 
 /**
  * B6-01 激励视频：客户演示展示样例卡片；不请求广告、不发放贡献值。
  */
+const realApi = hasRealConsumerApi()
 const demoClips = (buildVideoList({ page: 1, pageSize: 4 }).items || []).map((item) => ({
   id: item.id,
   title: item.title,

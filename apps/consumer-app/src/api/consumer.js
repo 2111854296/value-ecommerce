@@ -30,6 +30,7 @@ export const consumerApi = {
       { auth: false },
     ),
   },
+  search: (params = {}) => consumerRequest(`/search${queryString(params)}`, { auth: false }),
   categories: {
     list: (params = {}) => consumerRequest(`/categories${queryString(params)}`, { auth: false }),
   },
@@ -50,14 +51,14 @@ export const consumerApi = {
     submit: (data) => consumerRequest('/feedback', { method: 'POST', data, auth: false }),
   },
   cart: {
-    get: (params = {}) => consumerRequest(`/cart${queryString(params)}`, { auth: false }),
+    get: (params = {}) => consumerRequest(`/cart${queryString(params)}`),
     /** 绝对数量写入；CONSUMER_CART_ENABLED 默认关闭；不预占库存、不承诺成交价 */
     putItem: (data) => consumerRequest('/cart/items', { method: 'POST', data }),
-    updateItem: (id, data) => consumerRequest(`/cart/items/${encodeURIComponent(id)}`, { method: 'PATCH', data, auth: false }),
-    removeItem: (id) => consumerRequest(`/cart/items/${encodeURIComponent(id)}`, { method: 'DELETE', auth: false }),
-    selectStore: (storeId, selected) => consumerRequest(`/cart/stores/${encodeURIComponent(storeId)}/select`, { method: 'POST', data: { selected }, auth: false }),
-    selectAll: (selected) => consumerRequest('/cart/select-all', { method: 'POST', data: { selected }, auth: false }),
-    removeSelected: () => consumerRequest('/cart/selected', { method: 'DELETE', auth: false }),
+    updateItem: (id, data) => consumerRequest(`/cart/items/${encodeURIComponent(id)}`, { method: 'PATCH', data }),
+    removeItem: (id) => consumerRequest(`/cart/items/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    selectStore: (storeId, selected) => consumerRequest(`/cart/stores/${encodeURIComponent(storeId)}/select`, { method: 'POST', data: { selected } }),
+    selectAll: (selected) => consumerRequest('/cart/select-all', { method: 'POST', data: { selected } }),
+    removeSelected: () => consumerRequest('/cart/selected', { method: 'DELETE' }),
     /**
      * Fixture UI: `checkoutPreview(['cart-item-id'])` (legacy item_ids body).
      * Real API: `checkoutPreview({ address_id })` with Bearer auth.

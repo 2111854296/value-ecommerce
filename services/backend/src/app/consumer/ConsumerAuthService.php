@@ -36,7 +36,7 @@ final class ConsumerAuthService
         if (!$host || !$name || !$user || $password === false) {
             throw new RuntimeException('Consumer auth database is not configured');
         }
-        return new PDO(
+        $db = new PDO(
             "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4",
             $user,
             $password,
@@ -47,6 +47,9 @@ final class ConsumerAuthService
                 PDO::ATTR_TIMEOUT => 3,
             ]
         );
+        // Session expiry is stored/compared in UTC; keep CURRENT_TIMESTAMP aligned.
+        $db->exec("SET time_zone = '+00:00'");
+        return $db;
     }
 
     private static function body(Request $request, array $fields): ?array

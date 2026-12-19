@@ -77,8 +77,8 @@
         </template>
     </view>
 
-    <template #footer v-if="intent && !loading && !error">
-    <view class="pay-footer">
+    <template #footer>
+    <view v-if="intent && !loading && !error" class="pay-footer">
       <HomeButton
         class="pay-submit"
         :class="{ 'is-disabled': !canAttempt }"

@@ -123,6 +123,8 @@ import HomeIcon from './HomeIcon.vue'
 import { consumerApi } from '../api/consumer.js'
 import { getConsumerToken } from '../api/client.js'
 import { assetUrl } from '../utils/assets.js'
+import { catalogDisplayPrice } from '../utils/cart-snapshot-map.js'
+import { hasRealConsumerApi } from '../utils/consumer-api-mode.js'
 
 
 const PAGE_SIZE = 10
@@ -156,11 +158,7 @@ const priceSortLabel = computed(() => (
 ))
 
 function displayPrice(item) {
-  if (typeof item?.display_price === 'string' && item.display_price.trim()) {
-    return item.display_price.trim()
-  }
-  if (item?.price == null || item.price === '') return '¥ —'
-  return `¥ ${item.price}`
+  return catalogDisplayPrice(item)
 }
 
 function resolveCover(url) {
@@ -172,7 +170,7 @@ function resolveCover(url) {
 function normalizeProduct(item) {
   if (!item || typeof item.name !== 'string') return null
   const id = item.id == null ? '' : String(item.id).trim()
-  return id ? { ...item, id } : null
+  return id ? { ...item, id, display_price: catalogDisplayPrice(item) } : null
 }
 
 function buildParams(nextPage) {
@@ -182,6 +180,10 @@ function buildParams(nextPage) {
   }
   const keyword = query.value.trim()
   if (keyword) params.keyword = keyword
+  if (hasRealConsumerApi()) {
+    if (categoryId.value && /^\d+$/.test(categoryId.value)) params.category_id = categoryId.value
+    return params
+  }
   // fixture/数值 ID 待正式目录按 ID 过滤；当前仅类目名称可走 category 参数。
   if (categoryId.value && !/^fixture-/i.test(categoryId.value) && !/^\d+$/.test(categoryId.value)) {
     params.category = categoryId.value
@@ -200,7 +202,10 @@ async function fetchPage(nextPage, { append = false } = {}) {
   else loading.value = true
   error.value = ''
   try {
-    const result = await consumerApi.products.list(buildParams(nextPage))
+    const params = buildParams(nextPage)
+    const result = hasRealConsumerApi() && params.keyword
+      ? await consumerApi.search(params)
+      : await consumerApi.products.list(params)
     if (seq !== requestSeq) return
     if (!Array.isArray(result?.items)) throw new Error('搜索响应格式待确认。')
     const mapped = result.items.map(normalizeProduct).filter(Boolean)

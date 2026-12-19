@@ -1,5 +1,12 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## 2026-12-19 定向收尾
+
+- 真实 H5 联调发现并修复目录价、购物车 Bearer/快照、搜索、订单查询参数、详情加购、安全中心缺契约、底栏 slot、结算 `merchant_id`、应付金额展示、会话 UTC、收藏页目录价/`min_price` 与演示文案。
+- `GET /cart/checkout-preview` 与 confirmation 增补 `merchant_id`（报价所需数值商家编号）；`payable_amount` 仍为 null。
+- food 固定 503；faqs/feedback/gifts/reward-videos 无正式契约，页面失败/未交付，不夹具冒充。
+- `/transactions`、`/account/security` 无契约。订单列表 `status` 为精确存储值，UI「待付款」等分态映射未确认。
+
 ## C-DEP batch1/batch2（对照 A `9ae8a54`）
 
 - Batch1：工单/浏览/店铺收藏/通知偏好（032 + 门禁默认关）。
