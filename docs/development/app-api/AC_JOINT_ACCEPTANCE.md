@@ -37,7 +37,7 @@
 
 ## 2026-12-19 视频发布与售后审核复跑
 
-A `41cb914` 服务副本 + C 消费者 HTTP。视频联合 15 次 HTTP 通过；售后审核联合 4 次 HTTP，记录 A `INVALID_STATE`。
+A `41cb914` 服务副本 + C 消费者 HTTP。本地视频联合 15 次 HTTP 通过；售后审核联合 4 次 HTTP。C CI [Run 50463612490](https://github.com/2111854296/value-ecommerce/actions/runs/50463612490) 复跑视频联合 15 次 HTTP、售后审核联合 3 次 HTTP，记录 A `INVALID_STATE`。
 
 | 用例 | 结果 |
 |---|---|

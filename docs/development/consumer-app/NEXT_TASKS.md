@@ -13,8 +13,8 @@
 
 ## 2026-12-19 视频页真实数据
 
-- [x] 视频列表/详情接已发布契约与 `duration_ms`；真实 API 不发送 `channel`；无签名地址不宣称可播。
-- [ ] 本批 C CI、人工视觉与真机：待验。
+- [x] 视频列表/详情接已发布契约与 `duration_ms`；真实 API 不发送 `channel`；无签名地址不宣称可播。`8d8c129` [Run 50463612490](https://github.com/2111854296/value-ecommerce/actions/runs/50463612490) success。
+- [ ] 人工视觉与真机：待验。
 
 ## 2026-12-19 定向收尾
 

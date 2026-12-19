@@ -1,12 +1,12 @@
 # C 线路开发任务清单（Codex 执行）
 
-## C 线视频发布联动与售后审核（本批）
+## C 线视频发布联动与售后审核（`8d8c129` / [Run 50463612490](https://github.com/2111854296/value-ecommerce/actions/runs/50463612490) success）
 
 - [x] 核对 A `41cb914` Foundation [Run 50461908394](https://github.com/2111854296/value-ecommerce/actions/runs/50461908394) success 后，同步 035/036 与视频审核/发布服务，不合并整个 A 分支。
 - [x] 隔离库联合：商家草稿上传 → 提交审核 → 后台决定 → 正式发布；草稿/待审核/拒绝不进消费者列表；发布后列表/详情/播放解析兼容；`signed_url` 保持 null。
 - [x] 消费者视频页接真实已发布数据；真实 API 不发送 `channel`；播放与奖励门禁不伪造。
 - [x] 定位 A 审核 C 明细级售后 `INVALID_STATE`：A `OrderRefundIntake::review` 仅接受 `full_order` + 已核验支付意向。C 不改申请契约。资金退款仍关闭。
-- [ ] 本批 Commit 的 C CI：待跑。
+- [x] 本批 C CI 通过：consumer-api 155708582549 / consumer-app 155708582331。
 - [ ] A 适配明细级售后审核、CDN 签名、激励奖励、生产迁移/部署：等待 A 线或客户确认。
 - [ ] 人工视觉对照原图与 Android/iOS 真机：待验。
 
