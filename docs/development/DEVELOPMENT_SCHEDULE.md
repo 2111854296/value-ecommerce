@@ -1399,3 +1399,27 @@ Pending:
 - Management UI and browser playback acceptance.
 Submission does not approve, publish or grant playback.
 No reward execution, production migration or B/C changes.
+### A-line platform video review decision
+Verified baseline: 37e2ec6
+CI run: 50456147213
+Backend API V2 job: 155685035477
+Verified:
+- Video review submission: 19 real MySQL checks passed.
+- Cumulative video checks: 171 passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch:
+- Migration candidate 035 for review decision audit.
+- Platform administrator and trusted policy authorization.
+- Approval and rejection with immutable decision records.
+- Reviewer, reason and media SHA256 binding.
+- Media integrity checks before approval.
+- Transactional state changes and idempotent replay.
+- Real MySQL decision acceptance tests.
+Pending:
+- New CI verification.
+- Concurrent decision and audit failure injection tests.
+- Authenticated review HTTP transport.
+- Explicit publication and unpublication services.
+- Confirmed production review policy and UI acceptance.
+Approval does not publish or execute rewards.
+No production migration or B/C branch changes.
