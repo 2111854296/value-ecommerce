@@ -1,10 +1,11 @@
 # C 线路实际状态
 
-## C 线定向收尾（相对 `72398a4`，本批待 CI）
+## C 线定向收尾 CI 通过（`70609bf`）
 
+- 受测 `70609bfdc186222c29665b477eb27be882d7f9b3`，[Run 50453702504](https://github.com/2111854296/value-ecommerce/actions/runs/50453702504) consumer-api Job 155677424975 / consumer-app Job 155677425321 **success**。契约审计 111 routes；consumer-app 单测 22/22；H5 布局断言 320–1440 通过。Artifact：[consumer-home-layout-50453702504](https://github.com/2111854296/value-ecommerce/actions/runs/50453702504)。
 - 对照客户首页需求：`food` / `faqs` / `feedback` / `gifts` / `reward-videos` 仅为入口或 B 线预览，渠道、契约、资格、观看与奖励规则未确认，**不补造正式 API**。真实路径保持 food 503、其余 404；礼包/激励视频页在真实 API 下不再展示演示卡片。
 - A `9c8cbcb` 仅商家 `POST /api/v1/merchant/video-assets/upload` 草稿上传（Foundation [Run 50279886990](https://github.com/2111854296/value-ecommerce/actions/runs/50279886990) success）；断言 `published/playback_available/reward_eligible=false`。**未解除** C 消费者 `signed_url` 播放依赖。
-- 隔离库执行 [AC_JOINT_ACCEPTANCE.md](AC_JOINT_ACCEPTANCE.md) HTTP 用例；A `OrderRefundIntake::review` 不能审核 C 明细级 `request_kind=refund`。H5 真实操作覆盖登录、目录、详情加购、购物车、地址、quote/draft（`can_pay` 关闭）、订单、发票、任务 hash、本地生活、视频不可播、工单、设置/安全。
+- 隔离库执行 [AC_JOINT_ACCEPTANCE.md](AC_JOINT_ACCEPTANCE.md) HTTP 用例（复跑 43 次，`ok=true`）；A `OrderRefundIntake::review` 不能审核 C 明细级 `request_kind=refund`。H5 真实操作覆盖登录、目录、详情加购、购物车、地址、quote/draft（`can_pay` 关闭）、订单、发票、任务 hash、本地生活、视频不可播、工单、设置/安全、浏览/收藏。
 - 本批修复：Vite 真实 API 全量转发；购物车/搜索/订单/详情/安全中心契约对齐；底栏 slot；结算预览返回 `merchant_id` 且应付不拿商品小计冒充；认证 PDO 使用 UTC；收藏页按目录 `min_price` 展示且真实 API 下去掉演示详情文案。
 - 支付/退款/奖励门禁保持关闭；未部署生产。人工视觉/真机待验。无阻塞项完成后停止，等待业务确认与发布授权。
 

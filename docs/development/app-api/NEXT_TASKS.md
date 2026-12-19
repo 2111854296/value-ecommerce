@@ -1,10 +1,10 @@
 # C 线路开发任务清单（Codex 执行）
 
-## C 线定向收尾（相对 `72398a4`）
+## C 线定向收尾（`70609bf` / [Run 50453702504](https://github.com/2111854296/value-ecommerce/actions/runs/50453702504) success）
 
 - [x] 核对 food/faqs/feedback/gifts/reward-videos：需求未确认，记录阻塞，不发明接口。
 - [x] 核对 A `9c8cbcb`：商家草稿上传不解除消费者播放。
-- [x] 隔离环境执行联合验收 HTTP；页面真实操作；修复联调缺陷。
+- [x] 隔离环境执行联合验收 HTTP；页面真实操作；修复联调缺陷并通过 CI。
 - [ ] 生产部署、支付/退款/奖励、CDN `signed_url`、距离政策、订单 UI 分态映射、FAQ/礼包/激励契约：待客户确认与发布授权。
 - [ ] 人工视觉对照原图与 Android/iOS 真机：待验。
 

@@ -1,6 +1,6 @@
 # 消费者能力矩阵（真正可用 / 门禁 / 待确认）
 
-对照 C 基线 `72398a4` / [Run 50281347052](https://github.com/2111854296/value-ecommerce/actions/runs/50281347052) success；A HEAD `9c8cbcb` / Foundation [Run 50279886990](https://github.com/2111854296/value-ecommerce/actions/runs/50279886990) success。本批代码待新 CI。
+对照 C HEAD `70609bf` / [Run 50453702504](https://github.com/2111854296/value-ecommerce/actions/runs/50453702504) success；A HEAD `9c8cbcb` / Foundation [Run 50279886990](https://github.com/2111854296/value-ecommerce/actions/runs/50279886990) success。
 
 ## 真正可用（门禁默认关，CI 开闸验证）
 
