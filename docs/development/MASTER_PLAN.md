@@ -1467,3 +1467,31 @@ Pending:
 - Confirmed production review policy and UI acceptance.
 Approval does not publish or execute rewards.
 No production migration or B/C branch changes.
+### A-line video publication and unpublication lifecycle
+Verified baseline: 553ac89
+CI run: 50457630804
+Backend API V2 job: 155689660866
+Verified:
+- Platform review decision: 30 real MySQL checks passed.
+- Cumulative video checks: 201 passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch:
+- Internal VideoPublication lifecycle service.
+- Approved review and media SHA256 verification.
+- Platform administrator and trusted policy authorization.
+- Atomic playback asset binding and publication state.
+- Unpublication and controlled republication.
+- Migration candidate 036 for publication audit events.
+- Idempotent lifecycle transitions.
+- Real MySQL publication and playback resolution tests.
+Pending:
+- New publication CI verification.
+- Trusted media duration inspection.
+- Concurrent lifecycle and audit failure injection tests.
+- Authenticated review and publication HTTP endpoints.
+- Actual HTTP playback after publication.
+- Confirmed production publication policy.
+- Management UI and browser visual acceptance.
+Unpublication blocks new playback resolution.
+Existing active streams are not forcibly terminated.
+No reward execution, production migration or B/C changes.
