@@ -1321,3 +1321,35 @@ Pending:
 - Management UI and visual acceptance.
 Metadata inspection is not full decode verification.
 No production migration, reward execution or B/C changes.
+### A-line authenticated video lifecycle HTTP
+Verified baseline: 19463a1
+CI run: 50485322080
+Backend API V2 job: 155775988664
+Verified:
+- Trusted media inspection: 16 checks passed.
+- Publication lifecycle: 40 real MySQL checks passed.
+- Cumulative video checks: 257 passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch:
+- POST /api/v1/merchant/video-reviews/submit.
+- POST /api/v1/admin/video-reviews/decide.
+- POST /api/v1/admin/video-publication/publish.
+- POST /api/v1/admin/video-publication/unpublish.
+- Session-derived identity and role authorization.
+- Independent feature gates disabled by default.
+- Server-measured publication duration.
+- Admin decision and publication policy restricted to CI.
+- Real HTTP upload-to-publication lifecycle tests.
+- Full and partial playback byte verification.
+- Unpublication, republication and revoked session checks.
+Pending:
+- New lifecycle HTTP CI verification.
+- Disabled feature gate regression coverage.
+- Production review and publication authorization.
+- Rejected review HTTP lifecycle acceptance.
+- Emergency unpublication and concurrency coverage.
+- Merchant and platform management UI.
+- Browser playback and visual acceptance.
+- Production migration and deployment.
+No reward execution, production authorization,
+production migration or B/C changes.

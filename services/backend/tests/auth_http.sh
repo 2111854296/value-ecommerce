@@ -544,8 +544,12 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
     kill "$upload_pid"
     wait "$upload_pid" 2>/dev/null || true
     export VALUE_VIDEO_UPLOAD_ENABLED=1
+    export VALUE_VIDEO_REVIEW_SUBMIT_ENABLED=1
+    export VALUE_VIDEO_REVIEW_DECIDE_ENABLED=1
+    export VALUE_VIDEO_PUBLICATION_ENABLED=1
     run_upload_server
     python3 ../tests/video_upload_http.py
+    python3 ../tests/video_lifecycle_http.py
   )
   unset VALUE_VIDEO_MAX_UPLOAD_BYTES
 fi

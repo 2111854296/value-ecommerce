@@ -69,6 +69,10 @@ Route::get('api/v1/admin/video-versions', function (\think\Request $request) { r
 Route::get('api/v1/admin/video-products', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-products'); });
 Route::get('api/v1/admin/video-reviews', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-reviews'); });
 Route::post('api/v1/merchant/video-assets/upload', function (\think\Request $request) { return \app\AuthApi::uploadVideoDraftAsset($request); });
+Route::post('api/v1/merchant/video-reviews/submit', function (\think\Request $request) { return \app\AuthApi::videoLifecycle($request,'submit'); });
+Route::post('api/v1/admin/video-reviews/decide', function (\think\Request $request) { return \app\AuthApi::videoLifecycle($request,'decide'); });
+Route::post('api/v1/admin/video-publication/publish', function (\think\Request $request) { return \app\AuthApi::videoLifecycle($request,'publish'); });
+Route::post('api/v1/admin/video-publication/unpublish', function (\think\Request $request) { return \app\AuthApi::videoLifecycle($request,'unpublish'); });
 Route::get('api/v1/merchant/video-content', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-content'); });
 Route::get('api/v1/merchant/video-versions', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-versions'); });
 Route::get('api/v1/merchant/video-products', function (\think\Request $request) { return \app\AuthApi::read($request,'merchant-video-products'); });

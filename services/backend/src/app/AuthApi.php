@@ -644,6 +644,293 @@ final class AuthApi
         }
     }
 
+    public static function videoLifecycle(
+        Request $request,
+        string $action
+    ): Response {
+        try {
+            $db = self::db();
+            $session = self::session($db, $request);
+            if (!$session) {
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            if (!in_array(
+                $action,
+                ['submit', 'decide', 'publish', 'unpublish'],
+                true
+            )) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $actor = (string)$session['user_id'];
+            $merchant = $session['merchant_id'] === null
+                ? null : (string)$session['merchant_id'];
+            $isMerchant = $action === 'submit';
+            if ($isMerchant) {
+                if ($session['portal'] !== 'merchant'
+                    || $merchant === null) {
+                    return self::error('FORBIDDEN', 403);
+                }
+            } elseif ($session['portal'] !== 'admin'
+                || $merchant !== null) {
+                return self::error('FORBIDDEN', 403);
+            }
+            $authenticate = static function (
+                PDO $d
+            ) use ($session, $isMerchant, $merchant): string {
+                if ($isMerchant) {
+                    $sql = "SELECT CAST(u.id AS CHAR)
+                            FROM auth_sessions s
+                            JOIN users u ON u.id=s.user_id
+                            JOIN merchant_members mm
+                              ON mm.user_id=u.id
+                             AND mm.merchant_id=s.merchant_id
+                            JOIN roles r ON r.id=mm.role_id
+                            WHERE s.token_hash=?
+                              AND s.portal='merchant'
+                              AND s.merchant_id=?
+                              AND s.revoked_at IS NULL
+                              AND s.expires_at>UTC_TIMESTAMP()
+                              AND u.status=1
+                              AND r.scope='merchant'
+                              AND r.code='merchant-owner'
+                            FOR UPDATE";
+                    $args = [
+                        $session['token_hash'], $merchant
+                    ];
+                } else {
+                    $sql = "SELECT CAST(u.id AS CHAR)
+                            FROM auth_sessions s
+                            JOIN users u ON u.id=s.user_id
+                            JOIN user_roles ur ON ur.user_id=u.id
+                            JOIN roles r ON r.id=ur.role_id
+                            WHERE s.token_hash=?
+                              AND s.portal='admin'
+                              AND s.merchant_id IS NULL
+                              AND s.revoked_at IS NULL
+                              AND s.expires_at>UTC_TIMESTAMP()
+                              AND u.status=1
+                              AND r.scope='platform'
+                              AND r.code='platform-admin'
+                            FOR UPDATE";
+                    $args = [$session['token_hash']];
+                }
+                $id = self::query(
+                    $d, $sql, $args
+                )->fetchColumn();
+                return $id === false ? '' : (string)$id;
+            };
+            $db->beginTransaction();
+            $authorized = $authenticate($db) === $actor;
+            $db->commit();
+            if (!$authorized) {
+                return self::error('FORBIDDEN', 403);
+            }
+            $flag = match ($action) {
+                'submit' => 'VALUE_VIDEO_REVIEW_SUBMIT_ENABLED',
+                'decide' => 'VALUE_VIDEO_REVIEW_DECIDE_ENABLED',
+                default => 'VALUE_VIDEO_PUBLICATION_ENABLED',
+            };
+            if (getenv($flag) !== '1') {
+                return self::error('VIDEO_OPERATION_DISABLED', 503);
+            }
+            if ($request->get() !== []) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $type = $request->header('content-type', '');
+            if (!is_string($type)
+                || !preg_match(
+                    '~\Aapplication/json(?:\s*;.*)?\z~iD',
+                    $type
+                )) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $raw = $request->getContent();
+            if (!is_string($raw)
+                || strlen($raw) > 8192) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $input = json_decode(
+                $raw, true, 8, JSON_THROW_ON_ERROR
+            );
+            if (!is_array($input)) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $keys = array_keys($input);
+            sort($keys);
+            $expected = match ($action) {
+                'submit' => ['request_key', 'version_id'],
+                'decide' => ['decision', 'reason', 'review_id'],
+                default => ['review_id'],
+            };
+            if ($keys !== $expected) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            foreach ($input as $value) {
+                if (!is_string($value)) {
+                    return self::error('INVALID_REQUEST', 422);
+                }
+            }
+            if ($isMerchant) {
+                require_once __DIR__ . '/VideoReviewSubmission.php';
+                return self::ok(
+                    VideoReviewSubmission::submit(
+                        $db,
+                        $actor,
+                        $merchant,
+                        $input['version_id'],
+                        $input['request_key'],
+                        $authenticate
+                    )
+                );
+            }
+            $reviewId = $input['review_id'];
+            if (!preg_match(
+                '/\A[1-9][0-9]{0,19}\z/D',
+                $reviewId
+            ) || (strlen($reviewId) === 20
+                && strcmp(
+                    $reviewId, '18446744073709551615'
+                ) > 0)) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            // Candidate policy is deliberately restricted to
+            // disposable CI until production grants are confirmed.
+            if (getenv('RUNNER_ENVIRONMENT') !== 'github-hosted'
+                || getenv('VALUE_DB_NAME') !== 'value_ecommerce_ci'
+                || getenv('VALUE_CI_USE_V2') !== '1') {
+                return self::error('VIDEO_POLICY_UNAVAILABLE', 503);
+            }
+            if ($action === 'decide') {
+                require_once __DIR__ . '/VideoReviewDecision.php';
+                $authorize = static fn(array $scope): bool =>
+                    ($scope['action'] ?? null)
+                        === 'video_review_decision'
+                    && ($scope['reviewer_user_id'] ?? null)
+                        === $actor
+                    && ($scope['review_id'] ?? null)
+                        === $reviewId
+                    && ($scope['decision'] ?? null)
+                        === $input['decision'];
+                return self::ok(
+                    VideoReviewDecision::decide(
+                        $db,
+                        $actor,
+                        $reviewId,
+                        $input['decision'],
+                        $input['reason'],
+                        $authenticate,
+                        $authorize
+                    )
+                );
+            }
+            require_once __DIR__ . '/VideoPublication.php';
+            require_once __DIR__ . '/VideoMediaInspection.php';
+            $asset = self::query(
+                $db,
+                "SELECT a.object_key,a.content_sha256,
+                        a.mime_type,a.size_bytes,
+                        CAST(r.merchant_id AS CHAR) AS merchant_id,
+                        CAST(r.version_id AS CHAR) AS version_id,
+                        CAST(v.video_id AS CHAR) AS video_id
+                 FROM video_review_requests r
+                 JOIN video_review_decisions d
+                   ON d.review_id=r.id
+                 JOIN video_draft_assets a
+                   ON a.merchant_id=r.merchant_id
+                  AND a.version_id=r.version_id
+                 JOIN video_versions v
+                   ON v.merchant_id=r.merchant_id
+                  AND v.id=r.version_id
+                 WHERE r.id=?
+                   AND BINARY r.state='approved'
+                   AND BINARY d.decision='approved'
+                   AND d.content_sha256=a.content_sha256
+                   AND v.content_hash=a.content_sha256",
+                [$reviewId]
+            )->fetch(PDO::FETCH_ASSOC);
+            if (!$asset) {
+                return self::error('REVIEW_REQUIRED', 409);
+            }
+            if ($action === 'publish') {
+                $inspection = VideoMediaInspection::inspect($asset);
+                $duration = $inspection['duration_ms'];
+            } else {
+                // Unpublication must not depend on a readable file.
+                $duration = self::query(
+                    $db,
+                    'SELECT duration_ms
+                     FROM video_playback_assets
+                     WHERE merchant_id=? AND version_id=?',
+                    [
+                        $asset['merchant_id'],
+                        $asset['version_id'],
+                    ]
+                )->fetchColumn();
+                if ($duration === false) {
+                    return self::error('INVALID_STATE', 409);
+                }
+                $duration = (int)$duration;
+            }
+            $authorize = static fn(array $scope): bool =>
+                ($scope['action'] ?? null) === 'video_' . $action
+                && ($scope['actor_user_id'] ?? null) === $actor
+                && ($scope['review_id'] ?? null) === $reviewId
+                && ($scope['merchant_id'] ?? null)
+                    === $asset['merchant_id']
+                && ($scope['version_id'] ?? null)
+                    === $asset['version_id']
+                && ($scope['video_id'] ?? null)
+                    === $asset['video_id']
+                && ($scope['content_sha256'] ?? null)
+                    === $asset['content_sha256']
+                && ($scope['duration_ms'] ?? null) === $duration;
+            return self::ok(
+                VideoPublication::execute(
+                    $db,
+                    $actor,
+                    $reviewId,
+                    $action,
+                    $duration,
+                    $authenticate,
+                    $authorize
+                )
+            );
+        } catch (\JsonException|\InvalidArgumentException $e) {
+            return self::error('INVALID_REQUEST', 422);
+        } catch (\DomainException $e) {
+            $code = $e->getMessage();
+            $status = match ($code) {
+                'FORBIDDEN' => 403,
+                'VERSION_NOT_FOUND',
+                'REVIEW_NOT_FOUND',
+                'NOT_FOUND' => 404,
+                'INVALID_REQUEST',
+                'INVALID_VIDEO' => 422,
+                'MEDIA_REQUIRED',
+                'REVIEW_REQUIRED',
+                'INVALID_STATE',
+                'REVIEW_ALREADY_REQUESTED',
+                'IDEMPOTENCY_CONFLICT',
+                'CONTENT_HASH_MISMATCH',
+                'MEDIA_INTEGRITY_FAILED',
+                'MEDIA_METADATA_MISMATCH',
+                'OTHER_VERSION_PUBLISHED',
+                'PLAYBACK_ASSET_CONFLICT',
+                'MERCHANT_UNAVAILABLE' => 409,
+                default => 503,
+            };
+            return self::error(
+                $status === 503 ? 'SERVICE_UNAVAILABLE' : $code,
+                $status
+            );
+        } catch (\Throwable $e) {
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        } finally {
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
+        }
+    }
     public static function uploadVideoDraftAsset(
         Request $request
     ): Response {
