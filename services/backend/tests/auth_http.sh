@@ -508,6 +508,7 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   php ../tests/video_private_writer.php
   docker exec -i "$DB_CONTAINER" mysql -uroot value_ecommerce_ci < ../database/upgrade-candidates/034_video_draft_assets.sql
   php ../tests/video_draft_assets.php
+  php ../tests/video_review_submission.php
   export VALUE_CI_VIDEO_UPLOAD_VERSION="$(php ../tests/seed_video_upload_http.php)"
   export VALUE_CI_OTHER_VIDEO_VERSION="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT id FROM video_versions WHERE merchant_id=997401 AND version_key='asset-v2' LIMIT 1")"
   test -n "$VALUE_CI_VIDEO_UPLOAD_VERSION"

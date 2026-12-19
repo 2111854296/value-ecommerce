@@ -1214,3 +1214,31 @@ Pending:
 - Browser UI acceptance and production deployment.
 No production migration, public playback grant,
 automatic publication or reward execution.
+### A-line authenticated video review submission
+Verified baseline: 9c8cbcb
+CI run: 50279886990
+Backend API V2 job: 155083193853
+Verified:
+- Private video storage: 25 checks passed.
+- Stream response: 12 checks passed.
+- Real playback HTTP: 29 checks passed.
+- Private writer: 21 checks passed.
+- Draft asset binding: 21 checks passed.
+- Upload disabled HTTP: 4 checks passed.
+- Real upload HTTP: 40 checks passed.
+- Foundation CI: 9 successful jobs, 1 conditional skip.
+Current batch:
+- Authenticated merchant video review submission service.
+- Merchant-owner and draft-version authorization.
+- Required uploaded media and SHA256 integrity verification.
+- Idempotent submission and duplicate review prevention.
+- Real MySQL acceptance tests registered in CI.
+Pending:
+- Review submission CI verification.
+- Authenticated review HTTP transport.
+- Platform review decision and audit records.
+- Publication and unpublication lifecycle.
+- Production upload policy and storage configuration.
+- Management UI and browser playback acceptance.
+Submission does not approve, publish or grant playback.
+No reward execution, production migration or B/C changes.
