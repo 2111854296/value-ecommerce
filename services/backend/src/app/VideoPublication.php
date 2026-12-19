@@ -75,7 +75,7 @@ final class VideoPublication
                         m.review_status AS merchant_review_status,
                         m.approved_at,
                         m.closed_at,
-                        UTC_TIMESTAMP() AS current_time
+                        UTC_TIMESTAMP() AS checked_at_utc
                  FROM video_review_requests r
                  JOIN video_review_decisions d
                    ON d.review_id=r.id
@@ -114,7 +114,7 @@ final class VideoPublication
                 if ((int)$row['merchant_status'] !== 1
                     || $row['merchant_review_status'] !== 'approved'
                     || $row['approved_at'] === null
-                    || $row['approved_at'] > $row['current_time']
+                    || $row['approved_at'] > $row['checked_at_utc']
                     || $row['closed_at'] !== null) {
                     throw new DomainException('MERCHANT_UNAVAILABLE');
                 }
