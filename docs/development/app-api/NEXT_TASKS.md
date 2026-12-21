@@ -1,12 +1,13 @@
 # C 线路开发任务清单（Codex 执行）
 
-## C 线 A HTTP 视频联合验收（2026-12-21）
+## C 线 A HTTP 视频联合验收（`bf92fba` / [Run 50711568403](https://github.com/2111854296/value-ecommerce/actions/runs/50711568403) success）
 
 - [x] 对照 A `471bddb` Foundation [Run 50490110762](https://github.com/2111854296/value-ecommerce/actions/runs/50490110762) success，不合并整个 A 分支。
 - [x] 隔离 MySQL + 真实 A/C HTTP：上传、提交审核、后台审核、正式发布、消费者查询；待审核/拒绝/下架不可访问；发布后商品、时长、播放资产一致；`signed_url` 保持 null。
 - [x] 复核明细级售后审核：A 仍 `INVALID_STATE`，保留 A 线阻塞。
-- [ ] 本批文档提交后的 C CI：待跑。
+- [x] 本批 C CI 通过：consumer-api 156483011073 / consumer-app 156483010679。
 - [ ] A 适配明细级售后审核、CDN 签名、激励奖励、生产迁移/部署：等待 A 线或客户确认。
+- [ ] 人工视觉对照原图与 Android/iOS 真机：待验。
 
 ## C 线视频发布联动与售后审核（`8d8c129` / [Run 50463612490](https://github.com/2111854296/value-ecommerce/actions/runs/50463612490) success）
 

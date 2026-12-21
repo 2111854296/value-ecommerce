@@ -1,6 +1,6 @@
 # A 线依赖清单（C 实时核对，2026-12-21）
 
-对照用户指定 A HEAD `471bddb8e0ce1f84a9af3d03ef1c8f37e7bbe5cc`（Foundation [Run 50490110762](https://github.com/2111854296/value-ecommerce/actions/runs/50490110762) success；必过 Job 成功，`origin-ai-photo-stage` skipped）。未合并整个 A 分支。`9c8cbcb` 商家草稿上传、`41cb914` 的 035/036 与审核发布服务仍为前序基线。其后 A `0298ae6` Foundation [Run 50709908672](https://github.com/2111854296/value-ecommerce/actions/runs/50709908672) **failure**（backend-api-v2）；当前 A HEAD `7d54166` CI 进行中，本轮联合验收不以未通过提交为基线。
+对照用户指定 A HEAD `471bddb8e0ce1f84a9af3d03ef1c8f37e7bbe5cc`（Foundation [Run 50490110762](https://github.com/2111854296/value-ecommerce/actions/runs/50490110762) success；必过 Job 成功，`origin-ai-photo-stage` skipped）。未合并整个 A 分支。`9c8cbcb` 商家草稿上传、`41cb914` 的 035/036 与审核发布服务仍为前序基线。其后 A `0298ae6` Foundation [Run 50709908672](https://github.com/2111854296/value-ecommerce/actions/runs/50709908672) **failure**（backend-api-v2）；`7d54166` [Run 50710971677](https://github.com/2111854296/value-ecommerce/actions/runs/50710971677) success。当前 A HEAD `acee4de` CI 进行中。本轮联合验收以用户指定且已通过的 `471bddb` 为基线。
 
 ## 已解除并已接入 C
 
