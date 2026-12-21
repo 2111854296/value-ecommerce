@@ -1,5 +1,10 @@
 # APP API 覆盖清单（2026-12-10 初版）
 
+## 2026-12-21 A 视频生命周期 HTTP 联合
+
+- A `471bddb` 已提供商家上传/提交审核与后台决定/发布/下架 HTTP。C 消费者契约仍仅为已发布可读接口。
+- 隔离真实 HTTP 联合后：未发布态消费者不可见；正式发布后 `duration_ms`、关联商品与播放资产一致；`signed_url` 仍为 null。
+
 ## 2026-12-19 视频发布可见性与 duration_ms
 
 - `GET /videos`、`GET /videos/{id}` 仍只返回已发布且审核通过版本。新增 `duration_ms`：已绑定 `video_playback_assets` 时为整数毫秒，否则 `null`。

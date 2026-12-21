@@ -1,6 +1,6 @@
 # 消费者能力矩阵（真正可用 / 门禁 / 待确认）
 
-对照 C HEAD `8d8c129` / [Run 50463612490](https://github.com/2111854296/value-ecommerce/actions/runs/50463612490) success；A HEAD `41cb914` / Foundation [Run 50461908394](https://github.com/2111854296/value-ecommerce/actions/runs/50461908394) success。
+对照 C HEAD `7dc6215` / [Run 50463971815](https://github.com/2111854296/value-ecommerce/actions/runs/50463971815) success；A 联合基线 `471bddb` / Foundation [Run 50490110762](https://github.com/2111854296/value-ecommerce/actions/runs/50490110762) success。
 
 ## 真正可用（门禁默认关，CI 开闸验证）
 
@@ -25,7 +25,7 @@
 | food/* | 固定 503；真实 API 路径不再夹具成功 |
 | faqs/feedback/gifts/reward-videos | 无正式契约或未交付；真实路径不伪造成功；礼包/激励页真实 API 下不展示演示卡片 |
 | 真实支付/资金退款 | 关闭 |
-| CDN signed_url 播放 | 待媒体环境；A `41cb914` 正式发布可绑定播放资产，仍不签发消费者地址 |
+| CDN signed_url 播放 | 待媒体环境；A `471bddb` HTTP 正式发布可绑定播放资产，仍不签发消费者地址 |
 | 视频频道筛选 | 契约未交付；真实列表带 `channel` 为 422 |
 | A 审核 C 明细级售后 | A `review` 仅 `full_order`+已核验支付；当前 `INVALID_STATE` |
 | 订单 UI 分态 / 商城中文分类 | 契约仅精确 `status` / `category_id`；映射未确认 |

@@ -47,6 +47,23 @@ A `41cb914` 服务副本 + C 消费者 HTTP。本地视频联合 15 次 HTTP 通
 | `channel=goods` | 422 `INVALID_REQUEST`；H5 真实 API 不发送该参数 |
 | C 明细售后申请 → A `review` → 消费者查询 | 申请 `refund`/`submitted`/`12.34`，`payment_intent_id=null`；审核 `INVALID_STATE`；查询仍 `submitted`。资金退款未执行 |
 
+## 2026-12-21 A `471bddb` 真实 HTTP 联合
+
+环境：隔离 MySQL 5.7.26 `:3307` 库 `value_ecommerce_ci`；A `471bddb` `:18764` `/api/v1`；C `:18763` `/api/app/v1`。未合并 A，未部署生产。
+
+| 用例 | 结果 |
+|---|---|
+| 商家 `POST /api/v1/merchant/video-assets/upload` 后草稿 | 消费者列表不含该 ID；详情/商品/播放 404 |
+| `POST /api/v1/merchant/video-reviews/submit` 待审核 | 消费者 404 |
+| `POST /api/v1/admin/video-reviews/decide` 拒绝 | 消费者 404 |
+| 审核通过未发布 | 消费者 404 |
+| 发布请求体带 `duration_ms` | A 422 `INVALID_REQUEST` |
+| `POST /api/v1/admin/video-publication/publish` | 消费者列表/详情可见；`duration_ms=8000`；商品 `995501`；playback `available=true`，SHA/object_key 与上传一致，`signed_url=null`，`media_channel_verified=false` |
+| `POST /api/v1/admin/video-publication/unpublish` | 消费者再次 404 |
+| C 明细售后申请 → A `review` → 消费者查询 | 仍 `INVALID_STATE`；查询保持 `submitted` |
+
+`signed_url` 缺失条件：无已确认 CDN/媒体通道；解析接口固定返回 null，不伪造播放地址。
+
 ## UI 视觉
 
 - 已读 UI Skill；保持已确认红色主题；H5 构建由 consumer-app Job 验证。

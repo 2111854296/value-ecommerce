@@ -1,5 +1,13 @@
 # C 线路实际状态
 
+## C 线 A HTTP 视频联合验收（本地隔离，待本批 CI）
+
+- C HEAD 起点 `7dc62155712c1e22d48b59528eaece5257ea83dd`，[Run 50463971815](https://github.com/2111854296/value-ecommerce/actions/runs/50463971815) consumer-api Job 155709703387 / consumer-app Job 155709703308 **success**。
+- 对照 A `471bddb8e0ce1f84a9af3d03ef1c8f37e7bbe5cc`，Foundation [Run 50490110762](https://github.com/2111854296/value-ecommerce/actions/runs/50490110762) **success**。未合并整个 A 分支。本轮使用干净 `471bddb` 归档运行 A `/api/v1`，C 工作树运行 `/api/app/v1`，共享隔离 MySQL 5.7.26。
+- 真实 HTTP：商家上传 → 提交审核 → 后台决定 → 正式发布 → 消费者列表/详情/关联商品/播放解析。草稿、待审核、拒绝、已审核未发布、下架后消费者详情/商品/播放均为 404。发布后 `duration_ms=8000` 与探测时长、关联商品 `995501`、播放资产 SHA/object_key 一致。`signed_url` 仍为 null。视频联合 17 次 A HTTP + 28 次 C HTTP，36 项断言。
+- 售后复跑 4 次 C HTTP：A `OrderRefundIntake::review` 对明细级 `refund` 仍返回 `INVALID_STATE`，消费者查询保持 `submitted`。资金退款门禁关闭。
+- 无 C 消费者契约缺陷，未改消费者代码。生产未部署。CDN/支付/奖励门禁保持关闭。
+
 ## C 线视频发布联动与售后审核交接 CI 通过（`8d8c129`）
 
 - 受测 `8d8c1297a0fb7a16a584553affb4c75fd825fb27`，[Run 50463612490](https://github.com/2111854296/value-ecommerce/actions/runs/50463612490) consumer-api Job 155708582549 / consumer-app Job 155708582331 **success**。契约审计 111 routes；consumer-app 单测 22/22；H5 布局断言 320–1440 通过。Artifact：[consumer-home-layout-50463612490](https://github.com/2111854296/value-ecommerce/actions/runs/50463612490/artifacts/17300052182)。
