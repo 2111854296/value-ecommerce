@@ -1512,3 +1512,5 @@ No reward execution, production authorization,
 production migration or B/C changes.
 ### A-line emergency video unpublication resilience
 已验收 `7d54166` / Run 50710971677；lifecycle HTTP 96。下一批：驳回审核 HTTP、并发紧急下架。不改 B/C、不部署。
+### A-line rejected review CI / video UI + line refund review
+已验收 `acee4de` / Run 50711533773；lifecycle 96、reject/concurrency 57。当前未提交：视频管理工作区与明细退款审核；本地构建通过，CI/视觉待验。不改 B/C、不部署。

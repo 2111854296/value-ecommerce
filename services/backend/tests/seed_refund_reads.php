@@ -16,7 +16,7 @@ if ($has !== 1) {
     fwrite(STDERR, "refund tables unavailable; skip refund read fixtures\n");
     exit(0);
 }
-if ((int)$db->query("SELECT COUNT(*) FROM order_refund_requests WHERE request_key IN ('ci-refund-read-a','ci-refund-read-b','ci-refund-review-a')")->fetchColumn() > 0) {
+if ((int)$db->query("SELECT COUNT(*) FROM order_refund_requests WHERE request_key IN ('ci-refund-read-a','ci-refund-read-b','ci-refund-review-a','ci-refund-line-a')")->fetchColumn() > 0) {
     echo "refund read fixtures already present\n";
     exit(0);
 }
@@ -55,4 +55,17 @@ $reviewItem = (string)$db->query('SELECT id FROM order_items WHERE merchant_id=1
 $db->prepare('INSERT INTO order_refund_items(merchant_id,order_id,refund_request_id,order_item_id,requested_quantity,requested_amount) VALUES (101,201,?,?,1,10.00)')->execute([$reviewId, $reviewItem]);
 $db->prepare("INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state,reason_code) VALUES (101,201,?,104,'submit','submit',NULL,'submitted','buyer_cancel')")->execute([$reviewId]);
 
-echo "refund read fixtures seeded: $a,$b review=$reviewId\n";
+$linePublic = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2';
+$db->prepare("INSERT INTO orders(id,merchant_id,store_id,buyer_id,public_id,idempotency_key,status,total_amount) VALUES (202,101,101,104,?, 'fixture-refund-line','shipped',15.34)")->execute([$linePublic]);
+$db->exec("INSERT INTO order_items(merchant_id,order_id,sku_id,sku_name_snapshot,quantity,unit_price,line_amount) VALUES (101,202,201,'Line Snapshot A',1,12.34,12.34),(101,202,201,'Line Snapshot B',1,3.00,3.00)");
+$lineItems = $db->query('SELECT id,line_amount FROM order_items WHERE merchant_id=101 AND order_id=202 ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+if (count($lineItems) !== 2) {
+    throw new RuntimeException('missing line refund order items');
+}
+$insL = $db->prepare("INSERT INTO order_refund_requests(merchant_id,order_id,buyer_id,payment_intent_id,request_key,request_kind,reason_code,requested_amount,currency_code,state,submitted_at) VALUES (101,202,104,NULL,'ci-refund-line-a','refund','quality_issue',?,'CNY','submitted',UTC_TIMESTAMP())");
+$insL->execute([$lineItems[0]['line_amount']]);
+$lineId = (string)$db->lastInsertId();
+$db->prepare('INSERT INTO order_refund_items(merchant_id,order_id,refund_request_id,order_item_id,requested_quantity,requested_amount) VALUES (101,202,?,?,1,?)')->execute([$lineId, $lineItems[0]['id'], $lineItems[0]['line_amount']]);
+$db->prepare("INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state,reason_code) VALUES (101,202,?,104,'submit','submit',NULL,'submitted','quality_issue')")->execute([$lineId]);
+
+echo "refund read fixtures seeded: $a,$b review=$reviewId line=$lineId\n";

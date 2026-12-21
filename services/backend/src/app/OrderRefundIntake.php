@@ -79,10 +79,21 @@ final class OrderRefundIntake
             $rid=$refundId;$oid=$o['id'];
             $r=self::q($db,'SELECT buyer_id,payment_intent_id,request_kind,requested_amount,currency_code,state,reviewer_user_id,reviewed_at FROM order_refund_requests WHERE merchant_id=? AND order_id=? AND id=? FOR UPDATE',[$merchant,$oid,$rid])->fetch(PDO::FETCH_ASSOC);
             if (!$r) throw new DomainException('REFUND_NOT_FOUND');
-            if ((string)$r['buyer_id']!==(string)$o['buyer_id']||$r['request_kind']!=='full_order'||$r['requested_amount']!==$o['total_amount']||!in_array($o['status'],['paid','shipped','received'],true)) throw new DomainException('INVALID_STATE');
-            $p=self::q($db,"SELECT requested_amount,currency_code FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND id=? AND payer_user_id=? AND state='verified_paid' AND verified_at IS NOT NULL AND provider_reference IS NOT NULL FOR UPDATE",[$merchant,$oid,$r['payment_intent_id'],$o['buyer_id']])->fetch(PDO::FETCH_ASSOC);
-            if (!$p||$p['requested_amount']!==$r['requested_amount']||$p['currency_code']!==$r['currency_code']) throw new DomainException('PAYMENT_NOT_VERIFIED');
-            $scope=['action'=>'refund_request_review','merchant_id'=>(string)$merchant,'actor_user_id'=>(string)$actor,'order_public_id'=>$public,'refund_id'=>$rid,'decision'=>$decision,'reason_code'=>$reason,'requested_amount'=>$r['requested_amount'],'currency_code'=>$r['currency_code']];
+            if ((string)$r['buyer_id']!==(string)$o['buyer_id']||!in_array($o['status'],['paid','shipped','received'],true)) throw new DomainException('INVALID_STATE');
+            $kind=(string)$r['request_kind'];
+            if ($kind==='full_order') {
+                if ($r['requested_amount']!==$o['total_amount']) throw new DomainException('INVALID_STATE');
+                $p=self::q($db,"SELECT requested_amount,currency_code FROM order_payment_intents WHERE merchant_id=? AND order_id=? AND id=? AND payer_user_id=? AND state='verified_paid' AND verified_at IS NOT NULL AND provider_reference IS NOT NULL FOR UPDATE",[$merchant,$oid,$r['payment_intent_id'],$o['buyer_id']])->fetch(PDO::FETCH_ASSOC);
+                if (!$p||$p['requested_amount']!==$r['requested_amount']||$p['currency_code']!==$r['currency_code']) throw new DomainException('PAYMENT_NOT_VERIFIED');
+            } elseif ($kind==='refund') {
+                // Line-item applications may omit payment_intent_id while funds stay gated.
+                if (!is_string($r['requested_amount'])||!preg_match('/^[0-9]{1,12}\.[0-9]{2}$/D',$r['requested_amount'])||$r['requested_amount']==='0.00') throw new DomainException('INVALID_STATE');
+                if (!is_string($r['currency_code'])||!preg_match('/^[A-Z]{3}$/D',$r['currency_code'])) throw new DomainException('INVALID_STATE');
+                if ((int)str_replace('.','',$r['requested_amount'])>(int)str_replace('.','',(string)$o['total_amount'])) throw new DomainException('INVALID_STATE');
+            } else {
+                throw new DomainException('INVALID_STATE');
+            }
+            $scope=['action'=>'refund_request_review','merchant_id'=>(string)$merchant,'actor_user_id'=>(string)$actor,'order_public_id'=>$public,'refund_id'=>$rid,'decision'=>$decision,'reason_code'=>$reason,'requested_amount'=>$r['requested_amount'],'currency_code'=>$r['currency_code'],'request_kind'=>$kind];
             if ($authorize($scope)!==true) throw new DomainException('FORBIDDEN');
             $event=self::q($db,"SELECT actor_user_id,from_state,to_state,reason_code FROM refund_request_events WHERE merchant_id=? AND order_id=? AND refund_request_id=? AND event_key='review' FOR UPDATE",[$merchant,$oid,$rid])->fetch(PDO::FETCH_ASSOC);
             if ($r['state']!=='submitted') {
@@ -90,15 +101,19 @@ final class OrderRefundIntake
                 $db->commit();return ['refund_id'=>$rid,'state'=>$decision,'replayed'=>true];
             }
             if ($event||$r['reviewer_user_id']!==null||$r['reviewed_at']!==null) throw new DomainException('REVIEW_CONFLICT');
-            $lines=self::q($db,'SELECT i.quantity,i.line_amount,r.requested_quantity,r.requested_amount FROM order_items i LEFT JOIN order_refund_items r ON r.merchant_id=i.merchant_id AND r.order_id=i.order_id AND r.order_item_id=i.id AND r.refund_request_id=? WHERE i.merchant_id=? AND i.order_id=? ORDER BY i.id FOR UPDATE',[$rid,$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
-            if (!$lines) throw new DomainException('EMPTY_ORDER');
-            $sum=0;
-            foreach ($lines as $line) {
-                if ((int)$line['quantity']<1||(int)$line['quantity']!==(int)$line['requested_quantity']||!is_string($line['line_amount'])||!preg_match('/^[0-9]{1,12}\.[0-9]{2}$/D',$line['line_amount'])||$line['line_amount']!==$line['requested_amount']) throw new DomainException('REFUND_ITEMS_MISMATCH');
-                $sum+=(int)str_replace('.','',$line['line_amount']);
-                if ($sum>99999999999999) throw new DomainException('REFUND_ITEMS_MISMATCH');
+            if ($kind==='refund') {
+                self::assertLineRefundItemsMatch($db,$merchant,$oid,$rid,$r['requested_amount']);
+            } else {
+                $lines=self::q($db,'SELECT i.quantity,i.line_amount,r.requested_quantity,r.requested_amount FROM order_items i LEFT JOIN order_refund_items r ON r.merchant_id=i.merchant_id AND r.order_id=i.order_id AND r.order_item_id=i.id AND r.refund_request_id=? WHERE i.merchant_id=? AND i.order_id=? ORDER BY i.id FOR UPDATE',[$rid,$merchant,$oid])->fetchAll(PDO::FETCH_ASSOC);
+                if (!$lines) throw new DomainException('EMPTY_ORDER');
+                $sum=0;
+                foreach ($lines as $line) {
+                    if ((int)$line['quantity']<1||(int)$line['quantity']!==(int)$line['requested_quantity']||!is_string($line['line_amount'])||!preg_match('/^[0-9]{1,12}\.[0-9]{2}$/D',$line['line_amount'])||$line['line_amount']!==$line['requested_amount']) throw new DomainException('REFUND_ITEMS_MISMATCH');
+                    $sum+=(int)str_replace('.','',$line['line_amount']);
+                    if ($sum>99999999999999) throw new DomainException('REFUND_ITEMS_MISMATCH');
+                }
+                if ($sum!==(int)str_replace('.','',$r['requested_amount'])) throw new DomainException('REFUND_ITEMS_MISMATCH');
             }
-            if ($sum!==(int)str_replace('.','',$r['requested_amount'])) throw new DomainException('REFUND_ITEMS_MISMATCH');
             self::q($db,"UPDATE order_refund_requests SET state=?,reviewer_user_id=?,reviewed_at=UTC_TIMESTAMP(),updated_at=UTC_TIMESTAMP() WHERE merchant_id=? AND order_id=? AND id=?",[$decision,$actor,$merchant,$oid,$rid]);
             self::q($db,"INSERT INTO refund_request_events(merchant_id,order_id,refund_request_id,actor_user_id,event_key,event_kind,from_state,to_state,reason_code) VALUES(?,?,?,?,'review','review','submitted',?,?)",[$merchant,$oid,$rid,$actor,$decision,$reason]);
             $db->commit();return ['refund_id'=>$rid,'state'=>$decision,'replayed'=>false];
@@ -504,6 +519,22 @@ final class OrderRefundIntake
             'currency_code'=>$currency,
             'payment_channel'=>$channel,
         ];
+    }
+
+    /** Line-item refund review: selected snapshots only; funds dispatch stays closed. */
+    private static function assertLineRefundItemsMatch(PDO $db,int $merchant,string|int $oid,string $refundId,string $requestedAmount):void
+    {
+        $lines=self::q($db,'SELECT i.quantity,i.line_amount,r.requested_quantity,r.requested_amount FROM order_refund_items r JOIN order_items i ON i.merchant_id=r.merchant_id AND i.order_id=r.order_id AND i.id=r.order_item_id WHERE r.merchant_id=? AND r.order_id=? AND r.refund_request_id=? ORDER BY r.order_item_id FOR UPDATE',[$merchant,$oid,$refundId])->fetchAll(PDO::FETCH_ASSOC);
+        if (!$lines) throw new DomainException('EMPTY_ORDER');
+        $sum=0;
+        foreach ($lines as $line) {
+            $lineAmount=(string)$line['line_amount'];
+            $itemAmount=(string)$line['requested_amount'];
+            if ((int)$line['quantity']<1||(int)$line['quantity']!==(int)$line['requested_quantity']||!preg_match('/^[0-9]{1,12}\.[0-9]{2}$/D',$lineAmount)||$lineAmount!==$itemAmount) throw new DomainException('REFUND_ITEMS_MISMATCH');
+            $sum+=(int)str_replace('.','',$lineAmount);
+            if ($sum>99999999999999) throw new DomainException('REFUND_ITEMS_MISMATCH');
+        }
+        if ($sum<1||$sum!==(int)str_replace('.','',$requestedAmount)) throw new DomainException('REFUND_ITEMS_MISMATCH');
     }
 
     private static function assertRefundItemsMatch(PDO $db,int $merchant,string|int $oid,string $refundId,string $requestedAmount):void

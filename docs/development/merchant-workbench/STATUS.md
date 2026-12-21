@@ -273,3 +273,6 @@ MW-CATALOG-02 实际受测 `737ede27fed9fd70b77e67e37c73ef0f66aca66a`，[Foundat
 贡献值/代金券账户与对账草稿：详情 API、独立路由工作区、主体/状态筛选；恒否定资金可执行与结算就绪。未开放奖励公式与结算打款。C 交接见 C_LEDGER_SETTLEMENT_HANDOFF.md。
 ### A-LEDGER-OPS-01 CI 核验（2026-12-18）
 实际受测 `2f1d75505de107101fff57436a787bb04648fb2b`，[Run 50233777722](https://github.com/2111854296/value-ecommerce/actions/runs/50233777722) 9成功1条件跳过；backend-api-v2 / browser-integration-v2 通过。Artifact 含贡献值/代金券/对账截图；**不等于人工视觉通过**。未部署生产；未改 B/C。奖励比例与结算打款继续隔离。
+
+## 2026-12-21 商家视频管理工作区（未提交，待 CI）
+`video-3` 历史版本改为独立路由 `#/videos`：生命周期列表/详情、MP4 私有草稿上传、提交审核。不自动发布、不执行奖励。售后详情展示申请类型。本地 `node --test tests` 7/7、Vite build 通过。人工视觉与真实登录联调待验。

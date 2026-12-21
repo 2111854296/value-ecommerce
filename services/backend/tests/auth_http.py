@@ -82,7 +82,7 @@ for kind,param,value,fields in details:
         assert data['skus']==[{'id':'201','sku_code':'SKU-A-DETAIL','price':'12.50'}]
     else:
         assert data['skus']==[]
-        if kind=='users': assert data['record']['order_count']==('6' if os.environ.get('VALUE_CI_USE_V2')=='1' else '2')
+        if kind=='users': assert data['record']['order_count']==('7' if os.environ.get('VALUE_CI_USE_V2')=='1' else '2')
         if kind=='merchants': assert data['record']['store_count']==data['record']['product_count']=='1'
         if kind=='stores': assert data['record']['inventory_count']=='1'
     request(route,422,token=admin)
@@ -117,8 +117,8 @@ assert {x['sku_code'] for x in request('admin/inventory',200,token=admin)['items
 request('admin/inventory',403,token=a)
 request('merchant/inventory?merchant_id=102',422,token=a)
 _v2_early=os.environ.get('VALUE_CI_USE_V2')=='1'
-_admin_orders=6 if _v2_early else 2
-_merchant_a_orders=4 if _v2_early else 1
+_admin_orders=7 if _v2_early else 2
+_merchant_a_orders=5 if _v2_early else 1
 for route,token,total in [('admin/users',admin,5),('admin/merchants',admin,2),('admin/orders',admin,_admin_orders),('admin/inventory',admin,2),('merchant/stores',a,1),('merchant/products',a,1),('merchant/orders',a,_merchant_a_orders),('merchant/inventory',a,1)]:
     first=request(route+'?page=1&page_size=1',200,token=token)
     assert first['total']==total and first['page']==1 and first['page_size']==1 and len(first['items'])==1
@@ -263,6 +263,26 @@ for route in merchant_video_routes:
         if route=='video-reviews': assert rows['items'][0]['state']=='pending_review'
     assert request('merchant/'+route+'?page=3&page_size=1',200,token=a)['items']==[]
     request('merchant/'+route+'?merchant_id=102',422,token=a)
+request('admin/video-lifecycle',401)
+request('admin/video-lifecycle',403,token=a)
+request('merchant/video-lifecycle',401)
+request('merchant/video-lifecycle',403,token=admin)
+admin_life=request('admin/video-lifecycle',200,token=admin)
+assert admin_life['total']==3 and len(admin_life['items'])==3
+assert all(k not in admin_life['items'][0] for k in ['actor_user_id','content_hash','object_key','request_key'])
+assert all(row['asset_uploaded'] in ('0','1') for row in admin_life['items'])
+assert {row['title'] for row in admin_life['items']}=={'CI Read Video A','CI Read Video A2','CI Read Video B'}
+for token,suffix,expected in [(a,'a',2),(b,'b',1)]:
+    rows=request('merchant/video-lifecycle',200,token=token)
+    assert rows['total']==expected and len(rows['items'])==expected
+    assert all(row['merchant_public_id']=='ci-shop-'+suffix for row in rows['items'])
+    assert all(k not in row for row in rows['items'] for k in ['actor_user_id','content_hash','object_key','request_key'])
+    assert all(row['asset_uploaded'] in ('0','1') for row in rows['items'])
+    detail=request('merchant/video-lifecycle?version_id='+rows['items'][0]['id'],200,token=token)
+    assert detail['item']['id']==rows['items'][0]['id']
+request('merchant/video-lifecycle?version_id=999999',404,token=a)
+request('merchant/video-lifecycle?merchant_id=102',422,token=a)
+request('admin/video-lifecycle?page=0',422,token=admin)
 for route in ['risk-cases','risk-events']:
     request('admin/'+route,401)
     request('admin/'+route,403,token=a)
@@ -383,19 +403,20 @@ for route in ['refund-requests','refund-events','shipments','shipment-events']:
         request('merchant/'+route,403,token=admin)
 if v2:
     admin_refunds=request('admin/refund-requests',200,token=admin)
-    assert admin_refunds['total']==3 and len(admin_refunds['items'])==3
+    assert admin_refunds['total']==4 and len(admin_refunds['items'])==4
     assert [r['order_public_id'] for r in admin_refunds['items']].count('CI-ORDER-A')==1
-    assert [r['state'] for r in admin_refunds['items']].count('submitted')==2
+    assert [r['state'] for r in admin_refunds['items']].count('submitted')==3
     assert [r['state'] for r in admin_refunds['items']].count('approved')==1
+    assert [r['request_kind'] for r in admin_refunds['items']].count('refund')==1
     for row in admin_refunds['items']:
         assert set(row)=={'id','merchant_public_id','order_public_id','buyer_public_id','request_kind','reason_code','requested_amount','currency_code','state','submitted_at','reviewed_at','created_at'}
         assert all(k not in row for k in ['merchant_id','order_id','buyer_id','payment_intent_id','request_key','event_key'])
     a_rows=request('merchant/refund-requests',200,token=a)
     b_rows=request('merchant/refund-requests',200,token=b)
-    assert a_rows['total']==2 and b_rows['total']==1
+    assert a_rows['total']==3 and b_rows['total']==1
     assert all(r['merchant_public_id']=='ci-shop-a' for r in a_rows['items'])
     assert all(r['merchant_public_id']=='ci-shop-b' for r in b_rows['items'])
-    assert {x['public_id'] for x in request('merchant/orders',200,token=a)['items']}=={'CI-ORDER-A','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1','cccccccccccccccccccccccccccccccc','eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'}
+    assert {x['public_id'] for x in request('merchant/orders',200,token=a)['items']}=={'CI-ORDER-A','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2','cccccccccccccccccccccccccccccccc','eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'}
     assert request('merchant/refund-requests?page=3&page_size=1',200,token=a)['items']==[]
     request('merchant/refund-requests?merchant_id=101',422,token=a)
     request('admin/refund-requests?page_size=101',422,token=admin)
@@ -426,6 +447,19 @@ if v2:
     assert approved['state']=='approved' and approved['replayed'] is False
     assert request('merchant/refund-requests/review',200,token=a,data=review_body)['replayed'] is True
     assert request('merchant/refund-requests/detail?refund_id='+review_row['id'],200,token=a)['request']['state']=='approved'
+    line_row=next(r for r in a_rows['items'] if r['order_public_id']=='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2')
+    assert line_row['request_kind']=='refund' and line_row['requested_amount']=='12.34' and line_row['state']=='submitted'
+    line_body={'order_public_id':line_row['order_public_id'],'refund_id':line_row['id'],'decision':'approved','reason_code':'merchant_approve'}
+    request('merchant/refund-requests/review',404,token=b,data=line_body)
+    line_approved=request('merchant/refund-requests/review',200,token=a,data=line_body)
+    assert line_approved['state']=='approved' and line_approved['replayed'] is False
+    assert request('merchant/refund-requests/review',200,token=a,data=line_body)['replayed'] is True
+    line_detail=request('merchant/refund-requests/detail?refund_id='+line_row['id'],200,token=a)
+    assert line_detail['request']['state']=='approved' and line_detail['request']['reviewed_at'] and line_detail['request']['request_kind']=='refund'
+    assert line_detail['funds_moved'] is False and line_detail['may_resend'] is False
+    assert len(line_detail['items'])==1 and line_detail['items'][0]['requested_amount']=='12.34'
+    assert request('merchant/orders/detail?public_id='+line_row['order_public_id'],200,token=a)['order']['status']=='shipped'
+    request('merchant/refund-requests/review',422,token=a,data={**line_body,'decision':'rejected','reason_code':'merchant_reject'})
     admin_ships=request('admin/shipments',200,token=admin)
     assert admin_ships['total']==2 and len(admin_ships['items'])==2
     assert {r['tracking_number'] for r in admin_ships['items']}=={'SFSHIP0001','YTSHIP0002'}
@@ -601,7 +635,7 @@ assert [x['sku_code'] for x in request('merchant/inventory',200,token=b)['items'
 orders=request('admin/orders',200,token=admin)['items']
 expected_admin_orders={'CI-ORDER-A','CI-ORDER-B'}
 if v2:
-    expected_admin_orders.update({'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1','cccccccccccccccccccccccccccccccc','dddddddddddddddddddddddddddddddd','eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'})
+    expected_admin_orders.update({'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2','cccccccccccccccccccccccccccccccc','dddddddddddddddddddddddddddddddd','eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'})
 assert {x['public_id'] for x in orders}==expected_admin_orders
 assert all(isinstance(x['total_amount'],str) for x in orders)
 assert set(x['public_id'] for x in request('merchant/orders',200,token=b)['items'])==({'CI-ORDER-B','dddddddddddddddddddddddddddddddd'} if v2 else {'CI-ORDER-B'})

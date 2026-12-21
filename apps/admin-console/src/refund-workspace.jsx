@@ -42,7 +42,7 @@ function RefundDetail({id,page,size,token,onExpired,onBack}){
   {error?<Alert type="error" message={error}/>:!data?<Spin/>:<>
    <Descriptions bordered size="small" column={2} items={[
     {key:'id',label:'退款编号',children:data.request.id},{key:'merchant',label:'商家编号',children:data.request.merchant_public_id},
-    {key:'order',label:'订单编号',children:data.request.order_public_id},{key:'order_status',label:'订单状态',children:data.request.order_status},
+    {key:'order',label:'订单编号',children:data.request.order_public_id},{key:'kind',label:'申请类型',children:data.request.request_kind==='refund'?'明细退款':data.request.request_kind==='full_order'?'整单退款':data.request.request_kind},{key:'order_status',label:'订单状态',children:data.request.order_status},
     {key:'buyer',label:'买家编号',children:data.request.buyer_public_id},{key:'amount',label:'申请金额',children:data.request.requested_amount+' '+data.request.currency_code},
     {key:'state',label:'退款状态',children:label(data.request.state)},{key:'recovery',label:'对账分类',children:label(data.recovery_status)},
     {key:'reviewer',label:'审核人',children:data.request.reviewer_public_id||'—'},{key:'submitted',label:'申请时间',children:data.request.submitted_at||'—'}

@@ -650,7 +650,7 @@ try{
  const page=await browser.newPage();
  await login(page,18763,user,merchant);
  await page.getByTestId('dashboard-progress').filter({hasText:'已读取 8 / 8 项指标'}).waitFor();
- assert.equal(await page.getByTestId('metric-value-orders-1').innerText(),process.env.VALUE_CI_USE_V2==='1'?(own==='A'?'4':'2'):'1');
+ assert.equal(await page.getByTestId('metric-value-orders-1').innerText(),process.env.VALUE_CI_USE_V2==='1'?(own==='A'?'5':'2'):'1');
  assert.equal(await page.getByTestId('metric-value-shop-2').innerText(),'1');
  assert.equal(await page.getByTestId('metric-value-products-1').innerText(),'1');
  assert.equal(await page.getByTestId('metric-value-products-2').innerText(),'1');

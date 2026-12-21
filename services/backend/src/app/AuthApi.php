@@ -644,6 +644,147 @@ final class AuthApi
         }
     }
 
+    public static function videoLifecycleRead(
+        Request $request
+    ): Response {
+        try {
+            $db = self::db();
+            $session = self::session($db, $request);
+            if (!$session) {
+                return self::error('UNAUTHENTICATED', 401);
+            }
+            $merchant = $session['merchant_id'] === null
+                ? null : (int)$session['merchant_id'];
+            $portal = (string)$session['portal'];
+            $permissions = self::permissions(
+                $db,
+                (int)$session['user_id'],
+                $portal,
+                $merchant
+            );
+            $needed = $portal === 'admin'
+                ? 'admin-video-reviews'
+                : 'merchant-video-versions';
+            if ($portal === 'admin') {
+                if ($merchant !== null
+                    || !in_array($needed, $permissions, true)) {
+                    return self::error('FORBIDDEN', 403);
+                }
+            } elseif ($portal !== 'merchant'
+                || $merchant === null
+                || !in_array($needed, $permissions, true)) {
+                return self::error('FORBIDDEN', 403);
+            }
+            if ($request->get('merchant_id') !== null
+                || $request->get('role') !== null) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $rawPage = $request->get('page', '1');
+            $rawSize = $request->get('page_size', '100');
+            if ((!is_string($rawPage) && !is_int($rawPage))
+                || (!is_string($rawSize) && !is_int($rawSize))
+                || !preg_match('/^[1-9][0-9]{0,4}$/D', (string)$rawPage)
+                || !preg_match('/^[1-9][0-9]{0,2}$/D', (string)$rawSize)) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $page = (int)$rawPage;
+            $size = (int)$rawSize;
+            if ($page > 10000 || $size > 100) {
+                return self::error('INVALID_REQUEST', 422);
+            }
+            $versionId = $request->get('version_id');
+            if ($versionId !== null) {
+                if (!is_string($versionId)
+                    || !preg_match('/\A[1-9][0-9]{0,19}\z/D', $versionId)
+                    || (strlen($versionId) === 20
+                        && strcmp(
+                            $versionId,
+                            '18446744073709551615'
+                        ) > 0)) {
+                    return self::error('INVALID_REQUEST', 422);
+                }
+            }
+            $hasAssets = (bool)self::query(
+                $db,
+                "SELECT 1 FROM information_schema.tables
+                 WHERE table_schema=DATABASE()
+                   AND table_name='video_draft_assets'"
+            )->fetchColumn();
+            $assetSelect = $hasAssets
+                ? "CASE WHEN a.id IS NULL THEN '0' ELSE '1' END
+                        AS asset_uploaded"
+                : "'0' AS asset_uploaded";
+            $assetJoin = $hasAssets
+                ? "LEFT JOIN video_draft_assets a
+                     ON a.merchant_id=v.merchant_id
+                    AND a.version_id=v.id"
+                : '';
+            $sql = "SELECT CAST(v.id AS CHAR) AS id,
+                           m.public_id AS merchant_public_id,
+                           c.content_key,
+                           v.version_key,
+                           v.title,
+                           v.state AS version_state,
+                           c.state AS content_state,
+                           CAST(r.id AS CHAR) AS review_id,
+                           COALESCE(r.state,'not_requested')
+                               AS review_state,
+                           {$assetSelect},
+                           v.created_at
+                    FROM video_versions v
+                    JOIN video_content c
+                      ON c.merchant_id=v.merchant_id
+                     AND c.id=v.video_id
+                    JOIN merchants m ON m.id=v.merchant_id
+                    LEFT JOIN video_review_requests r
+                      ON r.merchant_id=v.merchant_id
+                     AND r.version_id=v.id
+                    {$assetJoin}
+                    WHERE 1=1";
+            $args = [];
+            if ($portal === 'merchant') {
+                $sql .= ' AND v.merchant_id=?';
+                $args[] = $merchant;
+            }
+            if ($versionId !== null) {
+                $sql .= ' AND v.id=?';
+                $args[] = $versionId;
+            }
+            $sql .= ' ORDER BY v.id';
+            $offset = ($page - 1) * $size;
+            $db->beginTransaction();
+            $total = (int)self::query(
+                $db,
+                'SELECT COUNT(*) FROM ('.$sql.') AS scoped_rows',
+                $args
+            )->fetchColumn();
+            $rows = self::query(
+                $db,
+                $sql.' LIMIT '.$size.' OFFSET '.$offset,
+                $args
+            )->fetchAll();
+            $db->commit();
+            if ($versionId !== null) {
+                if ($rows === []) {
+                    return self::error('NOT_FOUND', 404);
+                }
+                return self::ok(['item' => $rows[0]]);
+            }
+            return self::ok([
+                'items' => $rows,
+                'limit' => $size,
+                'page' => $page,
+                'page_size' => $size,
+                'total' => $total,
+            ]);
+        } catch (PDOException|\RuntimeException $e) {
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            return self::error('SERVICE_UNAVAILABLE', 503);
+        }
+    }
+
     public static function videoLifecycle(
         Request $request,
         string $action

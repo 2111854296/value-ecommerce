@@ -661,3 +661,6 @@ A-MSG-05A-FIX1实际受测697569f9306b2741e9661e742ea754feec612e2f / Foundation 
 `merchants-1` 接通正式入驻列表/独立详情/通过拒绝；私有材料仅元数据；结算恒关。待确认规则见 `docs/development/V1.1_PENDING_RULES_CHECKLIST.md`。人工视觉待验。
 ### A-MERCHANT-OPS-01 CI 核验（2026-12-18）
 实际受测 `644f752c221d5bb5ce64b94152b7dd86115957e6`，[Run 50236881436](https://github.com/2111854296/value-ecommerce/actions/runs/50236881436) 9成功1条件跳过；browser-integration-v2 含入驻详情 Artifact；**不等于人工视觉通过**。
+
+## 2026-12-21 平台视频审核工作区（未提交，待 CI）
+`video-1` 视频待审核改为独立路由 `#/video-reviews`：生命周期列表/详情、通过/拒绝、发布、紧急下架。当前环境未授权时接口 503，页面不伪造成功。售后详情展示申请类型。本地 `node --test tests` 22/22、Vite build 通过。人工视觉与真实登录联调待验。

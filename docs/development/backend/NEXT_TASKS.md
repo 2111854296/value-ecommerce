@@ -1392,7 +1392,9 @@ production migration or B/C changes.
 ### A-line emergency video unpublication resilience
 - [x] CI 绿：`7d54166` / Run 50710971677 / backend-api-v2 156481160924；lifecycle HTTP 96
 ### A-line rejected review and concurrent unpublish HTTP
-- [ ] 驳回审核 HTTP + 新版本重提
-- [ ] 并发紧急下架
-- [ ] CI 核验后做商家/平台视频管理工作区
-Pending: 生产授权、浏览器视觉验收、部署。不分佣、不改 B/C。
+- [x] CI 绿：`acee4de` / Run 50711533773 / backend-api-v2 156482899223；lifecycle HTTP 96；reject/concurrency HTTP 57
+### A-line video management UI and line-item refund review
+- [x] 生命周期只读 API + 商家/平台独立工作区（本地单测与构建通过）
+- [x] 明细 `refund` 审核分支，资金派发继续关闭
+- [ ] 本批 CI 核验；人工视觉验收仍待
+Pending: 生产授权、浏览器视觉验收、部署。不分佣、不改 B/C。C 联合测试需在 A 交付后自行更新。

@@ -1356,13 +1356,15 @@ production migration or B/C changes.
 ### A-line emergency video unpublication resilience
 Verified: `7d541668c86632072bca7b3da1de526c1d312c9d`（功能 `0298ae6` + 去重 logout），[Run 50710971677](https://github.com/2111854296/value-ecommerce/actions/runs/50710971677) 9成功1条件跳过；backend-api-v2 [156481160924](https://github.com/2111854296/value-ecommerce/actions/runs/50710971677/job/156481160924)：Video lifecycle real HTTP 96。`0298ae6` / Run 50709908672 因重复 logout 失败已修复。
 ### A-line rejected review and concurrent unpublish HTTP
-Current batch:
-- 驳回审核 HTTP：拒绝后不可发布、不可翻转批准、同版本不可再提审。
-- 新版本可重新提交审核，仍不自动发布。
-- 并发紧急下架：双请求均落到 unpublished，播放 404，回放幂等。
+已验收 `acee4de9fd3d9f757ee41e2dd1e1d2aa973f42a4`，[Run 50711533773](https://github.com/2111854296/value-ecommerce/actions/runs/50711533773) 9成功1条件跳过；backend-api-v2 [156482899223](https://github.com/2111854296/value-ecommerce/actions/runs/50711533773/job/156482899223)：Video lifecycle real HTTP 96，Video reject/concurrency real HTTP 57。
+### A-line video management UI and line-item refund review
+Current uncommitted batch, not CI-verified:
+- GET `/api/v1/admin/video-lifecycle` 与 `/api/v1/merchant/video-lifecycle`：全状态列表/详情，不含私有路径或摘要。
+- 商家 `#/videos`、平台 `#/video-reviews` 独立工作区：上传、提审、审核、发布、紧急下架；门禁/503 不伪造成功。
+- `OrderRefundIntake::review` 接受 C 明细 `request_kind=refund`：校验明细快照，写 `reviewed_at`，不进入资金派发。`claimDispatch` 仍要求 `full_order` 与支付核验。
+Local: merchant tests 7/7、admin tests 22/22、两端 Vite build 通过；PHP 8.3 lint 通过。本机无隔离 CI 库，HTTP/浏览器联调未跑。
 Pending:
-- New CI verification.
-- Merchant and platform management UI.
+- New CI verification for this uncommitted batch.
 - Browser playback and visual acceptance.
 - Production authorization and deployment.
-No production migration, reward execution or B/C changes.
+C 线 `refund_review_joint.php` 仍断言旧 A 返回 `INVALID_STATE`；A 交付后需 C 自行改联合断言。不改 B/C、不部署、不发明奖励规则。
