@@ -219,7 +219,6 @@ request(
     publish_path, 422, admin,
     dict(publication, duration_ms='30000')
 )
-request('auth/logout', 200, admin, {})
 request(
     'auth/logout', 200, admin, {}
 )
