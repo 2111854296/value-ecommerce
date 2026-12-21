@@ -1390,20 +1390,9 @@ Pending:
 No reward execution, production authorization,
 production migration or B/C changes.
 ### A-line emergency video unpublication resilience
-Baseline: 471bddb
-Previous CI: 50490110762
-Previous video lifecycle HTTP: 78 checks passed.
-Current changes:
-- Emergency unpublication no longer depends on draft object availability.
-- Existing playback asset and review linkage are used for withdrawal.
-- Unpublication bypasses FFprobe and draft media inspection.
-- HTTP regression covers temporarily unavailable private media.
-- Republish is tested after private media recovery.
-- Client-supplied actor and duration fields are rejected.
-Pending:
-- New CI verification.
-- Concurrent emergency withdrawal tests.
-- Rejected-review HTTP lifecycle coverage.
-- Production authorization and operations policy.
-- Browser visual acceptance and deployment.
-No production migration, reward execution or B/C changes.
+- [x] CI 绿：`7d54166` / Run 50710971677 / backend-api-v2 156481160924；lifecycle HTTP 96
+### A-line rejected review and concurrent unpublish HTTP
+- [ ] 驳回审核 HTTP + 新版本重提
+- [ ] 并发紧急下架
+- [ ] CI 核验后做商家/平台视频管理工作区
+Pending: 生产授权、浏览器视觉验收、部署。不分佣、不改 B/C。

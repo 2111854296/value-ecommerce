@@ -516,9 +516,12 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
   test -x "$VALUE_VIDEO_FFPROBE_BIN"
   php ../tests/video_media_inspection.php
   php ../tests/video_publication.php
-  export VALUE_CI_VIDEO_UPLOAD_VERSION="$(php ../tests/seed_video_upload_http.php)"
+  read -r VALUE_CI_VIDEO_UPLOAD_VERSION VALUE_CI_VIDEO_REJECT_VERSION VALUE_CI_VIDEO_RESUBMIT_VERSION <<< "$(php ../tests/seed_video_upload_http.php)"
+  export VALUE_CI_VIDEO_UPLOAD_VERSION VALUE_CI_VIDEO_REJECT_VERSION VALUE_CI_VIDEO_RESUBMIT_VERSION
   export VALUE_CI_OTHER_VIDEO_VERSION="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT id FROM video_versions WHERE merchant_id=997401 AND version_key='asset-v2' LIMIT 1")"
   test -n "$VALUE_CI_VIDEO_UPLOAD_VERSION"
+  test -n "$VALUE_CI_VIDEO_REJECT_VERSION"
+  test -n "$VALUE_CI_VIDEO_RESUBMIT_VERSION"
   test -n "$VALUE_CI_OTHER_VIDEO_VERSION"
   export VALUE_VIDEO_MAX_UPLOAD_BYTES="$(( $(stat -c%s "$VALUE_CI_VIDEO_FIXTURE") + 1024 ))"
   (
@@ -550,6 +553,9 @@ if [[ "${VALUE_CI_USE_V2:-0}" == 1 ]]; then
     run_upload_server
     python3 ../tests/video_upload_http.py
     python3 ../tests/video_lifecycle_http.py
+    export VALUE_CI_VIDEO_LIFECYCLE_REVIEW="$(docker exec -i "$DB_CONTAINER" mysql -uroot -N -B value_ecommerce_ci -e "SELECT CAST(id AS CHAR) FROM video_review_requests WHERE request_key='ci-lifecycle-http-review' LIMIT 1")"
+    test -n "$VALUE_CI_VIDEO_LIFECYCLE_REVIEW"
+    python3 ../tests/video_reject_concurrency_http.py
   )
   unset VALUE_VIDEO_MAX_UPLOAD_BYTES
 fi

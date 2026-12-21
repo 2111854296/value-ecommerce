@@ -52,4 +52,17 @@ $version = Draft::version(
     $db, $actor, $merchant, (int)$content['id'],
     'http-upload-v1', 'CI HTTP video upload', $sha, []
 );
-echo $version['id'];
+$rejectContent = Draft::content(
+    $db, $actor, $merchant, $actor,
+    'merchant', 'ci-reject-http-content'
+);
+$rejectVersion = Draft::version(
+    $db, $actor, $merchant, (int)$rejectContent['id'],
+    'http-reject-v1', 'CI HTTP video reject', $sha, []
+);
+$resubmitVersion = Draft::version(
+    $db, $actor, $merchant, (int)$rejectContent['id'],
+    'http-reject-v2', 'CI HTTP video resubmit', $sha, []
+);
+echo $version['id'] . ' ' . $rejectVersion['id']
+    . ' ' . $resubmitVersion['id'], "\n";

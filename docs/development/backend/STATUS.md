@@ -1354,20 +1354,15 @@ Pending:
 No reward execution, production authorization,
 production migration or B/C changes.
 ### A-line emergency video unpublication resilience
-Baseline: 471bddb
-Previous CI: 50490110762
-Previous video lifecycle HTTP: 78 checks passed.
-Current changes:
-- Emergency unpublication no longer depends on draft object availability.
-- Existing playback asset and review linkage are used for withdrawal.
-- Unpublication bypasses FFprobe and draft media inspection.
-- HTTP regression covers temporarily unavailable private media.
-- Republish is tested after private media recovery.
-- Client-supplied actor and duration fields are rejected.
+Verified: `7d541668c86632072bca7b3da1de526c1d312c9d`（功能 `0298ae6` + 去重 logout），[Run 50710971677](https://github.com/2111854296/value-ecommerce/actions/runs/50710971677) 9成功1条件跳过；backend-api-v2 [156481160924](https://github.com/2111854296/value-ecommerce/actions/runs/50710971677/job/156481160924)：Video lifecycle real HTTP 96。`0298ae6` / Run 50709908672 因重复 logout 失败已修复。
+### A-line rejected review and concurrent unpublish HTTP
+Current batch:
+- 驳回审核 HTTP：拒绝后不可发布、不可翻转批准、同版本不可再提审。
+- 新版本可重新提交审核，仍不自动发布。
+- 并发紧急下架：双请求均落到 unpublished，播放 404，回放幂等。
 Pending:
 - New CI verification.
-- Concurrent emergency withdrawal tests.
-- Rejected-review HTTP lifecycle coverage.
-- Production authorization and operations policy.
-- Browser visual acceptance and deployment.
+- Merchant and platform management UI.
+- Browser playback and visual acceptance.
+- Production authorization and deployment.
 No production migration, reward execution or B/C changes.
