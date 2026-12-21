@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "shots": [
+    {
+      "name": "mine-guest",
+      "file": ".visual-evidence/c05-1-profile-favorites/mine-guest.png",
+      "url": "/pages/mine/index"
+    },
+    {
+      "name": "profile-guest",
+      "file": ".visual-evidence/c05-1-profile-favorites/profile-guest.png",
+      "url": "/pages/profile/index"
+    },
+    {
+      "name": "favorites-no-api",
+      "file": ".visual-evidence/c05-1-profile-favorites/favorites-no-api.png",
+      "url": "/pages/favorites/index"
+    }
+  ],
+  "notes": [
+    "Local H5 guest/error evidence only; no production API claim."
+  ],
+  "backend_commit": "53c4fc26b4a3857fb72fcd06583a3d33869e21e1"
+}

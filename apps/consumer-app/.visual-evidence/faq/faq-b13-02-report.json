@@ -1,0 +1,117 @@
+{
+  "base": "http://localhost:5179",
+  "widthsOk": true,
+  "statesOk": true,
+  "behaviorOk": true,
+  "checks": {
+    "list": {
+      "title": "如何查看订单物流？",
+      "rows": 6,
+      "hasSearch": true,
+      "hasCats": true,
+      "tabVisible": false,
+      "debug": {
+        "count": 6,
+        "hasMore": true,
+        "keyword": "",
+        "category": "all",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "filtered": {
+      "title": "没有更多问题",
+      "rows": 2,
+      "hasSearch": true,
+      "hasCats": true,
+      "tabVisible": false,
+      "debug": {
+        "count": 2,
+        "hasMore": false,
+        "keyword": "退款",
+        "category": "after_sales",
+        "scrollTop": 0,
+        "filtered": true
+      }
+    },
+    "empty": {
+      "title": "暂无相关问题",
+      "rows": 0,
+      "hasSearch": true,
+      "hasCats": true,
+      "tabVisible": false,
+      "debug": {
+        "count": 0,
+        "hasMore": false,
+        "keyword": "",
+        "category": "all",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "error": {
+      "title": "问题加载失败",
+      "rows": 0,
+      "hasSearch": true,
+      "hasCats": true,
+      "tabVisible": false,
+      "debug": {
+        "count": 0,
+        "hasMore": false,
+        "keyword": "",
+        "category": "all",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "widths": [
+      {
+        "width": 320,
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false
+      },
+      {
+        "width": 360,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "overflow": false
+      },
+      {
+        "width": 375,
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow": false
+      },
+      {
+        "width": 414,
+        "scrollWidth": 414,
+        "clientWidth": 414,
+        "overflow": false
+      },
+      {
+        "width": 430,
+        "scrollWidth": 430,
+        "clientWidth": 430,
+        "overflow": false
+      }
+    ],
+    "fromSupportUrl": "http://localhost:5179/#/pages/faq/index",
+    "afterMore": {
+      "count": 11,
+      "hasMore": false,
+      "keyword": "",
+      "category": "all",
+      "scrollTop": 0,
+      "filtered": false
+    },
+    "returnUrl": "http://localhost:5179/#/pages/faq/index"
+  },
+  "ok": true
+}

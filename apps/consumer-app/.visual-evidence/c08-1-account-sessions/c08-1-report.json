@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "base": "http://localhost:5179",
+  "backend_commit": "e2110a0e177857509126c2bf0794f36771a35243",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48703117541/job/149707404182",
+  "notes": [
+    "Local H5 evidence without production API claim.",
+    "Without CONSUMER_API_ORIGIN, sessions section shows unavailable/error — not fake devices or force-logout success.",
+    "Screenshots saved; UI-10 manual visual compare still pending."
+  ],
+  "checks": {
+    "security": {
+      "title": "",
+      "rows": 3,
+      "sessionSection": true,
+      "sessionRows": 0,
+      "inventedDevice": false,
+      "disclaimer": true,
+      "body": "账户与安全\n登录密码\n状态待服务端确认\n绑定手机号\n绑定状态待服务端确认\n账号注销\n注销规则待确认，不可提交\n静态设计示例 · 安全状态非正式绑定结论\n登录会话\n仅展示本人会话状态与时间，不含设备型号、登录地点或当前设备标识\n会话接口尚未开放\n消费者服务尚未部署该接口。\n重新加载\n暂不支持指定会话强制退出；不展示设备或地理位置。",
+      "debug": {
+        "queryOk": true,
+        "rowCount": 3,
+        "preview": true,
+        "sessions": {
+          "count": 0,
+          "total": 0,
+          "page": 1,
+          "error": "会话接口尚未开放"
+        }
+      },
+      "tabVisible": false
+    },
+    "securityError": {
+      "title": "",
+      "rows": 0,
+      "sessionSection": false,
+      "sessionRows": 0,
+      "inventedDevice": false,
+      "disclaimer": false,
+      "body": "账户与安全\n安全中心加载失败\n请检查网络后重试\n重新加载",
+      "debug": {
+        "queryOk": false,
+        "rowCount": 0,
+        "preview": true,
+        "sessions": {
+          "count": 0,
+          "total": 0,
+          "page": 1,
+          "error": null
+        }
+      },
+      "tabVisible": false
+    }
+  }
+}

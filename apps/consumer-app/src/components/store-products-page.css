@@ -1,0 +1,194 @@
+.sp-body {
+  --or: calc(min(100vw, 600px) / 750);
+  padding: calc(var(--or) * 24) calc(var(--or) * 32) calc(var(--or) * 32);
+  box-sizing: border-box;
+}
+
+:deep(.app-page.sp-page) {
+  background: #f7f6f5;
+  color: #222222;
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+:global(.uni-tabbar),
+:global(.uni-tabbar-bottom) {
+  display: none !important;
+  height: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.sp-body :where(button, .uni-button, uni-button),
+.sp-filters :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+  text-align: left;
+}
+
+.sp-body :where(button, .uni-button, uni-button)::after,
+.sp-filters :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+.sp-filters {
+  --or: calc(min(100vw, 600px) / 750);
+  background: #ffffff;
+  padding-bottom: calc(var(--or) * 8);
+  box-sizing: border-box;
+}
+
+.sp-search {
+  height: calc(var(--or) * 80);
+  min-height: var(--app-touch-min, 48px);
+  margin: calc(var(--or) * 16) calc(var(--or) * 32) 0;
+  border-radius: calc(var(--or) * 40);
+  background: #f7f6f5;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 12);
+  padding: 0 calc(var(--or) * 24);
+  box-sizing: border-box;
+}
+
+.sp-search-icon,
+.sp-clear-icon {
+  width: calc(var(--or) * 32);
+  height: calc(var(--or) * 32);
+  flex: none;
+  display: block;
+}
+
+.sp-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: calc(var(--or) * 28);
+  color: #222222;
+}
+
+.sp-search-clear {
+  min-width: var(--app-touch-min, 48px);
+  min-height: var(--app-touch-min, 48px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.sp-cats {
+  width: 100%;
+  height: calc(var(--or) * 80);
+  min-height: var(--app-touch-min, 48px);
+  white-space: nowrap;
+  margin-top: calc(var(--or) * 4);
+}
+
+.sp-cats-inner {
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 100%;
+  padding: 0 calc(var(--or) * 16);
+  box-sizing: border-box;
+}
+
+.sp-cat {
+  flex: none;
+  min-width: calc(var(--or) * 120);
+  min-height: var(--app-touch-min, 48px);
+  padding: 0 calc(var(--or) * 24);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--or) * 28);
+  color: #595959;
+  position: relative;
+}
+
+.sp-cat.is-active {
+  color: #c5221f;
+  font-weight: 600;
+}
+
+.sp-cat.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--or) * 10);
+  width: calc(var(--or) * 40);
+  height: calc(var(--or) * 6);
+  border-radius: calc(var(--or) * 3);
+  background: #c5221f;
+  transform: translateX(-50%);
+}
+
+.sp-sort {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  min-height: var(--app-touch-min, 48px);
+  padding: calc(var(--or) * 4) calc(var(--or) * 16);
+  box-sizing: border-box;
+  border-top: 1px solid #f0ecea;
+}
+
+.sp-sort-item {
+  flex: 1;
+  min-height: var(--app-touch-min, 48px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--or) * 6);
+  font-size: calc(var(--or) * 26);
+  color: #595959;
+}
+
+.sp-sort-item.is-active {
+  color: #c5221f;
+  font-weight: 600;
+}
+
+.sp-sort-icon {
+  width: calc(var(--or) * 24);
+  height: calc(var(--or) * 24);
+  display: block;
+}
+
+.sp-sort-icon.is-desc {
+  transform: scaleY(-1);
+}
+
+.sp-boot {
+  padding: calc(var(--or) * 64) calc(var(--or) * 16);
+  text-align: center;
+  color: #595959;
+  font-size: calc(var(--or) * 28);
+}
+
+.sp-state {
+  margin-top: calc(var(--or) * 80);
+}
+
+.sp-more-retry {
+  margin: calc(var(--or) * 16) auto 0;
+  min-height: var(--app-touch-min, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c5221f;
+  font-size: calc(var(--or) * 26);
+}
+
+.sp-note {
+  display: block;
+  margin-top: calc(var(--or) * 24);
+  text-align: center;
+  font-size: calc(var(--or) * 22);
+  color: #8a8a8a;
+}

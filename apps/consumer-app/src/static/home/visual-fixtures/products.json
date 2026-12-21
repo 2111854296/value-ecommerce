@@ -1,0 +1,46 @@
+{
+  "test_only": true,
+  "production_forbidden": true,
+  "items": [
+    {
+      "name": "压榨一级花生油 5L",
+      "description": "非转基因 · 物理压榨",
+      "price": "¥129.00",
+      "badges": [
+        "品质保障",
+        "热销推荐"
+      ],
+      "image": "assets/visual-fixtures/product_photo_1.png"
+    },
+    {
+      "name": "全棉亲肤四件套",
+      "description": "柔软透气 · 舒适睡眠",
+      "price": "¥199.00",
+      "badges": [
+        "纯棉面料",
+        "品质保障"
+      ],
+      "image": "assets/visual-fixtures/product_photo_2.png"
+    },
+    {
+      "name": "每日坚果混合装 750g",
+      "description": "多种坚果 · 科学配比",
+      "price": "¥89.00",
+      "badges": [
+        "热销推荐",
+        "营养健康"
+      ],
+      "image": "assets/visual-fixtures/product_photo_3.png"
+    },
+    {
+      "name": "智能电饭煲 5L大容量",
+      "description": "多功能烹饪 · 一键操作",
+      "price": "¥309.00",
+      "badges": [
+        "品质保障",
+        "智能烹饪"
+      ],
+      "image": "assets/visual-fixtures/product_photo_4.png"
+    }
+  ]
+}

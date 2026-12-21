@@ -1,0 +1,577 @@
+[
+  {
+    "tab": "home",
+    "errors": [],
+    "metrics": {
+      "activeCount": 1,
+      "activeLabel": "首页",
+      "expectedLabelOk": true,
+      "bar": {
+        "w": 390,
+        "h": 59.23,
+        "bottom": 844,
+        "viewportH": 844
+      },
+      "iconMetrics": [
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 25.48,
+          "top": 793.03,
+          "active": true
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 103.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 181.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 259.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 337.48,
+          "top": 793.03,
+          "active": false
+        }
+      ],
+      "labelMetrics": [
+        {
+          "text": "首页",
+          "fontSize": "12.48px",
+          "fontWeight": "500",
+          "color": "rgb(230, 0, 18)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "商城",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "视频",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "任务",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "我的",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        }
+      ],
+      "labelBaselineAligned": true,
+      "iconSizeStable": true,
+      "hasReference": false,
+      "hasOldIcons": false,
+      "allTabbarAssets": false,
+      "failedImgs": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "files": {
+      "fullPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-home-390.png",
+      "barPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-home-bar-390.png"
+    }
+  },
+  {
+    "tab": "mall",
+    "errors": [],
+    "metrics": {
+      "activeCount": 1,
+      "activeLabel": "商城",
+      "expectedLabelOk": true,
+      "bar": {
+        "w": 390,
+        "h": 59.23,
+        "bottom": 844,
+        "viewportH": 844
+      },
+      "iconMetrics": [
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 25.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 103.48,
+          "top": 793.03,
+          "active": true
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 181.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 259.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 337.48,
+          "top": 793.03,
+          "active": false
+        }
+      ],
+      "labelMetrics": [
+        {
+          "text": "首页",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "商城",
+          "fontSize": "12.48px",
+          "fontWeight": "500",
+          "color": "rgb(230, 0, 18)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "视频",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "任务",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "我的",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        }
+      ],
+      "labelBaselineAligned": true,
+      "iconSizeStable": true,
+      "hasReference": false,
+      "hasOldIcons": false,
+      "allTabbarAssets": false,
+      "failedImgs": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "files": {
+      "fullPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-mall-390.png",
+      "barPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-mall-bar-390.png"
+    }
+  },
+  {
+    "tab": "video",
+    "errors": [],
+    "metrics": {
+      "activeCount": 1,
+      "activeLabel": "视频",
+      "expectedLabelOk": true,
+      "bar": {
+        "w": 390,
+        "h": 59.23,
+        "bottom": 844,
+        "viewportH": 844
+      },
+      "iconMetrics": [
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 25.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 103.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 181.48,
+          "top": 793.03,
+          "active": true
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 259.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 337.48,
+          "top": 793.03,
+          "active": false
+        }
+      ],
+      "labelMetrics": [
+        {
+          "text": "首页",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "商城",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "视频",
+          "fontSize": "12.48px",
+          "fontWeight": "500",
+          "color": "rgb(230, 0, 18)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "任务",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "我的",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        }
+      ],
+      "labelBaselineAligned": true,
+      "iconSizeStable": true,
+      "hasReference": false,
+      "hasOldIcons": false,
+      "allTabbarAssets": false,
+      "failedImgs": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "files": {
+      "fullPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-video-390.png",
+      "barPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-video-bar-390.png"
+    }
+  },
+  {
+    "tab": "tasks",
+    "errors": [],
+    "metrics": {
+      "activeCount": 1,
+      "activeLabel": "任务",
+      "expectedLabelOk": true,
+      "bar": {
+        "w": 390,
+        "h": 59.23,
+        "bottom": 844,
+        "viewportH": 844
+      },
+      "iconMetrics": [
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 25.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 103.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 181.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 259.48,
+          "top": 793.03,
+          "active": true
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 337.48,
+          "top": 793.03,
+          "active": false
+        }
+      ],
+      "labelMetrics": [
+        {
+          "text": "首页",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "商城",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "视频",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "任务",
+          "fontSize": "12.48px",
+          "fontWeight": "500",
+          "color": "rgb(230, 0, 18)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "我的",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        }
+      ],
+      "labelBaselineAligned": true,
+      "iconSizeStable": true,
+      "hasReference": false,
+      "hasOldIcons": false,
+      "allTabbarAssets": false,
+      "failedImgs": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "files": {
+      "fullPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-tasks-390.png",
+      "barPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-tasks-bar-390.png"
+    }
+  },
+  {
+    "tab": "mine",
+    "errors": [],
+    "metrics": {
+      "activeCount": 1,
+      "activeLabel": "我的",
+      "expectedLabelOk": true,
+      "bar": {
+        "w": 390,
+        "h": 59.23,
+        "bottom": 844,
+        "viewportH": 844
+      },
+      "iconMetrics": [
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 25.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 103.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 181.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 259.48,
+          "top": 793.03,
+          "active": false
+        },
+        {
+          "src": "",
+          "dw": 27.03,
+          "dh": 27.03,
+          "left": 337.48,
+          "top": 793.03,
+          "active": true
+        }
+      ],
+      "labelMetrics": [
+        {
+          "text": "首页",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "商城",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "视频",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "任务",
+          "fontSize": "12.48px",
+          "fontWeight": "400",
+          "color": "rgb(51, 51, 51)",
+          "top": 823.17,
+          "height": 15.59
+        },
+        {
+          "text": "我的",
+          "fontSize": "12.48px",
+          "fontWeight": "500",
+          "color": "rgb(230, 0, 18)",
+          "top": 823.17,
+          "height": 15.59
+        }
+      ],
+      "labelBaselineAligned": true,
+      "iconSizeStable": true,
+      "hasReference": false,
+      "hasOldIcons": false,
+      "allTabbarAssets": false,
+      "failedImgs": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "files": {
+      "fullPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-mine-390.png",
+      "barPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\tabbar\\tabbar-mine-bar-390.png"
+    }
+  }
+]

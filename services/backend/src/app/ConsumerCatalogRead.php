@@ -69,6 +69,27 @@ final class ConsumerCatalogRead
     }
 
     /** Only registered current formal covers; never accept an object key. */
+    /** Public reviews exclude buyer identity and unpublished moderation records. */
+    public static function reviews(PDO $db,array $query):array
+    {
+        if (!$db->inTransaction()) throw new \LogicException('Transaction required');
+        if (array_diff(array_keys($query),['id','page','page_size'])!==[]) throw new InvalidArgumentException('INVALID_REQUEST');
+        $id=self::id($query['id']??null);
+        $page=self::number($query['page']??'1',10000);
+        $size=self::number($query['page_size']??'20',100);
+        $product=self::q($db,'SELECT p.id,p.merchant_id'.self::FROM_SQL.' AND EXISTS (SELECT 1'.self::SKU_SQL.') AND p.id=CAST(? AS UNSIGNED)',[$id])->fetch(PDO::FETCH_ASSOC);
+        if (!$product) throw new DomainException('NOT_FOUND');
+        $scope=" FROM product_reviews r WHERE r.merchant_id=? AND r.product_id=?
+            AND BINARY r.moderation_status='approved' AND r.published_at IS NOT NULL
+            AND r.published_at<=UTC_TIMESTAMP() AND r.archived_at IS NULL";
+        $args=[$product['merchant_id'],$product['id']];
+        $total=(int)self::q($db,'SELECT COUNT(*)'.$scope,$args)->fetchColumn();
+        $items=self::q($db,'SELECT CAST(r.id AS CHAR) AS id,CAST(r.product_rating AS CHAR) AS product_rating,
+            CAST(r.service_rating AS CHAR) AS service_rating,r.review_text,r.published_at'.$scope.
+            ' ORDER BY r.published_at DESC,r.id DESC LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args)->fetchAll(PDO::FETCH_ASSOC);
+        return ['items'=>$items,'page'=>$page,'page_size'=>$size,'total'=>$total];
+    }
+
     public static function cover(PDO $db,array $query): array
     {
         if(!$db->inTransaction())throw new \LogicException('Transaction required');

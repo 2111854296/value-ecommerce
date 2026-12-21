@@ -1,0 +1,100 @@
+[
+  {
+    "name": "address-b9-01-guest-390.png",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "hasReference": false,
+      "hasAddressAssets": true,
+      "failedImgs": 0,
+      "cards": 0,
+      "empty": false,
+      "footer": false,
+      "hasSelectHint": false,
+      "bodySample": "收货地址\n登录后管理收货地址\n注册 / 登录"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\addresses\\address-b9-01-guest-390.png"
+  },
+  {
+    "name": "address-b9-01-empty-390.png",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "hasReference": false,
+      "hasAddressAssets": true,
+      "failedImgs": 0,
+      "cards": 0,
+      "empty": true,
+      "footer": true,
+      "hasSelectHint": false,
+      "bodySample": "收货地址\n暂无收货地址\n请先新增收货地址\n新增收货地址"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\addresses\\address-b9-01-empty-390.png"
+  },
+  {
+    "name": "address-b9-01-manage-390.png",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "hasReference": false,
+      "hasAddressAssets": true,
+      "failedImgs": 0,
+      "cards": 2,
+      "empty": false,
+      "footer": true,
+      "hasSelectHint": false,
+      "bodySample": "收货地址\n界面验收收货人A\n13800000000\n默认\n家\n广东省 · 广州市 · 天河区\n示例街道仅用于视觉验收 1 号 101 室\n默认地址\n编辑\n删除\n界面验收收货人B\n13900000000\n广东省 · 深圳市 · 南山区\n示例街道仅用于视觉验收 2 号 202 室\n设为默认\n编辑\n删除\n新增收货地址"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\addresses\\address-b9-01-manage-390.png"
+  },
+  {
+    "name": "address-b9-01-select-390.png",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "hasReference": false,
+      "hasAddressAssets": true,
+      "failedImgs": 0,
+      "cards": 2,
+      "empty": false,
+      "footer": true,
+      "hasSelectHint": true,
+      "bodySample": "选择收货地址\n请选择本次订单的收货地址\n界面验收收货人A\n13800000000\n默认\n家\n广东省 · 广州市 · 天河区\n示例街道仅用于视觉验收 1 号 101 室\n默认地址\n编辑\n删除\n界面验收收货人B\n13900000000\n广东省 · 深圳市 · 南山区\n示例街道仅用于视觉验收 2 号 202 室\n设为默认\n编辑\n删除\n新增收货地址"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\addresses\\address-b9-01-select-390.png"
+  },
+  {
+    "name": "manage-320",
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "cards": 2
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\addresses\\address-b9-01-manage-320.png",
+    "errors": []
+  },
+  {
+    "name": "manage-375",
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "cards": 2
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\addresses\\address-b9-01-manage-375.png",
+    "errors": []
+  },
+  {
+    "name": "manage-414",
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "cards": 2
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\addresses\\address-b9-01-manage-414.png",
+    "errors": []
+  }
+]

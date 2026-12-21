@@ -1,0 +1,360 @@
+{
+  "widths": {
+    "320": {
+      "hasAppPage": true,
+      "cardCount": 20,
+      "activeChannel": "推荐",
+      "hero": {
+        "top": 0,
+        "bottom": 66,
+        "height": 66
+      },
+      "channels": {
+        "top": 66,
+        "bottom": 100,
+        "height": 35
+      },
+      "body": {
+        "top": 100,
+        "bottom": 844,
+        "height": 744
+      },
+      "tab": {
+        "top": 795,
+        "bottom": 844,
+        "height": 49
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "recommend",
+        "count": 20,
+        "hasMore": true,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "",
+      "moreText": ""
+    },
+    "375": {
+      "hasAppPage": true,
+      "cardCount": 20,
+      "activeChannel": "推荐",
+      "hero": {
+        "top": 0,
+        "bottom": 69,
+        "height": 69
+      },
+      "channels": {
+        "top": 69,
+        "bottom": 110,
+        "height": 41
+      },
+      "body": {
+        "top": 110,
+        "bottom": 844,
+        "height": 735
+      },
+      "tab": {
+        "top": 787,
+        "bottom": 844,
+        "height": 57
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "recommend",
+        "count": 20,
+        "hasMore": true,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "",
+      "moreText": ""
+    },
+    "390": {
+      "hasAppPage": true,
+      "cardCount": 20,
+      "activeChannel": "推荐",
+      "hero": {
+        "top": 0,
+        "bottom": 70,
+        "height": 70
+      },
+      "channels": {
+        "top": 70,
+        "bottom": 112,
+        "height": 42
+      },
+      "body": {
+        "top": 112,
+        "bottom": 844,
+        "height": 732
+      },
+      "tab": {
+        "top": 785,
+        "bottom": 844,
+        "height": 59
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "recommend",
+        "count": 20,
+        "hasMore": true,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "",
+      "moreText": ""
+    },
+    "414": {
+      "hasAppPage": true,
+      "cardCount": 20,
+      "activeChannel": "推荐",
+      "hero": {
+        "top": 0,
+        "bottom": 71,
+        "height": 71
+      },
+      "channels": {
+        "top": 71,
+        "bottom": 116,
+        "height": 45
+      },
+      "body": {
+        "top": 116,
+        "bottom": 844,
+        "height": 728
+      },
+      "tab": {
+        "top": 781,
+        "bottom": 844,
+        "height": 63
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "recommend",
+        "count": 20,
+        "hasMore": true,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "",
+      "moreText": ""
+    }
+  },
+  "actions": {
+    "initial": {
+      "hasAppPage": true,
+      "cardCount": 20,
+      "activeChannel": "推荐",
+      "hero": {
+        "top": 0,
+        "bottom": 70,
+        "height": 70
+      },
+      "channels": {
+        "top": 70,
+        "bottom": 112,
+        "height": 42
+      },
+      "body": {
+        "top": 112,
+        "bottom": 844,
+        "height": 732
+      },
+      "tab": {
+        "top": 785,
+        "bottom": 844,
+        "height": 59
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "recommend",
+        "count": 20,
+        "hasMore": true,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "",
+      "moreText": ""
+    },
+    "afterScroll": {
+      "hasAppPage": true,
+      "cardCount": 20,
+      "activeChannel": "推荐",
+      "hero": {
+        "top": 0,
+        "bottom": 70,
+        "height": 70
+      },
+      "channels": {
+        "top": 70,
+        "bottom": 112,
+        "height": 42
+      },
+      "body": {
+        "top": 112,
+        "bottom": 844,
+        "height": 732
+      },
+      "tab": {
+        "top": 785,
+        "bottom": 844,
+        "height": 59
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "recommend",
+        "count": 20,
+        "hasMore": true,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "",
+      "moreText": ""
+    },
+    "afterChannel": {
+      "hasAppPage": true,
+      "cardCount": 6,
+      "activeChannel": "好物带货",
+      "hero": {
+        "top": 0,
+        "bottom": 70,
+        "height": 70
+      },
+      "channels": {
+        "top": 70,
+        "bottom": 112,
+        "height": 42
+      },
+      "body": {
+        "top": 112,
+        "bottom": 844,
+        "height": 732
+      },
+      "tab": {
+        "top": 785,
+        "bottom": 844,
+        "height": 59
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "goods",
+        "count": 6,
+        "hasMore": false,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "— 没有更多视频 —",
+      "moreText": ""
+    },
+    "afterLoadMore": {
+      "hasAppPage": true,
+      "cardCount": 24,
+      "activeChannel": "推荐",
+      "hero": {
+        "top": 0,
+        "bottom": 70,
+        "height": 70
+      },
+      "channels": {
+        "top": 70,
+        "bottom": 112,
+        "height": 42
+      },
+      "body": {
+        "top": 112,
+        "bottom": 844,
+        "height": 732
+      },
+      "tab": {
+        "top": 785,
+        "bottom": 844,
+        "height": 59
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "recommend",
+        "count": 24,
+        "hasMore": false,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "— 没有更多视频 —",
+      "moreText": ""
+    },
+    "beforeMoreCount": 20,
+    "afterReturn": {
+      "hasAppPage": true,
+      "cardCount": 24,
+      "activeChannel": "推荐",
+      "hero": {
+        "top": 0,
+        "bottom": 70,
+        "height": 70
+      },
+      "channels": {
+        "top": 70,
+        "bottom": 112,
+        "height": 42
+      },
+      "body": {
+        "top": 112,
+        "bottom": 844,
+        "height": 732
+      },
+      "tab": {
+        "top": 785,
+        "bottom": 844,
+        "height": 59
+      },
+      "heroPosition": "static",
+      "channelsInChrome": true,
+      "overflowX": false,
+      "bodyOverflowY": "hidden",
+      "debug": {
+        "channel": "recommend",
+        "count": 24,
+        "hasMore": false,
+        "loading": false,
+        "loadingMore": false,
+        "scrollTop": 0
+      },
+      "endText": "— 没有更多视频 —",
+      "moreText": ""
+    }
+  },
+  "layoutOk": true,
+  "behaviorOk": true
+}

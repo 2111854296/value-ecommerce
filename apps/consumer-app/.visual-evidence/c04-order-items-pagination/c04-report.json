@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "base": "http://localhost:5179",
+  "backend_commit": "0fcd78c9bd538bbc9b0cbd5096ca4b2345603e3c",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48710026274/job/149730684930",
+  "notes": [
+    "Local H5 evidence without production API claim.",
+    "Without CONSUMER_API_ORIGIN + auth, detail shows error/retry — no fixture mock order."
+  ],
+  "checks": {
+    "missingId": {
+      "body": "订单详情\n订单编号无效。",
+      "hasRetry": false,
+      "hasLoadMore": false,
+      "tabVisible": false,
+      "debug": null
+    },
+    "withId": {
+      "body": "订单详情\n订单不存在或无权查看\n消费者服务尚未部署该接口。",
+      "hasRetry": false,
+      "hasLoadMore": false,
+      "tabVisible": false,
+      "debug": null
+    }
+  }
+}

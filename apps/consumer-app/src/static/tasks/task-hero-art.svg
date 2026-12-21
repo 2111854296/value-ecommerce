@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 303 212" fill="none">
+  <!-- soft glow -->
+  <ellipse cx="168" cy="118" rx="92" ry="78" fill="#ff9a55" opacity=".28"/>
+  <!-- coins left -->
+  <g transform="translate(18 118)">
+    <ellipse cx="28" cy="46" rx="26" ry="10" fill="#c97a12" opacity=".35"/>
+    <circle cx="22" cy="34" r="16" fill="#f6c23a" stroke="#e09a18" stroke-width="2"/>
+    <circle cx="38" cy="28" r="15" fill="#ffd45a" stroke="#e6a61c" stroke-width="2"/>
+    <circle cx="30" cy="18" r="14" fill="#ffe27a" stroke="#efb428" stroke-width="2"/>
+    <text x="30" y="23" text-anchor="middle" font-size="11" font-family="Arial,sans-serif" fill="#c98910" font-weight="700">¥</text>
+  </g>
+  <!-- clipboard -->
+  <g transform="translate(92 18)">
+    <rect x="18" y="22" width="130" height="150" rx="18" fill="#ff7a3a"/>
+    <rect x="28" y="34" width="110" height="126" rx="10" fill="#fff8f2"/>
+    <rect x="52" y="10" width="62" height="28" rx="8" fill="#5b8cff"/>
+    <rect x="66" y="4" width="34" height="18" rx="6" fill="#7aa2ff"/>
+    <!-- rows -->
+    <g stroke-linecap="round">
+      <circle cx="48" cy="62" r="9" fill="#ff8a3d"/>
+      <path d="M43 62.5l3.2 3.2 6.5-7" stroke="#fff" stroke-width="2.2"/>
+      <path d="M64 58h58" stroke="#e7ddd4" stroke-width="6"/>
+      <path d="M64 70h42" stroke="#efe6de" stroke-width="5"/>
+      <circle cx="48" cy="100" r="9" fill="#ff8a3d"/>
+      <path d="M43 100.5l3.2 3.2 6.5-7" stroke="#fff" stroke-width="2.2"/>
+      <path d="M64 96h58" stroke="#e7ddd4" stroke-width="6"/>
+      <path d="M64 108h42" stroke="#efe6de" stroke-width="5"/>
+      <circle cx="48" cy="138" r="9" fill="#ff8a3d"/>
+      <path d="M43 138.5l3.2 3.2 6.5-7" stroke="#fff" stroke-width="2.2"/>
+      <path d="M64 134h58" stroke="#e7ddd4" stroke-width="6"/>
+      <path d="M64 146h42" stroke="#efe6de" stroke-width="5"/>
+    </g>
+  </g>
+  <!-- floating coin -->
+  <g transform="translate(230 48)">
+    <circle cx="22" cy="22" r="18" fill="#ffd45a" stroke="#e6a61c" stroke-width="2.5"/>
+    <text x="22" y="28" text-anchor="middle" font-size="14" font-family="Arial,sans-serif" fill="#c98910" font-weight="700">¥</text>
+    <path d="M6 8l-8-10M38 10l10-12" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <g transform="translate(236 128)">
+    <circle cx="16" cy="16" r="14" fill="#f6c23a" stroke="#e09a18" stroke-width="2"/>
+    <text x="16" y="21" text-anchor="middle" font-size="11" font-family="Arial,sans-serif" fill="#c98910" font-weight="700">¥</text>
+  </g>
+</svg>

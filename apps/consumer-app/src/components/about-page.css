@@ -1,0 +1,41 @@
+.about-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --ab-brand: #c5221f;
+  --ab-ink: #222;
+  --ab-muted: #595959;
+  --ab-page: #f7f6f5;
+  color: var(--ab-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+.about-page :where(button, .uni-button, uni-button) {
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit; box-shadow: none; line-height: inherit;
+}
+.about-page :where(button, .uni-button, uni-button)::after { display: none; }
+:deep(.app-page.about-page) { background: var(--ab-page); }
+.about-body { padding: calc(var(--or) * 32); box-sizing: border-box; }
+.about-card {
+  max-width: calc(var(--or) * 686); margin: 0 auto; padding: calc(var(--or) * 48) calc(var(--or) * 32);
+  border-radius: calc(var(--or) * 24); background: #fff; box-sizing: border-box; text-align: center;
+}
+.about-logo { width: calc(var(--or) * 120); height: calc(var(--or) * 120); margin: 0 auto calc(var(--or) * 24); display: block; }
+.about-name { display: block; font-size: calc(var(--or) * 36); font-weight: 700; }
+.about-version { display: block; margin-top: calc(var(--or) * 12); font-size: calc(var(--or) * 26); color: var(--ab-muted); }
+.about-build { display: block; margin-top: calc(var(--or) * 4); font-size: calc(var(--or) * 22); color: #8c8c8c; }
+.about-desc {
+  display: block; margin: calc(var(--or) * 28) auto 0; max-width: calc(var(--or) * 560);
+  font-size: calc(var(--or) * 26); color: var(--ab-muted); line-height: calc(var(--or) * 40);
+}
+.about-links {
+  margin-top: calc(var(--or) * 40); border-top: calc(var(--or) * 1) solid #f0eeed; text-align: left;
+}
+.about-link {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: max(calc(var(--or) * 96), 48px); padding: 0 calc(var(--or) * 8);
+  font-size: calc(var(--or) * 28); color: var(--ab-ink); border-bottom: calc(var(--or) * 1) solid #f0eeed;
+}
+.about-link:last-child { border-bottom: 0; }
+.about-chevron { width: calc(var(--or) * 28); height: calc(var(--or) * 28); }
+.about-copy {
+  display: block; margin-top: calc(var(--or) * 40);
+  font-size: calc(var(--or) * 22); color: #8c8c8c; line-height: calc(var(--or) * 32);
+}

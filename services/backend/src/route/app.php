@@ -68,8 +68,8 @@ Route::get('api/v1/admin/video-content', function (\think\Request $request) { re
 Route::get('api/v1/admin/video-versions', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-versions'); });
 Route::get('api/v1/admin/video-products', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-products'); });
 Route::get('api/v1/admin/video-reviews', function (\think\Request $request) { return \app\AuthApi::read($request,'admin-video-reviews'); });
-Route::get('api/v1/admin/video-lifecycle', function (\think\Request $request) { return \app\AuthApi::videoLifecycleRead($request); });
-Route::get('api/v1/merchant/video-lifecycle', function (\think\Request $request) { return \app\AuthApi::videoLifecycleRead($request); });
+Route::get('api/v1/admin/video-lifecycle', function (\think\Request $request) { return \app\AuthApi::videoLifecycleRead($request, 'admin'); });
+Route::get('api/v1/merchant/video-lifecycle', function (\think\Request $request) { return \app\AuthApi::videoLifecycleRead($request, 'merchant'); });
 Route::post('api/v1/merchant/video-assets/upload', function (\think\Request $request) { return \app\AuthApi::uploadVideoDraftAsset($request); });
 Route::post('api/v1/merchant/video-reviews/submit', function (\think\Request $request) { return \app\AuthApi::videoLifecycle($request,'submit'); });
 Route::post('api/v1/admin/video-reviews/decide', function (\think\Request $request) { return \app\AuthApi::videoLifecycle($request,'decide'); });

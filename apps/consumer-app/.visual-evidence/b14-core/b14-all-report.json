@@ -1,0 +1,107 @@
+{
+  "base": "http://localhost:5179",
+  "ok": true,
+  "checks": {
+    "videoNormal": {
+      "title": "新鲜红富士苹果开箱",
+      "aspect": "16 / 9",
+      "reward": true,
+      "tabVisible": false,
+      "debug": {
+        "id": "fixture-video-apple",
+        "queryOk": true,
+        "playAvailable": false,
+        "playing": false,
+        "rewardClaimable": false,
+        "tabVisible": false
+      }
+    },
+    "videoError": {
+      "title": "视频详情",
+      "body": "视频详情\n视频加载失败\n请检查网络后重试\n重新加载",
+      "tabVisible": false
+    },
+    "taskNormal": {
+      "title": "每日签到",
+      "footer": true,
+      "rewardConfirmed": false,
+      "actionEnabled": true,
+      "tabVisible": false
+    },
+    "taskUnavailable": {
+      "actionEnabled": false,
+      "label": "暂不可用"
+    },
+    "taskRecords": {
+      "count": 4,
+      "pager": true,
+      "pagerText": "第 1 页  / 共 2 页 · 7 条",
+      "tabVisible": false
+    },
+    "taskRecordsEmpty": {
+      "title": "任务完成记录",
+      "body": "任务完成记录\n全部\n待确认\n已完成\n未通过\n暂无任务记录\n完成任务并经服务端确认后显示在此\n去任务中心\n静态设计示例 · 非正式完成记录；提交≠完成",
+      "tabVisible": false
+    },
+    "taskRecordsError": {
+      "title": "任务完成记录",
+      "body": "任务完成记录\n全部\n待确认\n已完成\n未通过\n任务记录加载失败\n请检查网络后重试\n重新加载",
+      "tabVisible": false
+    },
+    "txnRecords": {
+      "count": 4,
+      "pager": true,
+      "pagerText": "第 1 页  / 共 2 页 · 7 条"
+    },
+    "txnFiltered": {
+      "title": "交易记录",
+      "body": "交易记录\n全部\n处理中\n已成功\n退款\n失败\n支付 · 订单支付\n已成功\n¥128.00\n2026-03-21 10:15\n到账 · 退款到账\n已成功\n¥30.00\n2026-03-18 12:00\n支付 · 订单支付\n已成功\n¥210.00\n2026-03-17 09:08\n上一页\n第 1 页 / 共 1 页 · 3 条\n下一页\n静态设计示例 · 非正式交易流水；支付/退款/到账分开展示",
+      "tabVisible": false
+    },
+    "txnDetailOk": {
+      "successConfirmed": true,
+      "banner": "交易已确认成功（预览）",
+      "pending": ""
+    },
+    "txnDetailPending": {
+      "successConfirmed": false,
+      "banner": "",
+      "pending": "状态未确认成功时不展示支付成功"
+    },
+    "merchantProcessing": {
+      "status": "审核中",
+      "redacted": true,
+      "timeline": 3,
+      "tabVisible": false
+    },
+    "merchantPartial": {
+      "title": "入驻进度",
+      "body": "入驻进度\n某品牌门店\n待补充资料\n申请编号\nMJ20260315002\n提交时间\n2026-03-15 14:30\n身份与证照原文不在此展示\n资料摘要\n主体类型\n已提交（摘要）\n经营类目\n待补充（服务端提示）\n证照材料\n部分待补充（不展示原文）\n审核进度\n已提交申请\n申请已受理。\n2026-03-15 14:30\n需补充资料\n服务端提示：请按入驻说明补充授权资料（预览示例，非正式结论）。\n2026-03-16 10:00\n等待重新提交\n",
+      "tabVisible": false
+    },
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "overflow": false
+      },
+      {
+        "width": 414,
+        "overflow": false
+      }
+    ],
+    "fromVideoUrl": "http://localhost:5179/#/pages/video-detail/index?id=fixture-video-apple",
+    "recordsPagerVisible": true,
+    "recordsPage2": {
+      "filter": "all",
+      "count": 3,
+      "total": 7,
+      "page": 2,
+      "showPager": true
+    },
+    "copyOk": true
+  }
+}

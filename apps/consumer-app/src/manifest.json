@@ -1,0 +1,8 @@
+{
+  "name": "价值电商",
+  "description": "消费者 APP 首页预览",
+  "versionName": "0.1.0",
+  "versionCode": 100,
+  "transformPx": false,
+  "vueVersion": "3"
+}

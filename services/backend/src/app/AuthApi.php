@@ -645,7 +645,8 @@ final class AuthApi
     }
 
     public static function videoLifecycleRead(
-        Request $request
+        Request $request,
+        string $expectedPortal
     ): Response {
         try {
             $db = self::db();
@@ -653,9 +654,15 @@ final class AuthApi
             if (!$session) {
                 return self::error('UNAUTHENTICATED', 401);
             }
+            if (!in_array($expectedPortal, ['admin', 'merchant'], true)) {
+                return self::error('NOT_FOUND', 404);
+            }
             $merchant = $session['merchant_id'] === null
                 ? null : (int)$session['merchant_id'];
             $portal = (string)$session['portal'];
+            if ($portal !== $expectedPortal) {
+                return self::error('FORBIDDEN', 403);
+            }
             $permissions = self::permissions(
                 $db,
                 (int)$session['user_id'],

@@ -1,0 +1,84 @@
+{
+  "base": "http://localhost:5173",
+  "ok": true,
+  "pages": {
+    "b17-01-unavailable": {
+      "nav": "",
+      "title": "当前功能暂未开放",
+      "primary": "返回上一页",
+      "secondary": "返回首页",
+      "tabVisible": false,
+      "body": "功能暂未开放\n当前功能暂未开放\n相关服务尚未接入，请关注后续开放通知。\n返回上一页\n返回首页",
+      "expect": {
+        "nav": "功能暂未开放",
+        "title": "当前功能暂未开放"
+      },
+      "pass": true
+    },
+    "b17-02-network": {
+      "nav": "",
+      "title": "网络连接异常",
+      "primary": "重新加载",
+      "secondary": "返回上一页",
+      "tabVisible": false,
+      "body": "网络异常\n网络连接异常\n请检查网络连接，或稍后重新尝试。\n重新加载\n返回上一页",
+      "expect": {
+        "nav": "网络异常",
+        "title": "网络连接异常"
+      },
+      "pass": true
+    },
+    "b17-03-session": {
+      "nav": "",
+      "title": "登录状态已失效",
+      "primary": "重新登录",
+      "secondary": "返回首页",
+      "tabVisible": false,
+      "body": "登录失效\n登录状态已失效\n请重新登录后继续使用相关服务。\n重新登录\n返回首页",
+      "expect": {
+        "nav": "登录失效",
+        "title": "登录状态已失效"
+      },
+      "pass": true
+    },
+    "b17-04-access": {
+      "nav": "",
+      "title": "暂时无法访问",
+      "primary": "返回上一页",
+      "secondary": "返回首页",
+      "tabVisible": false,
+      "body": "无访问权限\n暂时无法访问\n当前账号没有访问此内容的权限。\n返回上一页\n返回首页",
+      "expect": {
+        "nav": "无访问权限",
+        "title": "暂时无法访问"
+      },
+      "pass": true
+    },
+    "b17-06-maintenance": {
+      "nav": "",
+      "title": "服务维护中",
+      "primary": "重新查询",
+      "secondary": "返回首页",
+      "tabVisible": false,
+      "body": "系统维护\n服务维护中\n部分服务暂时不可用，请稍后重新查询。\n重新查询\n返回首页",
+      "expect": {
+        "nav": "系统维护",
+        "title": "服务维护中"
+      },
+      "pass": true
+    },
+    "b17-05-update-optional": {
+      "dialog": true,
+      "title": "发现新版本",
+      "secondary": "稍后再说",
+      "forceHint": ""
+    },
+    "b17-05-update-required": {
+      "dialog": true,
+      "title": "需要更新版本",
+      "secondary": "",
+      "forceHint": "更新后继续使用"
+    }
+  },
+  "note": "更新弹窗为可信载荷形态的 UI 验收；仓库尚无正式版本检查 API，不宣称线上更新可用。"
+}

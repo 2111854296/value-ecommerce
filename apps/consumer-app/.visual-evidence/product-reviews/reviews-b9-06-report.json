@@ -1,0 +1,568 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "商品评价",
+      "summaryTitle": "综合评分",
+      "score": "4.9",
+      "filters": [
+        "全部 128",
+        "有图 36",
+        "好评 120",
+        "中评 6",
+        "差评 2"
+      ],
+      "cards": 5,
+      "reviewItems": 4,
+      "photos": 4,
+      "hasReply": true,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "productId": "fixture-apple",
+        "filter": "all",
+        "count": 4,
+        "total": 128,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/reviews/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 15,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 15,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 15,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 15,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 15,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/avatar.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 11,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 11,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 11,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "商品评价",
+      "summaryTitle": "综合评分",
+      "score": "4.9",
+      "filters": [
+        "全部 128",
+        "有图 36",
+        "好评 120",
+        "中评 6",
+        "差评 2"
+      ],
+      "cards": 5,
+      "reviewItems": 4,
+      "photos": 4,
+      "hasReply": true,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "productId": "fixture-apple",
+        "filter": "all",
+        "count": 4,
+        "total": 128,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/reviews/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/avatar.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 13,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 13,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 13,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "商品评价",
+      "summaryTitle": "综合评分",
+      "score": "4.9",
+      "filters": [
+        "全部 128",
+        "有图 36",
+        "好评 120",
+        "中评 6",
+        "差评 2"
+      ],
+      "cards": 5,
+      "reviewItems": 4,
+      "photos": 4,
+      "hasReply": true,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "productId": "fixture-apple",
+        "filter": "all",
+        "count": 4,
+        "total": 128,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/reviews/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/avatar.svg",
+          "dw": 21,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "商品评价",
+      "summaryTitle": "综合评分",
+      "score": "4.9",
+      "filters": [
+        "全部 128",
+        "有图 36",
+        "好评 120",
+        "中评 6",
+        "差评 2"
+      ],
+      "cards": 5,
+      "reviewItems": 4,
+      "photos": 4,
+      "hasReply": true,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "productId": "fixture-apple",
+        "filter": "all",
+        "count": 4,
+        "total": 128,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/reviews/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/avatar.svg",
+          "dw": 22,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "商品评价",
+      "summaryTitle": "综合评分",
+      "score": "4.9",
+      "filters": [
+        "全部 128",
+        "有图 36",
+        "好评 120",
+        "中评 6",
+        "差评 2"
+      ],
+      "cards": 5,
+      "reviewItems": 4,
+      "photos": 4,
+      "hasReply": true,
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "productId": "fixture-apple",
+        "filter": "all",
+        "count": 4,
+        "total": 128,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/reviews/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 19,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/avatar.svg",
+          "dw": 21,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/star-filled.svg",
+          "dw": 14,
+          "nw": 150
+        }
+      ]
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "商品评价",
+      "summaryTitle": "",
+      "score": "",
+      "filters": [],
+      "cards": 1,
+      "reviewItems": 0,
+      "photos": 0,
+      "hasReply": false,
+      "emptyTitle": "暂无商品评价",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "productId": "fixture-reviews-empty",
+        "filter": "all",
+        "count": 0,
+        "total": 0,
+        "queryOk": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/reviews/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/empty.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "商品评价",
+      "summaryTitle": "",
+      "score": "",
+      "filters": [],
+      "cards": 1,
+      "reviewItems": 0,
+      "photos": 0,
+      "hasReply": false,
+      "emptyTitle": "评价加载失败",
+      "hasRetry": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "productId": "fixture-apple",
+        "filter": "all",
+        "count": 0,
+        "total": 0,
+        "queryOk": false,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/reviews/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/reviews/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "detailEntry": {
+      "hasEntry": true,
+      "label": "评价4.9分 · 128条",
+      "afterNav": {
+        "hasPage": true,
+        "title": "商品评价",
+        "summaryTitle": "综合评分",
+        "score": "4.9",
+        "filters": [
+          "全部 128",
+          "有图 36",
+          "好评 120",
+          "中评 6",
+          "差评 2"
+        ],
+        "cards": 5,
+        "reviewItems": 4,
+        "photos": 4,
+        "hasReply": true,
+        "emptyTitle": "",
+        "hasRetry": false,
+        "visibleTabBar": false,
+        "overflowX": false,
+        "debug": {
+          "productId": "fixture-apple",
+          "filter": "all",
+          "count": 4,
+          "total": 128,
+          "queryOk": true,
+          "hasMore": false
+        },
+        "icons": [
+          {
+            "src": "http://localhost:5177/static/reviews/back.svg",
+            "dw": 25,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/star-filled.svg",
+            "dw": 19,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/star-filled.svg",
+            "dw": 19,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/star-filled.svg",
+            "dw": 19,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/star-filled.svg",
+            "dw": 19,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/star-filled.svg",
+            "dw": 19,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/avatar.svg",
+            "dw": 21,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/star-filled.svg",
+            "dw": 14,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/star-filled.svg",
+            "dw": 14,
+            "nw": 150
+          },
+          {
+            "src": "http://localhost:5177/static/reviews/star-filled.svg",
+            "dw": 14,
+            "nw": 150
+          }
+        ]
+      }
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

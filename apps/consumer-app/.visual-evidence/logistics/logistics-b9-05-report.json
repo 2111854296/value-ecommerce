@@ -1,0 +1,273 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "物流详情",
+      "status": "运输中",
+      "carrier": "示例快递",
+      "tracking": "DEMO-000001",
+      "events": 4,
+      "emptyTitle": "",
+      "hasCopy": true,
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-detail-001",
+        "status": "in_transit",
+        "queryOk": true,
+        "events": 4,
+        "tracking": "DEMO-000001",
+        "emptyKind": null
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/logistics/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/truck.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/copy.svg",
+          "dw": 16,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "物流详情",
+      "status": "运输中",
+      "carrier": "示例快递",
+      "tracking": "DEMO-000001",
+      "events": 4,
+      "emptyTitle": "",
+      "hasCopy": true,
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-detail-001",
+        "status": "in_transit",
+        "queryOk": true,
+        "events": 4,
+        "tracking": "DEMO-000001",
+        "emptyKind": null
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/logistics/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/truck.svg",
+          "dw": 30,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/copy.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "物流详情",
+      "status": "运输中",
+      "carrier": "示例快递",
+      "tracking": "DEMO-000001",
+      "events": 4,
+      "emptyTitle": "",
+      "hasCopy": true,
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-detail-001",
+        "status": "in_transit",
+        "queryOk": true,
+        "events": 4,
+        "tracking": "DEMO-000001",
+        "emptyKind": null
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/logistics/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/truck.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/copy.svg",
+          "dw": 20,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "物流详情",
+      "status": "运输中",
+      "carrier": "示例快递",
+      "tracking": "DEMO-000001",
+      "events": 4,
+      "emptyTitle": "",
+      "hasCopy": true,
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-detail-001",
+        "status": "in_transit",
+        "queryOk": true,
+        "events": 4,
+        "tracking": "DEMO-000001",
+        "emptyKind": null
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/logistics/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/truck.svg",
+          "dw": 33,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/copy.svg",
+          "dw": 21,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "transit": {
+      "hasPage": true,
+      "title": "物流详情",
+      "status": "运输中",
+      "carrier": "示例快递",
+      "tracking": "DEMO-000001",
+      "events": 4,
+      "emptyTitle": "",
+      "hasCopy": true,
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-detail-001",
+        "status": "in_transit",
+        "queryOk": true,
+        "events": 4,
+        "tracking": "DEMO-000001",
+        "emptyKind": null
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/logistics/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/truck.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/copy.svg",
+          "dw": 20,
+          "nw": 150
+        }
+      ]
+    },
+    "pending": {
+      "hasPage": true,
+      "title": "物流详情",
+      "status": "待发货",
+      "carrier": "暂无",
+      "tracking": "暂无",
+      "events": 0,
+      "emptyTitle": "暂无物流轨迹",
+      "hasCopy": false,
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-ship-001",
+        "status": "pending_shipment",
+        "queryOk": true,
+        "events": 0,
+        "tracking": null,
+        "emptyKind": "pending"
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/logistics/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/package.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/package.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "物流详情",
+      "status": "物流查询暂不可用",
+      "carrier": "暂无",
+      "tracking": "暂无",
+      "events": 0,
+      "emptyTitle": "物流信息加载失败",
+      "hasCopy": false,
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "orderId": "fixture-order-detail-001",
+        "status": "query_failed",
+        "queryOk": false,
+        "events": 0,
+        "tracking": null,
+        "emptyKind": null
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/logistics/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/alert.svg",
+          "dw": 31,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/logistics/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "widthsOk": true
+}

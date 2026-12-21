@@ -1,0 +1,100 @@
+/* B17 全站公共状态卡：750rpx 基准，对齐 reference.rpx.css */
+.app-gs {
+  --or: calc(min(100vw, 600px) / 750);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.app-gs__card {
+  width: 100%;
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto;
+  background: var(--app-surface, #ffffff);
+  border-radius: calc(var(--or) * 28);
+  padding: calc(var(--or) * 56) calc(var(--or) * 40) calc(var(--or) * 48);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.app-gs__icon-wrap {
+  width: calc(var(--or) * 144);
+  height: calc(var(--or) * 144);
+  margin: 0 auto calc(var(--or) * 28);
+  border-radius: 50%;
+  background: var(--app-subtle, #fff0ea);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-gs__icon {
+  width: calc(var(--or) * 84);
+  height: calc(var(--or) * 84);
+  display: block;
+}
+
+.app-gs__title {
+  display: block;
+  font-size: calc(var(--or) * 38);
+  line-height: calc(var(--or) * 52);
+  font-weight: 600;
+  color: var(--app-text, #222222);
+}
+
+.app-gs__desc {
+  display: block;
+  margin-top: calc(var(--or) * 16);
+  font-size: calc(var(--or) * 28);
+  line-height: calc(var(--or) * 44);
+  color: var(--app-muted, #595959);
+  overflow-wrap: anywhere;
+}
+
+.app-gs__primary {
+  margin-top: calc(var(--or) * 48) !important;
+  width: 100% !important;
+  min-height: max(calc(var(--or) * 112), var(--app-touch-min, 48px)) !important;
+  height: calc(var(--or) * 112) !important;
+  border-radius: calc(var(--or) * 48) !important;
+  background: var(--app-brand, #c5221f) !important;
+  color: #ffffff !important;
+  font-size: calc(var(--or) * 32) !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-gs__primary.is-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.app-gs__secondary {
+  margin-top: calc(var(--or) * 16) !important;
+  width: 100% !important;
+  min-height: max(calc(var(--or) * 108), var(--app-touch-min, 48px)) !important;
+  height: calc(var(--or) * 108) !important;
+  border: 0 !important;
+  border-radius: calc(var(--or) * 48) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--app-brand, #c5221f) !important;
+  font-size: calc(var(--or) * 30) !important;
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-gs__secondary::after {
+  border: 0 !important;
+}
+
+.app-gs__secondary.is-muted {
+  color: var(--app-muted, #595959) !important;
+}
+
+.app-gs--embed .app-gs__card {
+  margin-top: calc(var(--or) * 24);
+}

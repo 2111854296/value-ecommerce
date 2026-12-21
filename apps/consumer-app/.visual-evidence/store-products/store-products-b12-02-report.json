@@ -1,0 +1,490 @@
+{
+  "base": "http://localhost:5179",
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 6,
+      "names": [
+        "简约陶瓷杯",
+        "柔软棉质毛巾",
+        "便携收纳盒",
+        "日用玻璃水杯",
+        "轻便帆布袋",
+        "厨房清洁用品"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥39.00",
+        "¥19.90",
+        "¥49.00",
+        "¥35.00",
+        "¥16.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "上拉加载更多",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 6,
+        "hasMore": true,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "360": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 6,
+      "names": [
+        "简约陶瓷杯",
+        "柔软棉质毛巾",
+        "便携收纳盒",
+        "日用玻璃水杯",
+        "轻便帆布袋",
+        "厨房清洁用品"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥39.00",
+        "¥19.90",
+        "¥49.00",
+        "¥35.00",
+        "¥16.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "上拉加载更多",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 6,
+        "hasMore": true,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "375": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 6,
+      "names": [
+        "简约陶瓷杯",
+        "柔软棉质毛巾",
+        "便携收纳盒",
+        "日用玻璃水杯",
+        "轻便帆布袋",
+        "厨房清洁用品"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥39.00",
+        "¥19.90",
+        "¥49.00",
+        "¥35.00",
+        "¥16.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "上拉加载更多",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 6,
+        "hasMore": true,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "390": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 6,
+      "names": [
+        "简约陶瓷杯",
+        "柔软棉质毛巾",
+        "便携收纳盒",
+        "日用玻璃水杯",
+        "轻便帆布袋",
+        "厨房清洁用品"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥39.00",
+        "¥19.90",
+        "¥49.00",
+        "¥35.00",
+        "¥16.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "上拉加载更多",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 6,
+        "hasMore": true,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "414": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 6,
+      "names": [
+        "简约陶瓷杯",
+        "柔软棉质毛巾",
+        "便携收纳盒",
+        "日用玻璃水杯",
+        "轻便帆布袋",
+        "厨房清洁用品"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥39.00",
+        "¥19.90",
+        "¥49.00",
+        "¥35.00",
+        "¥16.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "上拉加载更多",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 6,
+        "hasMore": true,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "430": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 6,
+      "names": [
+        "简约陶瓷杯",
+        "柔软棉质毛巾",
+        "便携收纳盒",
+        "日用玻璃水杯",
+        "轻便帆布袋",
+        "厨房清洁用品"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥39.00",
+        "¥19.90",
+        "¥49.00",
+        "¥35.00",
+        "¥16.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "上拉加载更多",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 6,
+        "hasMore": true,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 6,
+      "names": [
+        "简约陶瓷杯",
+        "柔软棉质毛巾",
+        "便携收纳盒",
+        "日用玻璃水杯",
+        "轻便帆布袋",
+        "厨房清洁用品"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥39.00",
+        "¥19.90",
+        "¥49.00",
+        "¥35.00",
+        "¥16.90"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "上拉加载更多",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 6,
+        "hasMore": true,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "filtered": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "家居",
+      "activeSort": "价格",
+      "keyword": "",
+      "productCount": 6,
+      "names": [
+        "厨房清洁用品",
+        "便携收纳盒",
+        "简约陶瓷杯",
+        "轻便帆布袋",
+        "柔软棉质毛巾",
+        "日用玻璃水杯"
+      ],
+      "prices": [
+        "¥16.90",
+        "¥19.90",
+        "¥29.90",
+        "¥35.00",
+        "¥39.00",
+        "¥49.00"
+      ],
+      "stateTitle": "上拉加载更多",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "上拉加载更多",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 6,
+        "hasMore": true,
+        "keyword": "家居",
+        "category": "home",
+        "sort": "price",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": true
+      }
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 0,
+      "names": [],
+      "prices": [],
+      "stateTitle": "暂无符合条件的商品",
+      "stateDesc": "试试其他分类或搜索词",
+      "hasClear": true,
+      "hasRetry": false,
+      "moreText": "",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 0,
+        "hasMore": false,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "error": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "",
+      "activeSort": "",
+      "keyword": "",
+      "productCount": 0,
+      "names": [],
+      "prices": [],
+      "stateTitle": "商品加载失败",
+      "stateDesc": "请检查网络后重新加载",
+      "hasClear": false,
+      "hasRetry": true,
+      "moreText": "商品加载失败",
+      "filtersFixed": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 0,
+        "hasMore": false,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    },
+    "loadingMore": {
+      "hasPage": true,
+      "title": "店铺商品",
+      "activeCat": "全部",
+      "activeSort": "综合",
+      "keyword": "",
+      "productCount": 10,
+      "names": [
+        "简约陶瓷杯",
+        "柔软棉质毛巾",
+        "便携收纳盒",
+        "日用玻璃水杯",
+        "轻便帆布袋",
+        "厨房清洁用品",
+        "坚果零食礼盒",
+        "清香绿茶罐装",
+        "温和洁面皂",
+        "氛围小夜灯"
+      ],
+      "prices": [
+        "¥29.90",
+        "¥39.00",
+        "¥19.90",
+        "¥49.00",
+        "¥35.00",
+        "¥16.90",
+        "¥59.90",
+        "¥28.00",
+        "¥12.90",
+        "¥68.00"
+      ],
+      "stateTitle": "— 已显示全部商品 —",
+      "stateDesc": "",
+      "hasClear": false,
+      "hasRetry": false,
+      "moreText": "— 已显示全部商品 —",
+      "filtersFixed": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "storeId": "fixture-store-life",
+        "count": 10,
+        "hasMore": false,
+        "keyword": "",
+        "category": "all",
+        "sort": "comprehensive",
+        "priceDir": "asc",
+        "scrollTop": 0,
+        "filtered": false
+      }
+    }
+  },
+  "behaviors": {
+    "pagination": {
+      "beforeCount": 6,
+      "afterCount": 10,
+      "grew": true,
+      "moreText": "— 已显示全部商品 —"
+    },
+    "fromStoreHome": {
+      "opened": true,
+      "title": "店铺商品",
+      "visibleTabBar": false,
+      "filtersFixed": true
+    },
+    "openDetail": {
+      "hash": "#/pages/detail/index?id=fixture-towel",
+      "hasDetail": true
+    },
+    "backRestore": {
+      "hasList": true,
+      "productCount": 6,
+      "category": "all",
+      "sort": "comprehensive"
+    }
+  },
+  "summary": {
+    "widthsOk": true,
+    "statesOk": true,
+    "behaviorOk": true,
+    "ok": true
+  }
+}

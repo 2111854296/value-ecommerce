@@ -1,0 +1,374 @@
+[
+  {
+    "viewport": "320",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "hasReference": false,
+      "hasScanPayAssets": true,
+      "tabActive": "首页",
+      "tabBars": 1,
+      "disabled": true,
+      "frame": {
+        "w": 108,
+        "h": 108,
+        "ratio": 1
+      },
+      "card": {
+        "w": 296,
+        "h": 190
+      },
+      "imgs": [
+        {
+          "src": "/static/scan-pay/back.svg?v=preview",
+          "nw": 150,
+          "dw": 18,
+          "dh": 18
+        },
+        {
+          "src": "/static/scan-pay/scan-frame.svg?v=preview",
+          "nw": 150,
+          "dw": 108,
+          "dh": 108
+        },
+        {
+          "src": "/static/scan-pay/payment-card.svg?v=preview",
+          "nw": 150,
+          "dw": 19,
+          "dh": 19
+        },
+        {
+          "src": "/static/scan-pay/shield-check.svg?v=preview",
+          "nw": 150,
+          "dw": 19,
+          "dh": 19
+        },
+        {
+          "src": "/static/scan-pay/warning.svg?v=preview",
+          "nw": 150,
+          "dw": 19,
+          "dh": 19
+        },
+        {
+          "src": "/static/scan-pay/info.svg?v=preview",
+          "nw": 150,
+          "dw": 15,
+          "dh": 15
+        },
+        {
+          "src": "/static/tabbar/home-active.svg?v=preview",
+          "nw": 32,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/tabbar/mall-default.svg?v=preview",
+          "nw": 32,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/tabbar/video-default.svg?v=preview",
+          "nw": 32,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/tabbar/task-default.svg?v=preview",
+          "nw": 32,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/tabbar/me-default.svg?v=preview",
+          "nw": 32,
+          "dw": 22,
+          "dh": 22
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "扫码支付\n相机权限及支付服务待接入\n支付渠道待确认\n交易授权与回调待确认\n请勿使用真实付款码测试\n扫码功能待接入\n页面不会发起真实交易。\n首页\n商城\n视频\n任务\n我的"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\scan-pay\\scan-pay-b6-02-320.png"
+  },
+  {
+    "viewport": "375",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "hasReference": false,
+      "hasScanPayAssets": true,
+      "tabActive": "首页",
+      "tabBars": 1,
+      "disabled": true,
+      "frame": {
+        "w": 126,
+        "h": 126,
+        "ratio": 1
+      },
+      "card": {
+        "w": 347,
+        "h": 223
+      },
+      "imgs": [
+        {
+          "src": "/static/scan-pay/back.svg?v=preview",
+          "nw": 150,
+          "dw": 21,
+          "dh": 21
+        },
+        {
+          "src": "/static/scan-pay/scan-frame.svg?v=preview",
+          "nw": 150,
+          "dw": 126,
+          "dh": 126
+        },
+        {
+          "src": "/static/scan-pay/payment-card.svg?v=preview",
+          "nw": 150,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/scan-pay/shield-check.svg?v=preview",
+          "nw": 150,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/scan-pay/warning.svg?v=preview",
+          "nw": 150,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/scan-pay/info.svg?v=preview",
+          "nw": 150,
+          "dw": 17,
+          "dh": 17
+        },
+        {
+          "src": "/static/tabbar/home-active.svg?v=preview",
+          "nw": 32,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/tabbar/mall-default.svg?v=preview",
+          "nw": 32,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/tabbar/video-default.svg?v=preview",
+          "nw": 32,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/tabbar/task-default.svg?v=preview",
+          "nw": 32,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/tabbar/me-default.svg?v=preview",
+          "nw": 32,
+          "dw": 26,
+          "dh": 26
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "扫码支付\n相机权限及支付服务待接入\n支付渠道待确认\n交易授权与回调待确认\n请勿使用真实付款码测试\n扫码功能待接入\n页面不会发起真实交易。\n首页\n商城\n视频\n任务\n我的"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\scan-pay\\scan-pay-b6-02-375.png"
+  },
+  {
+    "viewport": "390",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "hasReference": false,
+      "hasScanPayAssets": true,
+      "tabActive": "首页",
+      "tabBars": 1,
+      "disabled": true,
+      "frame": {
+        "w": 131,
+        "h": 131,
+        "ratio": 1
+      },
+      "card": {
+        "w": 361,
+        "h": 232
+      },
+      "imgs": [
+        {
+          "src": "/static/scan-pay/back.svg?v=preview",
+          "nw": 150,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/scan-pay/scan-frame.svg?v=preview",
+          "nw": 150,
+          "dw": 131,
+          "dh": 131
+        },
+        {
+          "src": "/static/scan-pay/payment-card.svg?v=preview",
+          "nw": 150,
+          "dw": 23,
+          "dh": 23
+        },
+        {
+          "src": "/static/scan-pay/shield-check.svg?v=preview",
+          "nw": 150,
+          "dw": 23,
+          "dh": 23
+        },
+        {
+          "src": "/static/scan-pay/warning.svg?v=preview",
+          "nw": 150,
+          "dw": 23,
+          "dh": 23
+        },
+        {
+          "src": "/static/scan-pay/info.svg?v=preview",
+          "nw": 150,
+          "dw": 18,
+          "dh": 18
+        },
+        {
+          "src": "/static/tabbar/home-active.svg?v=preview",
+          "nw": 32,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/tabbar/mall-default.svg?v=preview",
+          "nw": 32,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/tabbar/video-default.svg?v=preview",
+          "nw": 32,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/tabbar/task-default.svg?v=preview",
+          "nw": 32,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/tabbar/me-default.svg?v=preview",
+          "nw": 32,
+          "dw": 27,
+          "dh": 27
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "扫码支付\n相机权限及支付服务待接入\n支付渠道待确认\n交易授权与回调待确认\n请勿使用真实付款码测试\n扫码功能待接入\n页面不会发起真实交易。\n首页\n商城\n视频\n任务\n我的"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\scan-pay\\scan-pay-b6-02-390.png"
+  },
+  {
+    "viewport": "414",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "hasReference": false,
+      "hasScanPayAssets": true,
+      "tabActive": "首页",
+      "tabBars": 1,
+      "disabled": true,
+      "frame": {
+        "w": 139,
+        "h": 139,
+        "ratio": 1
+      },
+      "card": {
+        "w": 383,
+        "h": 246
+      },
+      "imgs": [
+        {
+          "src": "/static/scan-pay/back.svg?v=preview",
+          "nw": 150,
+          "dw": 23,
+          "dh": 23
+        },
+        {
+          "src": "/static/scan-pay/scan-frame.svg?v=preview",
+          "nw": 150,
+          "dw": 139,
+          "dh": 139
+        },
+        {
+          "src": "/static/scan-pay/payment-card.svg?v=preview",
+          "nw": 150,
+          "dw": 24,
+          "dh": 24
+        },
+        {
+          "src": "/static/scan-pay/shield-check.svg?v=preview",
+          "nw": 150,
+          "dw": 24,
+          "dh": 24
+        },
+        {
+          "src": "/static/scan-pay/warning.svg?v=preview",
+          "nw": 150,
+          "dw": 24,
+          "dh": 24
+        },
+        {
+          "src": "/static/scan-pay/info.svg?v=preview",
+          "nw": 150,
+          "dw": 19,
+          "dh": 19
+        },
+        {
+          "src": "/static/tabbar/home-active.svg?v=preview",
+          "nw": 32,
+          "dw": 29,
+          "dh": 29
+        },
+        {
+          "src": "/static/tabbar/mall-default.svg?v=preview",
+          "nw": 32,
+          "dw": 29,
+          "dh": 29
+        },
+        {
+          "src": "/static/tabbar/video-default.svg?v=preview",
+          "nw": 32,
+          "dw": 29,
+          "dh": 29
+        },
+        {
+          "src": "/static/tabbar/task-default.svg?v=preview",
+          "nw": 32,
+          "dw": 29,
+          "dh": 29
+        },
+        {
+          "src": "/static/tabbar/me-default.svg?v=preview",
+          "nw": 32,
+          "dw": 29,
+          "dh": 29
+        }
+      ],
+      "failedImgs": 0,
+      "hasPendingCopy": true,
+      "bodyTextSample": "扫码支付\n相机权限及支付服务待接入\n支付渠道待确认\n交易授权与回调待确认\n请勿使用真实付款码测试\n扫码功能待接入\n页面不会发起真实交易。\n首页\n商城\n视频\n任务\n我的"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\scan-pay\\scan-pay-b6-02-414.png"
+  }
+]

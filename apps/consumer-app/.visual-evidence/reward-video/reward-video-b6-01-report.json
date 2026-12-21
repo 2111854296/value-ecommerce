@@ -1,0 +1,402 @@
+[
+  {
+    "viewport": "320",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "hasReference": false,
+      "disabled": true,
+      "banner": {
+        "w": 296,
+        "h": 173,
+        "ratio": 1.71
+      },
+      "imgs": [
+        {
+          "src": "/static/reward-video/back.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 18,
+          "dh": 18,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/banner-art.svg?v=preview",
+          "nw": 258,
+          "nh": 150,
+          "dw": 296,
+          "dh": 173,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/rule-video.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 23,
+          "dh": 23,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/points.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 23,
+          "dh": 23,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/info.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 15,
+          "dh": 15,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/home.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/bag-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/video-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/task-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/user-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        }
+      ],
+      "failedImgs": [],
+      "hasPendingCopy": true,
+      "bodyTextSample": "激励视频\n视频内容待接入\n有效观看条件待确认\n贡献值规则待平台确认\n视频服务接入后展示可参与内容。\n观看功能待接入\n首页\n商城\n视频\n任务\n我的"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\reward-video\\reward-video-b6-01-320.png"
+  },
+  {
+    "viewport": "375",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "hasReference": false,
+      "disabled": true,
+      "banner": {
+        "w": 347,
+        "h": 203,
+        "ratio": 1.709
+      },
+      "imgs": [
+        {
+          "src": "/static/reward-video/back.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 21,
+          "dh": 21,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/banner-art.svg?v=preview",
+          "nw": 258,
+          "nh": 150,
+          "dw": 347,
+          "dh": 203,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/rule-video.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 27,
+          "dh": 27,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/points.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 27,
+          "dh": 27,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/info.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 17,
+          "dh": 17,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/home.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/bag-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/video-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/task-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/user-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        }
+      ],
+      "failedImgs": [],
+      "hasPendingCopy": true,
+      "bodyTextSample": "激励视频\n视频内容待接入\n有效观看条件待确认\n贡献值规则待平台确认\n视频服务接入后展示可参与内容。\n观看功能待接入\n首页\n商城\n视频\n任务\n我的"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\reward-video\\reward-video-b6-01-375.png"
+  },
+  {
+    "viewport": "390",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "hasReference": false,
+      "disabled": true,
+      "banner": {
+        "w": 361,
+        "h": 211,
+        "ratio": 1.71
+      },
+      "imgs": [
+        {
+          "src": "/static/reward-video/back.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/banner-art.svg?v=preview",
+          "nw": 258,
+          "nh": 150,
+          "dw": 361,
+          "dh": 211,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/rule-video.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 28,
+          "dh": 28,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/points.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 28,
+          "dh": 28,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/info.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 18,
+          "dh": 18,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/home.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/bag-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/video-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/task-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/user-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        }
+      ],
+      "failedImgs": [],
+      "hasPendingCopy": true,
+      "bodyTextSample": "激励视频\n视频内容待接入\n有效观看条件待确认\n贡献值规则待平台确认\n视频服务接入后展示可参与内容。\n观看功能待接入\n首页\n商城\n视频\n任务\n我的"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\reward-video\\reward-video-b6-01-390.png"
+  },
+  {
+    "viewport": "414",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "hasReference": false,
+      "disabled": true,
+      "banner": {
+        "w": 383,
+        "h": 224,
+        "ratio": 1.709
+      },
+      "imgs": [
+        {
+          "src": "/static/reward-video/back.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 23,
+          "dh": 23,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/banner-art.svg?v=preview",
+          "nw": 258,
+          "nh": 150,
+          "dw": 383,
+          "dh": 224,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/rule-video.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 30,
+          "dh": 30,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/points.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 30,
+          "dh": 30,
+          "complete": true
+        },
+        {
+          "src": "/static/reward-video/info.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 19,
+          "dh": 19,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/home.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/bag-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/video-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/task-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        },
+        {
+          "src": "/static/icons/user-muted.svg?v=preview",
+          "nw": 150,
+          "nh": 150,
+          "dw": 22,
+          "dh": 22,
+          "complete": true
+        }
+      ],
+      "failedImgs": [],
+      "hasPendingCopy": true,
+      "bodyTextSample": "激励视频\n视频内容待接入\n有效观看条件待确认\n贡献值规则待平台确认\n视频服务接入后展示可参与内容。\n观看功能待接入\n首页\n商城\n视频\n任务\n我的"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\reward-video\\reward-video-b6-01-414.png"
+  }
+]

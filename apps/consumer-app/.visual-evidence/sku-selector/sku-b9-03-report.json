@@ -1,0 +1,443 @@
+{
+  "widths": {
+    "320": {
+      "hasSheet": true,
+      "hasMask": true,
+      "tabBars": 0,
+      "overflowX": false,
+      "confirmText": "请选择规格",
+      "confirmDisabled": true,
+      "price": "价格待确认",
+      "meta": "请选择完整规格",
+      "hint": "请选择颜色和规格后确认",
+      "alert": "",
+      "selected": [],
+      "disabled": [],
+      "sheetTop": 404,
+      "sheetHeight": 440,
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/sku-selector/close.svg",
+          "dw": 19,
+          "dh": 19,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/bag.svg",
+          "dw": 31,
+          "dh": 31,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+          "dw": 14,
+          "dh": 14,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/plus.svg",
+          "dw": 14,
+          "dh": 14,
+          "nw": 150,
+          "nh": 150
+        }
+      ]
+    },
+    "375": {
+      "hasSheet": true,
+      "hasMask": true,
+      "tabBars": 0,
+      "overflowX": false,
+      "confirmText": "请选择规格",
+      "confirmDisabled": true,
+      "price": "价格待确认",
+      "meta": "请选择完整规格",
+      "hint": "请选择颜色和规格后确认",
+      "alert": "",
+      "selected": [],
+      "disabled": [],
+      "sheetTop": 348,
+      "sheetHeight": 496,
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/sku-selector/close.svg",
+          "dw": 22,
+          "dh": 22,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/bag.svg",
+          "dw": 36,
+          "dh": 36,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+          "dw": 16,
+          "dh": 16,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/plus.svg",
+          "dw": 16,
+          "dh": 16,
+          "nw": 150,
+          "nh": 150
+        }
+      ]
+    },
+    "390": {
+      "hasSheet": true,
+      "hasMask": true,
+      "tabBars": 0,
+      "overflowX": false,
+      "confirmText": "请选择规格",
+      "confirmDisabled": true,
+      "price": "价格待确认",
+      "meta": "请选择完整规格",
+      "hint": "请选择颜色和规格后确认",
+      "alert": "",
+      "selected": [],
+      "disabled": [],
+      "sheetTop": 331,
+      "sheetHeight": 513,
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/sku-selector/close.svg",
+          "dw": 23,
+          "dh": 23,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/bag.svg",
+          "dw": 37,
+          "dh": 37,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/plus.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        }
+      ]
+    },
+    "414": {
+      "hasSheet": true,
+      "hasMask": true,
+      "tabBars": 0,
+      "overflowX": false,
+      "confirmText": "请选择规格",
+      "confirmDisabled": true,
+      "price": "价格待确认",
+      "meta": "请选择完整规格",
+      "hint": "请选择颜色和规格后确认",
+      "alert": "",
+      "selected": [],
+      "disabled": [],
+      "sheetTop": 303,
+      "sheetHeight": 541,
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/sku-selector/close.svg",
+          "dw": 24,
+          "dh": 24,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/bag.svg",
+          "dw": 40,
+          "dh": 40,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+          "dw": 18,
+          "dh": 18,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/plus.svg",
+          "dw": 18,
+          "dh": 18,
+          "nw": 150,
+          "nh": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "initial": {
+      "hasSheet": true,
+      "hasMask": true,
+      "tabBars": 0,
+      "overflowX": false,
+      "confirmText": "请选择规格",
+      "confirmDisabled": true,
+      "price": "价格待确认",
+      "meta": "请选择完整规格",
+      "hint": "请选择颜色和规格后确认",
+      "alert": "",
+      "selected": [],
+      "disabled": [],
+      "sheetTop": 331,
+      "sheetHeight": 513,
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/sku-selector/close.svg",
+          "dw": 23,
+          "dh": 23,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/bag.svg",
+          "dw": 37,
+          "dh": 37,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/plus.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        }
+      ]
+    },
+    "selected": {
+      "hasSheet": true,
+      "hasMask": true,
+      "tabBars": 0,
+      "overflowX": false,
+      "confirmText": "确认",
+      "confirmDisabled": false,
+      "price": "¥99.00",
+      "meta": "库存: 示例 12 件",
+      "hint": "已选: 米白色 / 标准款",
+      "alert": "",
+      "selected": [
+        "米白色",
+        "标准款"
+      ],
+      "disabled": [
+        "升级款缺货"
+      ],
+      "sheetTop": 331,
+      "sheetHeight": 513,
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/sku-selector/close.svg",
+          "dw": 23,
+          "dh": 23,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/bag.svg",
+          "dw": 37,
+          "dh": 37,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/plus.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        }
+      ]
+    },
+    "stock": {
+      "hasSheet": true,
+      "hasMask": true,
+      "tabBars": 0,
+      "overflowX": false,
+      "confirmText": "当前规格缺货",
+      "confirmDisabled": true,
+      "price": "价格待确认",
+      "meta": "该组合缺货",
+      "hint": "",
+      "alert": "当前组合不可购买，请选择其他规格",
+      "selected": [
+        "米白色缺货",
+        "升级款缺货"
+      ],
+      "disabled": [
+        "米白色缺货",
+        "升级款缺货"
+      ],
+      "sheetTop": 323,
+      "sheetHeight": 521,
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/sku-selector/close.svg",
+          "dw": 23,
+          "dh": 23,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/bag.svg",
+          "dw": 37,
+          "dh": 37,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/plus.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/warning.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        }
+      ]
+    },
+    "apple": {
+      "hasSheet": true,
+      "hasMask": true,
+      "tabBars": 0,
+      "overflowX": false,
+      "confirmText": "请选择规格",
+      "confirmDisabled": true,
+      "price": "价格待确认",
+      "meta": "请选择完整规格",
+      "hint": "请选择规格后确认",
+      "alert": "",
+      "selected": [],
+      "disabled": [],
+      "sheetTop": 423,
+      "sheetHeight": 421,
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/sku-selector/close.svg",
+          "dw": 23,
+          "dh": 23,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/demo/apple.jpg",
+          "dw": 87,
+          "dh": 87,
+          "nw": 800,
+          "nh": 800
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        },
+        {
+          "src": "http://localhost:5177/static/sku-selector/plus.svg",
+          "dw": 17,
+          "dh": 17,
+          "nw": 150,
+          "nh": 150
+        }
+      ]
+    }
+  },
+  "final": {
+    "hasSheet": true,
+    "hasMask": true,
+    "tabBars": 0,
+    "overflowX": false,
+    "confirmText": "确认",
+    "confirmDisabled": false,
+    "price": "¥99.00",
+    "meta": "库存: 示例 12 件",
+    "hint": "已选: 米白色 / 标准款",
+    "alert": "",
+    "selected": [
+      "米白色",
+      "标准款"
+    ],
+    "disabled": [
+      "升级款缺货"
+    ],
+    "sheetTop": 331,
+    "sheetHeight": 513,
+    "icons": [
+      {
+        "src": "http://localhost:5177/static/sku-selector/close.svg",
+        "dw": 23,
+        "dh": 23,
+        "nw": 150,
+        "nh": 150
+      },
+      {
+        "src": "http://localhost:5177/static/sku-selector/bag.svg",
+        "dw": 37,
+        "dh": 37,
+        "nw": 150,
+        "nh": 150
+      },
+      {
+        "src": "http://localhost:5177/static/sku-selector/minus-disabled.svg",
+        "dw": 17,
+        "dh": 17,
+        "nw": 150,
+        "nh": 150
+      },
+      {
+        "src": "http://localhost:5177/static/sku-selector/plus.svg",
+        "dw": 17,
+        "dh": 17,
+        "nw": 150,
+        "nh": 150
+      }
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "base": "http://localhost:5179",
+  "ok": true,
+  "checks": {
+    "faqDetailNormal": {
+      "title": "如何查看订单物流？",
+      "paraCount": 3,
+      "related": true,
+      "tabVisible": false,
+      "debug": {
+        "id": "faq-001",
+        "queryOk": true,
+        "paraCount": 3,
+        "preview": true
+      }
+    },
+    "faqDetailLong": {
+      "paraCount": 5,
+      "debug": {
+        "id": "faq-001",
+        "queryOk": true,
+        "paraCount": 5,
+        "preview": true
+      }
+    },
+    "faqDetailError": {
+      "title": "问题详情加载失败",
+      "debug": {
+        "id": "faq-001",
+        "queryOk": false,
+        "paraCount": 0,
+        "preview": true
+      }
+    },
+    "feedbackForm": {
+      "hasFooter": true,
+      "submitText": "提交反馈",
+      "types": 4,
+      "tabVisible": false
+    },
+    "feedbackValidation": {
+      "content": "",
+      "hasFooter": true
+    },
+    "feedbackRecords": {
+      "count": 5,
+      "pager": true,
+      "pagerText": "第 1 页  / 共 2 页 · 7 条",
+      "tabVisible": false,
+      "debug": {
+        "filter": "all",
+        "count": 5,
+        "total": 7,
+        "page": 1,
+        "queryOk": true,
+        "hasMore": true,
+        "showPager": false
+      }
+    },
+    "feedbackRecordsEmpty": {
+      "title": "我的反馈",
+      "tabVisible": false,
+      "bodyText": "我的反馈\n全部\n待处理\n处理中\n已回复\n已关闭\n暂无反馈记录\n提交意见后可在此查看进度\n去反馈\n静态设计示例 · 非正式工单记录"
+    },
+    "feedbackRecordsError": {
+      "title": "我的反馈",
+      "tabVisible": false,
+      "bodyText": "我的反馈\n全部\n待处理\n处理中\n已回复\n已关闭\n反馈记录加载失败\n请检查网络后重试\n重新加载"
+    },
+    "feedbackDetailProcessing": {
+      "status": "处理中",
+      "timeline": 3,
+      "hasReply": false,
+      "footer": true,
+      "tabVisible": false,
+      "debug": {
+        "id": "fb-001",
+        "queryOk": true,
+        "status": "processing",
+        "timeline": 3,
+        "hasReply": false,
+        "preview": true
+      }
+    },
+    "feedbackDetailReplied": {
+      "status": "已回复",
+      "hasReply": true,
+      "previewTag": "预览示例 · 非正式处理结果",
+      "debug": {
+        "id": "fb-002",
+        "queryOk": true,
+        "status": "replied",
+        "timeline": 3,
+        "hasReply": true,
+        "preview": true
+      }
+    },
+    "feedbackDetailError": {
+      "title": "反馈详情",
+      "tabVisible": false,
+      "bodyText": "反馈详情\n反馈详情加载失败\n请检查网络后重试\n重新加载\n返回反馈记录"
+    },
+    "widths": [
+      {
+        "page": "faq-detail",
+        "width": 320,
+        "overflow": false
+      },
+      {
+        "page": "faq-detail",
+        "width": 375,
+        "overflow": false
+      },
+      {
+        "page": "faq-detail",
+        "width": 390,
+        "overflow": false
+      },
+      {
+        "page": "faq-detail",
+        "width": 414,
+        "overflow": false
+      },
+      {
+        "page": "feedback",
+        "width": 320,
+        "overflow": false
+      },
+      {
+        "page": "feedback",
+        "width": 390,
+        "overflow": false
+      },
+      {
+        "page": "feedback",
+        "width": 414,
+        "overflow": false
+      }
+    ],
+    "fromFaqListUrl": "http://localhost:5179/#/pages/faq-detail/index?id=faq-001",
+    "fromSupportUrl": "http://localhost:5179/#/pages/feedback/index",
+    "validationMsg": "请至少填写 5 个字",
+    "afterSubmitUrl": "http://localhost:5179/#/pages/feedback-detail/index?id=fb-preview-1796899077455",
+    "recordsPagerVisible": true,
+    "recordsPage2": {
+      "filter": "all",
+      "count": 3,
+      "total": 8,
+      "page": 2,
+      "queryOk": true,
+      "hasMore": false,
+      "showPager": false
+    },
+    "fromRecordsUrl": "http://localhost:5179/#/pages/feedback-detail/index?id=fb-002"
+  }
+}

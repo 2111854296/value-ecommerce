@@ -1,0 +1,168 @@
+/* B13-03 常见问题详情：750 基准；固定导航；正文独立滚动；无 TabBar */
+
+.fd-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --fd-brand: #c5221f;
+  --fd-ink: #222222;
+  --fd-muted: #595959;
+  --fd-page: #f7f6f5;
+  --fd-card: #ffffff;
+  --fd-line: #e4e0de;
+  color: var(--fd-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+.fd-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+}
+
+.fd-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+:deep(.app-page.fd-page) {
+  background: var(--fd-page);
+}
+
+.fd-body {
+  padding: calc(var(--or) * 32);
+  box-sizing: border-box;
+}
+
+.fd-card {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto calc(var(--or) * 24);
+  padding: calc(var(--or) * 24);
+  border-radius: calc(var(--or) * 24);
+  background: var(--fd-card);
+  box-sizing: border-box;
+}
+
+.fd-article-head {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--or) * 16);
+  margin-bottom: calc(var(--or) * 24);
+}
+
+.fd-doc {
+  width: calc(var(--or) * 48);
+  height: calc(var(--or) * 48);
+  flex-shrink: 0;
+  display: block;
+  margin-top: calc(var(--or) * 4);
+}
+
+.fd-article-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-title {
+  display: block;
+  font-size: calc(var(--or) * 34);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--fd-ink);
+  overflow-wrap: anywhere;
+}
+
+.fd-subtitle {
+  display: block;
+  margin-top: calc(var(--or) * 8);
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 40);
+  color: var(--fd-muted);
+}
+
+.fd-body-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--or) * 20);
+}
+
+.fd-para {
+  display: block;
+  font-size: calc(var(--or) * 30);
+  line-height: calc(var(--or) * 50);
+  color: var(--fd-ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.fd-related {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 16);
+  min-height: max(calc(var(--or) * 152), 48px);
+  text-align: left;
+}
+
+.fd-related-icon-wrap {
+  width: calc(var(--or) * 72);
+  height: calc(var(--or) * 72);
+  border-radius: calc(var(--or) * 36);
+  background: rgba(197, 34, 31, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fd-related-icon {
+  width: calc(var(--or) * 40);
+  height: calc(var(--or) * 40);
+  display: block;
+}
+
+.fd-related-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-related-title {
+  display: block;
+  font-size: calc(var(--or) * 30);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--fd-ink);
+}
+
+.fd-related-sub {
+  display: block;
+  margin-top: calc(var(--or) * 4);
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 40);
+  color: var(--fd-muted);
+}
+
+.fd-chevron {
+  width: calc(var(--or) * 28);
+  height: calc(var(--or) * 28);
+  flex-shrink: 0;
+  display: block;
+}
+
+.fd-note {
+  display: block;
+  margin: calc(var(--or) * 8) auto 0;
+  max-width: calc(var(--or) * 686);
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fd-muted);
+  text-align: center;
+}
+
+.fd-state {
+  margin-top: calc(var(--or) * 48);
+}

@@ -1,0 +1,318 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "通知详情",
+      "type": "系统通知",
+      "noticeTitle": "平台服务通知",
+      "bodyPreview": "亲爱的用户：感谢您使用价值电商。平台服务说明已更新，请留意后续发布的正式通知及相",
+      "hasOrderAction": false,
+      "orderLabel": "",
+      "info": "通知内容以实际服务端发布为准",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "msg-001",
+        "queryOk": true,
+        "type": "system",
+        "hasOrder": false,
+        "unread": false,
+        "markAttempted": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/notification-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/bell.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/info.svg",
+          "dw": 15,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "通知详情",
+      "type": "系统通知",
+      "noticeTitle": "平台服务通知",
+      "bodyPreview": "亲爱的用户：感谢您使用价值电商。平台服务说明已更新，请留意后续发布的正式通知及相",
+      "hasOrderAction": false,
+      "orderLabel": "",
+      "info": "通知内容以实际服务端发布为准",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "msg-001",
+        "queryOk": true,
+        "type": "system",
+        "hasOrder": false,
+        "unread": false,
+        "markAttempted": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/notification-detail/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/bell.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/info.svg",
+          "dw": 18,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "通知详情",
+      "type": "系统通知",
+      "noticeTitle": "平台服务通知",
+      "bodyPreview": "亲爱的用户：感谢您使用价值电商。平台服务说明已更新，请留意后续发布的正式通知及相",
+      "hasOrderAction": false,
+      "orderLabel": "",
+      "info": "通知内容以实际服务端发布为准",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "msg-001",
+        "queryOk": true,
+        "type": "system",
+        "hasOrder": false,
+        "unread": false,
+        "markAttempted": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/notification-detail/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/info.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "通知详情",
+      "type": "系统通知",
+      "noticeTitle": "平台服务通知",
+      "bodyPreview": "亲爱的用户：感谢您使用价值电商。平台服务说明已更新，请留意后续发布的正式通知及相",
+      "hasOrderAction": false,
+      "orderLabel": "",
+      "info": "通知内容以实际服务端发布为准",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "msg-001",
+        "queryOk": true,
+        "type": "system",
+        "hasOrder": false,
+        "unread": false,
+        "markAttempted": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/notification-detail/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/bell.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/info.svg",
+          "dw": 20,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "notice": {
+      "hasPage": true,
+      "title": "通知详情",
+      "type": "系统通知",
+      "noticeTitle": "平台服务通知",
+      "bodyPreview": "亲爱的用户：感谢您使用价值电商。平台服务说明已更新，请留意后续发布的正式通知及相",
+      "hasOrderAction": false,
+      "orderLabel": "",
+      "info": "通知内容以实际服务端发布为准",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "msg-001",
+        "queryOk": true,
+        "type": "system",
+        "hasOrder": false,
+        "unread": false,
+        "markAttempted": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/notification-detail/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/info.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ]
+    },
+    "order": {
+      "hasPage": true,
+      "title": "通知详情",
+      "type": "订单消息",
+      "noticeTitle": "订单状态更新",
+      "bodyPreview": "您好，您的订单状态有新的更新。请前往订单详情查看最新信息。具体订单状态以订单详情",
+      "hasOrderAction": true,
+      "orderLabel": "查看订单详情",
+      "info": "通知内容以实际服务端发布为准",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "msg-002",
+        "queryOk": true,
+        "type": "order",
+        "hasOrder": true,
+        "unread": false,
+        "markAttempted": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/notification-detail/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/next.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/info.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "通知详情",
+      "type": "",
+      "noticeTitle": "",
+      "bodyPreview": "",
+      "hasOrderAction": false,
+      "orderLabel": "",
+      "info": "",
+      "emptyTitle": "通知加载失败",
+      "hasRetry": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "msg-001",
+        "queryOk": false,
+        "hasOrder": false,
+        "markAttempted": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/notification-detail/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "fromCenter": {
+      "hasPage": true,
+      "title": "通知详情",
+      "type": "系统通知",
+      "noticeTitle": "平台服务通知",
+      "bodyPreview": "亲爱的用户：感谢您使用价值电商。平台服务说明已更新，请留意后续发布的正式通知及相",
+      "hasOrderAction": false,
+      "orderLabel": "",
+      "info": "通知内容以实际服务端发布为准",
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "id": "msg-001",
+        "queryOk": true,
+        "type": "system",
+        "hasOrder": false,
+        "unread": false,
+        "markAttempted": true
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/notification-detail/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/notification-detail/info.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

@@ -1,0 +1,45 @@
+{
+  "initial": {
+    "confirmText": "请选择规格",
+    "confirmDisabled": true,
+    "price": "价格待确认",
+    "meta": "请选择完整规格",
+    "hint": "请选择颜色和规格后确认",
+    "alert": "",
+    "selected": [],
+    "disabled": [],
+    "tabBars": 0
+  },
+  "selected": {
+    "confirmText": "确认",
+    "confirmDisabled": false,
+    "price": "¥99.00",
+    "meta": "库存: 示例 12 件",
+    "hint": "已选: 米白色 / 标准款",
+    "alert": "",
+    "selected": [
+      "米白色",
+      "标准款"
+    ],
+    "disabled": [
+      "升级款缺货"
+    ],
+    "tabBars": 0
+  },
+  "stock": {
+    "confirmText": "当前规格缺货",
+    "confirmDisabled": true,
+    "price": "价格待确认",
+    "meta": "该组合缺货",
+    "hint": "",
+    "alert": "当前组合不可购买，请选择其他规格",
+    "selected": [
+      "米白色",
+      "升级款缺货"
+    ],
+    "disabled": [
+      "升级款缺货"
+    ],
+    "tabBars": 0
+  }
+}

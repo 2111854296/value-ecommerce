@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- V2 header message: rounded bubble + 3 dots + corner badge -->
+  <path d="M4.5 4.2h12.2c1.55 0 2.8 1.25 2.8 2.8v7.1c0 1.55-1.25 2.8-2.8 2.8H10.1L6.2 19.4v-2.5H4.5c-1.55 0-2.8-1.25-2.8-2.8V7c0-1.55 1.25-2.8 2.8-2.8Z" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>
+  <circle cx="8.2" cy="10.4" r="1.05" fill="#fff"/>
+  <circle cx="12" cy="10.4" r="1.05" fill="#fff"/>
+  <circle cx="15.8" cy="10.4" r="1.05" fill="#fff"/>
+  <circle cx="19.2" cy="5.1" r="2.05" fill="none" stroke="#fff" stroke-width="1.7"/>
+</svg>

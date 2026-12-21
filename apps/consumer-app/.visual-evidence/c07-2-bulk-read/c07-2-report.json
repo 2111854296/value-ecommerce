@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "base": "http://localhost:5179",
+  "backend_commit": "adc8a61beb380c338d2a5c87c1a2991d9427712d",
+  "ci_job": "https://github.com/2111854296/value-ecommerce/actions/runs/48742492730/job/149837890585",
+  "notes": [
+    "Local H5 evidence without production API / 029 claim.",
+    "Without API, B11-01 hides mark-all (showMarkAll=false on fatal); control remains in source for success path.",
+    "B11-04 uses session read-all on enter; send stays blocked; no invented peers."
+  ],
+  "checks": {
+    "messages": {
+      "body": "消息中心\n系统通知\n订单消息\n私信\n消息接口尚未开放\n消费者服务尚未部署该接口。\n重新加载",
+      "hasMarkAll": false,
+      "invented": false,
+      "tabVisible": false,
+      "sendBlocked": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "unreadNotifications": "0",
+        "unreadPrivate": "0",
+        "unreadOnly": false,
+        "page": 1,
+        "hasMore": false
+      }
+    },
+    "chat": {
+      "body": "私信\n会话不存在或无权查看\n消费者服务尚未部署该接口。\n发送功能尚未开放\n发送",
+      "hasMarkAll": false,
+      "invented": false,
+      "tabVisible": false,
+      "sendBlocked": true,
+      "debug": {
+        "sessionId": "c1",
+        "count": 0,
+        "hasMore": false,
+        "nextBefore": null,
+        "myPublicId": "",
+        "lastBulkUpdated": "0",
+        "sendSupported": false
+      }
+    }
+  }
+}

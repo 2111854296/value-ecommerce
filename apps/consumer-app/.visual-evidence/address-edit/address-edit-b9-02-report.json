@@ -1,0 +1,80 @@
+[
+  {
+    "name": "address-edit-b9-02-add-390.png",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "hasReference": false,
+      "hasAssets": true,
+      "failedImgs": 0,
+      "footer": true,
+      "errorBox": false,
+      "title": "新增收货地址",
+      "saveLabel": "保存收货地址",
+      "bodySample": "新增收货地址\n收货信息\n* 为必填项\n*收货人\n请输入收货人\n*联系电话\n请输入手机号\n*省份\n请输入省份\n*城市\n请输入城市\n*区 / 县\n请输入区县\n*详细地址\n街道、门牌号、楼栋及房间\n0 / 200\n地址标签\n家 / 公司（选填）\n设为默认地址\n用于后续订单优先选择\n保存收货地址"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\address-edit\\address-edit-b9-02-add-390.png"
+  },
+  {
+    "name": "address-edit-b9-02-edit-390.png",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "hasReference": false,
+      "hasAssets": true,
+      "failedImgs": 0,
+      "footer": true,
+      "errorBox": false,
+      "title": "编辑收货地址",
+      "saveLabel": "保存收货地址",
+      "bodySample": "编辑收货地址\n收货信息\n* 为必填项\n*收货人\n*联系电话\n*省份\n*城市\n*区 / 县\n*详细地址\n21 / 200\n地址标签\n设为默认地址\n当前为默认地址；更换请在其他地址上设为默认\n保存收货地址"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\address-edit\\address-edit-b9-02-edit-390.png"
+  },
+  {
+    "name": "address-edit-b9-02-error-390.png",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "hasReference": false,
+      "hasAssets": true,
+      "failedImgs": 0,
+      "footer": true,
+      "errorBox": true,
+      "title": "编辑收货地址",
+      "saveLabel": "重新保存",
+      "bodySample": "编辑收货地址\n收货信息\n* 为必填项\n*收货人\n*联系电话\n*省份\n*城市\n*区 / 县\n*详细地址\n21 / 200\n地址标签\n设为默认地址\n当前为默认地址；更换请在其他地址上设为默认\n保存失败，请重试\n已保留输入内容\n重新保存"
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\address-edit\\address-edit-b9-02-error-390.png"
+  },
+  {
+    "name": "add-320",
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\address-edit\\address-edit-b9-02-add-320.png",
+    "errors": []
+  },
+  {
+    "name": "add-375",
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\address-edit\\address-edit-b9-02-add-375.png",
+    "errors": []
+  },
+  {
+    "name": "add-414",
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\address-edit\\address-edit-b9-02-add-414.png",
+    "errors": []
+  }
+]

@@ -12,17 +12,6 @@ use DomainException;
  */
 final class ConsumerOrderCheckout
 {
-    /** C integration candidate: explicit server-side policy, never a client grant.
-     * Legacy unconfirmed create is excluded even if the supplied policy allows it.
-     */
-    public static function integrationPolicy(?callable $policy): callable
-    {
-        if ($policy===null) throw new DomainException('CHECKOUT_DISABLED');
-        return static function(array $scope)use($policy):bool {
-            return in_array($scope['action']??null,['quote','create','snapshot','delivery_snapshot','reserve','cancel'],true)
-                && $policy($scope)===true;
-        };
-    }
     private static function gate(?callable $authenticate,?callable $authorize,string $action,array $resource): callable
     {
         if($authenticate===null||$authorize===null)throw new DomainException('CHECKOUT_DISABLED');
@@ -96,14 +85,39 @@ final class ConsumerOrderCheckout
     {
         return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key,'quote_fingerprint'=>$quoteFingerprint]+($address===null?[]:['address_id'=>(string)$address])),$quoteFingerprint,$address);
     }
-    /** Legacy internal candidate only; a confirmed-create grant cannot authorize this path. */
     public static function create(PDO $db,int $merchant,int $buyer,int $store,string $key,array $items,?callable $authenticate=null,?callable $authorize=null):array
     {
-        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create_unconfirmed_internal',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key]));
+        return OrderDraftService::create($db,$merchant,$buyer,$buyer,$store,$key,$items,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,'create',['store_id'=>(string)$store,'items'=>$items,'idempotency_key'=>$key]));
     }
     public static function transition(PDO $db,int $merchant,int $buyer,string $public,string $action,string $key,?int $expiresAt=null,?callable $authenticate=null,?callable $authorize=null):array
     {
         if(!in_array($action,['reserve','cancel'],true))throw new DomainException('INVALID_TRANSITION');
-        return OrderStockService::transition($db,$merchant,$buyer,$public,$action,$key,$expiresAt,[ConsumerCatalogRead::class,'offer'],self::gate($authenticate,$authorize,$action,['order_public_id'=>$public,'idempotency_key'=>$key,'expires_at'=>$expiresAt]));
+        $gate=self::gate($authenticate,$authorize,$action,[
+            'order_public_id'=>$public,'idempotency_key'=>$key,'expires_at'=>$expiresAt
+        ]);
+        if ($action==='cancel') {
+            // OrderStockService invokes this hook after locking the order and before releasing stock.
+            $gate=static function(PDO $db,int $merchant,int $buyer,int $actor)use($gate,$public):bool {
+                if (!$gate($db,$merchant,$buyer,$actor)) return false;
+                $query=$db->prepare('SELECT p.order_id,p.id,p.state,p.provider_reference,p.verified_at
+                    FROM orders o JOIN order_payment_intents p ON p.merchant_id=o.merchant_id AND p.order_id=o.id
+                    WHERE o.merchant_id=? AND o.buyer_id=? AND o.public_id=? ORDER BY p.id FOR UPDATE');
+                $query->execute([$merchant,$buyer,$public]);
+                foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $intent) {
+                    if ($intent['state']!=='internal_closed' || $intent['provider_reference']!==null || $intent['verified_at']!==null) {
+                        throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
+                    }
+                    foreach (['payment_observation_events','payment_dispatch_bindings','wechat_callback_evidence'] as $table) {
+                        $proof=$db->prepare("SELECT payment_intent_id FROM $table
+                            WHERE merchant_id=? AND order_id=? AND payment_intent_id=? LIMIT 1 FOR UPDATE");
+                        $proof->execute([$merchant,$intent['order_id'],$intent['id']]);
+                        if ($proof->fetchColumn()!==false) throw new DomainException('PAYMENT_REQUIRES_RECONCILIATION');
+                    }
+                }
+                return true;
+            };
+        }
+        return OrderStockService::transition($db,$merchant,$buyer,$public,$action,$key,$expiresAt,
+            [ConsumerCatalogRead::class,'offer'],$gate);
     }
 }

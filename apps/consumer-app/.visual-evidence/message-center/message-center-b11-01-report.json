@@ -1,0 +1,649 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "消息中心",
+      "markAll": "全部已读",
+      "markAllDisabled": false,
+      "categories": [
+        "系统通知",
+        "订单消息",
+        "私信"
+      ],
+      "section": "全部消息",
+      "filterAction": "仅看未读",
+      "cards": 3,
+      "titles": [
+        "平台服务通知",
+        "订单状态更新",
+        "账户安全提醒"
+      ],
+      "unreadTexts": [
+        "未读",
+        "未读"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "unreadTotal": 2,
+        "unreadOnly": false,
+        "activeType": "",
+        "queryOk": true,
+        "markAllSupported": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/message-center/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/chat.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 14,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 14,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "消息中心",
+      "markAll": "全部已读",
+      "markAllDisabled": false,
+      "categories": [
+        "系统通知",
+        "订单消息",
+        "私信"
+      ],
+      "section": "全部消息",
+      "filterAction": "仅看未读",
+      "cards": 3,
+      "titles": [
+        "平台服务通知",
+        "订单状态更新",
+        "账户安全提醒"
+      ],
+      "unreadTexts": [
+        "未读",
+        "未读"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "unreadTotal": 2,
+        "unreadOnly": false,
+        "activeType": "",
+        "queryOk": true,
+        "markAllSupported": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/message-center/back.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/chat.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 16,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 16,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 16,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "消息中心",
+      "markAll": "全部已读",
+      "markAllDisabled": false,
+      "categories": [
+        "系统通知",
+        "订单消息",
+        "私信"
+      ],
+      "section": "全部消息",
+      "filterAction": "仅看未读",
+      "cards": 3,
+      "titles": [
+        "平台服务通知",
+        "订单状态更新",
+        "账户安全提醒"
+      ],
+      "unreadTexts": [
+        "未读",
+        "未读"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "unreadTotal": 2,
+        "unreadOnly": false,
+        "activeType": "",
+        "queryOk": true,
+        "markAllSupported": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/message-center/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/chat.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 17,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "消息中心",
+      "markAll": "全部已读",
+      "markAllDisabled": false,
+      "categories": [
+        "系统通知",
+        "订单消息",
+        "私信"
+      ],
+      "section": "全部消息",
+      "filterAction": "仅看未读",
+      "cards": 3,
+      "titles": [
+        "平台服务通知",
+        "订单状态更新",
+        "账户安全提醒"
+      ],
+      "unreadTexts": [
+        "未读",
+        "未读"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "unreadTotal": 2,
+        "unreadOnly": false,
+        "activeType": "",
+        "queryOk": true,
+        "markAllSupported": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/message-center/back.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/chat.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 18,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 18,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "list": {
+      "hasPage": true,
+      "title": "消息中心",
+      "markAll": "全部已读",
+      "markAllDisabled": false,
+      "categories": [
+        "系统通知",
+        "订单消息",
+        "私信"
+      ],
+      "section": "全部消息",
+      "filterAction": "仅看未读",
+      "cards": 3,
+      "titles": [
+        "平台服务通知",
+        "订单状态更新",
+        "账户安全提醒"
+      ],
+      "unreadTexts": [
+        "未读",
+        "未读"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 3,
+        "total": 3,
+        "unreadTotal": 2,
+        "unreadOnly": false,
+        "activeType": "",
+        "queryOk": true,
+        "markAllSupported": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/message-center/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/chat.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 17,
+          "nw": 150
+        }
+      ]
+    },
+    "unread": {
+      "hasPage": true,
+      "title": "消息中心",
+      "markAll": "全部已读",
+      "markAllDisabled": false,
+      "categories": [
+        "系统通知",
+        "订单消息",
+        "私信"
+      ],
+      "section": "未读消息",
+      "filterAction": "查看全部",
+      "cards": 2,
+      "titles": [
+        "平台服务通知",
+        "订单状态更新"
+      ],
+      "unreadTexts": [
+        "未读",
+        "未读"
+      ],
+      "emptyTitle": "",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 2,
+        "total": 2,
+        "unreadTotal": 2,
+        "unreadOnly": true,
+        "activeType": "",
+        "queryOk": true,
+        "markAllSupported": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/message-center/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/chat.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 17,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/next.svg",
+          "dw": 17,
+          "nw": 150
+        }
+      ]
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "消息中心",
+      "markAll": "全部已读",
+      "markAllDisabled": true,
+      "categories": [
+        "系统通知",
+        "订单消息",
+        "私信"
+      ],
+      "section": "",
+      "filterAction": "",
+      "cards": 0,
+      "titles": [],
+      "unreadTexts": [],
+      "emptyTitle": "暂无消息",
+      "hasRetry": false,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "unreadTotal": 0,
+        "unreadOnly": false,
+        "activeType": "",
+        "queryOk": true,
+        "markAllSupported": true,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/message-center/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/chat.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/empty.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "消息中心",
+      "markAll": "全部已读",
+      "markAllDisabled": true,
+      "categories": [
+        "系统通知",
+        "订单消息",
+        "私信"
+      ],
+      "section": "",
+      "filterAction": "",
+      "cards": 0,
+      "titles": [],
+      "unreadTexts": [],
+      "emptyTitle": "消息加载失败",
+      "hasRetry": true,
+      "visibleTabBar": false,
+      "overflowX": false,
+      "debug": {
+        "count": 0,
+        "total": 0,
+        "unreadTotal": 0,
+        "unreadOnly": false,
+        "activeType": "",
+        "queryOk": false,
+        "markAllSupported": false,
+        "hasMore": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/message-center/back.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/bell.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/order.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/chat.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/message-center/alert.svg",
+          "dw": 34,
+          "nw": 150
+        }
+      ]
+    },
+    "systemToast": {
+      "toast": "通知详情尚未接入（B11-02） | 通知详情尚未接入（B11-02）",
+      "bodyText": true
+    }
+  },
+  "widthsOk": true,
+  "statesOk": true
+}

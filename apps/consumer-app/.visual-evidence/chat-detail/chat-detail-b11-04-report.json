@@ -1,0 +1,1171 @@
+{
+  "widths": {
+    "320": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 10,
+      "failText": "",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 10,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 20,
+          "nw": 150
+        }
+      ]
+    },
+    "360": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 10,
+      "failText": "",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 10,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 23,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 23,
+          "nw": 150
+        }
+      ]
+    },
+    "375": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 10,
+      "failText": "",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 10,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 24,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 24,
+          "nw": 150
+        }
+      ]
+    },
+    "390": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 10,
+      "failText": "",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 10,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    },
+    "414": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 10,
+      "failText": "",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 10,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 26,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 26,
+          "nw": 150
+        }
+      ]
+    },
+    "430": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 10,
+      "failText": "",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 10,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 28,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 28,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "states": {
+    "normal": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 10,
+      "failText": "",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 10,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    },
+    "failed": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 10,
+      "failText": "发送失败 · 点击重试",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 10,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/alert.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ]
+    },
+    "empty": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [],
+      "bubbleCount": 0,
+      "failText": "",
+      "historyTip": "",
+      "stateTitle": "暂无聊天消息",
+      "stateDesc": "可以发送一条消息开始交流",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 0,
+        "hasMore": false,
+        "nextBeforeId": "",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/chat.svg",
+          "dw": 33,
+          "nw": 150
+        }
+      ]
+    },
+    "error": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [],
+      "bubbleCount": 0,
+      "failText": "",
+      "historyTip": "",
+      "stateTitle": "消息加载失败",
+      "stateDesc": "请检查网络后重新加载",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 0,
+        "hasMore": false,
+        "nextBeforeId": "",
+        "queryOk": false,
+        "sendSupported": false,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/alert.svg",
+          "dw": 33,
+          "nw": 150
+        }
+      ]
+    },
+    "history": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "欢迎咨询示例店铺。",
+        "想了解一下活动规则。",
+        "活动以商品页说明为准。",
+        "好的，我再看看。",
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。"
+      ],
+      "bubbleCount": 14,
+      "failText": "",
+      "historyTip": "没有更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 14,
+        "hasMore": false,
+        "nextBeforeId": "m-001-01",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": false,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        }
+      ]
+    }
+  },
+  "behaviors": {
+    "historyPagination": {
+      "beforeCount": 10,
+      "afterCount": 14,
+      "beforeTip": "查看更多历史消息",
+      "afterTip": "没有更多历史消息",
+      "grew": true,
+      "hasMoreOrEnd": true
+    },
+    "fromSessions": {
+      "opened": true,
+      "title": "店铺客服",
+      "visibleTabBar": false
+    },
+    "backRestore": {
+      "hasList": true,
+      "debug": {
+        "count": 4,
+        "total": 4,
+        "unreadSessions": 2,
+        "unreadMessages": 3,
+        "unreadOnly": false,
+        "queryOk": true,
+        "markReadOnList": false,
+        "hasMore": false,
+        "scrollTop": 0
+      },
+      "activeFilter": "全部会话"
+    },
+    "sendFail": {
+      "hasPage": true,
+      "title": "店铺客服",
+      "bubbles": [
+        "有问题随时留言。",
+        "收到。",
+        "昨晚的咨询记录可供参考。",
+        "谢谢提醒。",
+        "今日可继续咨询库存与发货。",
+        "好的。",
+        "您好，请问有什么可以帮您？",
+        "请问这个商品还有货吗？",
+        "您好，请以商品页面为准。",
+        "好的，谢谢。",
+        "验收发送失败用例"
+      ],
+      "bubbleCount": 11,
+      "failText": "发送失败 · 点击重试",
+      "historyTip": "查看更多历史消息",
+      "stateTitle": "",
+      "stateDesc": "",
+      "sendDisabled": true,
+      "placeholder": "",
+      "visibleTabBar": false,
+      "overflowX": false,
+      "navFixed": true,
+      "pageFlex": true,
+      "hasFooter": true,
+      "hasScrollBody": true,
+      "debug": {
+        "sessionId": "chat-sess-001",
+        "count": 11,
+        "hasMore": true,
+        "nextBeforeId": "m-001-05",
+        "queryOk": true,
+        "sendSupported": true,
+        "nearBottom": true,
+        "loadingHistory": false,
+        "bootLoading": false,
+        "markReadOnView": false,
+        "onlineAvailable": false,
+        "readReceiptAvailable": false
+      },
+      "icons": [
+        {
+          "src": "http://localhost:5177/static/chat-detail/back.svg",
+          "dw": 20,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/store.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/user.svg",
+          "dw": 25,
+          "nw": 150
+        },
+        {
+          "src": "http://localhost:5177/static/chat-detail/alert.svg",
+          "dw": 19,
+          "nw": 150
+        }
+      ]
+    },
+    "keyboard": {
+      "pageHeight": 520,
+      "footerBottom": 520,
+      "footerVisible": true,
+      "visibleTabBar": false
+    }
+  },
+  "summary": {
+    "widthsOk": true,
+    "statesOk": true,
+    "behaviorOk": true,
+    "ok": true
+  }
+}

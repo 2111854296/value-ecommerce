@@ -1,0 +1,334 @@
+[
+  {
+    "viewport": "320",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "rows": 4,
+      "hasReference": false,
+      "hasSettingsAssets": true,
+      "failedImgs": 0,
+      "logoutDisabled": true,
+      "hasCopy": true,
+      "imgs": [
+        {
+          "src": "/static/settings/back.svg?v=preview",
+          "nw": 150,
+          "dw": 22,
+          "dh": 22
+        },
+        {
+          "src": "/static/settings/shield.svg?v=preview",
+          "nw": 150,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        },
+        {
+          "src": "/static/settings/bell.svg?v=preview",
+          "nw": 150,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        },
+        {
+          "src": "/static/settings/lock.svg?v=preview",
+          "nw": 150,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        },
+        {
+          "src": "/static/settings/info.svg?v=preview",
+          "nw": 150,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        },
+        {
+          "src": "/static/settings/logout.svg?v=preview",
+          "nw": 150,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 14,
+          "dh": 14
+        }
+      ]
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\settings\\settings-b8-03-320.png"
+  },
+  {
+    "viewport": "375",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "rows": 4,
+      "hasReference": false,
+      "hasSettingsAssets": true,
+      "failedImgs": 0,
+      "logoutDisabled": true,
+      "hasCopy": true,
+      "imgs": [
+        {
+          "src": "/static/settings/back.svg?v=preview",
+          "nw": 150,
+          "dw": 26,
+          "dh": 26
+        },
+        {
+          "src": "/static/settings/shield.svg?v=preview",
+          "nw": 150,
+          "dw": 32,
+          "dh": 32
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 16,
+          "dh": 16
+        },
+        {
+          "src": "/static/settings/bell.svg?v=preview",
+          "nw": 150,
+          "dw": 32,
+          "dh": 32
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 16,
+          "dh": 16
+        },
+        {
+          "src": "/static/settings/lock.svg?v=preview",
+          "nw": 150,
+          "dw": 32,
+          "dh": 32
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 16,
+          "dh": 16
+        },
+        {
+          "src": "/static/settings/info.svg?v=preview",
+          "nw": 150,
+          "dw": 32,
+          "dh": 32
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 16,
+          "dh": 16
+        },
+        {
+          "src": "/static/settings/logout.svg?v=preview",
+          "nw": 150,
+          "dw": 32,
+          "dh": 32
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 16,
+          "dh": 16
+        }
+      ]
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\settings\\settings-b8-03-375.png"
+  },
+  {
+    "viewport": "390",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "rows": 4,
+      "hasReference": false,
+      "hasSettingsAssets": true,
+      "failedImgs": 0,
+      "logoutDisabled": true,
+      "hasCopy": true,
+      "imgs": [
+        {
+          "src": "/static/settings/back.svg?v=preview",
+          "nw": 150,
+          "dw": 27,
+          "dh": 27
+        },
+        {
+          "src": "/static/settings/shield.svg?v=preview",
+          "nw": 150,
+          "dw": 33,
+          "dh": 33
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 17,
+          "dh": 17
+        },
+        {
+          "src": "/static/settings/bell.svg?v=preview",
+          "nw": 150,
+          "dw": 33,
+          "dh": 33
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 17,
+          "dh": 17
+        },
+        {
+          "src": "/static/settings/lock.svg?v=preview",
+          "nw": 150,
+          "dw": 33,
+          "dh": 33
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 17,
+          "dh": 17
+        },
+        {
+          "src": "/static/settings/info.svg?v=preview",
+          "nw": 150,
+          "dw": 33,
+          "dh": 33
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 17,
+          "dh": 17
+        },
+        {
+          "src": "/static/settings/logout.svg?v=preview",
+          "nw": 150,
+          "dw": 33,
+          "dh": 33
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 17,
+          "dh": 17
+        }
+      ]
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\settings\\settings-b8-03-390.png"
+  },
+  {
+    "viewport": "414",
+    "errors": [],
+    "metrics": {
+      "overflowX": false,
+      "tabBars": 0,
+      "rows": 4,
+      "hasReference": false,
+      "hasSettingsAssets": true,
+      "failedImgs": 0,
+      "logoutDisabled": true,
+      "hasCopy": true,
+      "imgs": [
+        {
+          "src": "/static/settings/back.svg?v=preview",
+          "nw": 150,
+          "dw": 29,
+          "dh": 29
+        },
+        {
+          "src": "/static/settings/shield.svg?v=preview",
+          "nw": 150,
+          "dw": 35,
+          "dh": 35
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 18,
+          "dh": 18
+        },
+        {
+          "src": "/static/settings/bell.svg?v=preview",
+          "nw": 150,
+          "dw": 35,
+          "dh": 35
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 18,
+          "dh": 18
+        },
+        {
+          "src": "/static/settings/lock.svg?v=preview",
+          "nw": 150,
+          "dw": 35,
+          "dh": 35
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 18,
+          "dh": 18
+        },
+        {
+          "src": "/static/settings/info.svg?v=preview",
+          "nw": 150,
+          "dw": 35,
+          "dh": 35
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 18,
+          "dh": 18
+        },
+        {
+          "src": "/static/settings/logout.svg?v=preview",
+          "nw": 150,
+          "dw": 35,
+          "dh": 35
+        },
+        {
+          "src": "/static/settings/chevron.svg?v=preview",
+          "nw": 150,
+          "dw": 18,
+          "dh": 18
+        }
+      ]
+    },
+    "shotPath": "C:\\Users\\Administrator\\Desktop\\价值电商\\apps\\consumer-app\\.visual-evidence\\settings\\settings-b8-03-414.png"
+  }
+]

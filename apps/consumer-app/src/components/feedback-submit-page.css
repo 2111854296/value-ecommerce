@@ -1,0 +1,283 @@
+/* B13-04 意见反馈：固定导航 + 底栏提交；内容区滚动；适配键盘/安全区 */
+
+.fb-page {
+  --or: calc(min(100vw, 600px) / 750);
+  --fb-brand: #c5221f;
+  --fb-ink: #222222;
+  --fb-muted: #595959;
+  --fb-page: #f7f6f5;
+  --fb-card: #ffffff;
+  --fb-line: #e4e0de;
+  --fb-field: #f7f6f5;
+  color: var(--fb-ink);
+  font-family: PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif;
+}
+
+.fb-page :where(button, .uni-button, uni-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: inherit;
+}
+
+.fb-page :where(button, .uni-button, uni-button)::after {
+  display: none;
+}
+
+:deep(.app-page.fb-page) {
+  background: var(--fb-page);
+}
+
+.fb-body {
+  padding: calc(var(--or) * 32);
+  box-sizing: border-box;
+}
+
+.fb-card {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto calc(var(--or) * 24);
+  padding: calc(var(--or) * 24);
+  border-radius: calc(var(--or) * 24);
+  background: var(--fb-card);
+  box-sizing: border-box;
+}
+
+.fb-heading {
+  display: block;
+  font-size: calc(var(--or) * 34);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--fb-ink);
+}
+
+.fb-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--or) * 16);
+  margin-bottom: calc(var(--or) * 16);
+}
+
+.fb-heading-row .fb-heading {
+  margin: 0;
+}
+
+.fb-req {
+  color: var(--fb-brand);
+  margin-right: calc(var(--or) * 4);
+}
+
+.fb-counter {
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fb-muted);
+  flex-shrink: 0;
+}
+
+.fb-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--or) * 16);
+  margin-top: calc(var(--or) * 20);
+}
+
+.fb-type {
+  min-height: max(calc(var(--or) * 64), 48px);
+  min-width: 48px;
+  padding: 0 calc(var(--or) * 28);
+  border-radius: calc(var(--or) * 32);
+  border: calc(var(--or) * 2) solid var(--fb-line);
+  background: var(--fb-page);
+  font-size: calc(var(--or) * 26);
+  line-height: 1.2;
+  color: var(--fb-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.fb-type.is-active {
+  border-color: var(--fb-brand);
+  background: rgba(197, 34, 31, 0.08);
+  color: var(--fb-brand);
+  font-weight: 600;
+}
+
+.fb-textarea {
+  display: block;
+  width: 100%;
+  min-height: calc(var(--or) * 320);
+  padding: calc(var(--or) * 20);
+  border-radius: calc(var(--or) * 16);
+  border: calc(var(--or) * 2) solid #888888;
+  background: var(--fb-field);
+  font-size: calc(var(--or) * 30);
+  line-height: calc(var(--or) * 50);
+  color: var(--fb-ink);
+  box-sizing: border-box;
+}
+
+.fb-input {
+  display: block;
+  width: 100%;
+  min-height: max(calc(var(--or) * 88), 48px);
+  padding: 0 calc(var(--or) * 20);
+  border-radius: calc(var(--or) * 16);
+  border: calc(var(--or) * 2) solid var(--fb-line);
+  background: var(--fb-field);
+  font-size: calc(var(--or) * 28);
+  color: var(--fb-ink);
+  box-sizing: border-box;
+}
+
+.fb-placeholder {
+  color: #9a9592;
+}
+
+.fb-field-error {
+  display: block;
+  margin-top: calc(var(--or) * 12);
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fb-brand);
+}
+
+.fb-tip {
+  display: block;
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto calc(var(--or) * 24);
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fb-muted);
+}
+
+.fb-records-link {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--or) * 16);
+  min-height: max(calc(var(--or) * 112), 48px);
+  text-align: left;
+}
+
+.fb-records-icon-wrap {
+  width: calc(var(--or) * 64);
+  height: calc(var(--or) * 64);
+  border-radius: calc(var(--or) * 32);
+  background: rgba(197, 34, 31, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fb-records-icon {
+  width: calc(var(--or) * 36);
+  height: calc(var(--or) * 36);
+  display: block;
+}
+
+.fb-records-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.fb-records-title {
+  display: block;
+  font-size: calc(var(--or) * 30);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.fb-records-sub {
+  display: block;
+  margin-top: calc(var(--or) * 4);
+  font-size: calc(var(--or) * 26);
+  line-height: calc(var(--or) * 40);
+  color: var(--fb-muted);
+}
+
+.fb-chevron {
+  width: calc(var(--or) * 28);
+  height: calc(var(--or) * 28);
+  flex-shrink: 0;
+  display: block;
+}
+
+.fb-submit-error {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--or) * 12);
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto calc(var(--or) * 16);
+  padding: calc(var(--or) * 20);
+  border-radius: calc(var(--or) * 16);
+  background: rgba(197, 34, 31, 0.08);
+  box-sizing: border-box;
+}
+
+.fb-submit-error-icon {
+  width: calc(var(--or) * 36);
+  height: calc(var(--or) * 36);
+  flex-shrink: 0;
+  display: block;
+}
+
+.fb-submit-error-title {
+  display: block;
+  font-size: calc(var(--or) * 28);
+  font-weight: 600;
+  color: var(--fb-brand);
+}
+
+.fb-submit-error-desc {
+  display: block;
+  margin-top: calc(var(--or) * 4);
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fb-muted);
+}
+
+.fb-note {
+  display: block;
+  max-width: calc(var(--or) * 686);
+  margin: calc(var(--or) * 8) auto 0;
+  font-size: calc(var(--or) * 24);
+  line-height: calc(var(--or) * 36);
+  color: var(--fb-muted);
+  text-align: center;
+}
+
+.fb-footer {
+  padding: calc(var(--or) * 16) calc(var(--or) * 32);
+  padding-bottom: calc(calc(var(--or) * 16) + env(safe-area-inset-bottom));
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.fb-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: calc(var(--or) * 686);
+  margin: 0 auto;
+  min-height: max(calc(var(--or) * 96), 48px);
+  border-radius: calc(var(--or) * 48);
+  background: var(--fb-brand);
+  color: #ffffff;
+  font-size: calc(var(--or) * 32);
+  font-weight: 600;
+}
+
+.fb-submit[disabled],
+.fb-submit[aria-disabled='true'] {
+  opacity: 0.55;
+}
