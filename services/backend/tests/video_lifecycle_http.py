@@ -180,6 +180,46 @@ check(
     'Republication'
 )
 playback(video_id, admin, 200)
+# Emergency withdrawal while the private object is unavailable.
+private_object = (
+    pathlib.Path(os.environ['VALUE_VIDEO_STORAGE_ROOT'])
+    / 'uploads'
+    / (sha + '.mp4')
+)
+temporary_object = private_object.with_suffix('.ci-hidden')
+check(private_object.is_file(), 'Private video exists')
+check(not temporary_object.exists(), 'Temporary path unused')
+private_object.rename(temporary_object)
+try:
+    playback(video_id, admin, 503)
+    emergency = request(
+        unpublish_path, 200, admin, publication
+    )
+    check(
+        emergency['state'] == 'unpublished',
+        'Emergency unpublish'
+    )
+    playback(video_id, admin, 404)
+    request(
+        publish_path, 503, admin, publication
+    )
+finally:
+    temporary_object.rename(private_object)
+check(
+    request(publish_path, 200, admin, publication) == published,
+    'Republish after media recovery'
+)
+playback(video_id, admin, 200)
+# Reject client-supplied identity and duration.
+request(
+    unpublish_path, 422, admin,
+    dict(publication, actor_user_id='997402')
+)
+request(
+    publish_path, 422, admin,
+    dict(publication, duration_ms='30000')
+)
+request('auth/logout', 200, admin, {})
 request(
     'auth/logout', 200, admin, {}
 )

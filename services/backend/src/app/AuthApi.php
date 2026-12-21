@@ -825,51 +825,60 @@ final class AuthApi
             }
             require_once __DIR__ . '/VideoPublication.php';
             require_once __DIR__ . '/VideoMediaInspection.php';
-            $asset = self::query(
-                $db,
-                "SELECT a.object_key,a.content_sha256,
-                        a.mime_type,a.size_bytes,
-                        CAST(r.merchant_id AS CHAR) AS merchant_id,
-                        CAST(r.version_id AS CHAR) AS version_id,
-                        CAST(v.video_id AS CHAR) AS video_id
-                 FROM video_review_requests r
-                 JOIN video_review_decisions d
-                   ON d.review_id=r.id
-                 JOIN video_draft_assets a
-                   ON a.merchant_id=r.merchant_id
-                  AND a.version_id=r.version_id
-                 JOIN video_versions v
-                   ON v.merchant_id=r.merchant_id
-                  AND v.id=r.version_id
-                 WHERE r.id=?
-                   AND BINARY r.state='approved'
-                   AND BINARY d.decision='approved'
-                   AND d.content_sha256=a.content_sha256
-                   AND v.content_hash=a.content_sha256",
-                [$reviewId]
-            )->fetch(PDO::FETCH_ASSOC);
-            if (!$asset) {
-                return self::error('REVIEW_REQUIRED', 409);
-            }
             if ($action === 'publish') {
+                $asset = self::query(
+                    $db,
+                    "SELECT a.object_key,a.content_sha256,
+                            a.mime_type,a.size_bytes,
+                            CAST(r.merchant_id AS CHAR) AS merchant_id,
+                            CAST(r.version_id AS CHAR) AS version_id,
+                            CAST(v.video_id AS CHAR) AS video_id
+                     FROM video_review_requests r
+                     JOIN video_review_decisions d
+                       ON d.review_id=r.id
+                     JOIN video_draft_assets a
+                       ON a.merchant_id=r.merchant_id
+                      AND a.version_id=r.version_id
+                     JOIN video_versions v
+                       ON v.merchant_id=r.merchant_id
+                      AND v.id=r.version_id
+                     WHERE r.id=?
+                       AND BINARY r.state='approved'
+                       AND BINARY d.decision='approved'
+                       AND d.content_sha256=a.content_sha256
+                       AND v.content_hash=a.content_sha256",
+                    [$reviewId]
+                )->fetch(PDO::FETCH_ASSOC);
+                if (!$asset) {
+                    return self::error('REVIEW_REQUIRED', 409);
+                }
                 $inspection = VideoMediaInspection::inspect($asset);
                 $duration = $inspection['duration_ms'];
             } else {
-                // Unpublication must not depend on a readable file.
-                $duration = self::query(
+                // Emergency withdrawal must not depend on draft storage
+                // or external media inspection availability.
+                $asset = self::query(
                     $db,
-                    'SELECT duration_ms
-                     FROM video_playback_assets
-                     WHERE merchant_id=? AND version_id=?',
-                    [
-                        $asset['merchant_id'],
-                        $asset['version_id'],
-                    ]
-                )->fetchColumn();
-                if ($duration === false) {
+                    "SELECT CAST(r.merchant_id AS CHAR) AS merchant_id,
+                            CAST(r.version_id AS CHAR) AS version_id,
+                            CAST(v.video_id AS CHAR) AS video_id,
+                            v.content_hash AS content_sha256,
+                            p.duration_ms
+                     FROM video_review_requests r
+                     JOIN video_versions v
+                       ON v.merchant_id=r.merchant_id
+                      AND v.id=r.version_id
+                     JOIN video_playback_assets p
+                       ON p.merchant_id=v.merchant_id
+                      AND p.version_id=v.id
+                      AND p.video_id=v.video_id
+                     WHERE r.id=?",
+                    [$reviewId]
+                )->fetch(PDO::FETCH_ASSOC);
+                if (!$asset) {
                     return self::error('INVALID_STATE', 409);
                 }
-                $duration = (int)$duration;
+                $duration = (int)$asset['duration_ms'];
             }
             $authorize = static fn(array $scope): bool =>
                 ($scope['action'] ?? null) === 'video_' . $action
